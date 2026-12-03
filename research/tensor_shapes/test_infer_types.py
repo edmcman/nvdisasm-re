@@ -1,9 +1,10 @@
+from instruction_cases import semantics
 import os
 import unittest
 from pathlib import Path
 
-from sass.semantics import bitvec, lifter
-from sass.semantics.family import Flow, float_neg
+from sass.semantics import bitvec, ordered
+from sass.semantics.family import float_neg
 from infer_types import Graph, Inference, build, kernel
 from type_system import ADDRESS, NUMERIC, InferenceError, Scheme, Solver, arrow, dimension, floating, integer, pointer, shape
 
@@ -151,13 +152,25 @@ class RepresentationTests(unittest.TestCase):
             self.assertEqual(combined.op, "add" if folds else "concat")
             if folds: self.assertIs(combined.args[0], p)
 
+    def test_carry_fold_accepts_widened_high_word_arithmetic(self):
+        for offset, folds in ((4, True), ((1 << 32) + 4, False)):
+            g = Graph()
+            pointer = g.input('pointer', 64)
+            low, high = g.extract(pointer, 31, 0), g.extract(pointer, 63, 32)
+            total = g.node('add', 64, g.node('zext', 64, low), g.node('const', 64, offset))
+            carry = g.node('ule', 1, g.node('const', 64, 1 << 32), total)
+            upper = g.node('add', 64, g.node('zext', 64, high), g.node('zext', 64, carry))
+            combined = g.concat((g.extract(upper, 31, 0), g.extract(total, 31, 0)))
+            self.assertEqual(combined.op, 'add' if folds else 'concat')
+            if folds: self.assertIs(combined.args[0], pointer)
+
     def test_register_reuse_does_not_merge_pointer_with_float(self):
         r = lambda n, count=1: bitvec.reg("R", n, count)
         cb = bitvec.load("cbank", bitvec.const(0x210, 64), 64)
         sems = [
-            lifter.Semantics("SM90", "test", "pointer", 0, "native", writes=[(r(2, 2), cb)]),
-            lifter.Semantics("SM90", "test", "load and reuse low word", 16, "native", writes=[(r(2), bitvec.load("ram", r(2, 2), 32))]),
-            lifter.Semantics("SM90", "test", "float", 32, "native", writes=[(r(2), bitvec.op("fadd", r(2), bitvec.const(0, 32), "RN", w=32))]),
+            semantics("SM90", "test", "pointer", 0, "native", writes=[(r(2, 2), cb)]),
+            semantics("SM90", "test", "load and reuse low word", 16, "native", writes=[(r(2), bitvec.load("ram", r(2, 2), 32))]),
+            semantics("SM90", "test", "float", 32, "native", writes=[(r(2), bitvec.op("fadd", r(2), bitvec.const(0, 32), "RN", w=32))]),
         ]
         g = build(sems)
         i = Inference(g).generate().solve()
@@ -166,7 +179,7 @@ class RepresentationTests(unittest.TestCase):
     def test_typed_float_negation_survives_lowering(self):
         r = bitvec.reg("R", 0, 1)
         x = bitvec.load("cbank", bitvec.const(0x210, 64), 32)
-        sems = [lifter.Semantics("SM90", "test", "negate float", 0, "native", writes=[(r, float_neg(x))])]
+        sems = [semantics("SM90", "test", "negate float", 0, "native", writes=[(r, float_neg(x))])]
         g = build(sems)
         i = Inference(g).generate().solve()
         self.assertEqual(i.solver.resolve(i.types[g.inputs["cb210", 32]]), floating(32))
@@ -174,8 +187,8 @@ class RepresentationTests(unittest.TestCase):
     def test_unreachable_register_reuse_is_ignored(self):
         r = bitvec.reg("R", 0, 1)
         sems = [
-            lifter.Semantics("SM90", "test", "return", 0, "native", flow=Flow("return", bitvec.const(0, 64))),
-            lifter.Semantics("SM90", "test", "unreachable call", 16, "native", writes=[(r, bitvec.const(0, 32))], flow=Flow("call", bitvec.const(16, 64))),
+            semantics("SM90", "test", "return", 0, "native", transfer=ordered.Transfer("return", bitvec.const(0, 64))),
+            semantics("SM90", "test", "unreachable call", 16, "native", writes=[(r, bitvec.const(0, 32))], transfer=ordered.Transfer("call", bitvec.const(16, 64))),
         ]
         self.assertEqual(len(build(sems).control), 1)
 
@@ -184,9 +197,9 @@ class RepresentationTests(unittest.TestCase):
         guard = bitvec.reg("P", 0, 1, element=1)
         for guarded_use in (True, False):
             sems = [
-                lifter.Semantics("SM90", "test", "integer definition", 0, "native", writes=[(r(0), bitvec.reg("SR", 33, 1))]),
-                lifter.Semantics("SM90", "test", "predicated float definition", 16, "native", guard=guard, writes=[(r(0), bitvec.load("cbank", bitvec.const(0x210, 64), 32))]),
-                lifter.Semantics("SM90", "test", "float use", 32, "native", guard=guard if guarded_use else None,
+                semantics("SM90", "test", "integer definition", 0, "native", writes=[(r(0), bitvec.reg("SR", 33, 1))]),
+                semantics("SM90", "test", "predicated float definition", 16, "native", guard=guard, writes=[(r(0), bitvec.load("cbank", bitvec.const(0x210, 64), 32))]),
+                semantics("SM90", "test", "float use", 32, "native", guard=guard if guarded_use else None,
                                 writes=[(r(1), bitvec.op("fadd", r(0), bitvec.const(0, 32), "RN", w=32))]),
             ]
             g = build(sems)
@@ -202,8 +215,8 @@ class RepresentationTests(unittest.TestCase):
         r = bitvec.reg("R", 0, 1)
         x = bitvec.load("cbank", bitvec.const(0x210, 64), 32)
         sems = [
-            lifter.Semantics("SM90", "test", "float definition", 0, "native", writes=[(r, float_neg(x))]),
-            lifter.Semantics("SM90", "test", "unused predicated reuse", 16, "native", guard=bitvec.reg("P", 0, 1, element=1), writes=[(r, bitvec.reg("SR", 33, 1))]),
+            semantics("SM90", "test", "float definition", 0, "native", writes=[(r, float_neg(x))]),
+            semantics("SM90", "test", "unused predicated reuse", 16, "native", guard=bitvec.reg("P", 0, 1, element=1), writes=[(r, bitvec.reg("SR", 33, 1))]),
         ]
         g = build(sems)
         i = Inference(g).generate().solve()
@@ -223,9 +236,9 @@ class RepresentationTests(unittest.TestCase):
         r = lambda n, count=1: bitvec.reg("R", n, count)
         cb = bitvec.load("cbank", bitvec.const(0x210, 64), 64)
         sems = [
-            lifter.Semantics("SM90", "test", "pointer", 0, "native", writes=[(r(2, 2), cb)], flow=Flow("goto", bitvec.const(16, 64))),
-            lifter.Semantics("SM90", "test", "float load", 16, "native", writes=[(r(0), bitvec.op("fadd", bitvec.load("ram", r(2, 2), 32), bitvec.const(0, 32), "RN", w=32))]),
-            lifter.Semantics("SM90", "test", "advance", 32, "native", writes=[(r(2, 2), r(2, 2) + bitvec.const(4, 64))], flow=Flow("goto", bitvec.const(16, 64))),
+            semantics("SM90", "test", "pointer", 0, "native", writes=[(r(2, 2), cb)], transfer=ordered.Transfer("goto", bitvec.const(16, 64))),
+            semantics("SM90", "test", "float load", 16, "native", writes=[(r(0), bitvec.op("fadd", bitvec.load("ram", r(2, 2), 32), bitvec.const(0, 32), "RN", w=32))]),
+            semantics("SM90", "test", "advance", 32, "native", writes=[(r(2, 2), r(2, 2) + bitvec.const(4, 64))], transfer=ordered.Transfer("goto", bitvec.const(16, 64))),
         ]
         g = build(sems)
         i = Inference(g).generate().solve()

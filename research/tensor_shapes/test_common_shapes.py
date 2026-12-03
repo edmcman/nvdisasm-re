@@ -87,6 +87,12 @@ class CorpusDimensionTests(unittest.TestCase):
         self.assertTrue(report['fixed_point_verified'])
         self.assertFalse(report['integer_interpretation_proven'])
 
+    def test_recorded_shape_reports_are_unchanged(self):
+        manifest = json.loads(Path(__file__).with_name('common_results').joinpath('manifest.json').read_text())
+        for entry in manifest['entries']:
+            with self.subTest(entry=entry['entry']):
+                self.assertEqual(corpus(entry['kernel'], entry['entry']).report(), entry['shapes'])
+
     def test_reduction_and_grid_output_use_same_domain(self):
         report = corpus('KC_nrm2_simple', 'kc_nrm2_partial').report()
         self.assertEqual({t['buffer']: t['dimensions'] for t in report['tensors']},

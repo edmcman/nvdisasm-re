@@ -1,8 +1,9 @@
+from instruction_cases import semantics
 import random
 import unittest
 from infer_types import Graph, build
 from access_relations import Atom, Normal, Polynomial, invariant
-from sass.semantics import bitvec, lifter
+from sass.semantics import bitvec
 
 def interpret(term, inputs):
     mask = (1 << term.width) - 1
@@ -49,6 +50,23 @@ class AlgebraTests(unittest.TestCase):
                 (a, b) = (rng.getrandbits(width), rng.getrandbits(width))
                 self.assertEqual(interpret(poly, {'x': a, 'y': b}), ((a + b) * a - b) % (1 << width))
 
+    def test_widened_complement_has_the_same_low_word(self):
+        for width in (8, 32):
+            g = Graph()
+            x = g.input('x', width)
+            wide = g.node('zext', width * 2, x)
+            complement = g.node('xor', width * 2, wide, g.node('const', width * 2, (1 << width) - 1))
+            normal = Normal(g)
+            projected = normal(g.extract(complement, width - 1, 0))
+            self.assertEqual(projected, normal(g.node('not', width, x)))
+            for value in (0, 1, 127, (1 << width) - 1):
+                self.assertEqual(interpret(projected, {'x': value}), value ^ ((1 << width) - 1))
+            partial = g.node('xor', width * 2, wide, g.node('const', width * 2, 15))
+            self.assertEqual(normal(partial).single_atom().operation, 'opaque')
+        g = Graph()
+        flag = g.node('xor', 1, g.input('flag', 1), g.node('const', 1, 1))
+        self.assertEqual(Normal(g)(flag).single_atom().operation, 'opaque')
+
     def test_signed_extension_is_not_distributed_over_wrapping_add(self):
         g = Graph()
         (a, b) = (g.input('a', 32), g.input('b', 32))
@@ -92,7 +110,7 @@ class AlgebraTests(unittest.TestCase):
 class FlowTests(unittest.TestCase):
 
     def test_unknown_special_register_is_not_a_loop_invariant_input(self):
-        sems = [lifter.Semantics('SM90', 'test', 'special', address, 'native', writes=[(bitvec.reg('R', 0, 1), bitvec.reg('SR', 80, 1))]) for address in (0, 16)]
+        sems = [semantics('SM90', 'test', 'special', address, 'native', writes=[(bitvec.reg('R', 0, 1), bitvec.reg('SR', 80, 1))]) for address in (0, 16)]
         g = build(sems)
         reads = [v for v in g.values if v.op == 'special']
         self.assertEqual(len(reads), 2)

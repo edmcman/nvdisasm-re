@@ -1,13 +1,82 @@
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
-from sass.semantics import bitvec
-from sass.semantics.family import Flow
+from sass.semantics import bitvec, ordered
 from type_system import InferenceError
+
+
+@dataclass(frozen=True)
+class Control:
+    kind: str
+    target: bitvec.Expr
+    condition: bitvec.Expr | None
+
+
+def control(sem):
+    if sem.body is None or not any(isinstance(s, ordered.Transfer) for s in ordered.linearize(sem.body)): return None
+    transfers = []
+    def walk(body, temporaries, registers, condition):
+        def value(expression):
+            def substitute(node):
+                match node.op:
+                    case 'temp': return temporaries[node.args[0]]
+                    case 'reg':
+                        file, index, count = node.args
+                        width = 1 if file in ('P', 'UP') else 32
+                        return bitvec.concat(*(registers.get((file, k), bitvec.reg(file, k, 1, element=width))
+                                               for k in reversed(range(index, index + count))))
+            return bitvec.substitute(expression, substitute)
+        for statement in body.statements:
+            match statement:
+                case ordered.Move(target, expression): temporaries[target.args[0]] = value(expression)
+                case ordered.ReadRegister(target, location):
+                    temporaries[target.args[0]] = value(bitvec.reg(*location, element=1 if location[0] in ('P', 'UP') else 32))
+                case ordered.ReadMemory(target, space, address):
+                    temporaries[target.args[0]] = bitvec.load(space, value(address), target.w)
+                case ordered.WriteRegister((file, index, count), expression):
+                    result = value(expression)
+                    width = 1 if file in ('P', 'UP') else 32
+                    for k in range(count): registers[file, index + k] = bitvec.extract(result, (k + 1) * width - 1, k * width)
+                case ordered.If(predicate, yes, no, results):
+                    predicate = value(predicate)
+                    if bitvec.is_const(predicate):
+                        output = walk(yes if bitvec.value(predicate) else no, dict(temporaries), registers, condition)
+                    else:
+                        branches = []
+                        for arm, guard in ((yes, predicate), (no, bitvec.lnot(predicate))):
+                            scope, state = dict(temporaries), dict(registers)
+                            output = walk(arm, scope, state, guard if condition is None else condition & guard)
+                            branches.append((output, state))
+                        (a, left), (b, right) = branches
+                        output = tuple(bitvec.ite(predicate, x, y) for x, y in zip(a, b))
+                        for key in left.keys() | right.keys():
+                            old = bitvec.reg(*key, 1, element=1 if key[0] in ('P', 'UP') else 32)
+                            registers[key] = bitvec.ite(predicate, left.get(key, old), right.get(key, old))
+                    temporaries.update((target.args[0], v) for target, v in zip(results, output))
+                case ordered.Atomic(inner): walk(inner, temporaries, registers, condition)
+                case ordered.Special(_, _, results) if results:
+                    raise InferenceError(f'runtime-dependent control at {sem.addr:#x}')
+                case ordered.Transfer(kind, target): transfers.append(Control(kind, value(target), condition))
+        return tuple(value(result) for result in body.results)
+    walk(sem.body, {}, {}, None)
+    if len(transfers) > 1: raise InferenceError(f'multiple control transfers at {sem.addr:#x}')
+    return transfers[0] if transfers else None
+
+
+def retarget(body, kind, target):
+    def statement(s):
+        match s:
+            case ordered.Transfer(): return ordered.Transfer(kind, target)
+            case ordered.If(condition, yes, no, results):
+                return ordered.If(condition, retarget(yes, kind, target), retarget(no, kind, target), results)
+            case ordered.Atomic(inner): return ordered.Atomic(retarget(inner, kind, target))
+            case _: return s
+    return ordered.Block(tuple(map(statement, body.statements)), body.results)
 
 
 def expand(sems, limit=50000, depth=16):
     original = {s.addr: s for s in sems}
-    if not any(s.flow and (s.flow.kind == "call" or (s.flow.kind == "return" and not bitvec.is_const(s.flow.target, 0))) for s in sems):
+    controls = {s.addr: control(s) for s in sems}
+    if not any(c and (c.kind == "call" or (c.kind == "return" and not bitvec.is_const(c.target, 0))) for c in controls.values()):
         return sems, {}, {}
     span = max(original) + 16
     contexts, pending, visited, output, checks, locations = {(): 0}, [(0, ())], set(), [], {}, {}
@@ -21,7 +90,7 @@ def expand(sems, limit=50000, depth=16):
         if len(visited) >= limit or len(stack) > depth: raise InferenceError("call-context expansion limit exceeded")
         visited.add((pc, stack))
         s = original[pc]
-        target, virtual, flow = None, address(pc, stack), s.flow
+        target, virtual, flow = None, address(pc, stack), controls[pc]
         successors = []
         if flow:
             match flow.kind:
@@ -41,10 +110,10 @@ def expand(sems, limit=50000, depth=16):
                 case _: raise InferenceError(f"unsupported control flow {flow.kind} at {pc:#x}")
             if target is not None:
                 successors.append(target)
-                flow = Flow("goto", bitvec.const(address(*target), 64), flow.cond)
-        if s.flow is None or s.guard is not None or s.flow.cond is not None: successors.append((pc + 16, stack))
+                s = replace(s, body=retarget(s.body, "goto", bitvec.const(address(*target), 64)))
+        if flow is None or flow.condition is not None: successors.append((pc + 16, stack))
         locations[virtual] = {"original_address": pc, "return_context": list(stack)}
-        output.append(replace(s, addr=virtual, flow=flow))
+        output.append(replace(s, addr=virtual))
         pending.extend(successors)
     return sorted(output, key=lambda s: s.addr), checks, locations
 

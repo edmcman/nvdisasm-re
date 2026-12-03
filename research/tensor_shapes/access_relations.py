@@ -72,6 +72,16 @@ class Normal:
             case "neg": result = self(args[0]).scale(-1)
             case "not" if v.width > 1: result = Polynomial.constant(v.width, -1) - self(args[0])
             case "mul": result = self(args[0]) * self(args[1])
+            case "xor" if v.width > 1:
+                result = None
+                for source, mask in (args, args[::-1]):
+                    if mask.op != "const": continue
+                    inverted = mask.args[0]
+                    bounded = source.op == "zext" and inverted == (1 << source.args[0].width) - 1
+                    if inverted == (1 << v.width) - 1 or bounded:
+                        result = Polynomial.constant(v.width, inverted) - self(source)
+                        break
+                if result is None: result = self.atom("opaque", v.width, v.index)
             case "and": result = self.atom("and", v.width, *(self(a) for a in args))
             case "shl" if args[1].op == "const":
                 result = self(args[0]).scale(1 << args[1].args[0]) if args[1].args[0] < v.width else Polynomial.constant(v.width, 0)

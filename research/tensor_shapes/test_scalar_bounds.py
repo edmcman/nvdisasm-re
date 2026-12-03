@@ -1,12 +1,12 @@
 import unittest
-from dataclasses import replace
 
 from scalar_bounds import WordRange
 from word_ranges import Interval
 from test_infer_types import CORPUS
 from test_common_shapes import corpus
 from sass.decode import cubin
-from sass.semantics import evaluate, lifter
+from sass.semantics import evaluate, lifter, runtime
+import call_graph
 
 
 def members(word):
@@ -58,6 +58,7 @@ class ScalarBoundsTests(unittest.TestCase):
         checked = 0
         for reduction in range(1, 129):
             state = evaluate.State()
+            provider = runtime.Runtime(90)
             for register, value in ((33, 2), (34, 1), (37, 0), (38, 0)):
                 state.write('SR', register, 1, value)
             for offset, width, value in ((0, 32, 8), (4, 32, 8), (0x210, 64, 0x100000),
@@ -72,8 +73,9 @@ class ScalarBoundsTests(unittest.TestCase):
                     self.assertTrue(covers(domain, actual), (reduction, phi.index, actual, domain))
                     checked += 1
                 sem = sems[pc//16]
-                if sem.flow and sem.flow.kind == 'return' and (sem.guard is None or evaluate.evaluate(sem.guard, state)): break
-                evaluate.apply(replace(sem, effects=[]), state)
+                flow = call_graph.control(sem)
+                if flow and flow.kind == 'return' and (flow.condition is None or evaluate.evaluate(flow.condition, state)): break
+                evaluate.apply(sem, state, runtime=provider)
                 pc = state.pc
             else: self.fail('concrete trace did not terminate')
         self.assertGreater(checked, 1000)

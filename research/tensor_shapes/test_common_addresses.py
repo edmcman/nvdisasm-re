@@ -1,13 +1,14 @@
 import unittest
-from dataclasses import replace
 
 from access_relations import Atom, signed
 from common_constraints import CommonConstraints
 from infer_types import kernel
 import memory_types
 from sass.decode import cubin
-from sass.semantics import bitvec, evaluate, lifter
+from sass.semantics import bitvec, evaluate, lifter, runtime
 from test_common_shapes import corpus
+from instruction_cases import TraceState
+import call_graph
 from test_infer_types import CORPUS
 
 
@@ -45,7 +46,8 @@ class CommonAddressTests(unittest.TestCase):
         sites, count = set(), 0
         for size in (1, 5):
             for reduction in (1, 3, 5, 9, 17, 33):
-                state, phis, pc, previous_block = evaluate.State(), {}, 0, None
+                state, phis, pc, previous_block = TraceState(), {}, 0, None
+                provider = runtime.Runtime(90)
                 for register, value in ((33, min(2, size - 1)), (34, 1), (37, 0), (38, 0)):
                     state.write('SR', register, 1, value)
                 for offset, width, value in ((0, 32, 8), (4, 32, 8), (0x210, 64, 0x100000),
@@ -59,17 +61,16 @@ class CommonAddressTests(unittest.TestCase):
                     for phi, header in analysis.graph.phi_blocks.items():
                         if header == pc: phis[phi.index] = analysis.graph.read_phi(phi, state.read)
                     sem = sems[pc // 16]
-                    active = sem.guard is None or evaluate.evaluate(sem.guard, state) != 0
-                    if active and sem.flow and sem.flow.kind == 'return': break
+                    flow = call_graph.control(sem)
+                    if flow and flow.kind == 'return' and (flow.condition is None or evaluate.evaluate(flow.condition, state)): break
                     origin = f'{sem.addr:#x}: {sem.text}'
-                    if active and origin in equations:
-                        addresses = [load.args[1] for _, value in sem.writes for load in bitvec.leaves(value, 'load') if load.args[0] == 'ram']
-                        addresses.extend(store.address for store in sem.stores if store.space == 'ram')
-                        self.assertEqual(len(addresses), 1)
-                        self.assertEqual(evaluate_row(equations[origin], analysis, state, phis),
-                                         evaluate.evaluate(addresses[0], state), (size, reduction, origin))
+                    expected = evaluate_row(equations[origin], analysis, state, phis) if origin in equations else None
+                    state.accesses.clear()
+                    evaluate.apply(sem, state, runtime=provider)
+                    if state.accesses:
+                        self.assertEqual(len(state.accesses), 1)
+                        self.assertEqual(expected, state.accesses[0], (size, reduction, origin))
                         sites.add(origin); count += 1
-                    evaluate.apply(replace(sem, effects=[]), state)
                     previous_block = analysis.graph.source_blocks[origin]
                     pc = state.pc
                 else: self.fail('concrete execution did not terminate')

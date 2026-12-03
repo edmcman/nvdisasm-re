@@ -1,3 +1,4 @@
+from instruction_cases import semantics
 import unittest
 import json
 from fractions import Fraction
@@ -20,7 +21,7 @@ def reciprocal_graph():
     divisor = g.input('divisor', 32)
     converted = g.node('conversion', 32, divisor)
     g.numeric_operations[converted] = 'cvt.rp.f32.u32', (divisor,)
-    reciprocal = g.node('primitive', 32, 'mufu_rcp', converted)
+    reciprocal = g.node('mufu', 32, 'rcp', converted)
     scaled = g.node('add', 32, reciprocal, g.node('const', 32, 0x0ffffffe))
     integer = g.node('conversion', 32, scaled)
     g.numeric_operations[integer] = 'cvt.rzi.ntz.u32.f32', (scaled,)
@@ -44,6 +45,21 @@ class NumericRelationTests(unittest.TestCase):
             word = m.word(result)
             self.assertEqual(m.solver.check(), z3.sat)
             self.assertTrue(m.prove(word == size-1))
+
+    def test_reciprocal_error_survives_widened_bit_pattern_arithmetic(self):
+        g, divisor, _, reciprocal, _, _ = reciprocal_graph()
+        wide = g.node('zext', 64, reciprocal)
+        scaled = g.node('add', 64, wide, g.node('const', 64, 0x0ffffffe))
+        low = g.extract(scaled, 31, 0)
+        integer = g.node('conversion', 32, low)
+        g.numeric_operations[integer] = 'cvt.rzi.ntz.u32.f32', (low,)
+        original_values = len(g.values)
+        m = model(g, {'divisor:32': [1, (1 << 31) - 1]})
+        d, t = m.word(divisor), m.word(integer)
+        self.assertEqual(m.solver.check(), z3.sat)
+        self.assertTrue(m.prove(d*t <= 1 << 32))
+        self.assertTrue(m.prove((1 << 32) - d*t <= d + 8192))
+        self.assertEqual(len(g.values), original_values)
 
     def test_one_bit_constant_keeps_its_boolean_value(self):
         m = model(Graph(), {})
@@ -104,13 +120,13 @@ class NumericRelationTests(unittest.TestCase):
 
     def test_conversion_metadata_retains_exact_rounding_semantics(self):
         from infer_types import build
-        from sass.semantics import bitvec, lifter
+        from sass.semantics import bitvec
         from sass.semantics.families import convert
         from sass.semantics.fp import fpformat
         x = bitvec.reg('R', 0, 1)
         expression = convert.int_to_float('U32', fpformat.dest('F32'), fpformat.rounding('RP'),
                                           bitvec.const(31, 64), 32, x)
-        sem = lifter.Semantics('SM90', 'test', 'conversion', 0, 'native',
+        sem = semantics('SM90', 'test', 'conversion', 0, 'native',
                                writes=[(bitvec.reg('R', 1, 1), expression)])
         graph = build([sem])
         operations = list(graph.numeric_operations.values())
@@ -131,14 +147,18 @@ class CorpusNumericRelationTests(unittest.TestCase):
         state = a.transfer(0, 0xd0, a.initial_state())
         after = a.refine_numeric_relations(state, 0xd0)
         graph = inference.graph
-        divisor = a.value(graph.values[18])
-        numerator = a.value(graph.values[71])
-        quotient = a.value(graph.values[168])
+        def result(address):
+            return next(v for v in reversed(graph.values) if v.width == 32 and v.origin.startswith(f'{address:#x}:'))
+        conversion = next(args[0] for _, (op, args) in graph.numeric_operations.items() if op == 'cvt.rp.f32.u32')
+        truncation = next(v for v, (op, _) in graph.numeric_operations.items() if op == 'cvt.rzi.ntz.u32.f32')
+        divisor = a.value(conversion)
+        numerator = a.value(result(0x130))
+        quotient = a.value(result(0x220))
         residual = add(add(numerator, multiply(divisor, quotient), -1), divisor, -1)
         self.assertLessEqual(after.query(residual), -1)
         self.assertTrue(state.contains(after))
         numerical = NumericRelations(a, a.numeric_context(state))
-        result = numerical.word(graph.values[168])
+        result = numerical.word(result(0x220))
         for size in (1, 2, 3, 4, 127, 128, 129, 512, 513):
             numerical.solver.push()
             for name, value in {'SR33': 0, 'SR37': 0, 'cbc': 1, 'cb0': 128, 'cb228': size}.items():
@@ -147,7 +167,7 @@ class CorpusNumericRelationTests(unittest.TestCase):
             self.assertEqual(numerical.solver.check(), z3.sat, size)
             numerical.solver.pop()
         without = NumericRelations(a, ConstraintState())
-        with self.assertRaises(NotImplementedError): without.word(graph.values[134])
+        with self.assertRaises(NotImplementedError): without.word(truncation)
 
 
 if __name__ == '__main__': unittest.main()

@@ -271,7 +271,7 @@ class CommonConstraints:
             case "const": result = frozenset()
             case "primitive" if not value.args[0].startswith("mufu_"): result = None
             case "phi" | "load" | "special": result = None
-            case "add" | "sub" | "neg" | "mul" | "and" | "or" | "xor" | "not" | "concat" | "extract" | "shl" | "shr" | "sar" | "sext" | "zext" | "eq" | "ne" | "slt" | "sle" | "ult" | "ule" | "lzcount" | "ite" | "primitive":
+            case "add" | "sub" | "neg" | "mul" | "and" | "or" | "xor" | "not" | "concat" | "extract" | "shl" | "shr" | "sar" | "sext" | "zext" | "eq" | "ne" | "slt" | "sle" | "ult" | "ule" | "lzcount" | "ite" | "mufu" | "primitive":
                 children = [self.pure_inputs(a) for a in value.args if isinstance(a, Value)]
                 result = None if any(c is None for c in children) else frozenset().union(*children)
             case _: result = None
@@ -572,7 +572,7 @@ class CommonConstraints:
         value = self.normal.aliases.get(value, value)
         if value in self.approximate_cache: return self.approximate_cache[value]
         if value.op == 'phi': return False
-        result = value.op == 'primitive' and value.args[0] == 'mufu_rcp' or any(self.approximate_value(a) for a in value.args if isinstance(a, Value))
+        result = value.op == 'mufu' and value.args[0] == 'rcp' or any(self.approximate_value(a) for a in value.args if isinstance(a, Value))
         self.approximate_cache[value] = result
         return result
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sass.decode import cubin
-from sass.semantics import bitvec, lifter
+from sass.semantics import bitvec, lifter, ordered
 from type_system import ADDRESS, NUMERIC, InferenceError, Printer, Solver, Type, dimension, floating, integer, pointer, predicate, shape
 import call_graph
 
@@ -71,6 +71,23 @@ class Graph:
             result = (result << width) | ((self.read_phi(parent, read) >> lo) & ((1 << width) - 1))
         return result
 
+    def low_word(self, value, width):
+        if value.width == width: return value
+        match value.op:
+            case 'const': return self.node('const', width, value.args[0] & ((1 << width) - 1))
+            case 'zext' | 'sext' if value.args[0].width >= width:
+                return self.low_word(value.args[0], width)
+            case 'zext' | 'sext': return self.node(value.op, width, value.args[0])
+            case 'add' | 'sub' | 'mul' | 'and' | 'or' | 'xor' | 'not' | 'neg':
+                args = tuple(self.low_word(arg, width) for arg in value.args)
+                if any(arg is None for arg in args): return None
+                if value.op == 'xor':
+                    for source, mask in (args, args[::-1]):
+                        if mask.op == 'const' and mask.args[0] == (1 << width) - 1:
+                            return self.node('not', width, source)
+                return self.node(value.op, width, *args)
+        return None
+
     def concat(self, parts, origin=""):
         if len(parts) == 1: return parts[0]
         width = sum(p.width for p in parts)
@@ -84,6 +101,8 @@ class Graph:
             if exact: return source
         if len(parts) == 2 and all(p.width == 32 for p in parts):
             h, l = parts
+            if h.op == "extract" and h.args[1:] == (31, 0):
+                h = self.low_word(h.args[0], 32) or h
             if h.op == "add" and l.op == "extract" and l.args[1:] == (31, 0):
                 total = l.args[0]
                 for high, carry in (h.args, h.args[::-1]):
@@ -215,21 +234,24 @@ def build(sems, return_checks=None):
     graph = Graph()
     graph.arch = sems[0].arch
     by_address = {s.addr: s for s in sems}
+    controls = {s.addr: call_graph.control(s) for s in sems}
     leaders = {sems[0].addr}
     for s in sems:
-        if s.flow:
+        flow = controls[s.addr]
+        if flow:
             leaders.add(s.addr + 16)
-            if s.flow.kind == "goto":
-                if not bitvec.is_const(s.flow.target): raise InferenceError(f"indirect control flow at {s.addr:#x}")
-                leaders.add(bitvec.value(s.flow.target))
+            if flow.kind == "goto":
+                if not bitvec.is_const(flow.target): raise InferenceError(f"indirect control flow at {s.addr:#x}")
+                leaders.add(bitvec.value(flow.target))
     starts = sorted(leaders & by_address.keys())
     blocks = {a: [s for s in sems if a <= s.addr < b] for a, b in zip(starts, starts[1:] + [sems[-1].addr + 16])}
     successors = {}
     for a, block in blocks.items():
         last = block[-1]
         targets = []
-        if last.flow and last.flow.kind == "goto": targets.append(bitvec.value(last.flow.target))
-        if not last.flow or last.guard is not None or last.flow.cond is not None: targets.append(last.addr + 16)
+        flow = controls[last.addr]
+        if flow and flow.kind == "goto": targets.append(bitvec.value(flow.target))
+        if not flow or flow.condition is not None: targets.append(last.addr + 16)
         successors[a] = [t for t in targets if t in blocks]
     reachable, todo = set(), [starts[0]]
     while todo:
@@ -245,8 +267,10 @@ def build(sems, return_checks=None):
     spans = set()
     for a in reachable:
         for s in blocks[a]:
-            roots = [v for _, v in s.writes] + [r for r, _ in s.writes]
-            roots += [t.address for t in s.stores] + [t.value for t in s.stores]
+            statements = ordered.linearize(s.body) if s.body is not None else ()
+            roots = [value for statement in statements for value in ordered.statement_values(statement)]
+            roots += [bitvec.reg(*statement.location) for statement in statements
+                      if isinstance(statement, (ordered.ReadRegister, ordered.WriteRegister))]
             for root in roots:
                 for e in expressions(root):
                     if e.op == "reg" and e.args[0] in ("R", "UR") and e.args[2] == 2:
@@ -286,14 +310,19 @@ def build(sems, return_checks=None):
         for s in blocks[a]:
             origin = f"{s.addr:#x}: {s.text}"
             graph.source_blocks[origin] = a
-            if s.flow and s.flow.kind not in ("goto", "return"): raise InferenceError(f"unsupported {s.flow.kind} at {s.addr:#x}")
-            if s.status == "opaque": raise InferenceError(f"opaque semantics at {origin}: {s.reason}")
-            graph.unsupported.extend({"effect": e.name, "origin": origin} for e in s.effects)
+            flow = controls[s.addr]
+            if flow and flow.kind not in ("goto", "return"): raise InferenceError(f"unsupported {flow.kind} at {s.addr:#x}")
+            if s.body is None: raise InferenceError(f"opaque semantics at {origin}: {s.reason}")
+            temporaries = {}
             cache = {}
             def translate(e):
                 if not isinstance(e, bitvec.Expr): return e
-                if e.op != "const" and e in cache: return cache[e]
+                if e.op != "const" and (e, guard) in cache: return cache[e, guard]
                 match e.op:
+                    case "temp":
+                        v = temporaries[e.args[0]]
+                        if not isinstance(v, Value): raise InferenceError(f"opaque handle used as a word at {origin}")
+                        if guard is not None: v = graph.under(v, guard)
                     case "reg":
                         file, index, count = e.args
                         match file:
@@ -307,8 +336,11 @@ def build(sems, return_checks=None):
                     case "extract": v = graph.extract(translate(e.args[0]), *e.args[1:], origin)
                     case "concat": v = graph.concat(tuple(translate(x) for x in e.args), origin)
                     case _: v = graph.node(e.op, e.w, *(translate(x) for x in e.args), origin=origin)
-                if e.op == "load" and e.args[0] != "cbank": graph.load_guards[v] = guard
-                if e.op != "const": cache[e] = v
+                if e.op == "load" and e.args[0] != "cbank":
+                    previous = graph.load_guards.get(v, guard)
+                    graph.load_guards[v] = (None if previous is None or guard is None else previous if previous is guard else
+                                            graph.node("or", 1, previous, guard, origin=origin))
+                if e.op != "const": cache[e, guard] = v
                 return v
             def translate_root(expression):
                 conversions = []
@@ -320,32 +352,73 @@ def build(sems, return_checks=None):
                     graph.numeric_operations[translate(expansion)] = node.op, tuple(translate(lower(x)) for x in node.args)
                 return result
             guard = None
-            guard = translate_root(s.guard) if s.guard is not None else None
             if return_checks and s.addr in return_checks:
                 expression, expected = return_checks[s.addr]
                 graph.return_checks[origin] = translate_root(expression), expected
-            writes = []
-            for location, expression in s.writes:
-                file, index, count = location.args
-                v = translate_root(expression)
-                width = 1 if file in ("P", "UP") else 32
-                for k in range(count):
-                    part = graph.extract(v, (k + 1) * width - 1, k * width, origin)
-                    if guard is not None:
-                        old = read(state, a, file, index + k, 1)
-                        part = graph.node("ite", width, guard, part, old, origin=origin)
-                    writes.append(((file, index + k), part))
-            for t in s.stores:
-                address, value = translate_root(t.address), translate_root(t.value)
-                condition = translate_root(t.cond) if t.cond is not None else None
-                if guard is not None: condition = guard if condition is None else graph.node("and", 1, guard, condition, origin=origin)
-                graph.accesses.append(("write", t.space, address, value, condition, origin))
-            if guard is not None: graph.node("guard", 1, guard, origin=origin)
-            if s.flow:
-                condition = translate_root(s.flow.cond) if s.flow.cond is not None else None
-                if condition is not None: graph.node("guard", 1, condition, origin=origin)
-                graph.control.append({"block": a, "address": s.addr, "kind": s.flow.kind, "target": bitvec.value(s.flow.target) if s.flow.kind == "goto" else None, "fallthrough": s.addr + 16, "successors": successors[a], "guard": None if guard is None else guard.index, "condition": None if condition is None else condition.index, "origin": origin})
-            state.update(writes)
+            def captured(value):
+                return temporaries[value.index] if isinstance(value, ordered.Handle) else translate_root(value)
+            written_memory = set()
+            def execute(body):
+                nonlocal guard, state, temporaries, written_memory
+                for statement in body.statements:
+                    match statement:
+                        case ordered.Move(target, expression): temporaries[ordered.temp_index(target)] = captured(expression)
+                        case ordered.ReadRegister(target, location):
+                            temporaries[target.args[0]] = translate_root(bitvec.reg(*location, element=1 if location[0] in ("P", "UP") else 32))
+                        case ordered.ReadMemory(target, space, address):
+                            if space in written_memory: raise InferenceError(f"intra-instruction memory forwarding at {origin}")
+                            temporaries[target.args[0]] = translate_root(bitvec.load(space, address, target.w))
+                        case ordered.WriteRegister((file, index, count), expression):
+                            v = translate_root(expression)
+                            width = 1 if file in ("P", "UP") else 32
+                            for k in range(count): state[file, index + k] = graph.extract(v, (k + 1) * width - 1, k * width, origin)
+                            cache.clear()
+                        case ordered.WriteMemory(space, address, expression):
+                            graph.accesses.append(("write", space, translate_root(address), translate_root(expression), guard, origin))
+                            written_memory.add(space)
+                        case ordered.If(condition, yes, no, results):
+                            predicate = translate_root(condition)
+                            graph.node("guard", 1, predicate, origin=origin)
+                            if predicate.op == "const":
+                                values = execute(yes if predicate.args[0] else no)
+                            else:
+                                previous, scope, outer, memory = dict(state), dict(temporaries), guard, set(written_memory)
+                                arms = []
+                                for arm, selected in ((yes, predicate), (no, graph.node("not", 1, predicate, origin=origin))):
+                                    state, temporaries, written_memory = dict(previous), dict(scope), set(memory)
+                                    guard = selected if outer is None else graph.node("and", 1, outer, selected, origin=origin)
+                                    arms.append((execute(arm), state, written_memory))
+                                (left, x, mx), (right, y, my) = arms
+                                state, temporaries, guard, written_memory = previous, scope, outer, mx | my
+                                def join(u, v):
+                                    if u is v: return u
+                                    if not isinstance(u, Value) or not isinstance(v, Value):
+                                        raise InferenceError(f"conditional runtime handles at {origin}")
+                                    return graph.node("ite", u.width, predicate, u, v, origin=origin)
+                                values = tuple(join(u, v) for u, v in zip(left, right))
+                                for key in x.keys() | y.keys():
+                                    old = state.get(key)
+                                    if old is None and (key not in x or key not in y): old = read(state, a, *key, 1)
+                                    u, v = x.get(key, old), y.get(key, old)
+                                    state[key] = u if u is v else graph.node("ite", u.width, predicate, u, v, origin=origin)
+                            temporaries.update((ordered.temp_index(target), value) for target, value in zip(results, values))
+                            cache.clear()
+                        case ordered.Atomic(inner): execute(inner)
+                        case ordered.Special(spec, arguments, results):
+                            graph.unsupported.append({"effect": spec.runtime or spec.name, "origin": origin})
+                            arguments = tuple(map(captured, arguments))
+                            for target in results:
+                                index = ordered.temp_index(target)
+                                temporaries[index] = ((spec.name, arguments) if isinstance(target, ordered.Handle) else
+                                                      graph.node("special", target.w, spec.name, index, origin, origin=origin))
+                        case ordered.Transfer(kind, target):
+                            graph.control.append({"block": a, "address": s.addr, "kind": kind,
+                                                  "target": bitvec.value(flow.target) if kind == "goto" else None,
+                                                  "fallthrough": s.addr + 16, "successors": successors[a],
+                                                  "guard": None if guard is None else guard.index, "condition": None, "origin": origin})
+                        case _: raise InferenceError(f"unsupported ordered statement at {origin}: {statement}")
+                return tuple(captured(result) for result in body.results)
+            execute(s.body)
         outgoing[a] = state
     cursor = 0
     while cursor < len(pending):

@@ -1,7 +1,8 @@
+from copy import copy
 from dataclasses import dataclass
 from fractions import Fraction
 import z3
-from access_relations import Atom, Polynomial, signed
+from access_relations import Atom, Normal, Polynomial, signed
 from sass.semantics.fp import softfloat
 
 EPS = Fraction(1, 1 << 23)
@@ -20,7 +21,10 @@ class FloatBounds:
 
 class NumericRelations:
     def __init__(self, analysis, state):
-        self.analysis, self.graph, self.normal = analysis, analysis.graph, analysis.normal
+        # Proof-only projections must not rewrite pointer carries in the typed SSA.
+        self.analysis, self.graph = analysis, copy(analysis.graph)
+        self.graph.values, self.graph.memo = list(self.graph.values), dict(self.graph.memo)
+        self.normal = Normal(self.graph)
         self.state = state
         self.solver = z3.SolverFor('QF_NRA')
         self.solver.set(timeout=2000)
@@ -182,7 +186,7 @@ class NumericRelations:
                             self.restrict(value, -negative, upper)
                 case 'const': self.solver.add(result==args[0]); self.restrict(value,args[0],args[0])
                 case 'phi': pass
-                case 'primitive' if args[0] == 'mufu_rcp':
+                case 'mufu' if value.width == 32 and args[0] == 'rcp':
                     source=self.float(args[1])
                     if source.offsets != (0, 0): raise NotImplementedError('reciprocal of an approximate float')
                     f=source.target
@@ -250,6 +254,13 @@ class NumericRelations:
                     self.restrict(value,lower,upper)
                 case 'extract':
                     source,hi,lo=args
+                    projected = self.graph.low_word(source, value.width) if lo == 0 else None
+                    if projected is not None:
+                        self.solver.add(result == self.word(projected))
+                        self.restrict(value, *self.interval(projected))
+                        if projected in self.floats: self.floats[value] = self.floats[projected]
+                        self.active.remove(value)
+                        return result
                     x=self.word(source)
                     low,high=self.interval(source)
                     if int(low)//(1<<(hi+1))==int(high)//(1<<(hi+1)):
@@ -261,6 +272,16 @@ class NumericRelations:
                     self.solver.add(result==self.floor(self.word(source),1<<shift.args[0]))
                     lo, hi = self.interval(source)
                     self.restrict(value,int(lo) >> shift.args[0],int(hi) >> shift.args[0])
+                case 'xor':
+                    for source, mask in (args, args[::-1]):
+                        if mask.op != 'const' or mask.args[0] & (mask.args[0] + 1): continue
+                        x = self.word(source)
+                        lo, hi = self.interval(source)
+                        if not 0 <= lo <= hi <= mask.args[0]: continue
+                        self.solver.add(result == mask.args[0] - x)
+                        self.restrict(value, mask.args[0] - hi, mask.args[0] - lo)
+                        break
+                    else: raise NotImplementedError('xor without a bounded low-bit mask')
                 case 'not':
                     self.solver.add(result==(1<<value.width)-1-self.word(args[0]))
                     lo, hi = self.interval(args[0])

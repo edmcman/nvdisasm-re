@@ -18,7 +18,7 @@ python research/tensor_shapes/render_common_report.py \
 
 The runner installs its declared dependencies, runs the current tests, analyzes
 every SM90 entry, and writes results and source hashes. It needs neither LLVM,
-Loopy, Claripy, Crab, IKOS, Ghidra, nor a GPU. Allow roughly 15 minutes on the
+Loopy, Claripy, Crab, IKOS, Ghidra, nor a GPU. Allow roughly 17 minutes on the
 recorded machine. `common_results/tests.txt` updates during the test phase.
 
 For tests alone, set `SHAPE_CORPUS` to that corpus directory and run:
@@ -55,3 +55,25 @@ for each architecture, including SM75/SM80 and SM100-family offsets. Unknown or
 missing architectures add no launch assumptions. The recorded handwritten shape
 recovery results above are SM90 measurements; layout support does not certify
 shape coverage, source rank, or allocation capacity on another architecture.
+
+The analyzer consumes the lifter's ordered statement bodies directly: temporary
+captures retain their values, register writes take effect in order, and branch
+results and memory accesses retain their execution conditions. Call expansion
+resolves ordered control targets and rewrites transfers within their original
+conditional bodies. Runtime operations remain explicit unsupported effects;
+unknown scalar results are nondeterministic. A memory read after an earlier write
+to the same address space within one instruction is rejected until forwarding is
+modelled, rather than assigned an entry-memory value.
+
+Concrete trace tests execute the ordered CPU runtime and need a working C++20
+compiler (`CXX`, compiled libraries cached on first use). The numerical proof
+view projects widened integer arithmetic without rewriting pointer carries in
+the typed SSA, and recognizes the typed MUFU reciprocal node with the existing
+conditional accuracy contract. The corpus tests compare all 12 complete shape
+reports with the recorded reports, reusing cached analyses within the suite.
+
+On 2026-12-03, integration with the ordered lifter passed all 104 research tests
+in 506.8 seconds, without failures, errors, or skips. This includes exact equality
+of all 12 recorded shape reports. The additional time versus the 93-test suite
+pays for checking seven more entries, especially GEMV, with analyses reused within
+the suite. All 18 selected SM75/SM80/SM90 TVM reports also remained unchanged.
