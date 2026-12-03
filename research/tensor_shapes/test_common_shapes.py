@@ -27,7 +27,38 @@ def guarded_vector(negative=False, names=('data', 'index', 'length')):
     return Inference(g).generate().solve()
 
 
+def flat_grid(max_threads=None):
+    g = Graph()
+    g.arch, g.max_threads = 'SM75', max_threads
+    base, thread, block = g.input('data', 64), g.input('SR33', 32), g.input('SR37', 32)
+    index = g.node('add', 64, g.node('zext', 64, thread),
+                   g.node('mul', 64, g.node('zext', 64, block), g.node('const', 64, 64)))
+    offset = g.node('mul', 64, index, g.node('const', 64, 4))
+    zero = g.node('const', 32, 0)
+    value = g.node('fadd', 32, zero, zero, 'RN')
+    g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, None, 'store'))
+    g.blocks = {0: {'successors': [], 'predecessors': []}}
+    g.source_blocks['store'] = 0
+    return Inference(g).generate().solve()
+
+
 class DimensionTests(unittest.TestCase):
+    def test_flat_grid_uses_metadata_limit_without_assuming_exact_block_size(self):
+        tensor, = CommonShapes(flat_grid((64, 1, 1))).report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['64', 'cbc:32'])
+        self.assertTrue(tensor['dimensions_recovered'])
+
+    def test_flat_grid_stride_alone_does_not_prove_thread_bound(self):
+        for limit in (None, (128, 1, 1)):
+            with self.subTest(limit=limit):
+                tensor, = CommonShapes(flat_grid(limit)).report()['tensors']
+                self.assertFalse(tensor['dimensions_recovered'])
+
+    def test_dimension_candidates_use_proved_equalities(self):
+        tensor, = CommonShapes(flat_grid(), {'cb0:32': [64, 64]}).report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['64', 'cbc:32'])
+        self.assertTrue(tensor['dimensions_recovered'])
+
     def test_positive_euclidean_remainder_carries_into_quotient(self):
         column, row = ((Atom('input', 64, (name,)),) for name in ('column', 'row'))
         state = ConstraintState().assume(inequalities=[({column: -1}, -1), ({column: 1}, 31)])

@@ -71,6 +71,25 @@ class LinearBoundTests(unittest.TestCase):
 
 
 class CommonConstraintTests(unittest.TestCase):
+    def test_cubin_thread_limits_are_upper_bounds_not_exact_sizes(self):
+        for arch, base in (('SM75', 0), ('SM100', 0x360)):
+            with self.subTest(arch=arch):
+                g = Graph()
+                g.arch, g.max_threads = arch, (256, 4, 1)
+                indices = [g.input(f'SR{33 + axis}', 32) for axis in range(3)]
+                sizes = [g.input(f'cb{base + 4 * axis:x}', 32) for axis in range(3)]
+                g.blocks = {0: {'successors': [], 'predecessors': []}}
+                analysis = CommonConstraints(Inference(g).generate().solve())
+                state = analysis.initial_state()
+                for index, size in zip(indices, sizes):
+                    limit = 1024
+                    self.assertEqual(state.query(analysis.value(index)), limit - 1)
+                    self.assertEqual(state.query(analysis.value(size)), limit)
+                    self.assertEqual(state.query({m: -c for m, c in analysis.value(size).items()}), -1)
+                    self.assertIsNotNone(state.assume(equalities=[add(analysis.value(size), {(): -1})]))
+                self.assertIsNotNone(state.assume(equalities=[add(analysis.value(size), {(): -extent})
+                                                              for size, extent in zip(sizes, (1, 1024, 1))]))
+
     def test_disequality_removes_only_a_proved_integer_endpoint(self):
         g = Graph()
         x = g.input('x', 32)

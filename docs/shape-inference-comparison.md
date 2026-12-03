@@ -21,6 +21,31 @@ Two concrete implementation limits explain the frozen baseline’s architecture 
 
 The tables keep numeric recovery, symbolic equality, conditional completeness, and runtime separate. Use them to assess coverage and evidence strength rather than reducing both approaches to one success rate.
 
+## Cubin launch-limit update (2026-12-03)
+
+This follow-up reads the kernels’ actual `EIATTR_MAX_THREADS` metadata and normalizes candidate dimensions through proved equalities. “Before” is the convolution-bounds measurement below. Earlier measurements remain frozen; no external shapes or launch contexts are supplied.
+
+| Architecture | Model | Kernel entries | Buffers | Complete before | Complete after | Recovery status |
+|---|---|---:|---:|---:|---:|---|
+| SM75 | Abs | 1 | 2 | 2 | 2 | COMPLETE |
+| SM75 | Conv2d-3x3 | 3 | 8 | 4 | 7 | INCOMPLETE — 1 buffers unresolved |
+| SM75 | ReflectionPad2d | 1 | 1 | 1 | 1 | COMPLETE |
+| SM75 | Sum-dim1 | 1 | 2 | 1 | 1 | INCOMPLETE — 1 buffers unresolved |
+| SM80 | Abs | 1 | 2 | 2 | 2 | COMPLETE |
+| SM80 | Conv2d-3x3 | 3 | 8 | 4 | 7 | INCOMPLETE — 1 buffers unresolved |
+| SM80 | ReflectionPad2d | 1 | 1 | 1 | 1 | COMPLETE |
+| SM80 | Sum-dim1 | 1 | 2 | 1 | 1 | INCOMPLETE — 1 buffers unresolved |
+| SM90 | Abs | 1 | 2 | 2 | 2 | COMPLETE |
+| SM90 | Conv2d-3x3 | 3 | 8 | 4 | 7 | INCOMPLETE — 1 buffers unresolved |
+| SM90 | ReflectionPad2d | 1 | 1 | 1 | 1 | COMPLETE |
+| SM90 | Sum-dim1 | 1 | 2 | 1 | 1 | INCOMPLETE — 1 buffers unresolved |
+
+The metadata tuple supplies a maximum total thread count through its product. Because block dimensions are positive, each dimension is bounded by that total. The analyzer uses these conservative upper bounds; it does not assume an exact block size or treat the tuple entries as independent per-axis limits. Missing metadata adds no such bound.
+
+The convolution and bias-add kernels record `(1024, 1, 1)`, establishing `threadIdx.x < 1024`. The convolution output and both bias-add buffers now have complete conditional access bounds of `1024 * gridDim.x`. Conv2d improves from 4/8 to 7/8 complete buffers on SM75/SM80/SM90. The remaining convolution input still lacks the connection between compiled row predicates and address expressions. The concrete channel count 64 and allocation sizes are not inferred.
+
+The 18 selected kernels took 10.8 seconds to rerun. [Raw launch-limit evidence](../research/tensor_shapes/evaluation/thread-limits-comparison/comparison.json) records metadata, source/binary hashes, and phase timings. [Validation notes](../research/tensor_shapes/evaluation/thread-limits-comparison/README.md) describe the tests and reproduction.
+
 ## Convolution bounds update (2026-12-03)
 
 This follow-up reruns the same 18 selected TVM kernels after improving stride decomposition and guard reasoning. “Before” is the separately recorded launch-layout result below. The original full-corpus baseline and launch-layout measurements remain frozen.
@@ -40,7 +65,7 @@ This follow-up reruns the same 18 selected TVM kernels after improving stride de
 | SM90 | ReflectionPad2d | 1 | 1 | 1 | 1 | COMPLETE |
 | SM90 | Sum-dim1 | 1 | 2 | 1 | 1 | INCOMPLETE — 1 buffers unresolved |
 
-The convolution weight accesses now have complete conditional bounds: 27 taps per output channel and a channel extent of `gridDim.x` (`cbc:32`). This does not recover the concrete channel count 64 or the original weight rank. All 27 guarded input loads now have proved lower and upper bounds for the recovered column dimension 32. The input and convolution output still have incomplete outer dimensions: their row expressions remain disconnected from compiled funnel-shift predicates. The bias-copy and bias-add kernels are included in the model totals.
+The convolution weight accesses now have complete conditional bounds: 27 taps per output channel and a channel extent of `gridDim.x` (`cbc:32`). This does not recover the concrete channel count 64 or the original weight rank. All 27 guarded input loads now have proved lower and upper bounds for the recovered column dimension 32. At this stage the input row predicates remain disconnected from their addresses, and the output lacks a thread bound tied to its literal stride 1024. The bias-copy and bias-add kernels are included in the model totals.
 
 The fixes preserve independent spatial coordinates when adding launch-coordinate candidates, use uniform strides only when every remainder is proved in range, carry remainders above a dimension into the quotient, and tighten integer bounds when a guard excludes a proved endpoint. No model shape or concrete launch context is supplied.
 
@@ -254,39 +279,34 @@ This measures agreement of emitted labels with the model/source oracle, not a so
 
 ## Models and kernels with recovery gaps
 
-The frozen baseline has gaps in **3,121 of 3,626 distinct kernel/track runs**. Among the separately rerun measurements, **12 of 30** still have gaps. A kernel can appear under multiple model memberships below.
+The frozen baseline has gaps in **3,121 of 3,626 distinct kernel/track runs**. Among the separately rerun measurements, **9 of 30** still have gaps. A kernel can appear under multiple model memberships below.
 
 These inventories show nvdisasm-re results. A gap means a failed analyzer process, no recovered buffers, incomplete coordinate bounds, a mapped argument without exact numeric/symbolic count agreement, or an incorrect dtype. Grid-compatible counts remain weaker than exact agreement. Missing reference shapes alone are not failures. A model can have an exact input count and still have incomplete internal buffers.
 
-### Latest measured kernels after the bounds and launch-layout updates
+### Latest measured kernels
 
 This table uses only the separately rerun kernels, with their recorded binary/context tracks. It includes intermediate buffers and lists only entries with gaps. Complete handwritten context results are omitted when no gap remains. Other models have only the baseline measurements below.
 
 | Corpus / target / model / build / track | Kernel | Status | Complete / buffers | Recovered dimensions or count | Gaps | Evidence |
 |---|---|---|---:|---|---|---|
-| vine_historical / sm_75 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 1 / 3 | cb160: ['27', 'cbc:32']; cb168: ['32'] (incomplete); cb170: ['32'] (incomplete) | 2 incomplete buffer bounds; input0_ptr: unresolved | [ef10c2ea7d6aa920eb8ae65a](../research/tensor_shapes/evaluation/bounds-comparison/ef10c2ea7d6aa920eb8ae65a.after.json) |
-| vine_historical / sm_75 / Conv2d-3x3 / original / binary | fused_reshape_add_kernel_1 | ok | 1 / 3 | cb160: ['cb0:32'] (incomplete); cb168: ['cbc:32']; cb170: ['cb0:32'] (incomplete) | 2 incomplete buffer bounds | [9ee08a0a8d06158858ffb332](../research/tensor_shapes/evaluation/bounds-comparison/9ee08a0a8d06158858ffb332.after.json) |
-| vine_historical / sm_75 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/bounds-comparison/54b4b591dd2d790b75e53609.after.json) |
-| vine_historical / sm_75 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b711aa47e222df4e88cf967d](../research/tensor_shapes/evaluation/bounds-comparison/b711aa47e222df4e88cf967d.after.json) |
-| vine_historical / sm_80 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 1 / 3 | cb160: ['27', 'cbc:32']; cb168: ['32'] (incomplete); cb170: ['32'] (incomplete) | 2 incomplete buffer bounds; input0_ptr: unresolved | [5c8c27ab2a046decdb591fe8](../research/tensor_shapes/evaluation/bounds-comparison/5c8c27ab2a046decdb591fe8.after.json) |
-| vine_historical / sm_80 / Conv2d-3x3 / original / binary | fused_reshape_add_kernel_1 | ok | 1 / 3 | cb160: ['cb0:32'] (incomplete); cb168: ['cbc:32']; cb170: ['cb0:32'] (incomplete) | 2 incomplete buffer bounds | [0b17aaf7f568da22f1d07ec7](../research/tensor_shapes/evaluation/bounds-comparison/0b17aaf7f568da22f1d07ec7.after.json) |
-| vine_historical / sm_80 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/bounds-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
-| vine_historical / sm_80 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b2cc55d35306753da9701bd7](../research/tensor_shapes/evaluation/bounds-comparison/b2cc55d35306753da9701bd7.after.json) |
-| vine_main / sm_75 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 1 / 3 | cb160: ['27', 'cbc:32']; cb168: ['32'] (incomplete); cb170: ['32'] (incomplete) | 2 incomplete buffer bounds; input0_ptr: unresolved | [ef10c2ea7d6aa920eb8ae65a](../research/tensor_shapes/evaluation/bounds-comparison/ef10c2ea7d6aa920eb8ae65a.after.json) |
-| vine_main / sm_75 / Conv2d-3x3 / original / binary | fused_reshape_add_kernel_1 | ok | 1 / 3 | cb160: ['cb0:32'] (incomplete); cb168: ['cbc:32']; cb170: ['cb0:32'] (incomplete) | 2 incomplete buffer bounds | [9ee08a0a8d06158858ffb332](../research/tensor_shapes/evaluation/bounds-comparison/9ee08a0a8d06158858ffb332.after.json) |
-| vine_main / sm_75 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/bounds-comparison/54b4b591dd2d790b75e53609.after.json) |
-| vine_main / sm_75 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b711aa47e222df4e88cf967d](../research/tensor_shapes/evaluation/bounds-comparison/b711aa47e222df4e88cf967d.after.json) |
-| vine_main / sm_75_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/bounds-comparison/54b4b591dd2d790b75e53609.after.json) |
-| vine_main / sm_80 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 1 / 3 | cb160: ['27', 'cbc:32']; cb168: ['32'] (incomplete); cb170: ['32'] (incomplete) | 2 incomplete buffer bounds; input0_ptr: unresolved | [5c8c27ab2a046decdb591fe8](../research/tensor_shapes/evaluation/bounds-comparison/5c8c27ab2a046decdb591fe8.after.json) |
-| vine_main / sm_80 / Conv2d-3x3 / original / binary | fused_reshape_add_kernel_1 | ok | 1 / 3 | cb160: ['cb0:32'] (incomplete); cb168: ['cbc:32']; cb170: ['cb0:32'] (incomplete) | 2 incomplete buffer bounds | [0b17aaf7f568da22f1d07ec7](../research/tensor_shapes/evaluation/bounds-comparison/0b17aaf7f568da22f1d07ec7.after.json) |
-| vine_main / sm_80 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/bounds-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
-| vine_main / sm_80 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b2cc55d35306753da9701bd7](../research/tensor_shapes/evaluation/bounds-comparison/b2cc55d35306753da9701bd7.after.json) |
-| vine_main / sm_80_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/bounds-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
-| vine_main / sm_90 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 1 / 3 | cb210: ['27', 'cbc:32']; cb218: ['32'] (incomplete); cb220: ['32'] (incomplete) | 2 incomplete buffer bounds; input0_ptr: unresolved | [2b0179db89c6242279d6eba9](../research/tensor_shapes/evaluation/bounds-comparison/2b0179db89c6242279d6eba9.after.json) |
-| vine_main / sm_90 / Conv2d-3x3 / original / binary | fused_reshape_add_kernel_1 | ok | 1 / 3 | cb210: ['cb0:32'] (incomplete); cb218: ['cbc:32']; cb220: ['cb0:32'] (incomplete) | 2 incomplete buffer bounds | [5da8eb2eee73d7b51a0785b9](../research/tensor_shapes/evaluation/bounds-comparison/5da8eb2eee73d7b51a0785b9.after.json) |
-| vine_main / sm_90 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb210: ['972'] | input0_ptr: missing | [28e7c1fbdb354dea2023c6a2](../research/tensor_shapes/evaluation/bounds-comparison/28e7c1fbdb354dea2023c6a2.after.json) |
-| vine_main / sm_90 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb210: ? (incomplete); cb218: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [237dbb8532bf2be5721e6d5e](../research/tensor_shapes/evaluation/bounds-comparison/237dbb8532bf2be5721e6d5e.after.json) |
-| vine_main / sm_90_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb210: ['972'] | input0_ptr: missing | [28e7c1fbdb354dea2023c6a2](../research/tensor_shapes/evaluation/bounds-comparison/28e7c1fbdb354dea2023c6a2.after.json) |
+| vine_historical / sm_75 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 2 / 3 | cb160: ['27', 'cbc:32']; cb168: ['1024', 'cbc:32']; cb170: ['32', '1024', '1', '1'] (incomplete) | 1 incomplete buffer bounds; input0_ptr: unresolved | [ef10c2ea7d6aa920eb8ae65a](../research/tensor_shapes/evaluation/thread-limits-comparison/ef10c2ea7d6aa920eb8ae65a.after.json) |
+| vine_historical / sm_75 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/thread-limits-comparison/54b4b591dd2d790b75e53609.after.json) |
+| vine_historical / sm_75 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b711aa47e222df4e88cf967d](../research/tensor_shapes/evaluation/thread-limits-comparison/b711aa47e222df4e88cf967d.after.json) |
+| vine_historical / sm_80 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 2 / 3 | cb160: ['27', 'cbc:32']; cb168: ['1024', 'cbc:32']; cb170: ['32', '1024', '1', '1'] (incomplete) | 1 incomplete buffer bounds; input0_ptr: unresolved | [5c8c27ab2a046decdb591fe8](../research/tensor_shapes/evaluation/thread-limits-comparison/5c8c27ab2a046decdb591fe8.after.json) |
+| vine_historical / sm_80 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/thread-limits-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
+| vine_historical / sm_80 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b2cc55d35306753da9701bd7](../research/tensor_shapes/evaluation/thread-limits-comparison/b2cc55d35306753da9701bd7.after.json) |
+| vine_main / sm_75 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 2 / 3 | cb160: ['27', 'cbc:32']; cb168: ['1024', 'cbc:32']; cb170: ['32', '1024', '1', '1'] (incomplete) | 1 incomplete buffer bounds; input0_ptr: unresolved | [ef10c2ea7d6aa920eb8ae65a](../research/tensor_shapes/evaluation/thread-limits-comparison/ef10c2ea7d6aa920eb8ae65a.after.json) |
+| vine_main / sm_75 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/thread-limits-comparison/54b4b591dd2d790b75e53609.after.json) |
+| vine_main / sm_75 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b711aa47e222df4e88cf967d](../research/tensor_shapes/evaluation/thread-limits-comparison/b711aa47e222df4e88cf967d.after.json) |
+| vine_main / sm_75_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [54b4b591dd2d790b75e53609](../research/tensor_shapes/evaluation/thread-limits-comparison/54b4b591dd2d790b75e53609.after.json) |
+| vine_main / sm_80 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 2 / 3 | cb160: ['27', 'cbc:32']; cb168: ['1024', 'cbc:32']; cb170: ['32', '1024', '1', '1'] (incomplete) | 1 incomplete buffer bounds; input0_ptr: unresolved | [5c8c27ab2a046decdb591fe8](../research/tensor_shapes/evaluation/thread-limits-comparison/5c8c27ab2a046decdb591fe8.after.json) |
+| vine_main / sm_80 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/thread-limits-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
+| vine_main / sm_80 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb160: ? (incomplete); cb168: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [b2cc55d35306753da9701bd7](../research/tensor_shapes/evaluation/thread-limits-comparison/b2cc55d35306753da9701bd7.after.json) |
+| vine_main / sm_80_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb160: ['972'] | input0_ptr: missing | [b9a9179fea71c30e52cb7f5c](../research/tensor_shapes/evaluation/thread-limits-comparison/b9a9179fea71c30e52cb7f5c.after.json) |
+| vine_main / sm_90 / Conv2d-3x3 / original / binary | conv2d_kernel | ok | 2 / 3 | cb210: ['27', 'cbc:32']; cb218: ['1024', 'cbc:32']; cb220: ['32', '1024', '1', '1'] (incomplete) | 1 incomplete buffer bounds; input0_ptr: unresolved | [2b0179db89c6242279d6eba9](../research/tensor_shapes/evaluation/thread-limits-comparison/2b0179db89c6242279d6eba9.after.json) |
+| vine_main / sm_90 / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb210: ['972'] | input0_ptr: missing | [28e7c1fbdb354dea2023c6a2](../research/tensor_shapes/evaluation/thread-limits-comparison/28e7c1fbdb354dea2023c6a2.after.json) |
+| vine_main / sm_90 / Sum-dim1 / original / binary | sum_kernel | ok | 1 / 2 | cb210: ? (incomplete); cb218: ['2'] | 1 incomplete buffer bounds; input0_ptr: unresolved | [237dbb8532bf2be5721e6d5e](../research/tensor_shapes/evaluation/thread-limits-comparison/237dbb8532bf2be5721e6d5e.after.json) |
+| vine_main / sm_90_opt / ReflectionPad2d / original / binary | mirror_pad_kernel | ok | 1 / 1 | cb210: ['972'] | input0_ptr: missing | [28e7c1fbdb354dea2023c6a2](../research/tensor_shapes/evaluation/thread-limits-comparison/28e7c1fbdb354dea2023c6a2.after.json) |
 
 ### Models with gaps in the frozen full-corpus baseline
 

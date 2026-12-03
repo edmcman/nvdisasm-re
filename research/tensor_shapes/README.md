@@ -89,3 +89,12 @@ launch-layout measurements remain frozen.
 The convolution change passed 108 research tests, including all 12 recorded
 reports, plus 18 evaluation tests. After removing redundant solver work, 37
 focused tests passed and all 18 selected TVM reports remained identical.
+
+The cubin launch-limit follow-up preserves `EIATTR_MAX_THREADS` and bounds each
+block dimension by the tuple's total-thread product. It does not assume exact
+block dimensions or separate per-axis maxima. Dimension candidates are reduced
+through proved equalities before stride matching. Conv2d-3x3 now has 7/8
+complete conditional buffers on SM75/SM80/SM90, with only its padded input still
+incomplete. Evidence is separate in `evaluation/thread-limits-comparison/`.
+Validation passed 112 research tests in 532.2 seconds with all 12 recorded
+reports unchanged, plus 241 cubin/launch/assembler tests and 18 evaluation tests.

@@ -202,7 +202,7 @@ class CommonShapes:
         return Access(record, state, rewritten, coordinates, index)
 
     def options(self, access, expression):
-        return {freeze(extent) for extent in self.extents
+        return {freeze(access.state.reduce(extent)) for extent in self.extents
                 if (upper := access.upper(add(expression, extent, -1))) is not None and upper <= -1}
 
     def dimension(self, accesses, expressions):

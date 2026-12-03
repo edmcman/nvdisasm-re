@@ -204,8 +204,8 @@ def bounds_comparison(data):
         'The convolution weight accesses now have complete conditional bounds: 27 taps per output channel '
         'and a channel extent of `gridDim.x` (`cbc:32`). This does not recover the concrete channel count 64 '
         'or the original weight rank. All 27 guarded input loads now have proved lower and upper bounds for '
-        'the recovered column dimension 32. The input and convolution output still have incomplete outer '
-        'dimensions: their row expressions remain disconnected from compiled funnel-shift predicates. '
+        'the recovered column dimension 32. At this stage the input row predicates remain disconnected '
+        'from their addresses, and the output lacks a thread bound tied to its literal stride 1024. '
         'The bias-copy and bias-add kernels are included in the model totals.', '',
         'The fixes preserve independent spatial coordinates when adding launch-coordinate candidates, '
         'use uniform strides only when every remainder is proved in range, carry remainders above a '
@@ -216,6 +216,31 @@ def bounds_comparison(data):
         'record source and binary hashes, phase timings, and per-kernel evidence paths. '
         '[Follow-up notes](../research/tensor_shapes/evaluation/bounds-comparison/README.md) '
         'describe validation and proof costs.', '',
+    ]
+
+
+def thread_limits_comparison(data):
+    if not data: return []
+    return [
+        '## Cubin launch-limit update (2026-12-03)', '',
+        'This follow-up reads the kernels’ actual `EIATTR_MAX_THREADS` metadata and normalizes candidate '
+        'dimensions through proved equalities. “Before” is the convolution-bounds measurement below. '
+        'Earlier measurements remain frozen; no external shapes or launch contexts are supplied.', '',
+        *comparison_table(data),
+        'The metadata tuple supplies a maximum total thread count through its product. Because block '
+        'dimensions are positive, each dimension is bounded by that total. The analyzer uses these '
+        'conservative upper bounds; it does not assume an exact block size or treat the tuple entries '
+        'as independent per-axis limits. Missing metadata adds no such bound.', '',
+        'The convolution and bias-add kernels record `(1024, 1, 1)`, establishing `threadIdx.x < 1024`. '
+        'The convolution output and both bias-add buffers now have complete conditional access bounds '
+        'of `1024 * gridDim.x`. Conv2d improves from 4/8 to 7/8 complete buffers on SM75/SM80/SM90. '
+        'The remaining convolution input still lacks the connection between compiled row predicates and '
+        'address expressions. The concrete channel count 64 and allocation sizes are not inferred.', '',
+        f"The 18 selected kernels took {data['wall_seconds']:.1f} seconds to rerun. "
+        '[Raw launch-limit evidence](../research/tensor_shapes/evaluation/thread-limits-comparison/comparison.json) '
+        'records metadata, source/binary hashes, and phase timings. '
+        '[Validation notes](../research/tensor_shapes/evaluation/thread-limits-comparison/README.md) '
+        'describe the tests and reproduction.', '',
     ]
 
 
@@ -249,7 +274,7 @@ def launch_comparison(data):
     ]
 
 
-def render(manifest, rows, groups, scores, reproduction=(), regression=None, listing_audit=(), policy=None, performance=None, oracle_records=None, profiles=(), launch_update=None, bounds_update=None):
+def render(manifest, rows, groups, scores, reproduction=(), regression=None, listing_audit=(), policy=None, performance=None, oracle_records=None, profiles=(), launch_update=None, bounds_update=None, thread_update=None):
     provenance = manifest["provenance"]
     unique_jobs = {(r["case"], r["analyzer"], r["track"]) for r in rows}
     expected_jobs = sum(4 if c["ranges"] else 2 for c in manifest["cases"])
@@ -286,7 +311,8 @@ def render(manifest, rows, groups, scores, reproduction=(), regression=None, lis
         "",
         "The tables keep numeric recovery, symbolic equality, conditional completeness, and runtime separate. "
         "Use them to assess coverage and evidence strength rather than reducing both approaches to one success rate.", "",
-        *bounds_comparison(bounds_update), *launch_comparison(launch_update), "## Results (frozen baseline)", "",
+        *thread_limits_comparison(thread_update), *bounds_comparison(bounds_update),
+        *launch_comparison(launch_update), "## Results (frozen baseline)", "",
         "`Exact` means a recovered numeric element count equals the independent model input count. "
         "`Conditional` means a symbolic element-count polynomial equals the CUDA-source oracle. "
         "`Grid compatible` means some positive grid size makes a reported grid-linear expression match; "
@@ -332,7 +358,7 @@ def render(manifest, rows, groups, scores, reproduction=(), regression=None, lis
     mismatches = [a for a in manifest["artifacts"] if a["listing_instructions_match"] is False]
     baseline_failures = failures.inventory(manifest, rows, scores)
     oracles = {membership_key(r["case"], r["membership"]): r["oracle"] for r in oracle_records["entries"]} if oracle_records else {}
-    latest = {case['id']: case for update in (launch_update, bounds_update) if update for case in update['cases']}
+    latest = {case['id']: case for update in (launch_update, bounds_update, thread_update) if update for case in update['cases']}
     updated_failures = failures.latest(manifest, {'cases': list(latest.values())}, oracles, argument_score)
     lines += ["", *failures.render(baseline_failures, updated_failures)]
     lines += ["", "## Representative paired results", "",
@@ -528,6 +554,7 @@ def main():
     parser.add_argument("--results", default="results.jsonl")
     parser.add_argument("--launch-comparison", type=Path, default=benchmark.DIRECTORY / "launch-comparison/comparison.json")
     parser.add_argument("--bounds-comparison", type=Path, default=benchmark.DIRECTORY / "bounds-comparison/comparison.json")
+    parser.add_argument("--thread-comparison", type=Path, default=benchmark.DIRECTORY / "thread-limits-comparison/comparison.json")
     args = parser.parse_args()
     manifest = json.loads((args.output / "manifest.json").read_text())
     rows = [json.loads(line) for line in (args.output / args.results).read_text().splitlines()]
@@ -557,7 +584,8 @@ def main():
             json.loads(performance_path.read_text()) if performance_path.exists() else None,
             oracle_records, profiles,
             json.loads(args.launch_comparison.read_text()) if args.launch_comparison.exists() else None,
-            json.loads(args.bounds_comparison.read_text()) if args.bounds_comparison.exists() else None))
+            json.loads(args.bounds_comparison.read_text()) if args.bounds_comparison.exists() else None,
+            json.loads(args.thread_comparison.read_text()) if args.thread_comparison.exists() else None))
 
 
 if __name__ == "__main__":

@@ -603,6 +603,7 @@ def kernel(path, name=None):
     sems, checks, contexts = call_graph.expand(sems)
     graph = build(sems, checks)
     graph.call_contexts = contexts
+    graph.max_threads = image.get("max_threads")
     return graph
 
 

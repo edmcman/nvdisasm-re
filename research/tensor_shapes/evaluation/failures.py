@@ -88,7 +88,7 @@ def render(baseline, updated):
              'incomplete coordinate bounds, a mapped argument without exact numeric/symbolic count agreement, or an '
              'incorrect dtype. Grid-compatible counts remain weaker than exact agreement. Missing reference shapes '
              'alone are not failures. A model can have an exact input count and still have incomplete internal buffers.', '',
-             '### Latest measured kernels after the bounds and launch-layout updates', '',
+             '### Latest measured kernels', '',
              'This table uses only the separately rerun kernels, with their recorded binary/context tracks. '
              'It includes intermediate buffers and lists only entries with gaps. Complete handwritten context '
              'results are omitted when no gap remains. Other models have only the baseline measurements below.', '',

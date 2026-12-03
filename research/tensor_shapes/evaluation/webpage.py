@@ -141,7 +141,7 @@ def render(source, results):
 <title>Shape inference comparison · Evaluation</title><style>{STYLE}</style></head>
 <body><div class="layout"><aside><div class="brand">SHAPE INFERENCE</div><p>Evaluation · 03 Dec 2026</p><nav aria-label="Report sections">{navigation}</nav></aside>
 <main><header class="hero"><div class="eyebrow">nvdisasm-re × find-tensors</div><h1>Shape inference,<br>compared in practice.</h1>
-<p>Two analyzers, the same binaries, and distinct kinds of evidence. A full-corpus baseline with separate measurements of launch-layout and convolution-bound improvements.</p>
+<p>Two analyzers, the same binaries, and distinct kinds of evidence. A full-corpus baseline with separate measurements of launch-layout, convolution-bound, and cubin launch-limit improvements.</p>
 <div class="actions"><button id="print" type="button">Print report</button><a download="{source.name}" href="data:text/markdown;base64,{download}">Download source report</a><a href="#results-frozen-baseline">Explore results</a></div>
 <div class="cards" aria-label="Evaluation status">{metrics}</div>
 <p class="note">A successful return can contain unresolved shapes. Exact element counts, symbolic equality, grid compatibility, and complete coordinate bounds are reported separately.</p>

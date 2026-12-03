@@ -141,6 +141,19 @@ unchanged. `report.py` includes `bounds-comparison/comparison.json` by default
 in the latest kernel-gap inventory. The directory's README records the gains,
 remaining limits, and identical-input phase timing comparison.
 
+The cubin launch-limit follow-up reuses that runner with a separate baseline
+and output (about 10–20 seconds):
+
+```sh
+nice uv run research/tensor_shapes/evaluation/compare_bounds.py \
+  --baseline research/tensor_shapes/evaluation/bounds-comparison/comparison.json \
+  --output research/tensor_shapes/evaluation/thread-limits-comparison
+```
+
+`report.py` includes this follow-up by default (`--thread-comparison` overrides
+the path) and uses its newer measurements in the latest kernel-gap inventory.
+The runner records raw maximum-thread metadata and the reader's source hash.
+
 The comparison also lists nvdisasm-re recovery gaps by model and kernel. Latest
 bounds and launch measurements appear separately from the full baseline inventory.
 Search each HTML table by model, kernel, architecture, or failure category;

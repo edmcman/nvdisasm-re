@@ -131,11 +131,42 @@ from 3/8 to 4/8 complete buffer bounds. All 27 input-column checks now pass:
 dimension decomposition carries positive remainder overflow into the quotient,
 and integer disequalities remove excluded interval endpoints. Launch coordinates
 also supply stride candidates without replacing already recovered spatial
-coordinates. Input/output outer dimensions remain incomplete because compiled
-funnel-shift row predicates are not connected to their address expressions.
+coordinates. Input outer dimensions remain incomplete because compiled
+funnel-shift row predicates are not connected to their address expressions;
+output bounds also lack a bound tying thread indices to the literal stride 1024.
 The concrete output-channel count 64 is not inferred from the binary.
 The [comparison artifact](shape-inference-comparison.html) keeps this follow-up
 separate from the frozen baseline and launch-layout measurements.
+
+Further diagnosis on 2026-12-03 separates the four unresolved Conv2d buffer
+entries into three causes. The input's row predicate uses the low word of
+`((concat(threadIdx.x, 0) >>s 5) >>u 32)`, while address decomposition uses
+`threadIdx.x >>u 5`. A bitvector proof establishes equality for nonnegative
+thread indices, but not unrestricted inputs. An isolated diagnostic linking
+those expressions recovers input dimensions `[32, 32, 3]`, innermost first.
+The unconditional convolution output uses `1024 * blockIdx.x + threadIdx.x`;
+supplying the diagnostic assumption `blockDim.x = 1024` recovers
+`[32, 32, gridDim.x]`. Both bias-add buffers use that same flattened index,
+but dimension selection chooses the block-size symbol before its literal
+stride: even supplying the block size does not resolve them until candidate
+extents are reduced through the known equalities. That second diagnostic
+recovers `[1024, gridDim.x]` for both. These probes establish analyzer gaps,
+not new binary-only recovery results; recorded measurements are unchanged.
+
+The same day's metadata check found `EIATTR_MAX_THREADS` (attribute `0x05`)
+with payload `(1024, 1, 1)` in both the original SM75 convolution and bias-add
+cubins' kernel records. The accompanying disassembly names the attribute, and
+the raw cubin payload confirms its values. The tuple's product limits the total
+threads per block, rather than each axis independently; the needed consequence
+is `threadIdx.x < 1024`. See NVIDIA's
+[maximum-thread directive](https://docs.nvidia.com/cuda/parallel-thread-execution/#performance-tuning-directives-maxntid).
+The reader now preserves this metadata and the analyzer bounds each present
+block dimension by that total, without assuming an exact block size. Candidate
+extents are also reduced through proved equalities before stride matching.
+The convolution output and both bias-add buffers now recover complete
+conditional bounds of `1024 * gridDim.x`, raising the selected model totals
+from 4/8 to 7/8 on SM75/SM80/SM90. Missing metadata supplies no bound. The
+separate launch-limit measurements retain the earlier comparisons unchanged.
 
 After the 2026-11-06 cleanup, all **91 current-analyzer tests pass**, without
 failures, errors, or skips. The separate corpus pass retains **28 of 28 complete

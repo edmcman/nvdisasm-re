@@ -2,7 +2,7 @@ from collections import deque
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
-from math import floor, lcm
+from math import floor, lcm, prod
 import z3
 
 from sass import launch
@@ -213,6 +213,10 @@ class CommonConstraints:
             constraints.extend([Comparison(freeze(index), "<", freeze(size), 32, False, origin),
                                 Comparison(freeze(index), ">=", (), 32, False, origin),
                                 Comparison(freeze(size), ">", (), 32, False, origin)])
+            if 33 <= register <= 35 and (limits := getattr(self.graph, "max_threads", None)):
+                # Only the tuple's product is a guaranteed limit.
+                constraints.append(Comparison(freeze(size), "<=", freeze({(): prod(limits)}),
+                                              32, False, "cubin EIATTR_MAX_THREADS"))
         return constraints
 
     def variable(self, value, hi, lo):

@@ -29,6 +29,20 @@ def test_parameter_metadata(monkeypatch):
     assert result['parameter_base']==0x160
     assert result['parameters']==[dict(offset=0,size=8),dict(offset=16,size=8)]
     assert result['constants']=={0:bytes(0x180),2:b'global'}
+    assert result['max_threads'] is None
+
+
+def test_maximum_threads_metadata(monkeypatch):
+    metadata=record(0x0a,struct.pack('<IHH',7,0x160,0))
+    result=image(monkeypatch,metadata+record(0x05,struct.pack('<III',256,4,1)))
+    assert result['max_threads']==(256,4,1)
+
+
+@pytest.mark.parametrize('payload',[b'',bytes(8),struct.pack('<III',1024,0,1)])
+def test_bad_maximum_threads_metadata(monkeypatch,payload):
+    metadata=record(0x0a,struct.pack('<IHH',7,0x160,0))
+    with pytest.raises(ValueError,match='maximum-thread'):
+        image(monkeypatch,metadata+record(0x05,payload))
 
 
 @pytest.mark.parametrize('body',[b'\x04',b'\x04\x17\x0c\x00\x00',b'\x05\x00\x00\x00'])
