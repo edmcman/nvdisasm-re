@@ -70,6 +70,7 @@ class CommonConstraints:
         self.assignments, self.states, self.edges = {}, {}, {}
         self.casts, self.residuals, self.variables = {}, [], {}
         self.masks, self.quotients = {}, {}
+        self.shift_aliases = {}
         self.selects, self.unsigned, self.pure_cache = {}, {}, {}
         self.select_cache = {}
         self.numeric_relation_cache = {}
@@ -169,6 +170,12 @@ class CommonConstraints:
         equalities = []
         for atom, width in self.unsigned.items():
             if (atom,) in self.features[block]: inequalities.extend([({(atom,): -1}, 0), ({(atom,): 1}, (1 << width) - 1)])
+        for atom, (source, target, width) in self.shift_aliases.items():
+            if (atom,) not in self.features[block]: continue
+            lower = state.query({m: -c for m, c in source.items()})
+            upper = state.query(source)
+            if lower is not None and lower <= 0 and upper is not None and upper < 1 << (width - 1):
+                equalities.append(add({(atom,): 1}, target, -1))
         for atom, (source, mask) in self.masks.items():
             if (atom,) not in self.features[block]: continue
             inequalities.extend([({(atom,): -1}, 0), ({(atom,): 1}, mask)])
@@ -264,8 +271,23 @@ class CommonConstraints:
             case _ if invariant(source := self.pure_term(Polynomial.atom(atom))):
                 word = Atom("word", 64, (source,))
                 if atom.operation == "extract": self.unsigned[word] = atom.width
+                if (alias := self.shift_alias(atom)) is not None: self.shift_aliases[word] = alias
                 return {(word,): 1}
             case _: return {(Atom("nondeterministic", 64, (repr(atom),)),): 1}
+
+    def shift_alias(self, atom):
+        match atom:
+            case Atom("extract", width, (Polynomial(_, (((Atom("opaque", _, (index,)),), 1),)), hi, 0)) if hi == width - 1:
+                match self.graph.values[index]:
+                    case Value(op="shr", args=(
+                        Value(op="sar", args=(
+                            Value(op="concat", args=(value, low)),
+                            Value(op="const", args=(shift,)))),
+                        Value(op="const", args=(offset,)))) if value.width == width and low.width == offset and 0 < shift < width:
+                        source = self.pure_term(self.normal(value))
+                        target = self.expression(Polynomial.atom(Atom("shr", width, (source, Polynomial.constant(width, shift)))))
+                        return self.value(value), target, width
+        return None
 
     def pure_inputs(self, value):
         value = self.normal.aliases.get(value, value)
@@ -312,6 +334,10 @@ class CommonConstraints:
                 if atom in self.masks:
                     self.observe(block, self.masks[atom][0])
                     self.features[block].add((self.quotients[atom],))
+                if atom in self.shift_aliases:
+                    source, target, _ = self.shift_aliases[atom]
+                    self.observe(block, source)
+                    self.observe(block, target)
 
     def predicates(self, value, truth, origin):
         value = self.normal.aliases.get(value, value)

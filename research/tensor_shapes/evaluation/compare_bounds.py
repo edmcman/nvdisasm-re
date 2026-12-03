@@ -44,7 +44,8 @@ def main():
         'revision': benchmark.git(benchmark.ROOT, 'rev-parse', 'HEAD').decode().strip(),
         'source_sha256': {str(p.relative_to(benchmark.ROOT)): benchmark.digest(p.read_bytes())
                           for p in [*sorted(benchmark.DIRECTORY.parent.glob('*.py')), Path(__file__).resolve(),
-                                    benchmark.ROOT / 'src/sass/decode/cubin.py', benchmark.ROOT / 'src/sass/launch.py']},
+                                    benchmark.ROOT / 'src/sass/decode/cubin.py', benchmark.ROOT / 'src/sass/launch.py',
+                                    benchmark.ROOT / 'src/sass/semantics/bitvec.py']},
         'wall_seconds': time.monotonic() - start, 'cases': rows})
 
 

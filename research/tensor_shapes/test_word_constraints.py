@@ -1,6 +1,7 @@
 import unittest
+import z3
 
-from access_relations import Atom, Normal
+from access_relations import Atom, Normal, Polynomial
 from common_constraints import CommonConstraints
 from common_shapes import CommonShapes
 from constraint_domain import add
@@ -22,7 +23,60 @@ def store_graph(index, guard=None):
     return Inference(g).generate().solve()
 
 
+def high_word_shift(g, width, shift, offset):
+    x, low = g.input('x', width), g.input('low', width)
+    wide = g.node('concat', 2 * width, x, low)
+    shifted = g.node('sar', 2 * width, wide, g.node('const', 2 * width, shift))
+    high = g.node('shr', 2 * width, shifted, g.node('const', 2 * width, offset))
+    return x, g.node('extract', width, high, width - 1, 0)
+
+
 class WordConstraintTests(unittest.TestCase):
+    def test_high_word_shift_identity_requires_nonnegative_source(self):
+        for width in (8, 16, 32):
+            for shift in (1, 5, width - 1):
+                with self.subTest(width=width, shift=shift):
+                    x, low = z3.BitVecs('x low', width)
+                    compiled = z3.Extract(width - 1, 0, z3.LShR(z3.Concat(x, low) >> shift, width))
+                    logical = z3.LShR(x, shift)
+                    solver = z3.Solver()
+                    solver.add(x >= 0, compiled != logical)
+                    self.assertEqual(solver.check(), z3.unsat)
+                    solver = z3.Solver()
+                    solver.add(x < 0, compiled != logical)
+                    self.assertEqual(solver.check(), z3.sat)
+
+    def test_high_word_shift_connects_only_with_a_proved_clear_sign_bit(self):
+        for width in (8, 16, 32):
+            g = Graph()
+            x, row = high_word_shift(g, width, 5, width)
+            analysis = CommonConstraints(store_graph((g, row)))
+            logical = analysis.expression(Polynomial.atom(
+                Atom('shr', width, (analysis.normal(x), Polynomial.constant(width, 5)))))
+            equality = add(analysis.value(row), logical, -1)
+            source = analysis.value(x)
+            half = 1 << (width - 1)
+            for interval, connected in (((0, half - 1), True), ((-half, -1), False),
+                                        ((0, (1 << width) - 1), False), (None, False)):
+                with self.subTest(width=width, interval=interval):
+                    bounds = [(source, interval[1]), ({m: -c for m, c in source.items()}, -interval[0])] if interval else []
+                    state = analysis.numeric_reduce(ConstraintState().assume(inequalities=bounds), 0)
+                    self.assertIsNotNone(state)
+                    self.assertEqual(not state.reduce(equality), connected)
+
+    def test_different_word_extraction_does_not_acquire_the_shift_equality(self):
+        for offset in (31, 33):
+            with self.subTest(offset=offset):
+                g = Graph()
+                x, row = high_word_shift(g, 32, 5, offset)
+                analysis = CommonConstraints(store_graph((g, row)))
+                source = analysis.value(x)
+                state = ConstraintState().assume(inequalities=[(source, 1023), ({m: -c for m, c in source.items()}, 0)])
+                logical = analysis.expression(Polynomial.atom(
+                    Atom('shr', 32, (analysis.normal(x), Polynomial.constant(32, 5)))))
+                state = analysis.numeric_reduce(state, 0)
+                self.assertTrue(state.reduce(add(analysis.value(row), logical, -1)))
+
     def test_polynomial_subsumption_uses_the_meaning_of_products(self):
         atom = Atom('input', 32, ('x',))
         x, square = (atom,), (atom, atom)

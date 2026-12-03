@@ -4,10 +4,14 @@ Compare the unchanged analyzer in this branch with VINE's `find-tensors`, using
 VINE's historical corpus, the expanded corpus on its `main` branch, and the
 12 handwritten SM90 entries recorded by this branch.
 
-The [webpage report](../../../docs/shape-inference-comparison.html) contains the
-full evaluation with section navigation, searchable tables, a source download,
-and print formatting. It works offline; linked evidence files remain relative
-to the repository. Regenerate it after updating the Markdown report:
+The [webpage report](../../../docs/shape-inference-comparison.html) shows one
+searchable table covering all 3,614 recorded binary/kernel pairs, retaining model,
+corpus, build, and analysis-track memberships (5,330 rows). Incomplete results
+and other recovery gaps are red. The measurement column distinguishes the frozen
+baseline from separately rerun results; the newest applicable rerun replaces its
+matching baseline row. Actual targets are displayed, including SM121 (whose
+decoder family is SM120). It works offline; evidence links require the local
+repository/cache. Generate it directly from recorded JSON results:
 
 ```sh
 nice uv run research/tensor_shapes/evaluation/webpage.py
@@ -26,7 +30,7 @@ nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
 nice uv run research/tensor_shapes/evaluation/benchmark.py run
 nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
   python research/tensor_shapes/evaluation/report.py \
-  research/tensor_shapes/evaluation/results --report docs/shape-inference-comparison.md
+  research/tensor_shapes/evaluation/results
 ```
 
 The benchmark script declares Python 3.13, lz4, and Z3 5.3.3 dependencies.
@@ -126,7 +130,7 @@ revision from `launch-comparison/comparison.json` when HEAD has moved.
 Regenerating the main comparison with `report.py` includes the measured
 `launch-comparison/comparison.json` follow-up by default (`--launch-comparison`
 overrides its path). Full-corpus tables remain labelled as the frozen baseline.
-Run `webpage.py` afterward to update the HTML navigation and embedded source.
+Run `webpage.py` to rebuild the single full-corpus HTML table from the recorded JSON.
 
 The subsequent convolution-bounds update has its own evidence directory:
 
@@ -154,8 +158,29 @@ nice uv run research/tensor_shapes/evaluation/compare_bounds.py \
 the path) and uses its newer measurements in the latest kernel-gap inventory.
 The runner records raw maximum-thread metadata and the reader's source hash.
 
-The comparison also lists nvdisasm-re recovery gaps by model and kernel. Latest
-bounds and launch measurements appear separately from the full baseline inventory.
-Search each HTML table by model, kernel, architecture, or failure category;
-per-kernel rows link to raw evidence and show partial dimensions and incomplete
-buffer counts. Unavailable shape references alone are not classified as failures.
+The guarded row-equality follow-up uses the same 18 entries (about 10–20 seconds):
+
+```sh
+nice uv run research/tensor_shapes/evaluation/compare_bounds.py \
+  --baseline research/tensor_shapes/evaluation/thread-limits-comparison/comparison.json \
+  --output research/tensor_shapes/evaluation/row-comparison
+```
+
+`webpage.py` includes this follow-up by default and applies the newest matching
+measurement for each kernel, model membership, and analysis track. Earlier
+measurements remain in their evidence directories. Missing shape references
+alone are not classified as failures. No Markdown report is generated or needed.
+
+The shared concatenation-slicing follow-up reuses the runner (about 10–20 seconds):
+
+```sh
+nice uv run research/tensor_shapes/evaluation/compare_bounds.py \
+  --baseline research/tensor_shapes/evaluation/row-comparison/comparison.json \
+  --output research/tensor_shapes/evaluation/sum-comparison
+```
+
+`webpage.py` includes this result by default. Pass `--comparisons` with a list
+of comparison JSON paths to select other measurements, in oldest-to-newest
+order. It preserves all earlier evidence. The runner now includes the shared bitvector builder in its
+source hashes. Sum-dim1 is 2/2 complete, with a tight input count of 64 and
+output count of 2 on all three recorded architectures.

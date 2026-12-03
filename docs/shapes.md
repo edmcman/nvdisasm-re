@@ -113,7 +113,7 @@ inputs are admitted, including when intermediate word arithmetic wraps.
 
 ## Validation and limits
 
-The [VINE comparison](shape-inference-comparison.md) evaluates this analyzer and
+The [VINE comparison](shape-inference-comparison.html) evaluates this analyzer and
 VINE's `find-tensors` on shared binaries, including VINE's expanded TVM and IREE
 corpora. The [evaluation harness](../research/tensor_shapes/evaluation/README.md)
 records exact counts, conditional bounds, unresolved results, and runtime separately.
@@ -167,6 +167,31 @@ The convolution output and both bias-add buffers now recover complete
 conditional bounds of `1024 * gridDim.x`, raising the selected model totals
 from 4/8 to 7/8 on SM75/SM80/SM90. Missing metadata supplies no bound. The
 separate launch-limit measurements retain the earlier comparisons unchanged.
+
+The final 2026-12-03 row-equality follow-up connects the low-word extraction
+above to the logical row shift only when the source is proved nonnegative with
+its sign bit clear. The relation is a conditional constraint, not an
+unconditional rewrite of machine arithmetic. Independent bitvector checks
+cover arbitrary low words and demonstrate counterexamples for negative sources.
+Dimension selection also requires every access remainder to fit a candidate
+extent. This rejects an undersized row extent 31 and avoids choosing a loose
+whole-index bound 1024 over the valid row extent 32. The convolution input now
+recovers `[32, 32, 3]`, innermost first, exactly 3,072 elements. The selected
+Conv2d model has 8/8 complete conditional buffers on SM75/SM80/SM90. Earlier
+measurements remain frozen in their own directories; the new evidence is in
+`research/tensor_shapes/evaluation/row-comparison/`. Original rank, allocation
+capacity, and the concrete output-channel count are not established.
+
+The same day's Sum-dim1 follow-up reuses the semantics builder's concatenation
+slice calculation (`bitvec.concat_slice`) in the SSA builder and polynomial
+normalizer. The missed slice appears after expanding a left shift and projecting
+the low word through a register phi. This now preserves the address's connection
+to the `threadIdx.x < 2` guard. Dimension selection considers valid strides even
+when a loose whole-index bound exists, so stride 32 wins over bound 1024.
+Sum-dim1's input recovers `[32, 2]`, innermost first, exactly 64 f32 elements;
+its output has 2. All selected model/architecture rows now have complete
+conditional buffers. Only Sum-dim1 changed in the 18-entry comparison, saved in
+`research/tensor_shapes/evaluation/sum-comparison/`; earlier results stay frozen.
 
 After the 2026-11-06 cleanup, all **91 current-analyzer tests pass**, without
 failures, errors, or skips. The separate corpus pass retains **28 of 28 complete

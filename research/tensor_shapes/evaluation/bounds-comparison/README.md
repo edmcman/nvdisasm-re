@@ -50,7 +50,6 @@ Reproduce from the worktree root (about 10–20 seconds):
 nice uv run research/tensor_shapes/evaluation/compare_bounds.py
 nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
   python research/tensor_shapes/evaluation/report.py \
-  research/tensor_shapes/evaluation/results \
-  --report docs/shape-inference-comparison.md
+  research/tensor_shapes/evaluation/results
 nice uv run research/tensor_shapes/evaluation/webpage.py
 ```

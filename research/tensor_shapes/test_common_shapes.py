@@ -43,6 +43,44 @@ def flat_grid(max_threads=None):
 
 
 class DimensionTests(unittest.TestCase):
+    def test_unrolled_row_stride_beats_a_loose_whole_index_bound(self):
+        g = Graph()
+        g.arch, g.max_threads = 'SM75', (1024, 1, 1)
+        base, row = g.input('data', 64), g.input('SR33', 32)
+        guard = g.node('ult', 1, row, g.node('const', 32, 2))
+        zero = g.node('const', 32, 0)
+        value = g.node('fadd', 32, zero, zero, 'RN')
+        g.blocks = {0: {'successors': [], 'predecessors': []}}
+        for column in range(32):
+            index = g.node('add', 64, g.node('mul', 64, g.node('zext', 64, row),
+                           g.node('const', 64, 32)), g.node('const', 64, column))
+            offset = g.node('mul', 64, index, g.node('const', 64, 4))
+            origin = f'column {column}'
+            g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, guard, origin))
+            g.source_blocks[origin] = 0
+        tensor, = CommonShapes(Inference(g).generate().solve()).report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['32', '2'])
+        self.assertTrue(tensor['dimensions_recovered'])
+
+    def test_coordinate_extent_is_not_replaced_by_a_loose_whole_index_bound(self):
+        g = Graph()
+        g.arch, g.max_threads = 'SM75', (1024, 1, 1)
+        base, row = g.input('data', 64), g.input('SR33', 32)
+        shifted = g.node('slt', 1, g.node('sub', 32, row, g.node('const', 32, 1)), g.node('const', 32, 31))
+        guard = g.node('and', 1, shifted, g.node('ult', 1, row, g.node('const', 32, 32)))
+        zero = g.node('const', 32, 0)
+        value = g.node('fadd', 32, zero, zero, 'RN')
+        g.blocks = {0: {'successors': [], 'predecessors': []}}
+        for plane in range(3):
+            index = g.node('add', 64, g.node('zext', 64, row), g.node('const', 64, plane * 32))
+            offset = g.node('mul', 64, index, g.node('const', 64, 4))
+            origin = f'plane {plane}'
+            g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, guard, origin))
+            g.source_blocks[origin] = 0
+        tensor, = CommonShapes(Inference(g).generate().solve()).report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['32', '3'])
+        self.assertTrue(tensor['dimensions_recovered'])
+
     def test_flat_grid_uses_metadata_limit_without_assuming_exact_block_size(self):
         tensor, = CommonShapes(flat_grid((64, 1, 1))).report()['tensors']
         self.assertEqual(tensor['dimensions'], ['64', 'cbc:32'])
@@ -90,9 +128,9 @@ class DimensionTests(unittest.TestCase):
                     g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, None, origin))
                     g.source_blocks[origin] = 0
                 tensor, = CommonShapes(Inference(g).generate().solve()).report()['tensors']
-                self.assertEqual(tensor['dimensions'], [str(taps), 'cbc:32'])
+                self.assertEqual(tensor['dimensions'], [str(taps)] if overrun else [str(taps), 'cbc:32'])
                 self.assertEqual(tensor['dimensions_recovered'], not overrun)
-                self.assertEqual(tensor['remaining_index'], [])
+                self.assertEqual(bool(tensor['remaining_index']), overrun)
 
     def test_symbolic_euclidean_remainder_borrows_from_quotient(self):
         n, remaining, column = ((Atom('input', 64, (name,)),) for name in ('N', 'remaining', 'column'))

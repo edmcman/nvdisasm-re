@@ -93,8 +93,32 @@ focused tests passed and all 18 selected TVM reports remained identical.
 The cubin launch-limit follow-up preserves `EIATTR_MAX_THREADS` and bounds each
 block dimension by the tuple's total-thread product. It does not assume exact
 block dimensions or separate per-axis maxima. Dimension candidates are reduced
-through proved equalities before stride matching. Conv2d-3x3 now has 7/8
+through proved equalities before stride matching. At this stage Conv2d-3x3 has 7/8
 complete conditional buffers on SM75/SM80/SM90, with only its padded input still
 incomplete. Evidence is separate in `evaluation/thread-limits-comparison/`.
 Validation passed 112 research tests in 532.2 seconds with all 12 recorded
 reports unchanged, plus 241 cubin/launch/assembler tests and 18 evaluation tests.
+
+The guarded row-equality follow-up connects the compiled row predicate to its
+address coordinate only when the source sign bit is proved clear. Candidate
+extents must bound every access remainder, preventing loose or undersized
+coordinate choices. Conv2d-3x3 now has **8/8 complete conditional buffers** on
+SM75/SM80/SM90; its input has dimensions `[32, 32, 3]` (innermost first), exactly
+3,072 elements. Evidence is in `evaluation/row-comparison/`. The comparison
+webpage shows one searchable table for every recorded architecture and kernel,
+with incomplete results in red. Evidence directories retain detailed measurements.
+Validation passed 116 research tests in 537.9 seconds, including all 12 recorded
+reports unchanged, and 18 evaluation tests.
+
+The Sum-dim1 follow-up shares the existing concatenation-slice calculation
+from `sass.semantics.bitvec` across semantics construction, SSA projection,
+and polynomial normalization. Valid strides now remain dimension candidates
+when a loose whole-index bound is present. Sum-dim1 recovers input `[32, 2]`
+(64 elements) and output `[2]` on SM75/SM80/SM90. All selected model rows have
+complete conditional buffer bounds; full-corpus recovery is not established.
+Only the three Sum-dim1 reports changed among the 18 selected entries. Evidence
+is separate in `evaluation/sum-comparison/`.
+Final validation passed 118 research tests in 538.8 seconds with all 12 recorded
+reports unchanged, 19 evaluation tests, and 18 shared bitvector tests. The HTML
+covers all 3,614 recorded kernels in one searchable table; the standalone
+Markdown comparison report has been removed.

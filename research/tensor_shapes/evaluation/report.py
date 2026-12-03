@@ -244,6 +244,57 @@ def thread_limits_comparison(data):
     ]
 
 
+def sum_comparison(data):
+    if not data: return []
+    return [
+        '## Shared concatenation slicing (2026-12-03)', '',
+        'This measurement reuses the semantics builder’s concatenation-slice calculation in SSA '
+        'construction and expression normalization. “Before” is the guarded row-equality measurement '
+        'below. Earlier measurements remain frozen; no external shapes or launch contexts are supplied.', '',
+        *comparison_table(data),
+        'Sum-dim1 now has 2/2 complete conditional buffers on SM75/SM80/SM90. Its input dimensions '
+        'are `[32, 2]`, innermost first, exactly 64 elements; its output has 2 elements. The compiled '
+        'thread guard bounds the two rows, and the 32 unrolled loads establish the column extent. '
+        'Extracting the low word after polynomial expansion now reuses the existing concatenation '
+        'projection rule, so the address retains the guarded thread coordinate.', '',
+        'Dimension selection considers valid strides alongside coordinate and whole-index bounds, '
+        'rather than considering strides only when the other candidates are absent. Every candidate '
+        'still requires proved remainder bounds. This selects stride 32 instead of the loose bound 1024.', '',
+        f"The 18 selected kernels took {data['wall_seconds']:.1f} seconds to rerun. "
+        'Only the three Sum-dim1 reports changed; all selected models now have complete conditional '
+        'buffer bounds. This selected result does not establish full-corpus recovery. '
+        '[Raw evidence](../research/tensor_shapes/evaluation/sum-comparison/comparison.json) and '
+        '[validation notes](../research/tensor_shapes/evaluation/sum-comparison/README.md) retain '
+        'the source hashes, timings, and reproduction steps.', '',
+    ]
+
+
+def row_comparison(data):
+    if not data: return []
+    return [
+        '## Guarded row-equality update (2026-12-03)', '',
+        'This follow-up connects the convolution’s compiled row predicate to the logical-shift expression '
+        'used in its addresses. “Before” is the cubin launch-limit measurement below. All earlier '
+        'measurements remain frozen; no source shapes or external launch contexts are supplied.', '',
+        *comparison_table(data),
+        'The common constraint domain recognizes high-word arithmetic-shift extracts and adds an equality '
+        'to the corresponding logical shift only when the source is proved nonnegative with a clear sign bit. '
+        'Unknown-sign and negative sources receive no equality. The lifted instruction bodies are unchanged.', '',
+        'Dimension selection retains proved coordinate extents alongside loose whole-index bounds and '
+        'requires every proposed remainder to be in range. This selects row extent 32, instead of an '
+        'oversized whole bound or an invalid radix derived from a shifted coordinate.', '',
+        'Conv2d now has 8/8 complete conditional buffer bounds on SM75/SM80/SM90. The actual convolution '
+        'has 3/3: input dimensions are `[32, 32, 3]` in innermost-first order, giving exactly 3072 elements; '
+        'output bounds are `[32, 32, gridDim.x]`, and weights are `[27, gridDim.x]`. '
+        'The concrete output-channel count 64, original source rank, and allocation capacity remain unproved.', '',
+        f"The 18 selected kernels took {data['wall_seconds']:.1f} seconds to rerun. "
+        '[Raw row-equality evidence](../research/tensor_shapes/evaluation/row-comparison/comparison.json) '
+        'records source/binary hashes, phase timings, and per-kernel results. '
+        '[Validation notes](../research/tensor_shapes/evaluation/row-comparison/README.md) '
+        'describe the independent bitvector checks and regression tests.', '',
+    ]
+
+
 def launch_comparison(data):
     if not data: return []
     return [
@@ -274,7 +325,7 @@ def launch_comparison(data):
     ]
 
 
-def render(manifest, rows, groups, scores, reproduction=(), regression=None, listing_audit=(), policy=None, performance=None, oracle_records=None, profiles=(), launch_update=None, bounds_update=None, thread_update=None):
+def render(manifest, rows, groups, scores, reproduction=(), regression=None, listing_audit=(), policy=None, performance=None, oracle_records=None, profiles=(), launch_update=None, bounds_update=None, thread_update=None, row_update=None, sum_update=None):
     provenance = manifest["provenance"]
     unique_jobs = {(r["case"], r["analyzer"], r["track"]) for r in rows}
     expected_jobs = sum(4 if c["ranges"] else 2 for c in manifest["cases"])
@@ -311,7 +362,7 @@ def render(manifest, rows, groups, scores, reproduction=(), regression=None, lis
         "",
         "The tables keep numeric recovery, symbolic equality, conditional completeness, and runtime separate. "
         "Use them to assess coverage and evidence strength rather than reducing both approaches to one success rate.", "",
-        *thread_limits_comparison(thread_update), *bounds_comparison(bounds_update),
+        *sum_comparison(sum_update), *row_comparison(row_update), *thread_limits_comparison(thread_update), *bounds_comparison(bounds_update),
         *launch_comparison(launch_update), "## Results (frozen baseline)", "",
         "`Exact` means a recovered numeric element count equals the independent model input count. "
         "`Conditional` means a symbolic element-count polynomial equals the CUDA-source oracle. "
@@ -358,7 +409,7 @@ def render(manifest, rows, groups, scores, reproduction=(), regression=None, lis
     mismatches = [a for a in manifest["artifacts"] if a["listing_instructions_match"] is False]
     baseline_failures = failures.inventory(manifest, rows, scores)
     oracles = {membership_key(r["case"], r["membership"]): r["oracle"] for r in oracle_records["entries"]} if oracle_records else {}
-    latest = {case['id']: case for update in (launch_update, bounds_update, thread_update) if update for case in update['cases']}
+    latest = {case['id']: case for update in (launch_update, bounds_update, thread_update, row_update, sum_update) if update for case in update['cases']}
     updated_failures = failures.latest(manifest, {'cases': list(latest.values())}, oracles, argument_score)
     lines += ["", *failures.render(baseline_failures, updated_failures)]
     lines += ["", "## Representative paired results", "",
@@ -555,6 +606,8 @@ def main():
     parser.add_argument("--launch-comparison", type=Path, default=benchmark.DIRECTORY / "launch-comparison/comparison.json")
     parser.add_argument("--bounds-comparison", type=Path, default=benchmark.DIRECTORY / "bounds-comparison/comparison.json")
     parser.add_argument("--thread-comparison", type=Path, default=benchmark.DIRECTORY / "thread-limits-comparison/comparison.json")
+    parser.add_argument("--row-comparison", type=Path, default=benchmark.DIRECTORY / "row-comparison/comparison.json")
+    parser.add_argument("--sum-comparison", type=Path, default=benchmark.DIRECTORY / "sum-comparison/comparison.json")
     args = parser.parse_args()
     manifest = json.loads((args.output / "manifest.json").read_text())
     rows = [json.loads(line) for line in (args.output / args.results).read_text().splitlines()]
@@ -585,7 +638,9 @@ def main():
             oracle_records, profiles,
             json.loads(args.launch_comparison.read_text()) if args.launch_comparison.exists() else None,
             json.loads(args.bounds_comparison.read_text()) if args.bounds_comparison.exists() else None,
-            json.loads(args.thread_comparison.read_text()) if args.thread_comparison.exists() else None))
+            json.loads(args.thread_comparison.read_text()) if args.thread_comparison.exists() else None,
+            json.loads(args.row_comparison.read_text()) if args.row_comparison.exists() else None,
+            json.loads(args.sum_comparison.read_text()) if args.sum_comparison.exists() else None))
 
 
 if __name__ == "__main__":

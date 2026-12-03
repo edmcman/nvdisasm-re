@@ -57,10 +57,9 @@ class Graph:
             source, _, offset = v.args
             return self.extract(source, hi + offset, lo + offset, origin)
         if v.op == "concat":
-            offset = 0
-            for part in reversed(v.args):
-                if offset <= lo <= hi < offset + part.width: return self.extract(part, hi - offset, lo - offset, origin)
-                offset += part.width
+            if (part := bitvec.concat_slice(tuple(a.width for a in v.args), hi, lo)) is not None:
+                index, top, bottom = part
+                return self.extract(v.args[index], top, bottom, origin)
         return self.node("extract", hi - lo + 1, v, hi, lo, origin=origin)
 
     def read_phi(self, value, read):

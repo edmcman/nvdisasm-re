@@ -39,6 +39,24 @@ def interpret(term, inputs):
 
 class AlgebraTests(unittest.TestCase):
 
+    def test_shifted_register_projection_reuses_concat_slicing(self):
+        for width in (8, 16, 32):
+            g = Graph()
+            x = g.input('x', width)
+            high = g.input('high', width)
+            phi = g.node('phi', 2 * width)
+            phi.args = (g.concat((high, x)),)
+            packed = g.concat((g.node('const', width, 0), g.extract(phi, width - 1, 0)))
+            shift = g.node('shl', 2 * width, packed, g.node('const', 2 * width, 5))
+            normal = Normal(g)
+            projected = normal(g.extract(shift, width - 1, 0))
+            self.assertEqual(projected, normal(x).scale(32))
+            for value in (0, 1, (1 << (width - 1)) - 1, 1 << (width - 1), (1 << width) - 1):
+                self.assertEqual(interpret(projected, {'x': value}), (value * 32) % (1 << width))
+            concatenated = normal(g.concat((high, x)))
+            self.assertEqual(normal.extract(concatenated, 2 * width - 1, width), normal(high))
+            self.assertEqual(normal.extract(concatenated, width, width - 1).single_atom().operation, 'extract')
+
     def test_modular_normal_form_matches_machine_arithmetic(self):
         rng = random.Random(14)
         for width in (8, 16, 32, 64):

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from infer_types import Value, phi_aliases
+from sass.semantics import bitvec
 
 
 class PrecisionLimit(Exception):
@@ -106,12 +107,11 @@ class Normal:
                 case "phi": pending.extend((a, top, bottom) for a in v.args)
                 case "extract": pending.append((v.args[0], top + v.args[2], bottom + v.args[2]))
                 case "concat":
-                    offset, part = 0, None
-                    for a in reversed(v.args):
-                        if offset <= bottom <= top < offset + a.width: part = a, top - offset, bottom - offset
-                        offset += a.width
+                    part = bitvec.concat_slice(tuple(a.width for a in v.args), top, bottom)
                     if part is None: leaves.add(current)
-                    else: pending.append(part)
+                    else:
+                        index, hi, lo = part
+                        pending.append((v.args[index], hi, lo))
                 case _: leaves.add(current)
         if len(leaves) == 1:
             source, top, bottom = next(iter(leaves))
@@ -127,6 +127,10 @@ class Normal:
         constant = source.constant_value()
         if constant is not None: return Polynomial.constant(width, constant >> lo)
         atom = source.single_atom()
+        if atom is not None and atom.operation == "concat":
+            if (part := bitvec.concat_slice(tuple(a.width for a in atom.arguments), hi, lo)) is not None:
+                index, top, bottom = part
+                return self.extract(atom.arguments[index], top, bottom)
         if atom is not None and atom.operation == "extract":
             parent, _, offset = atom.arguments
             return self.extract(parent, hi + offset, lo + offset)

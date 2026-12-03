@@ -97,6 +97,17 @@ def decompose(access, expression, extent):
     return quotient, remainder
 
 
+def bounded_remainders(accesses, expressions, extent):
+    for access, expression in zip(accesses, expressions):
+        divided = decompose(access, expression, extent)
+        if divided is None: return False
+        remainder = divided[1]
+        lower = access.upper({m: -c for m, c in remainder.items()})
+        upper = access.upper(add(remainder, extent, -1))
+        if lower is None or lower > 0 or upper is None or upper > -1: return False
+    return True
+
+
 class CommonShapes:
     def __init__(self, inference, ranges=None):
         self.inference, self.ranges = inference, ranges or {}
@@ -213,24 +224,15 @@ class CommonShapes:
                 if stride == {(): 1}: choices.append(self.options(access, {(atom,): 1}))
                 elif stride and uniform(stride): strides.add(freeze(stride))
         constants = [e.get((), 0) for e in expressions if not e or set(e) == {()}]
-        if len(constants) == len(expressions) and all(Fraction(c).denominator == 1 for c in constants): return {(): Fraction(max(constants, default=0) + 1)}
+        if len(constants) == len(expressions) and all(Fraction(c).denominator == 1 for c in constants):
+            extent = {(): Fraction(max(constants, default=0) + 1)}
+            return extent if bounded_remainders(accesses, expressions, extent) else None
         common = set.intersection(*choices) if choices else set()
-        structural = common & strides
+        structural = {s for s in common & strides if bounded_remainders(accesses, expressions, thaw(s))}
         if len(structural) == 1: return thaw(next(iter(structural)))
         whole = [self.options(a, e) for a, e in zip(accesses, expressions)]
         bounded = set.intersection(*whole) if whole else set()
-        common = bounded or common
-        if not common:
-            bounded_strides = []
-            for stride in strides:
-                extent = thaw(stride)
-                divided = [decompose(a, e, extent) for a, e in zip(accesses, expressions)]
-                if any(d is None for d in divided): continue
-                if all((lower := a.upper({m: -c for m, c in r.items()})) is not None and lower <= 0
-                       and (upper := a.upper(add(r, extent, -1))) is not None and upper <= -1
-                       for a, (_, r) in zip(accesses, divided)):
-                    bounded_strides.append(extent)
-            return bounded_strides[0] if len(bounded_strides) == 1 else None
+        common = {c for c in bounded | common | strides if bounded_remainders(accesses, expressions, thaw(c))}
         minimal = []
         for candidate in common:
             dominated = any(other != candidate and all((u := a.state.query(add(thaw(other), thaw(candidate), -1))) is not None and u <= 0 for a in accesses)

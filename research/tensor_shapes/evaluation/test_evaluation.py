@@ -7,8 +7,42 @@ from unittest.mock import patch
 import benchmark
 import failures
 import report
+import webpage
 from oracle_audit import membership_key
 from oracle import constant, grid_compatible, input_oracle, model_inputs, polynomial, score, signatures
+
+
+class WebpageTests(unittest.TestCase):
+    def test_all_kernels_and_tracks_keep_the_latest_matching_measurement(self):
+        member = {'corpus': 'test', 'directory': 'sm_75', 'model': 'Sum', 'toolkit': 'original'}
+        cases = [{'id': name, 'entry': '<kernel>' if name == 'b' else name, 'arch': arch,
+                  'memberships': [{**member, 'directory': 'sm_121_iree'} if name == 'b' else member],
+                  'oracle': [], 'ranges': None}
+                 for name, arch in (('a', 'SM75'), ('b', 'SM120'))]
+        rows = [{'case': name, 'analyzer': 'current', 'track': track, 'status': status,
+                 'tensors': [{'offset': 0, 'complete': False}] if status == 'ok' else []}
+                for name, track, status in (('a', 'binary', 'ok'), ('a', 'context', 'ok'),
+                                            ('b', 'binary', 'unsupported'))]
+        scores = [{**{key: row[key] for key in ('case', 'analyzer', 'track', 'status')},
+                   'entry': next(case['entry'] for case in cases if case['id'] == row['case']),
+                   'membership': next(case['memberships'][0] for case in cases if case['id'] == row['case']),
+                   'scores': []} for row in rows]
+        rerun = {'cases': [{'id': 'a', 'memberships': [member], 'results': {'before': {}, 'after': {
+            'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}]}}}]}
+        records = webpage.measurements({'cases': cases}, rows, scores, [rerun])
+        self.assertEqual(len(records), 3)
+        indexed = {(record['case'], record['track']): record for record in records}
+        self.assertFalse(indexed['a', 'binary']['issues'])
+        self.assertTrue(indexed['a', 'context']['issues'])
+        self.assertEqual(indexed['b', 'binary']['issues'], ['unsupported'])
+        page = webpage.render(records)
+        self.assertEqual(page.count('<table>'), 1)
+        self.assertEqual(page.count('<tr class="incomplete">'), 2)
+        self.assertIn('&lt;kernel&gt;', page)
+        self.assertIn('>SM121</td>', page)
+        self.assertIn('Decoder family: SM120', page)
+        self.assertIn('Rerun', page)
+        self.assertNotIn('<h2', page)
 
 
 class OracleTests(unittest.TestCase):
