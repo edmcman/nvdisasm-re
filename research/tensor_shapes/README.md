@@ -49,3 +49,9 @@ PYTHONPATH=src:research/tensor_shapes nice uv run --no-project \
 Dimensions remain conditional on the integer interpretation of machine arithmetic
 and the recorded input contexts. DOT also assumes the stated reciprocal accuracy.
 Overflow, address wrapping, source rank, and allocation capacity are not certified.
+
+Launch-coordinate assumptions follow `sass.launch`'s recorded block/grid layouts
+for each architecture, including SM75/SM80 and SM100-family offsets. Unknown or
+missing architectures add no launch assumptions. The recorded handwritten shape
+recovery results above are SM90 measurements; layout support does not certify
+shape coverage, source rank, or allocation capacity on another architecture.

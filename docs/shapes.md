@@ -55,11 +55,18 @@ address = base + 4*(i + M*j)
 ```
 
 Dimensions follow physical element-stride order. Candidate extents come from
-comparisons, constant coordinate ranges, and SM90 launch conventions. Inclusive
-comparisons are normalized: `j <= 7` supplies extent `8`. Structural strides guide
-the decomposition; whole-index bounds are also checked. Smaller comparable bounds
+comparisons, constant coordinate ranges, and architecture-dependent launch
+conventions. Inclusive comparisons are normalized: `j <= 7` supplies extent `8`.
+Structural strides guide the decomposition; whole-index bounds are also checked. Smaller comparable bounds
 are preferred. When minimal bounds are incomparable, a comparison enforced by the
 kernel is preferred to a launch-size expression.
+
+Launch assumptions use the recorded block/grid layouts in `sass.launch` for the
+binary's architecture: each present thread or block coordinate is nonnegative and
+less than its positive launch extent. Missing or unknown architectures supply no
+launch assumptions. This includes SM75/SM80 and the relocated SM100-family layouts;
+layout support alone does not establish measured shape recovery on those targets.
+The recorded handwritten shape corpus remains SM90.
 
 Every coordinate of every access must be nonnegative and below its extent, and
 the remaining quotient must be zero, before an argument is marked complete.
@@ -105,6 +112,12 @@ and modular operations can lose precision. Boundary tests ensure that short vali
 inputs are admitted, including when intermediate word arithmetic wraps.
 
 ## Validation and limits
+
+On 2026-12-03, the launch-layout generalization passed **93 research tests**.
+All 12 recorded handwritten SM90 shape reports and all six selected SM90 TVM
+reports remained exactly unchanged. Selected SM75/SM80 TVM entries gained
+conditional buffer bounds; this does not establish complete shape coverage on
+those architectures.
 
 After the 2026-11-06 cleanup, all **91 current-analyzer tests pass**, without
 failures, errors, or skips. The separate corpus pass retains **28 of 28 complete

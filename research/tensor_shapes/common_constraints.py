@@ -5,6 +5,8 @@ from itertools import product
 from math import floor, lcm
 import z3
 
+from sass import launch
+
 from access_relations import Atom, Normal, Polynomial, PrecisionLimit, dominators, execution_dependent, invariant, render, signed
 from constraint_domain import Equalities, add, multiply, order
 from constraint_state import ConstraintState
@@ -198,13 +200,16 @@ class CommonConstraints:
 
 
     def launch_constraints(self):
-        if getattr(self.graph, "arch", None) != "SM90": return []
+        arch = getattr(self.graph, "arch", None)
+        if arch not in launch.LAUNCH_LAYOUT or arch not in launch.GRID_LAYOUT: return []
         constraints = []
-        for register, offset in ((33, 0), (34, 4), (35, 8), (37, 12), (38, 16), (39, 20)):
+        coordinates = ((33 + axis, launch.LAUNCH_LAYOUT[arch][0] + 4 * axis) for axis in range(3))
+        blocks = ((37 + axis, launch.GRID_LAYOUT[arch] + 4 * axis) for axis in range(3))
+        for register, offset in (*coordinates, *blocks):
             if (f"SR{register}", 32) not in self.graph.inputs: continue
             index = self.value(self.graph.inputs[f"SR{register}", 32])
             size = self.expression(Polynomial.atom(Atom("input", 32, (f"cb{offset:x}",))))
-            origin = "SM90 launch ABI"
+            origin = f"{arch} launch ABI"
             constraints.extend([Comparison(freeze(index), "<", freeze(size), 32, False, origin),
                                 Comparison(freeze(index), ">=", (), 32, False, origin),
                                 Comparison(freeze(size), ">", (), 32, False, origin)])

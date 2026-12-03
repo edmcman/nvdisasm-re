@@ -2,7 +2,7 @@ import unittest
 from fractions import Fraction
 
 from access_relations import Atom, Polynomial
-from common_constraints import CommonConstraints
+from common_constraints import CommonConstraints, Comparison, freeze
 from constraint_domain import Equalities, add, multiply
 from constraint_state import ConstraintState
 from infer_types import Graph, Inference
@@ -71,6 +71,41 @@ class LinearBoundTests(unittest.TestCase):
 
 
 class CommonConstraintTests(unittest.TestCase):
+    def test_launch_coordinates_use_architecture_layout(self):
+        for arch, offsets in (("SM75", (0, 4, 8, 12, 16, 20)),
+                              ("SM80", (0, 4, 8, 12, 16, 20)),
+                              ("SM86", (0, 4, 8, 12, 16, 20)),
+                              ("SM89", (0, 4, 8, 12, 16, 20)),
+                              ("SM90", (0, 4, 8, 12, 16, 20)),
+                              *((arch, (0x360, 0x364, 0x368, 0x370, 0x374, 0x378))
+                                for arch in ("SM100", "SM101", "SM103", "SM120"))):
+            for register, offset in zip((33, 34, 35, 37, 38, 39), offsets):
+                with self.subTest(arch=arch, register=register):
+                    g = Graph()
+                    g.arch = arch
+                    index = g.input(f"SR{register}", 32)
+                    size = g.input(f"cb{offset:x}", 32)
+                    g.blocks = {0: {"successors": [], "predecessors": []}}
+                    a = CommonConstraints(Inference(g).generate().solve())
+                    index, size = freeze(a.value(index)), freeze(a.value(size))
+                    origin = f"{arch} launch ABI"
+                    self.assertEqual(a.environment, [Comparison(index, "<", size, 32, False, origin),
+                                                     Comparison(index, ">=", (), 32, False, origin),
+                                                     Comparison(size, ">", (), 32, False, origin)])
+                    state = a.initial_state()
+                    self.assertEqual(state.query(add(dict(index), dict(size), -1)), -1)
+                    self.assertEqual(state.query({m: -c for m, c in index}), 0)
+                    self.assertEqual(state.query({m: -c for m, c in size}), -1)
+
+    def test_launch_constraints_require_known_architecture_and_coordinates(self):
+        for arch, registers in ((None, (33, 37)), ("SM999", (33, 37)), ("SM90", ()), ("SM90", (32, 36, 40))):
+            with self.subTest(arch=arch):
+                g = Graph()
+                if arch is not None: g.arch = arch
+                for register in registers: g.input(f"SR{register}", 32)
+                g.blocks = {0: {"successors": [], "predecessors": []}}
+                self.assertEqual(CommonConstraints(Inference(g).generate().solve()).environment, [])
+
     def test_positive_symbolic_factor_cancels_before_integer_rounding(self):
         g, (_, stride, size, _, _, _) = loop(4)
         a = CommonConstraints(Inference(g).generate().solve())

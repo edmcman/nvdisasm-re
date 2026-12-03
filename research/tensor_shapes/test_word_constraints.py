@@ -91,15 +91,17 @@ class WordConstraintTests(unittest.TestCase):
         self.assertEqual(next(iter(a.substitute_edge(next(iter(a.value(progress))), 0, 2)))[0].operation, 'havoc')
 
     def test_inclusive_program_bound_is_preferred_to_launch_extent(self):
-        g = Graph()
-        g.arch = 'SM90'
-        index = g.input('SR33', 32)
-        guard = g.node('ule', 1, index, g.node('const', 32, 7))
-        report = CommonShapes(store_graph((g, index), guard)).report()
-        tensor, = report['tensors']
-        self.assertEqual(tensor['dimensions'], ['8'])
-        self.assertTrue(tensor['dimensions_recovered'])
-        self.assertFalse(tensor['integer_interpretation_proven'])
+        for arch in ('SM75', 'SM80', 'SM90', 'SM100'):
+            with self.subTest(arch=arch):
+                g = Graph()
+                g.arch = arch
+                index = g.input('SR33', 32)
+                guard = g.node('ule', 1, index, g.node('const', 32, 7))
+                report = CommonShapes(store_graph((g, index), guard)).report()
+                tensor, = report['tensors']
+                self.assertEqual(tensor['dimensions'], ['8'])
+                self.assertTrue(tensor['dimensions_recovered'])
+                self.assertFalse(tensor['integer_interpretation_proven'])
 
     def test_shared_condition_preserves_relationship_between_two_assignments(self):
         g = Graph()
