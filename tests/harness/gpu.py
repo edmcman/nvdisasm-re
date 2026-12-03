@@ -1,6 +1,7 @@
 """SM89/SM90 whole-kernel execution: compile CUDA fixtures, patch SASS words, run on the GPU through
 the CUDA Driver API, and build the equivalent whole-kernel emulator request."""
 import ctypes as C, hashlib, struct, subprocess, sys
+import pytest
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from math import prod
@@ -8,6 +9,7 @@ from typing import Callable
 from sass import launch
 from sass.decode import cubin, pydecode
 from tests.harness.case import word
+from tests.harness.selection import missing
 from sass.paths import CACHE, NVCC, ROOT
 
 ENCODING = (1 << 105) - 1  # instruction bits below the scheduling controls
@@ -16,6 +18,7 @@ INPUT, OUTPUT = 0x100000000, 0x200000000
 
 def compile(kernel, *flags, arch="SM89"):
     """Cached target cubin for tests/kernels/<kernel>.cu."""
+    if reason := missing(NVCC): pytest.skip(reason)
     source = ROOT / "tests/kernels" / f"{kernel}.cu"
     argv = [NVCC, "--allow-unsupported-compiler", *flags, "-cubin", f"-arch=sm_{arch[2:]}"]
     key = hashlib.sha256(source.read_bytes() + " ".join(argv).encode()).hexdigest()[:16]
@@ -67,11 +70,13 @@ class Fixture:
 
 
 def fixture_geometry(f):
-    if f.input_size <= 0 or not f.data or len(f.data) % (3 * f.input_size):
-        raise ValueError("input must contain complete thread records")
-    grid, block, count = launch.geometry(f.threads, f.block, f.grid)
+    match f:
+        case Fixture() if f.input_size <= 0 or not f.data or len(f.data) % (3 * f.input_size):
+            raise ValueError("input must contain complete thread records")
+    grid, block, count = launch.geometry(f.threads, f.block, getattr(f, "grid", None))
     if count % prod(block): raise ValueError("input must contain whole CUDA blocks")
-    if f.expected is not None and len(f.expected) != count: raise ValueError("expected output count does not match threads")
+    if (expected := getattr(f, "expected", None)) is not None and len(expected) != count:
+        raise ValueError("expected output count does not match threads")
     return grid, block, count
 
 
@@ -197,7 +202,8 @@ class Driver:
                 self.call("cuMemFree_v2", a); self.call("cuMemFree_v2", b)
         finally:
             self.call("cuModuleUnload", module)
-        return list(struct.unpack("<" + ("Q" if f.output_size == 8 else "I") * f.threads, result.raw))
+        return [int.from_bytes(result.raw[i:i + f.output_size], "little")
+                for i in range(0, len(result.raw), f.output_size)]
 
 
 def section_offset(image, name):

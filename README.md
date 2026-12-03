@@ -31,8 +31,11 @@ The `sass` package installs from git like any other dependency; the wheel carrie
 descriptions, and needs no CUDA tools, Ghidra or GPU:
 
 ```sh
-uv add git+https://github.com/edmcman/nvdisasm-re   # or: pip install git+https://github.com/edmcman/nvdisasm-re
+uv add git+https://github.com/edmcman/nvdisasm-re --tag v0.1.0
 ```
+
+To install the current default branch instead, omit `--tag v0.1.0`.
+Release tags are published from `main` after the release PR merges and CI passes.
 
 It caches derived data (decode tables, `nvdisasm` results) in `$SASS_CACHE`, else `.cache/` in a
 checkout, else `$XDG_CACHE_HOME/sass` (`~/.cache/sass`). Lifting every instruction of a cubin
@@ -42,7 +45,7 @@ to semantics ([`examples/lift_cubin.py`](examples/lift_cubin.py)):
 import sys
 from pathlib import Path
 from sass.decode import cubin, pydecode
-from sass.semantics import lifter
+from sass.semantics import lifter, ordered
 
 data = Path(sys.argv[1]).read_bytes()
 arch = cubin.elf_arch(data)
@@ -53,9 +56,8 @@ for name, body in cubin.text_sections(data).items():
         try: sem = lifter.lift(arch, word, addr)
         except pydecode.NoMatch as e: print(f"  {addr:#06x} undecodable: {e}"); continue
         print(f"  {addr:#06x} {sem.text:40} {sem.status} {sem.reason}")
-        for loc, v in sem.writes: print(f"      {loc} <- {v}")
-        for s in sem.stores: print(f"      {s.space}[{s.address}] <- {s.value}")
-        if sem.flow: print(f"      flow {sem.flow.kind} -> {sem.flow.target}")
+        if sem.body is not None:
+            for statement in ordered.linearize(sem.body): print(f"      {statement}")
 ```
 
 On [`examples/assembler/write_value.sass`](examples/assembler/write_value.sass) (`sass-assemble` it to a cubin first):
@@ -63,12 +65,17 @@ On [`examples/assembler/write_value.sass`](examples/assembler/write_value.sass) 
 ```
 SM89 .text.write_value
   0x0000 MOV R1, c[0x0][0x28]                     native
-      R1 <- cbank[0x28:64]:32
+      ...
+      ReadMemory(target=q0, space='cbank', address=0x28:64)
+      Move(target=q1, value=q0)
+      WriteRegister(location=('R', 1, 1), value=q1)
   ...
   0x0050 STG.E [R2.64], R5                        native
-      ram[R2:R3] <- R5
+      ...
+      WriteMemory(space='ram', address=q2, value=q4)
   0x0060 EXIT                                     native
-      flow return -> 0x0:64
+      ...
+      Transfer(kind='return', target=0x0:64)
 ```
 
 `sem.status` is `native` when the instruction has modelled semantics and `opaque` otherwise
@@ -136,8 +143,17 @@ matched, which md conventions `nvdisasm` honours, and its printing quirks) are l
 
 ## Ghidra processor (`processor/SASS/`)
 
-Build and install with Python 3 and a working Ghidra installation (tested with Ghidra 12.2, which needs Java 25).
+Build and install with Python 3 and a working Ghidra installation. The full test suite uses Ghidra 12.2 (Java 25); release archives also receive cursory SM89 import, disassembly and kernel-argument analysis checks on Ghidra 12.0.4 and 12.1.4 (Java 21). These checks do not comprehensively verify compatibility with those versions.
 The generator uses the committed `src/sass/md/data/` descriptions.
+
+Download `sass-extension.zip` from the [latest release](https://github.com/edmcman/nvdisasm-re/releases/latest)
+and follow the [Ghidra extension guide](docs/ghidra-extension.md) for supported versions, installation,
+updates, importing cubins, and coverage. The guide is self-contained: the release ships it inside the
+ZIP as `README.md` at the archive root.
+
+To install a branch build, open the [languages workflow](https://github.com/edmcman/nvdisasm-re/actions/workflows/languages.yml) on GitHub and select a successful run for the branch and commit you want. Under **Artifacts**, download **sass-extension.zip** and select that ZIP directly in Ghidra's extension manager. Every branch push starts a build, including documentation-only pushes. A newer push to the same branch can cancel a build in progress, so superseded commits may have no artifact.
+
+To build and install from source instead:
 
 1. From the repository root, set your Ghidra installation path and build the languages
    for every architecture:
@@ -165,9 +181,7 @@ The generator uses the committed `src/sass/md/data/` descriptions.
    Keep `.sla`, `.slaspec`, `sass_common.sinc`, all `.pspec` files, `sass.cspec`, and
    `sass.ldefs` from the same build together. Mixing versions can fail at import with
    `Unknown register: R1`.
-   Include `SASS/lib/SASS.jar`, which the normal build generates. The
-   complete `sass-processor.tar.gz` release archive includes it; the languages-only
-   archive does not replace the complete module.
+   Include `SASS/lib/SASS.jar`, which the normal build generates.
 
 3. Restart Ghidra and import a `.cubin` (extract one from a fat binary with
    `cuobjdump -xelf`). The **CUDA Cubin** loader uses Ghidra's ELF importer and picks the language
@@ -176,6 +190,13 @@ The generator uses the committed `src/sass/md/data/` descriptions.
    formula (`a f* b f+ c`), ignoring rounding modes, denormal flushing, fused
    rounding and NaN/signed-zero selection; choose it in the import dialog's
    Language field. The default variant computes hardware-exact results.
+
+   Every cubin section has address 0, so the loader places each allocated section
+   (`.text.<kernel>`, `.nv.constant0.<kernel>`, ...) at its own `ram` address,
+   in section order. A kernel's addresses are therefore offset from nvdisasm's, which
+   start each kernel at 0. Reimport programs imported before 2026-11-20 to get this
+   layout. Older imports fail on most real kernels with
+   `Address Overflow in subtract`, or put all but one kernel in overlay spaces.
 
    Constant bank 0 has automatic labels for known launch fields (`blockDim_x/y/z`,
    `local_stack_base`, generic address window bases), known default global-memory
@@ -201,6 +222,12 @@ The generator uses the committed `src/sass/md/data/` descriptions.
 Semantics, their coverage and their limits are documented in
 [`docs/semantics.md`](docs/semantics.md); generator details and Ghidra quirks in
 [`docs/sleigh.md`](docs/sleigh.md).
+
+### Publish a Ghidra extension release
+
+In GitHub's Releases UI, publish a stable release or prerelease using a tag whose commit includes the updated `languages` workflow. GitHub must allow asset uploads after publication, so immutable releases must be disabled for this workflow. [GitHub release asset rules](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#editing-a-release)
+
+The publication event builds the tagged commit and attaches `sass-extension.zip` after all compatibility checks pass. Leave that asset name available when publishing. The upload fails if the release already has an asset with that name. [GitHub release events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)
 
 ## Development
 

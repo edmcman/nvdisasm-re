@@ -11,6 +11,7 @@ from sass.emulate import build, definitions
 from sass.semantics import bitvec, family, lifter
 from sass.semantics.evaluate import evaluate
 from tests.harness import definition_functions, gpu, native_full
+from tests.harness.selection import missing
 from tests.test_emulate_fp import binary, half_boundaries, special
 
 
@@ -235,6 +236,39 @@ def test_nested_expansion_and_empty_header():
     assert definitions.definitions_header([]).startswith('#pragma once\n#include "sass/fp.hpp"')
 
 
+@pytest.mark.parametrize("selected", [None, (("SM89", "exact"), ("SM90", "readable"))])
+def test_discovery_respects_requested_variants(monkeypatch, selected):
+    calls = []
+    def run(fn, variants, families, sample, **kwargs):
+        calls.append(variants)
+        for arch, fp in variants:
+            for generated in (False, True): yield arch, fp, generated, {}
+    monkeypatch.setattr(definition_functions.sharded, "run", run)
+    definition_functions.discover.cache_clear()
+    try:
+        assert (definition_functions.discover() if selected is None else
+                definition_functions.discover(selected)) == []
+        assert calls == [definition_functions.VARIANTS if selected is None else selected]
+    finally: definition_functions.discover.cache_clear()
+
+
+@pytest.mark.parametrize("arch", ["SM75", "SM80", "SM86", "SM89", "SM90", "SM100", "SM101", "SM103", "SM107", "SM120"])
+@pytest.mark.parametrize("fp", ["exact", "readable"])
+def test_matrix_definition_discovery_preserves_words_without_computing_references(monkeypatch, arch, fp):
+    from tests.harness import autocases
+    from tests.refs import matrix
+    entries = autocases.family_forms(autocases.PLANS, arch, "matrix")
+    entry = next((entry for entry in entries if entry["cls"].startswith("hmma")), entries[0])
+    def generate(discovery):
+        return autocases.generate(arch, entry["cls"], entry["settings"], fp,
+                                  entry["profiles"], entry["native"],
+                                  profile_mode=entry["profile_mode"], discovery=discovery)
+    expected = [(case.id, case.request["word"]) for case in generate(False)]
+    def unused(*args, **kwargs): raise AssertionError("inventory evaluated a matrix reference")
+    monkeypatch.setattr(matrix, "hmma", unused)
+    assert [(case.id, case.request["word"]) for case in generate(True)] == expected
+
+
 def extra_uses():
     wide(bitvec.param("x", 128))
     overload(bitvec.param("x", 32))
@@ -338,6 +372,7 @@ def test_generated_functions_cuda(request, real_uses):
 
 
 def cuda_image(arch, source):
+    if reason := missing(paths.NVCC): pytest.skip(reason)
     flags = ["--allow-unsupported-compiler", "-std=c++20", "-ftz=false", "--fmad=false", "-cubin",
              f"-arch=sm_{arch[2:]}", "-I", str(build.INCLUDE)]
     version = subprocess.run([paths.NVCC, "--version"], capture_output=True, text=True, check=True).stdout

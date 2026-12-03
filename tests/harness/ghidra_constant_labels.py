@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 import pyghidra
-from sass.ghidra_bridge import ghidra_decode
+from sass.ghidra_bridge import ghidra_decode, ordered, userops
+from sass.semantics import ordered_runtime
 
 
 def main(ldefs, language_id, cubin, *options):
@@ -76,6 +77,11 @@ def main(ldefs, language_id, cubin, *options):
                 function = program.getFunctionManager().createFunction(
                     "constant_labels", code.getStart(), AddressSet(code.getStart(), code.getEnd()), SourceType.USER_DEFINED)
             other = program.getMemory().getBlock(".text.other_layout")
+            # Sections occupy distinct addresses, not overlays, with kernel symbols at their starts.
+            for block in (code, other):
+                assert not block.isOverlay() and block.getStart().getAddressSpace().getName() == "ram", block
+                assert program.getSymbolTable().getGlobalSymbols(block.getName()[6:])[0].getAddress() == block.getStart()
+            assert not any(str(b.getName()).startswith("segment") for b in program.getMemory().getBlocks())
             assert DisassembleCommand(other.getStart(), AddressSet(other.getStart(), other.getEnd()), True).applyTo(program)
         finally:
             program.endTransaction(transaction, True)
@@ -103,7 +109,9 @@ def main(ldefs, language_id, cubin, *options):
             state.setVar(register, jpype.JArray(jpype.JByte)(
                 expected.to_bytes(4, "little")))
             pcode = PcodeProgram.fromInstruction(instruction, False)
-            thread.getExecutor().execute(pcode, thread.getUseropLibrary())
+            execution = ordered.Execution(thread, ordered_runtime.Runtime())
+            library, refs = userops.library(lang, lambda name, args, size, output: execution.call(name, args, output))
+            thread.getExecutor().execute(pcode, thread.getUseropLibrary().compose(library))
             value = int.from_bytes(bytes(state.getVar(lang.getRegister(target), reason)), "little")
             assert value == expected
             assert int.from_bytes(bytes(state.getVar(
