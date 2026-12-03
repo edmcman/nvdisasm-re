@@ -1,0 +1,608 @@
+{
+  "status": "ok",
+  "tensors": [
+    {
+      "offset": 352,
+      "dtype": null,
+      "dimensions": [
+        "64"
+      ],
+      "complete": true,
+      "numel": 64,
+      "numel_expr": null,
+      "coordinate_checks": [
+        {
+          "origin": "0x90: STG.E [R4.64], R3",
+          "dimension": 0,
+          "upper_bound_proven": true,
+          "nonnegative_proven": true
+        }
+      ],
+      "remaining_index": []
+    },
+    {
+      "offset": 360,
+      "dtype": null,
+      "dimensions": [
+        "64"
+      ],
+      "complete": true,
+      "numel": 64,
+      "numel_expr": null,
+      "coordinate_checks": [
+        {
+          "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]",
+          "dimension": 0,
+          "upper_bound_proven": true,
+          "nonnegative_proven": true
+        }
+      ],
+      "remaining_index": []
+    }
+  ],
+  "shapes": {
+    "analysis": "common equality and inequality fixed point",
+    "fixed_point_verified": true,
+    "tensors": [
+      {
+        "buffer": "cb160",
+        "dimensions": [
+          "64"
+        ],
+        "dimensions_recovered": true,
+        "accesses": 1,
+        "coordinate_checks": [
+          {
+            "origin": "0x90: STG.E [R4.64], R3",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          }
+        ],
+        "remaining_index": [],
+        "integer_interpretation_proven": false
+      },
+      {
+        "buffer": "cb168",
+        "dimensions": [
+          "64"
+        ],
+        "dimensions_recovered": true,
+        "accesses": 1,
+        "coordinate_checks": [
+          {
+            "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          }
+        ],
+        "remaining_index": [],
+        "integer_interpretation_proven": false
+      }
+    ],
+    "residuals": [],
+    "iterations": 2,
+    "numerical_assumptions": [],
+    "source_rank_inferred": false,
+    "integer_interpretation_proven": false
+  },
+  "types": {
+    "bounds_checked": false,
+    "inputs": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, 't1:32, 's2>",
+      "cb168:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R4:2:64": "'t5:64"
+    },
+    "accesses": [
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 15,
+        "value": 18,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s3",
+        "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]",
+        "element": "'t1:32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "write",
+        "address": 20,
+        "value": 18,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s2",
+        "origin": "0x90: STG.E [R4.64], R3",
+        "element": "'t1:32"
+      }
+    ],
+    "residuals": [
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 7,
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x118]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 8,
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x118]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 10,
+        "origin": "block 0x40"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 16,
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 17,
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 21,
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 22,
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 24,
+        "origin": "block 0x0"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 25,
+        "origin": "block 0x0 R4:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 9,
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 23,
+        "origin": "block 0x0 R4:2"
+      }
+    ],
+    "unsupported": [
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]"
+      },
+      {
+        "effect": "sass_memory_descriptor",
+        "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x90: STG.E [R4.64], R3"
+      },
+      {
+        "effect": "sass_memory_descriptor",
+        "origin": "0x90: STG.E [R4.64], R3"
+      }
+    ],
+    "control": [
+      {
+        "block": 0,
+        "address": 48,
+        "kind": "return",
+        "target": null,
+        "fallthrough": 64,
+        "successors": [
+          64
+        ],
+        "guard": 3,
+        "condition": null,
+        "origin": "0x30: @P0 EXIT"
+      },
+      {
+        "block": 64,
+        "address": 160,
+        "kind": "return",
+        "target": null,
+        "fallthrough": 176,
+        "successors": [],
+        "guard": null,
+        "condition": null,
+        "origin": "0xa0: EXIT"
+      }
+    ],
+    "verified_returns": [],
+    "call_contexts": {},
+    "integer_views": [
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "SR33"
+      },
+      {
+        "value": 3,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x20: ISETP.GT.AND P0, PT, R4, 0x3f, PT"
+      },
+      {
+        "value": 2,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x20: ISETP.GT.AND P0, PT, R4, 0x3f, PT"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x20: ISETP.GT.AND P0, PT, R4, 0x3f, PT"
+      },
+      {
+        "value": 11,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "value": 10,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "value": 12,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "value": 5,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "value": 13,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "value": 13,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      }
+    ],
+    "values": [
+      {
+        "id": 0,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "cb28"
+        ],
+        "type": "'t4:32",
+        "origin": "cb28"
+      },
+      {
+        "id": 1,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "SR33"
+        ],
+        "type": "i32",
+        "origin": "SR33"
+      },
+      {
+        "id": 2,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          63
+        ],
+        "type": "i32",
+        "origin": "0x20: ISETP.GT.AND P0, PT, R4, 0x3f, PT"
+      },
+      {
+        "id": 3,
+        "operation": "slt",
+        "width": 1,
+        "arguments": [
+          2,
+          1
+        ],
+        "type": "bool",
+        "origin": "0x20: ISETP.GT.AND P0, PT, R4, 0x3f, PT"
+      },
+      {
+        "id": 4,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          3
+        ],
+        "type": "'t6:1",
+        "origin": "0x30: @P0 EXIT"
+      },
+      {
+        "id": 5,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4
+        ],
+        "type": "i32",
+        "origin": "0x40: HFMA2.MMA R5, -RZ, RZ, 0, 2.384185791015625e-07"
+      },
+      {
+        "id": 6,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb118"
+        ],
+        "type": "'t0:64",
+        "origin": "cb118"
+      },
+      {
+        "id": 7,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          6,
+          31,
+          0
+        ],
+        "type": "'t7:32",
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x118]"
+      },
+      {
+        "id": 8,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          6,
+          63,
+          32
+        ],
+        "type": "'t8:32",
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x118]"
+      },
+      {
+        "id": 9,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          25
+        ],
+        "type": "'t9:64",
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "id": 10,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          9,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "block 0x40"
+      },
+      {
+        "id": 11,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          10
+        ],
+        "type": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 12,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          5
+        ],
+        "type": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 13,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          11,
+          12
+        ],
+        "type": "i64",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 14,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb168"
+        ],
+        "type": "ptr64<global, 't1:32, 's3>",
+        "origin": "cb168"
+      },
+      {
+        "id": 15,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          13,
+          14
+        ],
+        "type": "ptr64<global, 't1:32, 's3>",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 16,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          15,
+          31,
+          0
+        ],
+        "type": "'t10:32",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 17,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          15,
+          63,
+          32
+        ],
+        "type": "'t11:32",
+        "origin": "0x60: IMAD.WIDE R2, R4, R5, c[0x0][0x168]"
+      },
+      {
+        "id": 18,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          15
+        ],
+        "type": "'t1:32",
+        "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]"
+      },
+      {
+        "id": 19,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb160"
+        ],
+        "type": "ptr64<global, 't1:32, 's2>",
+        "origin": "cb160"
+      },
+      {
+        "id": 20,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          13,
+          19
+        ],
+        "type": "ptr64<global, 't1:32, 's2>",
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      },
+      {
+        "id": 21,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          20,
+          31,
+          0
+        ],
+        "type": "'t12:32",
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      },
+      {
+        "id": 22,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          20,
+          63,
+          32
+        ],
+        "type": "'t13:32",
+        "origin": "0x80: IMAD.WIDE R4, R4, R5, c[0x0][0x160]"
+      },
+      {
+        "id": 23,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          26
+        ],
+        "type": "'t14:64",
+        "origin": "block 0x0 R4:2"
+      },
+      {
+        "id": 24,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          23,
+          63,
+          32
+        ],
+        "type": "'t15:32",
+        "origin": "block 0x0"
+      },
+      {
+        "id": 25,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          24,
+          1
+        ],
+        "type": "'t16:64",
+        "origin": "block 0x0 R4:2"
+      },
+      {
+        "id": 26,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "entry.R4:2"
+        ],
+        "type": "'t5:64",
+        "origin": "entry.R4:2"
+      }
+    ]
+  },
+  "memory": {
+    "input_ranges": {},
+    "cell_types": {},
+    "accesses": [],
+    "residuals": [],
+    "semantics": "monomorphic_word_cells",
+    "initialization_proven": false,
+    "synchronization_proven": false
+  },
+  "phases": {
+    "lift": 0.6532398580166046,
+    "types": 0.00016876999870873988,
+    "bounds": 0.11175336700398475
+  },
+  "elapsed": 0.7657168849837035
+}

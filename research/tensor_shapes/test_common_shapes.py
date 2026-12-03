@@ -28,6 +28,41 @@ def guarded_vector(negative=False, names=('data', 'index', 'length')):
 
 
 class DimensionTests(unittest.TestCase):
+    def test_positive_euclidean_remainder_carries_into_quotient(self):
+        column, row = ((Atom('input', 64, (name,)),) for name in ('column', 'row'))
+        state = ConstraintState().assume(inequalities=[({column: -1}, -1), ({column: 1}, 31)])
+        access = Access({}, state, {}, [], {})
+        quotient, remainder = decompose(access, {row: 32, column: 1, (): -33}, {(): 32})
+        self.assertEqual(quotient, {row: 1, (): -1})
+        self.assertEqual(remainder, {column: 1, (): -1})
+
+    def test_remainder_crossing_dimension_boundary_is_not_adjusted(self):
+        column = (Atom('input', 64, ('column',)),)
+        state = ConstraintState().assume(inequalities=[({column: -1}, 0), ({column: 1}, 31)])
+        quotient, remainder = decompose(Access({}, state, {}, [], {}), {column: 1, (): -33}, {(): 32})
+        self.assertEqual(quotient, {(): -2})
+        self.assertEqual(remainder, {column: 1, (): 31})
+
+    def test_unrolled_stride_and_launch_coordinate_recover_conditional_extent(self):
+        for taps, overrun in ((7, False), (27, False), (7, True), (27, True)):
+            with self.subTest(taps=taps, overrun=overrun):
+                g = Graph()
+                g.arch = 'SM75'
+                base, block = g.input('data', 64), g.input('SR37', 32)
+                index = g.node('mul', 64, g.node('zext', 64, block), g.node('const', 64, taps))
+                value = g.node('fadd', 32, g.node('const', 32, 0), g.node('const', 32, 0), 'RN')
+                g.blocks = {0: {'successors': [], 'predecessors': []}}
+                for tap in range(taps + int(overrun)):
+                    offset = g.node('mul', 64, g.node('add', 64, index, g.node('const', 64, tap)),
+                                    g.node('const', 64, 4))
+                    origin = f'tap {tap}'
+                    g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, None, origin))
+                    g.source_blocks[origin] = 0
+                tensor, = CommonShapes(Inference(g).generate().solve()).report()['tensors']
+                self.assertEqual(tensor['dimensions'], [str(taps), 'cbc:32'])
+                self.assertEqual(tensor['dimensions_recovered'], not overrun)
+                self.assertEqual(tensor['remaining_index'], [])
+
     def test_symbolic_euclidean_remainder_borrows_from_quotient(self):
         n, remaining, column = ((Atom('input', 64, (name,)),) for name in ('N', 'remaining', 'column'))
         state = ConstraintState().assume(inequalities=[({remaining: -1}, -1), ({remaining: 1, n: -1}, 0)])

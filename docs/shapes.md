@@ -56,8 +56,8 @@ address = base + 4*(i + M*j)
 
 Dimensions follow physical element-stride order. Candidate extents come from
 comparisons, constant coordinate ranges, and architecture-dependent launch
-conventions. Inclusive comparisons are normalized: `j <= 7` supplies extent `8`.
-Structural strides guide the decomposition; whole-index bounds are also checked. Smaller comparable bounds
+conventions. Inclusive comparisons are normalized: `j <= 7` supplies extent `8`. Structural strides guide
+the decomposition; whole-index bounds are also checked. Smaller comparable bounds
 are preferred. When minimal bounds are incomparable, a comparison enforced by the
 kernel is preferred to a launch-size expression.
 
@@ -113,11 +113,29 @@ inputs are admitted, including when intermediate word arithmetic wraps.
 
 ## Validation and limits
 
-On 2026-12-03, the launch-layout generalization passed **93 research tests**.
-All 12 recorded handwritten SM90 shape reports and all six selected SM90 TVM
-reports remained exactly unchanged. Selected SM75/SM80 TVM entries gained
-conditional buffer bounds; this does not establish complete shape coverage on
-those architectures.
+The [VINE comparison](shape-inference-comparison.md) evaluates this analyzer and
+VINE's `find-tensors` on shared binaries, including VINE's expanded TVM and IREE
+corpora. The [evaluation harness](../research/tensor_shapes/evaluation/README.md)
+records exact counts, conditional bounds, unresolved results, and runtime separately.
+
+On 2026-12-03, the launch-layout generalization passed **93 research tests** and
+14 evaluation harness tests. All 12 recorded handwritten SM90 shape reports and
+all six selected SM90 TVM reports remained exactly unchanged. The separate
+[launch comparison](../research/tensor_shapes/evaluation/launch-comparison/README.md)
+records improved conditional bounds on selected SM75/SM80 TVM entries; it does
+not establish complete shape coverage on those architectures.
+
+The 2026-12-03 convolution follow-up recovers conditional weight bounds of
+`27 * gridDim.x` for TVM's Conv2d-3x3 on SM75, SM80, and SM90. Model totals rise
+from 3/8 to 4/8 complete buffer bounds. All 27 input-column checks now pass:
+dimension decomposition carries positive remainder overflow into the quotient,
+and integer disequalities remove excluded interval endpoints. Launch coordinates
+also supply stride candidates without replacing already recovered spatial
+coordinates. Input/output outer dimensions remain incomplete because compiled
+funnel-shift row predicates are not connected to their address expressions.
+The concrete output-channel count 64 is not inferred from the binary.
+The [comparison artifact](shape-inference-comparison.html) keeps this follow-up
+separate from the frozen baseline and launch-layout measurements.
 
 After the 2026-11-06 cleanup, all **91 current-analyzer tests pass**, without
 failures, errors, or skips. The separate corpus pass retains **28 of 28 complete

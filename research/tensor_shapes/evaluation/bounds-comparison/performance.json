@@ -1,0 +1,21 @@
+{
+  "target": "SM75 conv2d_kernel",
+  "baseline_revision": "b1048ee0a7ea738d7d6c3fa8b0700869392dff7e",
+  "method": "Fresh processes, same binary and current dependencies; before uses baseline common_constraints.py and common_shapes.py.",
+  "before": {
+    "variant": "before",
+    "lift_and_types": 0.8196723330183886,
+    "constraints": 0.07918230898212641,
+    "dimensions": 0.39699955700780265,
+    "bound_queries": 111,
+    "coordinate_checks": 29
+  },
+  "after": {
+    "variant": "after",
+    "lift_and_types": 0.812101637973683,
+    "constraints": 0.07645098702050745,
+    "dimensions": 0.5491504030069336,
+    "bound_queries": 111,
+    "coordinate_checks": 83
+  }
+}

@@ -543,7 +543,7 @@ class CommonConstraints:
 
     def assume(self, state, conjunction, block=None):
         if not conjunction: return state
-        equalities, inequalities = [], []
+        equalities, inequalities, excluded = [], [], []
         for comparison in conjunction:
             if not comparison.signed and comparison.width > 1 and comparison.relation in ("<", "<=", ">", ">="):
                 for side in (comparison.left, comparison.right):
@@ -558,8 +558,18 @@ class CommonConstraints:
                 if not valid: return None
             if comparison.relation in ("<", "<="): inequalities.append((expression, -int(comparison.relation == "<")))
             if comparison.relation in (">", ">="): inequalities.append(({m: -c for m, c in expression.items()}, -int(comparison.relation == ">")))
+            if comparison.relation == "!=": excluded.append(expression)
         features = self.features[block] if block is not None else set().union(*self.features.values())
-        return state.assume(self.lift_equalities(equalities, features), inequalities)
+        state = state.assume(self.lift_equalities(equalities, features), inequalities)
+        if state is None: return None
+        inequalities = []
+        for expression in excluded:
+            step = Fraction(1, lcm(*(Fraction(c).denominator for c in expression.values())))
+            for sign in (-1, 1):
+                row = {m: sign * c for m, c in expression.items()}
+                if (upper := state.query(row)) is not None and -step < upper <= 0:
+                    inequalities.append((row, -step))
+        return state.assume(inequalities=inequalities) if inequalities else state
 
     def refine_selects(self, state, block):
         state = self.refine_numeric_relations(state, block)

@@ -1,0 +1,18 @@
+{
+  "jobs": 7252,
+  "workers": 8,
+  "timeout": 600,
+  "wall_seconds": 3048.4699675629963,
+  "harness_sha256": {
+    "benchmark.py": "36d8a04f7e3f7227add059877bffe8084ea46a4e0e67517bd17e6f475ccc22c4",
+    "worker.py": "68a2f56e49adbed383fe47a5473143d5e0e77ca1c981391c0c618eef9578e853",
+    "oracle.py": "84da51643c1f7b7b10b342d1bb32cf7eb7d4aa511cb11746834c3e9e8f90e284"
+  },
+  "fingerprint": "7de0d9600be2e2415b6b544e2410693ca5a1c359d9f95de88704af407a63ed89",
+  "command": [
+    "research/tensor_shapes/evaluation/benchmark.py",
+    "run",
+    "--workers",
+    "8"
+  ]
+}

@@ -1,0 +1,171 @@
+[
+  {
+    "artifact": "artifacts/sm_80/linear-relu.cubin",
+    "corpus": "vine_main",
+    "kind": "instruction_difference",
+    "supplied_instructions": 152,
+    "canonical_instructions": 152,
+    "differences": [
+      {
+        "supplied": [
+          224,
+          "LDG.E R8, [R2.64]"
+        ],
+        "canonical": [
+          224,
+          "@!P0 LDG.E R8, [R2.64]"
+        ]
+      },
+      {
+        "supplied": [
+          240,
+          "LDG.E.CONSTANT R9, [R4.64+-0x800]"
+        ],
+        "canonical": [
+          240,
+          "@!P0 LDG.E.CONSTANT R9, [R4.64+-0x800]"
+        ]
+      },
+      {
+        "supplied": [
+          256,
+          "LDG.E.CONSTANT R10, [R6.64]"
+        ],
+        "canonical": [
+          256,
+          "@!P0 LDG.E.CONSTANT R10, [R6.64]"
+        ]
+      },
+      {
+        "supplied": [
+          272,
+          "LDG.E.CONSTANT R11, [R6.64+0x4]"
+        ],
+        "canonical": [
+          272,
+          "@!P0 LDG.E.CONSTANT R11, [R6.64+0x4]"
+        ]
+      },
+      {
+        "supplied": [
+          288,
+          "LDG.E.CONSTANT R13, [R6.64+0x8]"
+        ],
+        "canonical": [
+          288,
+          "@!P0 LDG.E.CONSTANT R13, [R6.64+0x8]"
+        ]
+      },
+      {
+        "supplied": [
+          304,
+          "LDG.E.CONSTANT R15, [R6.64+0xc]"
+        ],
+        "canonical": [
+          304,
+          "@!P0 LDG.E.CONSTANT R15, [R6.64+0xc]"
+        ]
+      },
+      {
+        "supplied": [
+          320,
+          "FFMA R9, R9, R10, R8"
+        ],
+        "canonical": [
+          320,
+          "@!P0 FFMA R9, R9, R10, R8"
+        ]
+      },
+      {
+        "supplied": [
+          336,
+          "LDG.E.CONSTANT R8, [R4.64+-0x600]"
+        ],
+        "canonical": [
+          336,
+          "@!P0 LDG.E.CONSTANT R8, [R4.64+-0x600]"
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": "KC_asum_simple/KC_asum_simple_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 80,
+    "canonical_instructions": 80,
+    "differences": []
+  },
+  {
+    "artifact": "KC_axpy/KC_axpy_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 32,
+    "canonical_instructions": 32,
+    "differences": []
+  },
+  {
+    "artifact": "KC_dot_2pass/KC_dot_2pass_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 160,
+    "canonical_instructions": 160,
+    "differences": []
+  },
+  {
+    "artifact": "KC_gemv_n_simple/KC_gemv_n_simple_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 208,
+    "canonical_instructions": 208,
+    "differences": []
+  },
+  {
+    "artifact": "KC_nrm2_simple/KC_nrm2_simple_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 160,
+    "canonical_instructions": 160,
+    "differences": []
+  },
+  {
+    "artifact": "KC_nrm2_unrolled/KC_nrm2_unrolled_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 96,
+    "canonical_instructions": 96,
+    "differences": []
+  },
+  {
+    "artifact": "KC_nrm2_with_imnmx/KC_nrm2_with_imnmx_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 96,
+    "canonical_instructions": 96,
+    "differences": []
+  },
+  {
+    "artifact": "KC_sgemm_naive/KC_sgemm_naive_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 216,
+    "canonical_instructions": 216,
+    "differences": []
+  },
+  {
+    "artifact": "KC_sgemm_tiled_smem/KC_sgemm_tiled_smem_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 120,
+    "canonical_instructions": 120,
+    "differences": []
+  },
+  {
+    "artifact": "KC_strsm_lower_8x8/KC_strsm_lower_8x8_sm90.elf",
+    "corpus": "handwritten",
+    "kind": "symbolic_targets",
+    "supplied_instructions": 312,
+    "canonical_instructions": 312,
+    "differences": []
+  }
+]

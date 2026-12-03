@@ -91,6 +91,9 @@ def decompose(access, expression, extent):
     lower = access.upper(add({m: -c for m, c in remainder.items()}, extent, -1))
     if upper is not None and upper <= -1 and lower is not None and lower <= 0:
         return add(quotient, {(): -1}), add(remainder, extent)
+    lower = access.upper(add(extent, remainder, -1))
+    if lower is not None and lower <= 0 and (upper := access.upper(add(remainder, extent, -2))) is not None and upper <= -1:
+        return add(quotient, {(): 1}), add(remainder, extent, -1)
     return quotient, remainder
 
 
@@ -131,6 +134,10 @@ class CommonShapes:
                     if c.width != 32: continue
                     for expression in (thaw(c.left), thaw(c.right)):
                         if expression and not uniform(expression): expressions.append(expression)
+        launch_coordinates = {freeze(expression) for c in self.analysis.environment
+                              for expression in (thaw(c.left), thaw(c.right))
+                              if len(expression) == 1 and next(iter(expression)) in index and not uniform(expression)}
+        expressions.extend(thaw(expression) for expression in sorted(launch_coordinates, key=repr))
         expressions.extend({(a,): 1} for m in self.analysis.features[block] for a in m if a in self.analysis.variables and self.analysis.variables[a][1] - self.analysis.variables[a][2] == 31)
         result, substitutions = [], []
         changed = True
@@ -142,6 +149,7 @@ class CommonShapes:
                 seen.add(freeze(expression))
                 if not any(state.query(add(expression, extent, -1)) is not None and state.query(add(expression, extent, -1)) <= -1 for extent in self.extents): continue
                 for atom, replacement in substitutions: expression = substitute(expression, atom, replacement)
+                if freeze(raw) in launch_coordinates and any(a.operation == "coordinate" for m in expression for a in m): continue
                 possible = []
                 for m, c in expression.items():
                     if len(m) != 1: continue
@@ -212,7 +220,17 @@ class CommonShapes:
         whole = [self.options(a, e) for a, e in zip(accesses, expressions)]
         bounded = set.intersection(*whole) if whole else set()
         common = bounded or common
-        if not common: return None
+        if not common:
+            bounded_strides = []
+            for stride in strides:
+                extent = thaw(stride)
+                divided = [decompose(a, e, extent) for a, e in zip(accesses, expressions)]
+                if any(d is None for d in divided): continue
+                if all((lower := a.upper({m: -c for m, c in r.items()})) is not None and lower <= 0
+                       and (upper := a.upper(add(r, extent, -1))) is not None and upper <= -1
+                       for a, (_, r) in zip(accesses, divided)):
+                    bounded_strides.append(extent)
+            return bounded_strides[0] if len(bounded_strides) == 1 else None
         minimal = []
         for candidate in common:
             dominated = any(other != candidate and all((u := a.state.query(add(thaw(other), thaw(candidate), -1))) is not None and u <= 0 for a in accesses)
@@ -251,7 +269,7 @@ class CommonShapes:
             complete = bool(dimensions) and not any(expressions) and all(c["upper_bound_proven"] and c["nonnegative_proven"] for c in checks)
             tensors.append({"buffer": root, "dimensions": [show(d) for d in dimensions], "dimensions_recovered": complete,
                             "accesses": len(group), "coordinate_checks": checks,
-                            "remaining_index": [show(e) for e in expressions if e],
+                            "remaining_index": [show(a.expand(e)) for a, e in zip(group, expressions) if e],
                             "integer_interpretation_proven": False})
         return {"analysis": "common equality and inequality fixed point", "fixed_point_verified": True,
                 "tensors": tensors, "residuals": residuals, "iterations": self.analysis.iterations,

@@ -77,3 +77,15 @@ in 506.8 seconds, without failures, errors, or skips. This includes exact equali
 of all 12 recorded shape reports. The additional time versus the 93-test suite
 pays for checking seven more entries, especially GEMV, with analyses reused within
 the suite. All 18 selected SM75/SM80/SM90 TVM reports also remained unchanged.
+
+The subsequent Conv2d-3x3 follow-up uses bounded stride remainders and launch
+coordinates to recover `27 * gridDim.x` weight access bounds. Positive carries
+and excluded integer endpoints prove all 27 input-column bounds. Complete
+buffer totals rise from 3/8 to 4/8 on each of SM75/SM80/SM90; input/output outer
+dimensions and the concrete channel count remain unresolved. Separate evidence
+and reproduction live in `evaluation/bounds-comparison/`; the earlier
+launch-layout measurements remain frozen.
+
+The convolution change passed 108 research tests, including all 12 recorded
+reports, plus 18 evaluation tests. After removing redundant solver work, 37
+focused tests passed and all 18 selected TVM reports remained identical.

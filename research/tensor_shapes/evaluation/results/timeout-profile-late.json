@@ -1,0 +1,237 @@
+{
+  "case": "63d8e07bc88b399831a8e171",
+  "entry": "main_async_dispatch_2_reduction_2x256_f32",
+  "cubin": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/e599df01dc13d587f26d9a34c932f21f664a2b19/artifacts/sm_121_iree/Linear-Norm-GELU.cubin",
+  "status": "sampled",
+  "seconds": 120.00266801501857,
+  "sample_limit_seconds": 30.0,
+  "warmup_seconds": 90.0,
+  "verification_credit": false,
+  "top_functions": [
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 647,
+      "function": "transfer",
+      "primitive_calls": 12,
+      "calls": 12,
+      "self_seconds": 0.0011807290000000002,
+      "cumulative_seconds": 23.961780322000003
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 164,
+      "function": "reduce_words",
+      "primitive_calls": 42,
+      "calls": 42,
+      "self_seconds": 0.009878983000000001,
+      "cumulative_seconds": 15.801443822000001
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 135,
+      "function": "numeric_reduce",
+      "primitive_calls": 26,
+      "calls": 26,
+      "self_seconds": 0.000879483,
+      "cumulative_seconds": 15.616435597
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 36,
+      "function": "query",
+      "primitive_calls": 3481,
+      "calls": 3481,
+      "self_seconds": 0.039148154000000004,
+      "cumulative_seconds": 13.080654815
+    },
+    {
+      "file": "<string>",
+      "line": 23,
+      "function": "__hash__",
+      "primitive_calls": 2772762,
+      "calls": 9647926,
+      "self_seconds": 2.419473232,
+      "cumulative_seconds": 10.430912182
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 60,
+      "function": "bound",
+      "primitive_calls": 2604,
+      "calls": 2604,
+      "self_seconds": 0.015685392,
+      "cumulative_seconds": 10.422536953
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 65,
+      "function": "assume",
+      "primitive_calls": 97,
+      "calls": 97,
+      "self_seconds": 0.036830966,
+      "cumulative_seconds": 9.831184169
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.hash>",
+      "primitive_calls": 2772762,
+      "calls": 17386319,
+      "self_seconds": 6.092371295,
+      "cumulative_seconds": 9.718404341000001
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 79,
+      "function": "image",
+      "primitive_calls": 14,
+      "calls": 14,
+      "self_seconds": 0.013358346,
+      "cumulative_seconds": 9.386079533
+    },
+    {
+      "file": "research/tensor_shapes/linear_bounds.py",
+      "line": 21,
+      "function": "upper",
+      "primitive_calls": 2604,
+      "calls": 2604,
+      "self_seconds": 0.037118826,
+      "cumulative_seconds": 8.805922912
+    },
+    {
+      "file": "<string>",
+      "line": 22,
+      "function": "__hash__",
+      "primitive_calls": 2664355,
+      "calls": 7738393,
+      "self_seconds": 1.919067655,
+      "cumulative_seconds": 8.660421320000001
+    },
+    {
+      "file": "research/tensor_shapes/constraint_domain.py",
+      "line": 56,
+      "function": "reduce",
+      "primitive_calls": 13756,
+      "calls": 13756,
+      "self_seconds": 0.595991987,
+      "cumulative_seconds": 7.788443486
+    },
+    {
+      "file": "research/tensor_shapes/linear_bounds.py",
+      "line": 16,
+      "function": "feasible",
+      "primitive_calls": 2355,
+      "calls": 2355,
+      "self_seconds": 0.012204917000000001,
+      "cumulative_seconds": 7.630300379
+    },
+    {
+      "file": "z3.py",
+      "line": 8866,
+      "function": "check",
+      "primitive_calls": 2355,
+      "calls": 2355,
+      "self_seconds": 0.018267850000000002,
+      "cumulative_seconds": 7.612111255
+    },
+    {
+      "file": "z3core.py",
+      "line": 5252,
+      "function": "Z3_optimize_check",
+      "primitive_calls": 2355,
+      "calls": 2355,
+      "self_seconds": 7.5724208630000005,
+      "cumulative_seconds": 7.587918987
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 13,
+      "function": "canonical",
+      "primitive_calls": 9108,
+      "calls": 9108,
+      "self_seconds": 0.053212133,
+      "cumulative_seconds": 6.314873723000001
+    },
+    {
+      "file": "functools.py",
+      "line": 1010,
+      "function": "__get__",
+      "primitive_calls": 87,
+      "calls": 130,
+      "self_seconds": 0.00052099,
+      "cumulative_seconds": 6.040754433
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 54,
+      "function": "linear",
+      "primitive_calls": 43,
+      "calls": 43,
+      "self_seconds": 0.000226449,
+      "cumulative_seconds": 6.040347967000001
+    },
+    {
+      "file": "research/tensor_shapes/constraint_domain.py",
+      "line": 23,
+      "function": "multiply",
+      "primitive_calls": 25876,
+      "calls": 25876,
+      "self_seconds": 0.19619165700000002,
+      "cumulative_seconds": 4.925647172000001
+    },
+    {
+      "file": "reprlib.py",
+      "line": 15,
+      "function": "wrapper",
+      "primitive_calls": 255821,
+      "calls": 1615598,
+      "self_seconds": 2.047877917,
+      "cumulative_seconds": 4.8691409640000005
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.sorted>",
+      "primitive_calls": 68424,
+      "calls": 68424,
+      "self_seconds": 0.147921937,
+      "cumulative_seconds": 4.834686007
+    },
+    {
+      "file": "<string>",
+      "line": 6,
+      "function": "__repr__",
+      "primitive_calls": 255821,
+      "calls": 897717,
+      "self_seconds": 0.8807543990000001,
+      "cumulative_seconds": 4.346283227000001
+    },
+    {
+      "file": "research/tensor_shapes/constraint_state.py",
+      "line": 46,
+      "function": "normalized_bounds",
+      "primitive_calls": 43,
+      "calls": 43,
+      "self_seconds": 0.033813237,
+      "cumulative_seconds": 4.149166854000001
+    },
+    {
+      "file": "<string>",
+      "line": 5,
+      "function": "__repr__",
+      "primitive_calls": 249908,
+      "calls": 717881,
+      "self_seconds": 0.8568525450000001,
+      "cumulative_seconds": 3.602937191
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 539,
+      "function": "assume",
+      "primitive_calls": 14,
+      "calls": 14,
+      "self_seconds": 0.000357338,
+      "cumulative_seconds": 3.593370993
+    }
+  ]
+}

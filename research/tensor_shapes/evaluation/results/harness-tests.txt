@@ -1,0 +1,19 @@
+test_compiler_suffix_keeps_model_identity (test_evaluation.OracleTests.test_compiler_suffix_keeps_model_identity) ... ok
+test_constant_expression_never_executes (test_evaluation.OracleTests.test_constant_expression_never_executes) ... ok
+test_context_track_does_not_leak_into_primary (test_evaluation.OracleTests.test_context_track_does_not_leak_into_primary) ... ok
+test_grid_compatibility_is_not_exact (test_evaluation.OracleTests.test_grid_compatibility_is_not_exact) ... ok
+test_model_inputs_keep_identity_and_dtype (test_evaluation.OracleTests.test_model_inputs_keep_identity_and_dtype) ... ok
+test_parameter_ordinal_counts_scalars_and_all_inputs (test_evaluation.OracleTests.test_parameter_ordinal_counts_scalars_and_all_inputs) ... ok
+test_size_categories (test_evaluation.OracleTests.test_size_categories) ... ok
+test_symbolic_products_preserve_width_qualified_inputs (test_evaluation.OracleTests.test_symbolic_products_preserve_width_qualified_inputs) ... ok
+test_unknown_shapes_do_not_shift_input_indices (test_evaluation.OracleTests.test_unknown_shapes_do_not_shift_input_indices) ... ok
+test_resume_and_timeout_have_durable_results (test_evaluation.ProcessTests.test_resume_and_timeout_have_durable_results) ... ok
+test_failures_and_each_kernel_input_remain_in_denominator (test_evaluation.ScoringTests.test_failures_and_each_kernel_input_remain_in_denominator) ... ok
+test_grid_compatibility_normalizes_only_the_established_launch_abi (test_evaluation.ScoringTests.test_grid_compatibility_normalizes_only_the_established_launch_abi) ... ok
+test_listing_normalization_resolves_targets_but_preserves_predicates (test_evaluation.ScoringTests.test_listing_normalization_resolves_targets_but_preserves_predicates) ... ok
+test_shared_binary_keeps_each_models_oracle (test_evaluation.ScoringTests.test_shared_binary_keeps_each_models_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.173s
+
+OK

@@ -1,0 +1,1125 @@
+{
+  "duplicate_memberships_checked": 1704,
+  "differences": [
+    {
+      "case": "bb4e241fe7eb69a2c76a62d1",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_75/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "bb4e241fe7eb69a2c76a62d1",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_75/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "bb4e241fe7eb69a2c76a62d1",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75_opt",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_75_opt/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "bb4e241fe7eb69a2c76a62d1",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75_opt",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_75_opt/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75_opt",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75_opt/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_75_opt",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75_opt/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_historical",
+        "directory": "sm_75",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5c30e8d6b4d74d7f1c7fa941",
+      "membership": {
+        "corpus": "vine_historical",
+        "directory": "sm_75",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_75/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "072fa1e2d460a62d5a1184cd",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_80/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "072fa1e2d460a62d5a1184cd",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_80/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "072fa1e2d460a62d5a1184cd",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80_opt",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_80_opt/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "072fa1e2d460a62d5a1184cd",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80_opt",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_80_opt/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80_opt",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80_opt/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_80_opt",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80_opt/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_historical",
+        "directory": "sm_80",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "c220af277a93a155213d1716",
+      "membership": {
+        "corpus": "vine_historical",
+        "directory": "sm_80",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_80/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 368,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5e6744a90d0fe1549bd51163",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_90/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5e6744a90d0fe1549bd51163",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_90/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5e6744a90d0fe1549bd51163",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90_opt",
+        "model": "Hardtanh",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_90_opt/Hardtanh.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "5e6744a90d0fe1549bd51163",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90_opt",
+        "model": "ReLU6",
+        "toolkit": "13.4",
+        "artifact": "artifacts/sm_90_opt/ReLU6.13-4.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "e3c2a9e239a294a42241c53e",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_90/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "e3c2a9e239a294a42241c53e",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_90/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "e3c2a9e239a294a42241c53e",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90_opt",
+        "model": "Hardtanh",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_90_opt/Hardtanh.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    },
+    {
+      "case": "e3c2a9e239a294a42241c53e",
+      "membership": {
+        "corpus": "vine_main",
+        "directory": "sm_90_opt",
+        "model": "ReLU6",
+        "toolkit": "original",
+        "artifact": "artifacts/sm_90_opt/ReLU6.cubin"
+      },
+      "first_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            2,
+            32
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ],
+      "membership_oracle": [
+        {
+          "input": 0,
+          "shape": [
+            1,
+            64
+          ],
+          "numel": 64,
+          "dtype": "f32",
+          "ordinal": 2,
+          "parameter": "input0_ptr",
+          "offset": 544,
+          "evidence": "INPUTS literal and CUDA declaration"
+        }
+      ]
+    }
+  ]
+}

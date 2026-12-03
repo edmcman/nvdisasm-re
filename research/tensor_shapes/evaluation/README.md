@@ -1,0 +1,148 @@
+# Shape inference evaluation
+
+Compare the unchanged analyzer in this branch with VINE's `find-tensors`, using
+VINE's historical corpus, the expanded corpus on its `main` branch, and the
+12 handwritten SM90 entries recorded by this branch.
+
+The [webpage report](../../../docs/shape-inference-comparison.html) contains the
+full evaluation with section navigation, searchable tables, a source download,
+and print formatting. It works offline; linked evidence files remain relative
+to the repository. Regenerate it after updating the Markdown report:
+
+```sh
+nice uv run research/tensor_shapes/evaluation/webpage.py
+```
+
+From the nvdisasm-re root:
+
+```sh
+nice uv run research/tensor_shapes/evaluation/benchmark.py prepare
+nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/oracle_audit.py
+nice uv run research/tensor_shapes/evaluation/benchmark.py run --select Abs --results pilot.jsonl --workers 4
+nice uv run research/tensor_shapes/evaluation/benchmark.py reproduce
+nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/policy.py
+nice uv run research/tensor_shapes/evaluation/benchmark.py run
+nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/report.py \
+  research/tensor_shapes/evaluation/results --report docs/shape-inference-comparison.md
+```
+
+The benchmark script declares Python 3.13, lz4, and Z3 5.3.3 dependencies.
+`--vine` defaults to `~/Projects/vine`; `--vine-ref` defaults to
+`origin/find-tensors`, and `--main-ref` to local `main`. No fetch, checkout,
+artifact regeneration, or analyzer changes are performed.
+
+`prepare` snapshots the selected revisions into `.cache/shape-evaluation`,
+disassembles each binary with this project's nvdisasm, builds independent input
+oracles, and writes a manifest with hashes. Source files, wrappers, and model
+shapes are read only during preparation/scoring; analyzer subprocesses receive
+only binary/listing paths, the kernel entry, and the declared context.
+
+The bundled CUDA 13.4 disassembler is preferred; `--nvdisasm` overrides it.
+Run `uv sync` first if the checkout does not have the bundled tool.
+`oracle_audit.py` retains a separate oracle for every model membership, including
+models with identical kernel binaries but different declared input shapes.
+`policy.py` separately audits VINE main's compiler detection and ordering/identity
+claims. It does not add a third shape analyzer.
+
+`run` defaults to eight workers and 600 seconds per analyzer/kernel/track.
+Every subprocess runs under `nice`. `--select` filters model/directory names by regular expression;
+`--limit` bounds the number of jobs, and `--results` selects the result filename.
+The full run can take hours depending on timeouts. Logs and raw results are
+cached individually; restarting with the same sources, manifest, and options
+resumes finished jobs, including timeouts. Changing the harness or time limit
+invalidates affected cache keys. The JSONL result file is rebuilt on each run.
+Do not run two writers against the same result filename.
+
+The `binary` track has no external launch contexts. The `context` track repeats
+handwritten entries with their existing recorded ranges. VINE cannot consume
+those arbitrary input ranges, which are explicitly recorded as unused.
+
+The oracle maps **all** named TVM external inputs through CUDA declarations and
+literal model input specifications, preserving actual parameter ordinals.
+Unmapped entries remain in analysis coverage. IREE's supplied PTX has generic
+parameter names and no host binding map; those cases have buffer/runtime results
+but no model-input accuracy score. The handwritten oracle is a source-reviewed
+table of element counts, translated to constant-bank offsets through the actual
+CUDA struct layouts. It never consults inferred shapes.
+
+Exact numeric element counts, equal symbolic counts, grid-compatible counts,
+over/under counts, unresolved results, and missing buffers are distinct.
+Allocation-size equality and conditional access-bound completeness answer
+different questions. Neither establishes original tensor rank. No canonical
+source-axis agreement is claimed for compiler-generated factorizations.
+
+`reproduce` runs VINE's original evaluator unchanged on both historical
+architectures, with and without metadata. It retains the evaluator's first-input,
+best-kernel, existential-grid policy only in those historical logs.
+
+Once a timeout is recorded, a bounded diagnostic profile earns no verification credit:
+
+```sh
+PYTHONHASHSEED=0 nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/diagnose.py --seconds 30
+PYTHONHASHSEED=0 nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/diagnose.py --warmup 90 --seconds 30 --name timeout-profile-late
+```
+
+Focused harness tests (seconds):
+
+```sh
+nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python -m unittest discover -s research/tensor_shapes/evaluation -v
+```
+
+Current analyzer regressions, using its documented corpus (allow several minutes):
+
+```sh
+PYTHONPATH=src:research/tensor_shapes nice uv run --no-project \
+  --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python -m unittest discover -s research/tensor_shapes -v
+```
+
+`results/manifest.json`, `results/oracles.json`, `results/results.jsonl`, `results/scores.jsonl`, and
+`results/summary.json` provide provenance, measured outcomes, individual argument
+scores, and grouped statistics. Detailed output under `.cache/shape-evaluation`
+is intentionally untracked.
+
+The launch-layout change has a separate before/after comparison, leaving the
+original evaluation frozen:
+
+```sh
+nice uv run research/tensor_shapes/evaluation/compare_launch.py --baseline HEAD
+```
+
+This runs the original-build TVM Abs, Sum-dim1, Conv2d-3x3, and ReflectionPad2d
+entries on SM75/SM80/SM90. Only the baseline revision's `launch_constraints`
+method is substituted for the before run; the rest of the analyzer is identical.
+It also compares all 12 handwritten SM90 shape reports with the recorded reports.
+Results, per-phase times, source hashes, and raw reports go to
+`launch-comparison/`, separately from `results/`. Allow about eight minutes for
+both the TVM comparisons and handwritten proof reports. Pass the recorded baseline
+revision from `launch-comparison/comparison.json` when HEAD has moved.
+
+Regenerating the main comparison with `report.py` includes the measured
+`launch-comparison/comparison.json` follow-up by default (`--launch-comparison`
+overrides its path). Full-corpus tables remain labelled as the frozen baseline.
+Run `webpage.py` afterward to update the HTML navigation and embedded source.
+
+The subsequent convolution-bounds update has its own evidence directory:
+
+```sh
+nice uv run research/tensor_shapes/evaluation/compare_bounds.py
+```
+
+This reruns the same 18 TVM entries in about 10–20 seconds, comparing against
+the saved launch-layout after-results. It leaves both earlier measurements
+unchanged. `report.py` includes `bounds-comparison/comparison.json` by default
+(`--bounds-comparison` overrides the path), and uses those newer measurements
+in the latest kernel-gap inventory. The directory's README records the gains,
+remaining limits, and identical-input phase timing comparison.
+
+The comparison also lists nvdisasm-re recovery gaps by model and kernel. Latest
+bounds and launch measurements appear separately from the full baseline inventory.
+Search each HTML table by model, kernel, architecture, or failure category;
+per-kernel rows link to raw evidence and show partial dimensions and incomplete
+buffer counts. Unavailable shape references alone are not classified as failures.

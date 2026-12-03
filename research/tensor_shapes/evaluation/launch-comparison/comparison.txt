@@ -1,0 +1,31 @@
+Installed 2 packages in 6ms
+SM75 tir_abs_kernel {'before': 0.7, 'after': 0.79}
+SM75 fused_reshape_add_kernel_1 {'before': 0.75, 'after': 0.77}
+SM75 fused_reshape_add_kernel {'before': 0.7, 'after': 0.69}
+SM75 conv2d_kernel {'before': 0.95, 'after': 1.2}
+SM75 mirror_pad_kernel {'before': 2.18, 'after': 2.54}
+SM75 sum_kernel {'before': 0.8, 'after': 0.78}
+SM80 tir_abs_kernel {'before': 0.76, 'after': 0.78}
+SM80 fused_reshape_add_kernel_1 {'before': 0.69, 'after': 0.75}
+SM80 fused_reshape_add_kernel {'before': 0.75, 'after': 0.77}
+SM80 conv2d_kernel {'before': 0.97, 'after': 1.22}
+SM80 mirror_pad_kernel {'before': 2.2, 'after': 2.54}
+SM80 sum_kernel {'before': 0.8, 'after': 0.81}
+SM90 tir_abs_kernel {'before': 0.6, 'after': 0.61}
+SM90 fused_reshape_add_kernel_1 {'before': 0.61, 'after': 0.61}
+SM90 fused_reshape_add_kernel {'before': 0.61, 'after': 0.61}
+SM90 conv2d_kernel {'before': 1.13, 'after': 1.14}
+SM90 mirror_pad_kernel {'before': 2.56, 'after': 2.46}
+SM90 sum_kernel {'before': 0.65, 'after': 0.66}
+SM90 kc_asum_simple {'after': 6.21}
+SM90 kc_axpy {'after': 0.67}
+SM90 kc_dot_reduce {'after': 1.9}
+SM90 kc_dot_partial {'after': 190.13}
+SM90 kc_gemv_n_simple {'after': 83.58}
+SM90 kc_nrm2_final {'after': 9.01}
+SM90 kc_nrm2_partial {'after': 17.04}
+SM90 kc_nrm2_unrolled {'after': 6.35}
+SM90 kc_nrm2_with_imnmx {'after': 7.0}
+SM90 kc_sgemm_naive {'after': 127.93}
+SM90 kc_sgemm_tiled {'after': 32.16}
+SM90 kc_strsm_lower_8x8 {'after': 16.81}

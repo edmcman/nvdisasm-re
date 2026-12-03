@@ -71,6 +71,20 @@ class LinearBoundTests(unittest.TestCase):
 
 
 class CommonConstraintTests(unittest.TestCase):
+    def test_disequality_removes_only_a_proved_integer_endpoint(self):
+        g = Graph()
+        x = g.input('x', 32)
+        g.blocks = {0: {'successors': [], 'predecessors': []}}
+        analysis = CommonConstraints(Inference(g).generate().solve())
+        expression = analysis.value(x)
+        state = ConstraintState().assume(inequalities=[(expression, 31), ({m: -c for m, c in expression.items()}, 0)])
+        for excluded, expected in ((0, (1, 31)), (31, (0, 30)), (15, (0, 31))):
+            with self.subTest(excluded=excluded):
+                comparison = Comparison(freeze(expression), '!=', freeze({(): excluded}), 32, False, 'guard')
+                after = analysis.assume(state, [comparison])
+                self.assertEqual(after.query(expression), expected[1])
+                self.assertEqual(after.query({m: -c for m, c in expression.items()}), -expected[0])
+
     def test_launch_coordinates_use_architecture_layout(self):
         for arch, offsets in (("SM75", (0, 4, 8, 12, 16, 20)),
                               ("SM80", (0, 4, 8, 12, 16, 20)),

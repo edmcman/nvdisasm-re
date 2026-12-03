@@ -1,0 +1,62 @@
+{
+  "sources_match_recorded_baseline": true,
+  "concurrent_corpus_workers": 8,
+  "additional_audit_workers": 2,
+  "comparison": "Historical execution versus this concurrent run; not a controlled code-change comparison",
+  "entries": [
+    {
+      "entry": "kc_sgemm_naive",
+      "recorded_seconds": 149.4,
+      "current_seconds": 247.96762608198333,
+      "phases": {
+        "lift": 1.4637505169957876,
+        "types": 0.09807527100201696,
+        "bounds": 246.1634332429967
+      },
+      "same_shape_report": true,
+      "recorded_iterations": 65,
+      "current_iterations": 65
+    },
+    {
+      "entry": "kc_sgemm_tiled",
+      "recorded_seconds": 39.6,
+      "current_seconds": 67.69951822899748,
+      "phases": {
+        "lift": 1.1714772109990008,
+        "types": 0.011605374980717897,
+        "bounds": 66.21961148901028
+      },
+      "same_shape_report": true,
+      "recorded_iterations": 15,
+      "current_iterations": 15
+    },
+    {
+      "entry": "kc_dot_partial",
+      "recorded_seconds": 218.3,
+      "current_seconds": 382.09133327001473,
+      "phases": {
+        "lift": 1.3558359979942907,
+        "types": 0.00758155100629665,
+        "bounds": 380.492966914986
+      },
+      "same_shape_report": true,
+      "recorded_iterations": 31,
+      "current_iterations": 31
+    }
+  ],
+  "serial_control": {
+    "entry": "kc_sgemm_tiled",
+    "nice": 19,
+    "concurrent_seconds": 67.69951822899748,
+    "serial_seconds": 34.450473739008885,
+    "status": "ok",
+    "same_shape_report": true,
+    "phases": {
+      "lift": 0.7017253059893847,
+      "types": 0.006184830010170117,
+      "bounds": 33.6056357009802
+    },
+    "raw": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/serial-tiled.json",
+    "command": "PYTHONHASHSEED=0 nice -n 19 python worker.py <same-job> <output>"
+  }
+}

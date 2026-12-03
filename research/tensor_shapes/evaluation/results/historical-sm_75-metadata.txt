@@ -1,0 +1,97 @@
+  Abs                    true=64       EXACT 
+  AdaptiveAvgPool2d-1x1  true=65536    EXACT 
+  AdaptiveMaxPool2d-4x4  true=65536    EXACT 
+  Argmax-dim1            true=64       EXACT 
+  AvgPool2d-2x2          true=16384    EXACT|G=4 
+  BatchNorm1d            true=256      EXACT 
+  BatchNorm2d            true=16384    EXACT|G=16 
+  BatchNorm3d            true=16384    EXACT|G=16 
+  Ceil                   true=64       EXACT 
+  Clamp                  true=64       EXACT 
+x Conv-BN-ReLU           true=3072     OVER  3200 (+4%, halo/relaxed guard) 
+x Conv-GELU-Conv         true=4096     OVER  4128 (+1%, halo/relaxed guard) 
+x Conv1d-s1              true=1024     UNDER 64 (-94%) 
+x Conv1d-s2-p1           true=1024     UNDER 65 (-94%) 
+  Conv2d-1x1             true=65536    EXACT 
+x Conv2d-3x3             true=3072     OVER  3200 (+4%, halo/relaxed guard) 
+  Conv2d-depthwise       true=65536    EXACT|G=64 
+x Conv2d-dilated         true=16384    UNRESOLVED (non-affine index) 
+x Conv3d-3x3x3           true=32768    OVER  33041 (+1%, halo/relaxed guard) 
+x ConvTranspose2d        true=16384    OVER  16418 (+0%, halo/relaxed guard) 
+  Cos                    true=64       EXACT 
+x Cumsum-dim1            true=64       NO-MATCH 
+  Depthwise-Pointwise    true=8192     EXACT|G=8 
+  ELU                    true=64       EXACT 
+  Erf                    true=64       EXACT 
+  Exp                    true=64       EXACT 
+  Flatten                true=6144     EXACT|G=6 
+  Floor                  true=64       EXACT 
+  GELU                   true=64       EXACT 
+  GELU-tanh              true=64       EXACT 
+  GLU-channel            true=640      EXACT 
+  GroupNorm-g8           true=16384    EXACT|G=16 
+  Hardshrink             true=64       EXACT 
+  Hardsigmoid            true=64       EXACT 
+  Hardswish              true=64       EXACT 
+  Hardtanh               true=64       EXACT 
+  InstanceNorm2d         true=16384    EXACT 
+  LPPool2d-p2            true=16384    EXACT|G=16 
+  LayerNorm-1d           true=1280     EXACT 
+  LayerNorm-2d           true=131072   EXACT 
+  LeakyReLU              true=64       EXACT 
+  Linear-64-256          true=64       EXACT 
+  Linear-Norm-GELU       true=256      EXACT 
+  Linear-nobias          true=512      EXACT 
+  Log-pos                true=64       EXACT 
+  LogSigmoid             true=64       EXACT 
+  LogSoftmax-dim1        true=64       EXACT 
+  MLP-Block              true=128      EXACT 
+  Max-dim1               true=64       EXACT 
+x MaxPool1d              true=1024     UNDER 1023 (-0%) 
+  MaxPool2d-2x2          true=16384    EXACT|G=4 
+  Mean-dim1              true=64       EXACT 
+  Mish                   true=64       EXACT 
+  Neg                    true=64       EXACT 
+  PReLU                  true=64       EXACT 
+  Permute-021            true=1024     EXACT 
+  PixelShuffle-r2        true=1024     EXACT 
+  PixelUnshuffle-r2      true=1024     EXACT 
+x RMSNorm                true=1280     UNRESOLVED (non-affine index) 
+  ReLU6                  true=64       EXACT 
+  Reciprocal             true=64       EXACT 
+x ReflectionPad2d        true=768      UNRESOLVED (non-affine index) 
+x ReplicationPad2d       true=768      UNRESOLVED (non-affine index) 
+x ResNet-BasicBlock-Sub  true=16384    OVER  16416 (+0%, halo/relaxed guard) 
+  Round                  true=64       EXACT 
+  SELU                   true=64       EXACT 
+  SiLU                   true=64       EXACT 
+  Sign                   true=64       EXACT 
+  Sin                    true=64       EXACT 
+  Softmax-dim1           true=64       EXACT 
+  Softmin-dim1           true=64       EXACT 
+  Softplus               true=64       EXACT 
+  Softshrink             true=64       EXACT 
+  Softsign               true=64       EXACT 
+  Sqrt-pos               true=64       EXACT 
+  Square                 true=64       EXACT 
+  Squeeze-dim1           true=64       EXACT 
+  Std-dim1               true=64       EXACT 
+  Sum-dim1               true=64       EXACT 
+  Tanhshrink             true=64       EXACT 
+  Threshold              true=64       EXACT 
+  Tile-2x                true=32       EXACT 
+  Transpose-1-2          true=1024     EXACT 
+  Unflatten-2d           true=512      EXACT 
+  Unsqueeze-dim1         true=64       EXACT 
+x Upsample-bilinear-2x   true=1024     UNRESOLVED (non-affine index) 
+  Upsample-nearest-2x    true=1024     EXACT|G=4 
+  Var-dim1               true=64       EXACT 
+x ZeroPad2d              true=768      UNRESOLVED (non-affine index) 
+  linear-relu            true=64       EXACT 
+
+exact             64 / 90
+grid              10 / 90
+approx             9 / 90
+non-affine         6 / 90
+no-input-kernel    1 / 90
+RECOVERED         74 / 90  (82%)
