@@ -1,5 +1,6 @@
 """Architecture boundaries in GPU selection, generated wrappers and recorded evidence."""
 import json
+import hashlib
 from types import SimpleNamespace
 import pytest
 from sass import launch
@@ -13,6 +14,24 @@ from tests.harness.case import Cases, cbank, cx_header, ram
 class Config:
     def __init__(self, arch=None, required=False): self.options = {'--arch': arch, '--require-gpu': required}
     def getoption(self, name): return self.options[name]
+
+
+def test_fixture_fingerprint_uses_checked_kernel_fields(monkeypatch):
+    image = dict(name='kernel', arch='SM89', code=b'code', constants={},
+                 parameter_base=0, parameter_size=0, parameters=[])
+    monkeypatch.setattr(cubin, 'kernel_image', lambda *_: dict(image))
+    fixture = gpu.Fixture(name='fixture', image=b'', kernel='kernel', data=b'inputs', expected=[1])
+    checked = (image, fixture.kernel, fixture.input_size, fixture.output_size,
+               fixture.arguments, fixture.block, fixture.expected)
+    recorded = hashlib.sha256(fixture.data + repr(checked).encode()).hexdigest()[:16]
+    assert fixture.fingerprint == recorded
+    image['max_threads'] = (1024, 1, 1)
+    assert fixture.fingerprint == recorded
+    image['code'] = b'changed'
+    assert fixture.fingerprint != recorded
+    image['code'] = b'code'
+    fixture.block = 64
+    assert fixture.fingerprint != recorded
 
 
 @pytest.mark.parametrize('selection', [None, 'SM90', 'SM89,SM90', 'all'])
