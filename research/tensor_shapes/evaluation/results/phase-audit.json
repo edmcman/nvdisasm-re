@@ -1,0 +1,164 @@
+[
+  {
+    "entry": "kc_sgemm_naive",
+    "case": "ee29429ca97c041e6656b025",
+    "analyzer": "current",
+    "track": "context",
+    "context_unused": [],
+    "status": "ok",
+    "elapsed": 247.96762608198333,
+    "diagnostic": null,
+    "tensors": [
+      {
+        "offset": 528,
+        "dtype": "f32",
+        "dimensions": [
+          "cb230:32",
+          "cb234:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb230:32) * (cb234:32)"
+      },
+      {
+        "offset": 536,
+        "dtype": "f32",
+        "dimensions": [
+          "cb230:32",
+          "cb238:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb230:32) * (cb238:32)"
+      },
+      {
+        "offset": 544,
+        "dtype": "f32",
+        "dimensions": [
+          "cb238:32",
+          "cb234:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb238:32) * (cb234:32)"
+      }
+    ],
+    "raw": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/runs/0c246549a27963086d127f3a266ff4a098115129603cf987973aee946e48fd9f/result.json",
+    "fingerprint": "7de0d9600be2e2415b6b544e2410693ca5a1c359d9f95de88704af407a63ed89",
+    "phases": {
+      "lift": 1.4637505169957876,
+      "types": 0.09807527100201696,
+      "bounds": 246.1634332429967
+    },
+    "unresolved": null,
+    "context_used": null,
+    "timeout_seconds": 600
+  },
+  {
+    "entry": "kc_sgemm_tiled",
+    "case": "092c67a8344d9c688a8e1678",
+    "analyzer": "current",
+    "track": "context",
+    "context_unused": [],
+    "status": "ok",
+    "elapsed": 67.69951822899748,
+    "diagnostic": null,
+    "tensors": [
+      {
+        "offset": 528,
+        "dtype": "f32",
+        "dimensions": [
+          "cb230:32",
+          "cb234:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb230:32) * (cb234:32)"
+      },
+      {
+        "offset": 536,
+        "dtype": "f32",
+        "dimensions": [
+          "cb230:32",
+          "cb238:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb230:32) * (cb238:32)"
+      },
+      {
+        "offset": 544,
+        "dtype": "f32",
+        "dimensions": [
+          "cb238:32",
+          "cb234:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb238:32) * (cb234:32)"
+      }
+    ],
+    "raw": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/runs/9e5c15a519b99b692074f3f1a6bf1a56b1a525e91c5de3d595699f48954c9dd2/result.json",
+    "fingerprint": "7de0d9600be2e2415b6b544e2410693ca5a1c359d9f95de88704af407a63ed89",
+    "phases": {
+      "lift": 1.1714772109990008,
+      "types": 0.011605374980717897,
+      "bounds": 66.21961148901028
+    },
+    "unresolved": null,
+    "context_used": null,
+    "timeout_seconds": 600
+  },
+  {
+    "entry": "kc_dot_partial",
+    "case": "3bc9eb273e0d6bef2b446472",
+    "analyzer": "current",
+    "track": "context",
+    "context_unused": [],
+    "status": "ok",
+    "elapsed": 382.09133327001473,
+    "diagnostic": null,
+    "tensors": [
+      {
+        "offset": 528,
+        "dtype": "f32",
+        "dimensions": [
+          "cb228:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb228:32)"
+      },
+      {
+        "offset": 536,
+        "dtype": "f32",
+        "dimensions": [
+          "cb228:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cb228:32)"
+      },
+      {
+        "offset": 544,
+        "dtype": "f32",
+        "dimensions": [
+          "cbc:32"
+        ],
+        "complete": true,
+        "numel": null,
+        "numel_expr": "(cbc:32)"
+      }
+    ],
+    "raw": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/runs/bddf76c278ac09246b133fe61abf90ddad6b38c5d5881f5328c76bcbca988509/result.json",
+    "fingerprint": "7de0d9600be2e2415b6b544e2410693ca5a1c359d9f95de88704af407a63ed89",
+    "phases": {
+      "lift": 1.3558359979942907,
+      "types": 0.00758155100629665,
+      "bounds": 380.492966914986
+    },
+    "unresolved": null,
+    "context_used": null,
+    "timeout_seconds": 600
+  }
+]

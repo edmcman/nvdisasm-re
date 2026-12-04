@@ -1,0 +1,5704 @@
+[
+  {
+    "case": "a4e65209b7f98d4cd062fc83",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM75",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E.SYS [R4], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R2, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.8046813000109978
+  },
+  {
+    "case": "3034b5c00671ff4f34189ab1",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM75",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E.CONSTANT.SYS R17, [R4+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT.SYS R19, [R4+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT.SYS R21, [R4+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT.SYS R23, [R4+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT.SYS R25, [R4+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT.SYS R27, [R4+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT.SYS R29, [R4+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT.SYS R31, [R4+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT.SYS R33, [R4+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT.SYS R35, [R4+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT.SYS R37, [R4+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT.SYS R39, [R4+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT.SYS R41, [R4+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT.SYS R43, [R4+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT.SYS R45, [R4+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT.SYS R47, [R4+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT.SYS R49, [R4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT.SYS R51, [R4+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT.SYS R53, [R4+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT.SYS R55, [R4+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT.SYS R57, [R4+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT.SYS R59, [R4+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT.SYS R61, [R4+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT.SYS R15, [R4+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT.SYS R14, [R4+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT.SYS R13, [R4+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT.SYS R12, [R4+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT.SYS R11, [R4+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT.SYS R10, [R4+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT.SYS R9, [R4+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT.SYS R8, [R4+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT.SYS R7, [R4+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x140: LDG.E.CONSTANT.SYS R17, [R4+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT.SYS R19, [R4+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT.SYS R21, [R4+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT.SYS R23, [R4+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT.SYS R25, [R4+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT.SYS R27, [R4+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT.SYS R29, [R4+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT.SYS R31, [R4+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT.SYS R33, [R4+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT.SYS R35, [R4+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT.SYS R37, [R4+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT.SYS R39, [R4+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT.SYS R41, [R4+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT.SYS R43, [R4+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT.SYS R45, [R4+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT.SYS R47, [R4+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT.SYS R49, [R4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT.SYS R51, [R4+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT.SYS R53, [R4+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT.SYS R55, [R4+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT.SYS R57, [R4+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT.SYS R59, [R4+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT.SYS R61, [R4+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT.SYS R15, [R4+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT.SYS R14, [R4+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT.SYS R13, [R4+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT.SYS R12, [R4+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT.SYS R11, [R4+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT.SYS R10, [R4+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT.SYS R9, [R4+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT.SYS R8, [R4+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT.SYS R7, [R4+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x130: LDG.E.SYS R16, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x80: @!P0 STG.E.SYS [R2], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x540: STG.E.SYS [R2], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.9640426500118338
+  },
+  {
+    "case": "6802cbc1fe23036a65bcad59",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM75",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E.SYS [R4], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R2, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.025903191999532282
+  },
+  {
+    "case": "840dfe5437d91c695aced785",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM75",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E.CONSTANT.SYS R17, [R4+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT.SYS R19, [R4+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT.SYS R21, [R4+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT.SYS R23, [R4+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT.SYS R25, [R4+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT.SYS R27, [R4+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT.SYS R29, [R4+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT.SYS R31, [R4+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT.SYS R33, [R4+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT.SYS R35, [R4+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT.SYS R37, [R4+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT.SYS R39, [R4+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT.SYS R41, [R4+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT.SYS R43, [R4+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT.SYS R45, [R4+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT.SYS R47, [R4+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT.SYS R49, [R4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT.SYS R51, [R4+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT.SYS R53, [R4+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT.SYS R55, [R4+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT.SYS R57, [R4+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT.SYS R59, [R4+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT.SYS R61, [R4+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT.SYS R15, [R4+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT.SYS R14, [R4+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT.SYS R13, [R4+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT.SYS R12, [R4+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT.SYS R11, [R4+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT.SYS R10, [R4+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT.SYS R9, [R4+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT.SYS R8, [R4+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT.SYS R7, [R4+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x140: LDG.E.CONSTANT.SYS R17, [R4+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT.SYS R19, [R4+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT.SYS R21, [R4+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT.SYS R23, [R4+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT.SYS R25, [R4+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT.SYS R27, [R4+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT.SYS R29, [R4+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT.SYS R31, [R4+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT.SYS R33, [R4+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT.SYS R35, [R4+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT.SYS R37, [R4+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT.SYS R39, [R4+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT.SYS R41, [R4+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT.SYS R43, [R4+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT.SYS R45, [R4+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT.SYS R47, [R4+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT.SYS R49, [R4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT.SYS R51, [R4+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT.SYS R53, [R4+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT.SYS R55, [R4+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT.SYS R57, [R4+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT.SYS R59, [R4+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT.SYS R61, [R4+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT.SYS R15, [R4+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT.SYS R14, [R4+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT.SYS R13, [R4+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT.SYS R12, [R4+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT.SYS R11, [R4+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT.SYS R10, [R4+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT.SYS R9, [R4+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT.SYS R8, [R4+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT.SYS R7, [R4+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x130: LDG.E.SYS R16, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x80: @!P0 STG.E.SYS [R2], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x540: STG.E.SYS [R2], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.9545741640031338
+  },
+  {
+    "case": "20e45a3765475691a67a5a27",
+    "model": "Ceil",
+    "arch": "SM75",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004360039019957185
+  },
+  {
+    "case": "9b5ea744918662a217cf8c8e",
+    "model": "Ceil",
+    "arch": "SM75",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.003910280007403344
+  },
+  {
+    "case": "d8e96742d42abe99e793411f",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb180:64": "'t2:64",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.03621483198367059
+  },
+  {
+    "case": "99cfb986565c1fe64a0b66f0",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "'t1:64",
+      "cb170:64": "'t2:64",
+      "cb178:32": "f32",
+      "cb180:64": "'t3:64",
+      "cb190:64": "'t4:64",
+      "cb28:32": "'t5:32"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.45069023995893076
+  },
+  {
+    "case": "037a32f9d55242c2ee3d6328",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "'t1:64",
+      "cb170:64": "'t2:64",
+      "cb178:64": "'t3:64",
+      "cb180:64": "'t4:64",
+      "cb190:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.R16:1:32": "'t7:32",
+      "entry.R18:1:32": "'t8:32",
+      "entry.R21:1:32": "'t9:32",
+      "entry.R4:2:64": "'t10:64",
+      "entry.R6:2:64": "'t11:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.10183871700428426
+  },
+  {
+    "case": "951e249b59b6855020e3c5a0",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, 't1:32, 's2>",
+      "cb170:64": "ptr64<global, 't3:32, 's4>",
+      "cb188:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.R16:1:32": "'t7:32",
+      "entry.R17:1:32": "'t8:32",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R19:1:32": "'t10:32",
+      "entry.R21:1:32": "'t11:32",
+      "entry.R2:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.04675058601424098
+  },
+  {
+    "case": "f502ca1493a998faf85a2c71",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb180:64": "'t2:64",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.03261510597076267
+  },
+  {
+    "case": "1bd11e7faa16231698f06935",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "'t1:64",
+      "cb170:64": "'t2:64",
+      "cb178:32": "f32",
+      "cb180:64": "'t3:64",
+      "cb190:64": "'t4:64",
+      "cb28:32": "'t5:32"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.2581432319711894
+  },
+  {
+    "case": "2285fc783f5b3db381174480",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "'t1:64",
+      "cb170:64": "'t2:64",
+      "cb178:64": "'t3:64",
+      "cb180:64": "'t4:64",
+      "cb190:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.R16:1:32": "'t7:32",
+      "entry.R18:1:32": "'t8:32",
+      "entry.R21:1:32": "'t9:32",
+      "entry.R4:2:64": "'t10:64",
+      "entry.R6:2:64": "'t11:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.09831960703013465
+  },
+  {
+    "case": "2e7d8010209dd20063a15b3b",
+    "model": "Cumsum-dim1",
+    "arch": "SM75",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, 't1:32, 's2>",
+      "cb170:64": "ptr64<global, 't3:32, 's4>",
+      "cb188:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.R16:1:32": "'t7:32",
+      "entry.R17:1:32": "'t8:32",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R19:1:32": "'t10:32",
+      "entry.R21:1:32": "'t11:32",
+      "entry.R2:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.046109165996313095
+  },
+  {
+    "case": "98b65cfc0c25919940fda3b3",
+    "model": "Floor",
+    "arch": "SM75",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004343923996202648
+  },
+  {
+    "case": "360a0b45fa41afecfd8bdf15",
+    "model": "Floor",
+    "arch": "SM75",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.0034857949940487742
+  },
+  {
+    "case": "238e30fb3784dee69b0fee6b",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb170:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R6:2:64": "'t4:64"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: STG.E.SYS [R6], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT.SYS R4, [R4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb170",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT.SYS R3, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026285362022463232
+  },
+  {
+    "case": "63d52b70498ef1e3eb3140f9",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R6:1:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x230: STG.E.SYS [R2], R5",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R2, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.24685351096559316
+  },
+  {
+    "case": "81f3e536d8f83e93320f774f",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, 't0:32, 's1>",
+      "cb168:64": "ptr64<global, 't0:32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: STG.E.SYS [R4], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.024347906990442425
+  },
+  {
+    "case": "b17d2ed56903d66b8c2f1af6",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, 't0:32, 's1>",
+      "cb168:64": "ptr64<global, 't0:32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: STG.E.SYS [R4], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02584707399364561
+  },
+  {
+    "case": "56a110c46f615a8357d97027",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb170:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R6:2:64": "'t4:64"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: STG.E.SYS [R6], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT.SYS R4, [R4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb170",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT.SYS R3, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02752842998597771
+  },
+  {
+    "case": "9c2de57702d39677f249517d",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R6:1:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x230: STG.E.SYS [R2], R5",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R2, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.25461673794779927
+  },
+  {
+    "case": "c32f9e41cad10cd9f344f7bd",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, 't0:32, 's1>",
+      "cb168:64": "ptr64<global, 't0:32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: STG.E.SYS [R4], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02446102403337136
+  },
+  {
+    "case": "59fbb09a14083e0db111c0fc",
+    "model": "GLU-channel",
+    "arch": "SM75",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, 't0:32, 's1>",
+      "cb168:64": "ptr64<global, 't0:32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: STG.E.SYS [R4], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x60: LDG.E.CONSTANT.SYS R3, [R2]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02523040701635182
+  },
+  {
+    "case": "e90b76550d8890c4badd4078",
+    "model": "Round",
+    "arch": "SM75",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004544474009890109
+  },
+  {
+    "case": "b575336bd866fd00d5ac873b",
+    "model": "Round",
+    "arch": "SM75",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb28:32": "'t2:32",
+      "entry.R4:2:64": "'t3:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004360925988294184
+  },
+  {
+    "case": "405b7165a6966839d8b5a89a",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM80",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E [R4.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R2, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.17574787500780076
+  },
+  {
+    "case": "ce7b180516d3722c4faced5d",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM80",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E.CONSTANT R19, [R4.64+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R26, [R4.64+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R20, [R4.64+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R22, [R4.64+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R23, [R4.64+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R24, [R4.64+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R25, [R4.64+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R21, [R4.64+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R7, [R4.64+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R8, [R4.64+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R9, [R4.64+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R10, [R4.64+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R11, [R4.64+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R12, [R4.64+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R13, [R4.64+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R14, [R4.64+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R15, [R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R16, [R4.64+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R17, [R4.64+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT R18, [R4.64+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT R19, [R4.64+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT R20, [R4.64+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT R22, [R4.64+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT R23, [R4.64+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT R24, [R4.64+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x340: LDG.E.CONSTANT R25, [R4.64+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x360: LDG.E.CONSTANT R21, [R4.64+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x380: LDG.E.CONSTANT R7, [R4.64+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3a0: LDG.E.CONSTANT R8, [R4.64+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3c0: LDG.E.CONSTANT R9, [R4.64+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3e0: LDG.E.CONSTANT R10, [R4.64+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x400: LDG.E.CONSTANT R11, [R4.64+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x140: LDG.E.CONSTANT R19, [R4.64+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R26, [R4.64+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R20, [R4.64+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R22, [R4.64+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R23, [R4.64+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R24, [R4.64+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R25, [R4.64+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R21, [R4.64+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R7, [R4.64+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R8, [R4.64+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R9, [R4.64+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R10, [R4.64+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R11, [R4.64+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R12, [R4.64+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R13, [R4.64+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R14, [R4.64+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R15, [R4.64]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R16, [R4.64+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R17, [R4.64+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT R18, [R4.64+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT R19, [R4.64+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT R20, [R4.64+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT R22, [R4.64+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT R23, [R4.64+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT R24, [R4.64+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x340: LDG.E.CONSTANT R25, [R4.64+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x360: LDG.E.CONSTANT R21, [R4.64+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x380: LDG.E.CONSTANT R7, [R4.64+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3a0: LDG.E.CONSTANT R8, [R4.64+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3c0: LDG.E.CONSTANT R9, [R4.64+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3e0: LDG.E.CONSTANT R10, [R4.64+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x400: LDG.E.CONSTANT R11, [R4.64+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x130: LDG.E R18, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x90: @!P0 STG.E [R2.64], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x540: STG.E [R2.64], R11",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.9311959829647094
+  },
+  {
+    "case": "68ea94b59c083efbaa5a3f3c",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM80",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E [R4.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R2, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.024127652985043824
+  },
+  {
+    "case": "17dc6582f262bdb1962ef59f",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM80",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E.CONSTANT R19, [R4.64+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R26, [R4.64+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R20, [R4.64+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R22, [R4.64+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R23, [R4.64+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R24, [R4.64+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R25, [R4.64+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R21, [R4.64+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R7, [R4.64+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R8, [R4.64+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R9, [R4.64+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R10, [R4.64+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R11, [R4.64+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R12, [R4.64+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R13, [R4.64+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R14, [R4.64+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R15, [R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R16, [R4.64+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R17, [R4.64+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT R18, [R4.64+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT R19, [R4.64+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT R20, [R4.64+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT R22, [R4.64+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT R23, [R4.64+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT R24, [R4.64+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x340: LDG.E.CONSTANT R25, [R4.64+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x360: LDG.E.CONSTANT R21, [R4.64+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x380: LDG.E.CONSTANT R7, [R4.64+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3a0: LDG.E.CONSTANT R8, [R4.64+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3c0: LDG.E.CONSTANT R9, [R4.64+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3e0: LDG.E.CONSTANT R10, [R4.64+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x400: LDG.E.CONSTANT R11, [R4.64+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x140: LDG.E.CONSTANT R19, [R4.64+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R26, [R4.64+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R20, [R4.64+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R22, [R4.64+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R23, [R4.64+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R24, [R4.64+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R25, [R4.64+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R21, [R4.64+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R7, [R4.64+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R8, [R4.64+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R9, [R4.64+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R10, [R4.64+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R11, [R4.64+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R12, [R4.64+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R13, [R4.64+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R14, [R4.64+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R15, [R4.64]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R16, [R4.64+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R17, [R4.64+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x280: LDG.E.CONSTANT R18, [R4.64+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2a0: LDG.E.CONSTANT R19, [R4.64+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2c0: LDG.E.CONSTANT R20, [R4.64+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2e0: LDG.E.CONSTANT R22, [R4.64+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x300: LDG.E.CONSTANT R23, [R4.64+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x320: LDG.E.CONSTANT R24, [R4.64+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x340: LDG.E.CONSTANT R25, [R4.64+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x360: LDG.E.CONSTANT R21, [R4.64+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x380: LDG.E.CONSTANT R7, [R4.64+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3a0: LDG.E.CONSTANT R8, [R4.64+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3c0: LDG.E.CONSTANT R9, [R4.64+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3e0: LDG.E.CONSTANT R10, [R4.64+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x400: LDG.E.CONSTANT R11, [R4.64+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x130: LDG.E R18, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x90: @!P0 STG.E [R2.64], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x540: STG.E [R2.64], R11",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.9290209760074504
+  },
+  {
+    "case": "d4f61a55f6fac2d1b5f48c9e",
+    "model": "Ceil",
+    "arch": "SM80",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004255935957189649
+  },
+  {
+    "case": "44ec6b80f6dc3d2ecea5c41e",
+    "model": "Ceil",
+    "arch": "SM80",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.0039032360073179007
+  },
+  {
+    "case": "a81d8fcc7679dab8d78a7588",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb180:64": "'t3:64",
+      "cb28:32": "'t4:32",
+      "entry.P2:1:1": "'t5:1",
+      "entry.R10:2:64": "'t6:64",
+      "entry.R12:2:64": "'t7:64",
+      "entry.R14:2:64": "'t8:64",
+      "entry.R16:2:64": "'t9:64",
+      "entry.R18:1:32": "'t10:32",
+      "entry.R19:1:32": "'t11:32",
+      "entry.R21:1:32": "'t12:32",
+      "entry.R4:2:64": "'t13:64",
+      "entry.R8:1:32": "'t14:32"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.051892600022256374
+  },
+  {
+    "case": "35c18c2c57e0f3e6fb6877e2",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "'t2:64",
+      "cb170:64": "'t3:64",
+      "cb178:32": "f32",
+      "cb180:64": "'t4:64",
+      "cb190:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.UR18:2:64": "'t7:64",
+      "entry.UR30:2:64": "'t8:64"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.4224237899761647
+  },
+  {
+    "case": "4a9d2fef71d8aabd385f92b2",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "'t2:64",
+      "cb170:64": "'t3:64",
+      "cb178:64": "'t4:64",
+      "cb180:64": "'t5:64",
+      "cb190:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R12:1:32": "'t8:32",
+      "entry.R14:1:32": "'t9:32",
+      "entry.R16:2:64": "'t10:64",
+      "entry.R21:1:32": "'t11:32",
+      "entry.R6:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.09908848197665066
+  },
+  {
+    "case": "9603c124157827aac2b04dd6",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, 't2:32, 's3>",
+      "cb170:64": "ptr64<global, 't4:32, 's5>",
+      "cb188:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R14:1:32": "'t8:32",
+      "entry.R15:1:32": "'t9:32",
+      "entry.R16:2:64": "'t10:64",
+      "entry.R20:1:32": "'t11:32",
+      "entry.R21:1:32": "'t12:32",
+      "entry.R23:1:32": "'t13:32"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.04673437203746289
+  },
+  {
+    "case": "72055a113fb0b3b1df5c2815",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb180:64": "'t3:64",
+      "cb28:32": "'t4:32",
+      "entry.P2:1:1": "'t5:1",
+      "entry.R10:2:64": "'t6:64",
+      "entry.R12:2:64": "'t7:64",
+      "entry.R14:2:64": "'t8:64",
+      "entry.R16:2:64": "'t9:64",
+      "entry.R18:1:32": "'t10:32",
+      "entry.R19:1:32": "'t11:32",
+      "entry.R21:1:32": "'t12:32",
+      "entry.R4:2:64": "'t13:64",
+      "entry.R8:1:32": "'t14:32"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.04787713597761467
+  },
+  {
+    "case": "dabb2bf4848e2f0e6bef1401",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "'t2:64",
+      "cb170:64": "'t3:64",
+      "cb178:32": "f32",
+      "cb180:64": "'t4:64",
+      "cb190:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.UR18:2:64": "'t7:64",
+      "entry.UR30:2:64": "'t8:64"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.25996375299291685
+  },
+  {
+    "case": "96582229a364b9778281b548",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "'t2:64",
+      "cb170:64": "'t3:64",
+      "cb178:64": "'t4:64",
+      "cb180:64": "'t5:64",
+      "cb190:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R12:1:32": "'t8:32",
+      "entry.R14:1:32": "'t9:32",
+      "entry.R16:2:64": "'t10:64",
+      "entry.R21:1:32": "'t11:32",
+      "entry.R6:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.09877790504833683
+  },
+  {
+    "case": "f45f335a435bfb6661f1fce5",
+    "model": "Cumsum-dim1",
+    "arch": "SM80",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, 't2:32, 's3>",
+      "cb170:64": "ptr64<global, 't4:32, 's5>",
+      "cb188:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R14:1:32": "'t8:32",
+      "entry.R15:1:32": "'t9:32",
+      "entry.R16:2:64": "'t10:64",
+      "entry.R20:1:32": "'t11:32",
+      "entry.R21:1:32": "'t12:32",
+      "entry.R23:1:32": "'t13:32"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.04771877999883145
+  },
+  {
+    "case": "cd9328eb3b1e0ba93a5a700f",
+    "model": "Floor",
+    "arch": "SM80",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004283762013074011
+  },
+  {
+    "case": "a18b939d33bec867a7bb0365",
+    "model": "Floor",
+    "arch": "SM80",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.003983432950917631
+  },
+  {
+    "case": "24ac7306f5bd486dfe22e70b",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb170:64": "ptr64<global, f32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R6:2:64": "'t5:64"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xc0: STG.E [R6.64], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R4, [R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb170",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: LDG.E.CONSTANT R3, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026929351966828108
+  },
+  {
+    "case": "2a0b5f29f23d35dcc4c3e6d2",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x220: STG.E [R2.64], R5",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R2, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.25242845597676933
+  },
+  {
+    "case": "24567560acf937a11266339e",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, 't1:32, 's2>",
+      "cb168:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R4:2:64": "'t5:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E [R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.025238309986889362
+  },
+  {
+    "case": "33f95a8bef1d8410770b95be",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, 't1:32, 's2>",
+      "cb168:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R4:2:64": "'t5:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E [R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02467081998474896
+  },
+  {
+    "case": "ad705a654c60dc8152a16d1c",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb170:64": "ptr64<global, f32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R6:2:64": "'t5:64"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xc0: STG.E [R6.64], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R4, [R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb170",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: LDG.E.CONSTANT R3, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026789471972733736
+  },
+  {
+    "case": "207cc8cb954b68fd74f32b4d",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x220: STG.E [R2.64], R5",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R2, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.24953426996944472
+  },
+  {
+    "case": "3e4c459e5ca0372b39fc724d",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, 't1:32, 's2>",
+      "cb168:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R4:2:64": "'t5:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E [R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.024993102997541428
+  },
+  {
+    "case": "ef62d69d50c444388dd1c008",
+    "model": "GLU-channel",
+    "arch": "SM80",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, 't1:32, 's2>",
+      "cb168:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32",
+      "entry.R4:2:64": "'t5:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb160",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: STG.E [R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb168",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R3, [R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.025781014002859592
+  },
+  {
+    "case": "62d8dbcf120182afaecb1a07",
+    "model": "Round",
+    "arch": "SM80",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004779364971909672
+  },
+  {
+    "case": "50e37985541f97ad1031b009",
+    "model": "Round",
+    "arch": "SM80",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb118:64": "'t0:64",
+      "cb160:64": "ptr64<global, f32, 's1>",
+      "cb168:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R4:2:64": "'t4:64"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.00432250602170825
+  },
+  {
+    "case": "6282c4bcdeef565f3219c0be",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM90",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: STG.E desc[UR4][R4.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R2, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.2421422799816355
+  },
+  {
+    "case": "9ee0f16d607e3e0a38d832d0",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM90",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x150: LDG.E.CONSTANT R19, desc[UR4][R4.64+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R26, desc[UR4][R4.64+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R20, desc[UR4][R4.64+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R22, desc[UR4][R4.64+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R23, desc[UR4][R4.64+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R24, desc[UR4][R4.64+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R25, desc[UR4][R4.64+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R21, desc[UR4][R4.64+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R7, desc[UR4][R4.64+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R8, desc[UR4][R4.64+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R9, desc[UR4][R4.64+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R10, desc[UR4][R4.64+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R11, desc[UR4][R4.64+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R12, desc[UR4][R4.64+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R13, desc[UR4][R4.64+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R14, desc[UR4][R4.64+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R15, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R16, desc[UR4][R4.64+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT R17, desc[UR4][R4.64+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT R18, desc[UR4][R4.64+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT R19, desc[UR4][R4.64+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT R20, desc[UR4][R4.64+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT R22, desc[UR4][R4.64+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT R23, desc[UR4][R4.64+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT R24, desc[UR4][R4.64+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x350: LDG.E.CONSTANT R25, desc[UR4][R4.64+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x370: LDG.E.CONSTANT R21, desc[UR4][R4.64+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x390: LDG.E.CONSTANT R7, desc[UR4][R4.64+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3b0: LDG.E.CONSTANT R8, desc[UR4][R4.64+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3d0: LDG.E.CONSTANT R9, desc[UR4][R4.64+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3f0: LDG.E.CONSTANT R10, desc[UR4][R4.64+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x410: LDG.E.CONSTANT R11, desc[UR4][R4.64+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R19, desc[UR4][R4.64+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R26, desc[UR4][R4.64+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R20, desc[UR4][R4.64+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R22, desc[UR4][R4.64+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R23, desc[UR4][R4.64+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R24, desc[UR4][R4.64+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R25, desc[UR4][R4.64+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R21, desc[UR4][R4.64+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R7, desc[UR4][R4.64+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R8, desc[UR4][R4.64+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R9, desc[UR4][R4.64+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R10, desc[UR4][R4.64+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R11, desc[UR4][R4.64+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R12, desc[UR4][R4.64+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R13, desc[UR4][R4.64+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R14, desc[UR4][R4.64+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R15, desc[UR4][R4.64]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R16, desc[UR4][R4.64+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT R17, desc[UR4][R4.64+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT R18, desc[UR4][R4.64+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT R19, desc[UR4][R4.64+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT R20, desc[UR4][R4.64+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT R22, desc[UR4][R4.64+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT R23, desc[UR4][R4.64+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT R24, desc[UR4][R4.64+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x350: LDG.E.CONSTANT R25, desc[UR4][R4.64+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x370: LDG.E.CONSTANT R21, desc[UR4][R4.64+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x390: LDG.E.CONSTANT R7, desc[UR4][R4.64+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3b0: LDG.E.CONSTANT R8, desc[UR4][R4.64+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3d0: LDG.E.CONSTANT R9, desc[UR4][R4.64+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3f0: LDG.E.CONSTANT R10, desc[UR4][R4.64+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x410: LDG.E.CONSTANT R11, desc[UR4][R4.64+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E R18, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0xb0: @!P0 STG.E desc[UR4][R2.64], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x550: STG.E desc[UR4][R2.64], R11",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 1.0109699359745719
+  },
+  {
+    "case": "660a6fd033801b07ac7b3311",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM90",
+    "entry": "mean_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: STG.E desc[UR4][R4.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R2, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026514768018387258
+  },
+  {
+    "case": "97d0f4e959232279c032db65",
+    "model": "AdaptiveAvgPool2d-1x1",
+    "arch": "SM90",
+    "entry": "mean_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 35,
+    "identified_accesses": 35,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "1024",
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 32,
+          "coordinate_checks": [
+            {
+              "origin": "0x150: LDG.E.CONSTANT R19, desc[UR4][R4.64+-0x40]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R26, desc[UR4][R4.64+-0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R20, desc[UR4][R4.64+-0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R22, desc[UR4][R4.64+-0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R23, desc[UR4][R4.64+-0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R24, desc[UR4][R4.64+-0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R25, desc[UR4][R4.64+-0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R21, desc[UR4][R4.64+-0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R7, desc[UR4][R4.64+-0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R8, desc[UR4][R4.64+-0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R9, desc[UR4][R4.64+-0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R10, desc[UR4][R4.64+-0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R11, desc[UR4][R4.64+-0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R12, desc[UR4][R4.64+-0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R13, desc[UR4][R4.64+-0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R14, desc[UR4][R4.64+-0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R15, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R16, desc[UR4][R4.64+0x4]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT R17, desc[UR4][R4.64+0x8]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT R18, desc[UR4][R4.64+0xc]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT R19, desc[UR4][R4.64+0x10]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT R20, desc[UR4][R4.64+0x14]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT R22, desc[UR4][R4.64+0x18]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT R23, desc[UR4][R4.64+0x1c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT R24, desc[UR4][R4.64+0x20]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x350: LDG.E.CONSTANT R25, desc[UR4][R4.64+0x24]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x370: LDG.E.CONSTANT R21, desc[UR4][R4.64+0x28]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x390: LDG.E.CONSTANT R7, desc[UR4][R4.64+0x2c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3b0: LDG.E.CONSTANT R8, desc[UR4][R4.64+0x30]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3d0: LDG.E.CONSTANT R9, desc[UR4][R4.64+0x34]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3f0: LDG.E.CONSTANT R10, desc[UR4][R4.64+0x38]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x410: LDG.E.CONSTANT R11, desc[UR4][R4.64+0x3c]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x150: LDG.E.CONSTANT R19, desc[UR4][R4.64+-0x40]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x160: LDG.E.CONSTANT R26, desc[UR4][R4.64+-0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x170: LDG.E.CONSTANT R20, desc[UR4][R4.64+-0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x180: LDG.E.CONSTANT R22, desc[UR4][R4.64+-0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x190: LDG.E.CONSTANT R23, desc[UR4][R4.64+-0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1a0: LDG.E.CONSTANT R24, desc[UR4][R4.64+-0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1b0: LDG.E.CONSTANT R25, desc[UR4][R4.64+-0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1c0: LDG.E.CONSTANT R21, desc[UR4][R4.64+-0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1d0: LDG.E.CONSTANT R7, desc[UR4][R4.64+-0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1e0: LDG.E.CONSTANT R8, desc[UR4][R4.64+-0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x1f0: LDG.E.CONSTANT R9, desc[UR4][R4.64+-0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x200: LDG.E.CONSTANT R10, desc[UR4][R4.64+-0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x210: LDG.E.CONSTANT R11, desc[UR4][R4.64+-0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x220: LDG.E.CONSTANT R12, desc[UR4][R4.64+-0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x230: LDG.E.CONSTANT R13, desc[UR4][R4.64+-0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x240: LDG.E.CONSTANT R14, desc[UR4][R4.64+-0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x250: LDG.E.CONSTANT R15, desc[UR4][R4.64]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x260: LDG.E.CONSTANT R16, desc[UR4][R4.64+0x4]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x270: LDG.E.CONSTANT R17, desc[UR4][R4.64+0x8]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x290: LDG.E.CONSTANT R18, desc[UR4][R4.64+0xc]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2b0: LDG.E.CONSTANT R19, desc[UR4][R4.64+0x10]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2d0: LDG.E.CONSTANT R20, desc[UR4][R4.64+0x14]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x2f0: LDG.E.CONSTANT R22, desc[UR4][R4.64+0x18]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x310: LDG.E.CONSTANT R23, desc[UR4][R4.64+0x1c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x330: LDG.E.CONSTANT R24, desc[UR4][R4.64+0x20]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x350: LDG.E.CONSTANT R25, desc[UR4][R4.64+0x24]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x370: LDG.E.CONSTANT R21, desc[UR4][R4.64+0x28]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x390: LDG.E.CONSTANT R7, desc[UR4][R4.64+0x2c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3b0: LDG.E.CONSTANT R8, desc[UR4][R4.64+0x30]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3d0: LDG.E.CONSTANT R9, desc[UR4][R4.64+0x34]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x3f0: LDG.E.CONSTANT R10, desc[UR4][R4.64+0x38]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x410: LDG.E.CONSTANT R11, desc[UR4][R4.64+0x3c]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "64"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 3,
+          "coordinate_checks": [
+            {
+              "origin": "0x140: LDG.E R18, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0xb0: @!P0 STG.E desc[UR4][R2.64], RZ",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x550: STG.E desc[UR4][R2.64], R11",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 31,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.999787938024383
+  },
+  {
+    "case": "d37f2aa24cf01da6d8a4461a",
+    "model": "Ceil",
+    "arch": "SM90",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.005043268029112369
+  },
+  {
+    "case": "b1d37b2c99c00651c68909be",
+    "model": "Ceil",
+    "arch": "SM90",
+    "entry": "tir_ceil_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004788127029314637
+  },
+  {
+    "case": "c50c1f2b9f4125122e09f429",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb230:64": "'t3:64",
+      "cb28:32": "'t4:32",
+      "entry.P2:1:1": "'t5:1",
+      "entry.R10:1:32": "'t6:32",
+      "entry.R14:2:64": "'t7:64",
+      "entry.R16:2:64": "'t8:64",
+      "entry.R18:2:64": "'t9:64",
+      "entry.R20:2:64": "'t10:64",
+      "entry.R23:1:32": "'t11:32",
+      "entry.R25:1:32": "'t12:32",
+      "entry.R4:2:64": "'t13:64",
+      "entry.R8:2:64": "'t14:64"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.05683453701203689
+  },
+  {
+    "case": "043e2e41119927dd2f346e5d",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "'t2:64",
+      "cb220:64": "'t3:64",
+      "cb228:32": "f32",
+      "cb230:64": "'t4:64",
+      "cb240:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.UR18:2:64": "'t7:64",
+      "entry.UR30:2:64": "'t8:64"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.4774146539857611
+  },
+  {
+    "case": "0388f9662010b3a13dc5d23b",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR136:32": "i32",
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "'t2:64",
+      "cb220:64": "'t3:64",
+      "cb228:64": "'t4:64",
+      "cb230:64": "'t5:64",
+      "cb240:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R10:2:64": "'t8:64",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R22:1:32": "'t10:32",
+      "entry.R25:1:32": "'t11:32",
+      "entry.R6:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.11319845000980422
+  },
+  {
+    "case": "c4d6262e57057e4236307a2c",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR136:32": "i32",
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, 't2:32, 's3>",
+      "cb220:64": "ptr64<global, 't4:32, 's5>",
+      "cb238:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R16:2:64": "'t8:64",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R19:1:32": "'t10:32",
+      "entry.R21:1:32": "'t11:32"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.051870350958779454
+  },
+  {
+    "case": "54198a5c0cacdc2622ccb344",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_3",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb230:64": "'t3:64",
+      "cb28:32": "'t4:32",
+      "entry.P2:1:1": "'t5:1",
+      "entry.R10:1:32": "'t6:32",
+      "entry.R14:2:64": "'t7:64",
+      "entry.R16:2:64": "'t8:64",
+      "entry.R18:2:64": "'t9:64",
+      "entry.R20:2:64": "'t10:64",
+      "entry.R23:1:32": "'t11:32",
+      "entry.R25:1:32": "'t12:32",
+      "entry.R4:2:64": "'t13:64",
+      "entry.R8:2:64": "'t14:64"
+    },
+    "accesses": 20,
+    "identified_accesses": 20,
+    "seconds": 0.05166869901586324
+  },
+  {
+    "case": "2e223957521176edb3a917c2",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_2",
+    "types": {
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "'t2:64",
+      "cb220:64": "'t3:64",
+      "cb228:32": "f32",
+      "cb230:64": "'t4:64",
+      "cb240:64": "'t5:64",
+      "cb28:32": "'t6:32",
+      "entry.UR18:2:64": "'t7:64",
+      "entry.UR30:2:64": "'t8:64"
+    },
+    "accesses": 36,
+    "identified_accesses": 36,
+    "seconds": 0.2645383400376886
+  },
+  {
+    "case": "719fc86be499620509cc2269",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel_1",
+    "types": {
+      "SR136:32": "i32",
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "'t2:64",
+      "cb220:64": "'t3:64",
+      "cb228:64": "'t4:64",
+      "cb230:64": "'t5:64",
+      "cb240:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R10:2:64": "'t8:64",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R22:1:32": "'t10:32",
+      "entry.R25:1:32": "'t11:32",
+      "entry.R6:2:64": "'t12:64"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.10860302398214117
+  },
+  {
+    "case": "65a972de5eaace6e95bd702a",
+    "model": "Cumsum-dim1",
+    "arch": "SM90",
+    "entry": "gpu_2d_continuous_cumsum_kernel",
+    "types": {
+      "SR136:32": "i32",
+      "SR33:32": "i32",
+      "SR34:32": "i32",
+      "SR37:32": "i32",
+      "SR38:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, 't2:32, 's3>",
+      "cb220:64": "ptr64<global, 't4:32, 's5>",
+      "cb238:64": "'t6:64",
+      "cb28:32": "'t7:32",
+      "entry.R16:2:64": "'t8:64",
+      "entry.R18:1:32": "'t9:32",
+      "entry.R19:1:32": "'t10:32",
+      "entry.R21:1:32": "'t11:32"
+    },
+    "accesses": 9,
+    "identified_accesses": 9,
+    "seconds": 0.0515665480052121
+  },
+  {
+    "case": "881cae93ebdf0ae6ca231659",
+    "model": "Floor",
+    "arch": "SM90",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.0046453349641524255
+  },
+  {
+    "case": "42a75804d4864ce4dc90d987",
+    "model": "Floor",
+    "arch": "SM90",
+    "entry": "tir_floor_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004642012994736433
+  },
+  {
+    "case": "b2f559d58400b408e6135946",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb220:64": "ptr64<global, f32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xe0: STG.E desc[UR4][R6.64], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: LDG.E.CONSTANT R4, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb220",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: LDG.E.CONSTANT R3, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.03041177400154993
+  },
+  {
+    "case": "4bcbe563ce00cd85f891fbd1",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R2:2:64": "'t4:64",
+      "entry.R6:1:32": "'t5:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x220: STG.E desc[UR4][R2.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R4, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.26131753699155524
+  },
+  {
+    "case": "27972e80c14c247e7c519dc2",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, 't1:32, 's2>",
+      "cb218:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E desc[UR4][R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.030531322001479566
+  },
+  {
+    "case": "55bbacaf5609ea532ae49d2f",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, 't1:32, 's2>",
+      "cb218:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E desc[UR4][R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026723891030997038
+  },
+  {
+    "case": "45f2721ac57f376fb2c8d636",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "fused_tir_sigmoid_multiply_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb220:64": "ptr64<global, f32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 3,
+    "identified_accesses": 3,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xe0: STG.E desc[UR4][R6.64], R9",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xb0: LDG.E.CONSTANT R4, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb220",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x90: LDG.E.CONSTANT R3, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.028981411014683545
+  },
+  {
+    "case": "1eca5c431f80eee907570ff0",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "fused_tir_sigmoid_multiply_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32",
+      "entry.R2:2:64": "'t4:64",
+      "entry.R6:1:32": "'t5:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x220: STG.E desc[UR4][R2.64], R7",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x70: LDG.E.CONSTANT R4, desc[UR4][R4.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 12,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.2596984640113078
+  },
+  {
+    "case": "b8039ef0bd5f32de180276d0",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "split_kernel_1",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, 't1:32, 's2>",
+      "cb218:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E desc[UR4][R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320",
+            "2"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64+0x500]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            },
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64+0x500]",
+              "dimension": 1,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.02613711799494922
+  },
+  {
+    "case": "78d15e37d7750127890272fc",
+    "model": "GLU-channel",
+    "arch": "SM90",
+    "entry": "split_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, 't1:32, 's2>",
+      "cb218:64": "ptr64<global, 't1:32, 's3>",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "shapes": {
+      "analysis": "common equality and inequality fixed point",
+      "fixed_point_verified": true,
+      "tensors": [
+        {
+          "buffer": "cb210",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0xa0: STG.E desc[UR4][R4.64], R3",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        },
+        {
+          "buffer": "cb218",
+          "dimensions": [
+            "320"
+          ],
+          "dimensions_recovered": true,
+          "accesses": 1,
+          "coordinate_checks": [
+            {
+              "origin": "0x80: LDG.E.CONSTANT R3, desc[UR4][R2.64]",
+              "dimension": 0,
+              "upper_bound_proven": true,
+              "nonnegative_proven": true
+            }
+          ],
+          "remaining_index": [],
+          "integer_interpretation_proven": false
+        }
+      ],
+      "residuals": [],
+      "iterations": 2,
+      "numerical_assumptions": [],
+      "source_rank_inferred": false,
+      "integer_interpretation_proven": false
+    },
+    "seconds": 0.026894169044680893
+  },
+  {
+    "case": "42177031ad867d490b381358",
+    "model": "Round",
+    "arch": "SM90",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004613247991073877
+  },
+  {
+    "case": "d165cc05154f7eacc6537eda",
+    "model": "Round",
+    "arch": "SM90",
+    "entry": "tir_round_kernel",
+    "types": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, f32, 's1>",
+      "cb218:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": 2,
+    "identified_accesses": 2,
+    "seconds": 0.004809805017430335
+  }
+]

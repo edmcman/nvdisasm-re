@@ -1,0 +1,7557 @@
+{
+  "status": "ok",
+  "tensors": [
+    {
+      "offset": 352,
+      "dtype": "f32",
+      "dimensions": [],
+      "complete": false,
+      "numel": null,
+      "numel_expr": null,
+      "coordinate_checks": [],
+      "remaining_index": [
+        "27 * SR37:32",
+        "27 * SR37:32 + 1",
+        "27 * SR37:32 + 2",
+        "27 * SR37:32 + 3",
+        "27 * SR37:32 + 4",
+        "27 * SR37:32 + 5",
+        "27 * SR37:32 + 6",
+        "27 * SR37:32 + 7",
+        "27 * SR37:32 + 8",
+        "27 * SR37:32 + 9",
+        "27 * SR37:32 + 10",
+        "27 * SR37:32 + 11",
+        "27 * SR37:32 + 12",
+        "27 * SR37:32 + 13",
+        "27 * SR37:32 + 14",
+        "27 * SR37:32 + 15",
+        "27 * SR37:32 + 16",
+        "27 * SR37:32 + 17",
+        "27 * SR37:32 + 18",
+        "27 * SR37:32 + 19",
+        "27 * SR37:32 + 20",
+        "27 * SR37:32 + 21",
+        "27 * SR37:32 + 22",
+        "27 * SR37:32 + 23",
+        "27 * SR37:32 + 24",
+        "27 * SR37:32 + 25",
+        "27 * SR37:32 + 26"
+      ]
+    },
+    {
+      "offset": 360,
+      "dtype": "f32",
+      "dimensions": [],
+      "complete": false,
+      "numel": null,
+      "numel_expr": null,
+      "coordinate_checks": [],
+      "remaining_index": [
+        "SR33:32 + 1024 * SR37:32",
+        "SR33:32 + 1024 * SR37:32"
+      ]
+    },
+    {
+      "offset": 368,
+      "dtype": "f32",
+      "dimensions": [],
+      "complete": false,
+      "numel": null,
+      "numel_expr": null,
+      "coordinate_checks": [],
+      "remaining_index": [
+        "SR33:32 + -33",
+        "SR33:32 + -32",
+        "SR33:32 + 992",
+        "SR33:32 + 991",
+        "SR33:32 + 2015",
+        "SR33:32 + 2016",
+        "SR33:32 + -31",
+        "SR33:32 + -1",
+        "SR33:32",
+        "SR33:32 + 1",
+        "SR33:32 + 31",
+        "SR33:32 + 32",
+        "SR33:32 + 33",
+        "SR33:32 + 993",
+        "SR33:32 + 1023",
+        "SR33:32 + 1024",
+        "SR33:32 + 1025",
+        "SR33:32 + 1055",
+        "SR33:32 + 1056",
+        "SR33:32 + 1057",
+        "SR33:32 + 2017",
+        "SR33:32 + 2047",
+        "SR33:32 + 2048",
+        "SR33:32 + 2049",
+        "SR33:32 + 2079",
+        "SR33:32 + 2080",
+        "SR33:32 + 2081"
+      ]
+    }
+  ],
+  "shapes": {
+    "analysis": "common equality and inequality fixed point",
+    "fixed_point_verified": true,
+    "tensors": [
+      {
+        "buffer": "cb160",
+        "dimensions": [],
+        "dimensions_recovered": false,
+        "accesses": 27,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "27 * SR37:32",
+          "27 * SR37:32 + 1",
+          "27 * SR37:32 + 2",
+          "27 * SR37:32 + 3",
+          "27 * SR37:32 + 4",
+          "27 * SR37:32 + 5",
+          "27 * SR37:32 + 6",
+          "27 * SR37:32 + 7",
+          "27 * SR37:32 + 8",
+          "27 * SR37:32 + 9",
+          "27 * SR37:32 + 10",
+          "27 * SR37:32 + 11",
+          "27 * SR37:32 + 12",
+          "27 * SR37:32 + 13",
+          "27 * SR37:32 + 14",
+          "27 * SR37:32 + 15",
+          "27 * SR37:32 + 16",
+          "27 * SR37:32 + 17",
+          "27 * SR37:32 + 18",
+          "27 * SR37:32 + 19",
+          "27 * SR37:32 + 20",
+          "27 * SR37:32 + 21",
+          "27 * SR37:32 + 22",
+          "27 * SR37:32 + 23",
+          "27 * SR37:32 + 24",
+          "27 * SR37:32 + 25",
+          "27 * SR37:32 + 26"
+        ],
+        "integer_interpretation_proven": false
+      },
+      {
+        "buffer": "cb168",
+        "dimensions": [],
+        "dimensions_recovered": false,
+        "accesses": 2,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "SR33:32 + 1024 * SR37:32",
+          "SR33:32 + 1024 * SR37:32"
+        ],
+        "integer_interpretation_proven": false
+      },
+      {
+        "buffer": "cb170",
+        "dimensions": [],
+        "dimensions_recovered": false,
+        "accesses": 27,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "SR33:32 + -33",
+          "SR33:32 + -32",
+          "SR33:32 + 992",
+          "SR33:32 + 991",
+          "SR33:32 + 2015",
+          "SR33:32 + 2016",
+          "SR33:32 + -31",
+          "SR33:32 + -1",
+          "SR33:32",
+          "SR33:32 + 1",
+          "SR33:32 + 31",
+          "SR33:32 + 32",
+          "SR33:32 + 33",
+          "SR33:32 + 993",
+          "SR33:32 + 1023",
+          "SR33:32 + 1024",
+          "SR33:32 + 1025",
+          "SR33:32 + 1055",
+          "SR33:32 + 1056",
+          "SR33:32 + 1057",
+          "SR33:32 + 2017",
+          "SR33:32 + 2047",
+          "SR33:32 + 2048",
+          "SR33:32 + 2049",
+          "SR33:32 + 2079",
+          "SR33:32 + 2080",
+          "SR33:32 + 2081"
+        ],
+        "integer_interpretation_proven": false
+      }
+    ],
+    "residuals": [],
+    "iterations": 1,
+    "numerical_assumptions": [],
+    "source_rank_inferred": false,
+    "integer_interpretation_proven": false
+  },
+  "types": {
+    "bounds_checked": false,
+    "inputs": {
+      "SR33:32": "i32",
+      "SR37:32": "i32",
+      "cb160:64": "ptr64<global, f32, 's0>",
+      "cb168:64": "ptr64<global, f32, 's1>",
+      "cb170:64": "ptr64<global, f32, 's2>",
+      "cb28:32": "'t3:32"
+    },
+    "accesses": [
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 34,
+        "value": 46,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x120: LDG.E.CONSTANT.SYS R57, [R2]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 51,
+        "value": 52,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 62,
+        "value": 63,
+        "bytes": 4,
+        "guard": 42,
+        "shape": "'s2",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 69,
+        "value": 70,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 72,
+        "value": 73,
+        "bytes": 4,
+        "guard": 49,
+        "shape": "'s2",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 85,
+        "value": 86,
+        "bytes": 4,
+        "guard": 49,
+        "shape": "'s2",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 92,
+        "value": 93,
+        "bytes": 4,
+        "guard": 42,
+        "shape": "'s2",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 96,
+        "value": 97,
+        "bytes": 4,
+        "guard": 42,
+        "shape": "'s2",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 106,
+        "value": 107,
+        "bytes": 4,
+        "guard": 49,
+        "shape": "'s2",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 119,
+        "value": 120,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 128,
+        "value": 129,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 134,
+        "value": 135,
+        "bytes": 4,
+        "guard": 90,
+        "shape": "'s2",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 146,
+        "value": 147,
+        "bytes": 4,
+        "guard": 144,
+        "shape": "'s2",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 17,
+        "value": 157,
+        "bytes": 4,
+        "guard": 156,
+        "shape": "'s2",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 165,
+        "value": 166,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 169,
+        "value": 170,
+        "bytes": 4,
+        "guard": 167,
+        "shape": "'s2",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 175,
+        "value": 176,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 179,
+        "value": 180,
+        "bytes": 4,
+        "guard": 177,
+        "shape": "'s2",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 184,
+        "value": 185,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 187,
+        "value": 188,
+        "bytes": 4,
+        "guard": 140,
+        "shape": "'s2",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 192,
+        "value": 193,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 195,
+        "value": 196,
+        "bytes": 4,
+        "guard": 163,
+        "shape": "'s2",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 201,
+        "value": 202,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 205,
+        "value": 206,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 209,
+        "value": 210,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 212,
+        "value": 213,
+        "bytes": 4,
+        "guard": 90,
+        "shape": "'s2",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 217,
+        "value": 218,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 220,
+        "value": 221,
+        "bytes": 4,
+        "guard": 144,
+        "shape": "'s2",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 225,
+        "value": 226,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 228,
+        "value": 229,
+        "bytes": 4,
+        "guard": 156,
+        "shape": "'s2",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 233,
+        "value": 234,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 236,
+        "value": 237,
+        "bytes": 4,
+        "guard": 167,
+        "shape": "'s2",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 241,
+        "value": 242,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 244,
+        "value": 245,
+        "bytes": 4,
+        "guard": 177,
+        "shape": "'s2",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 248,
+        "value": 249,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 251,
+        "value": 252,
+        "bytes": 4,
+        "guard": 140,
+        "shape": "'s2",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 255,
+        "value": 256,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 258,
+        "value": 259,
+        "bytes": 4,
+        "guard": 163,
+        "shape": "'s2",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 263,
+        "value": 264,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 269,
+        "value": 270,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 272,
+        "value": 273,
+        "bytes": 4,
+        "guard": 90,
+        "shape": "'s2",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 276,
+        "value": 277,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 282,
+        "value": 283,
+        "bytes": 4,
+        "guard": 144,
+        "shape": "'s2",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 286,
+        "value": 287,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 289,
+        "value": 290,
+        "bytes": 4,
+        "guard": 156,
+        "shape": "'s2",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 293,
+        "value": 294,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 297,
+        "value": 298,
+        "bytes": 4,
+        "guard": 167,
+        "shape": "'s2",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 302,
+        "value": 303,
+        "bytes": 4,
+        "guard": 177,
+        "shape": "'s2",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 306,
+        "value": 307,
+        "bytes": 4,
+        "guard": 140,
+        "shape": "'s2",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 310,
+        "value": 311,
+        "bytes": 4,
+        "guard": 163,
+        "shape": "'s2",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 321,
+        "value": 322,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 330,
+        "value": 331,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 333,
+        "value": 334,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 336,
+        "value": 337,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s0",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "write",
+        "address": 488,
+        "value": 497,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s1",
+        "origin": "0x8a0: STG.E.SYS [R6], RZ",
+        "element": "f32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "write",
+        "address": 488,
+        "value": 496,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s1",
+        "origin": "0x8b0: STG.E.SYS [R6], R53",
+        "element": "f32"
+      }
+    ],
+    "residuals": [
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 7,
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 12,
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 18,
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 19,
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "kind": "representation",
+        "operation": "neg",
+        "value": 28,
+        "origin": "0xc0: IMAD.MOV R10, RZ, RZ, -R14"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 35,
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 36,
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 56,
+        "origin": "0x160: CS2R R12, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 57,
+        "origin": "0x160: CS2R R12, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 77,
+        "origin": "0x1d0: CS2R R10, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 78,
+        "origin": "0x1d0: CS2R R10, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 114,
+        "origin": "0x280: CS2R R14, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 115,
+        "origin": "0x280: CS2R R14, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 151,
+        "origin": "0x330: CS2R R18, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 152,
+        "origin": "0x330: CS2R R18, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 266,
+        "origin": "0x5a0: CS2R R24, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 267,
+        "origin": "0x5a0: CS2R R24, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 279,
+        "origin": "0x5e0: CS2R R22, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 280,
+        "origin": "0x5e0: CS2R R22, SRZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 489,
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 490,
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      }
+    ],
+    "unsupported": [
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x120: LDG.E.CONSTANT.SYS R57, [R2]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x8a0: STG.E.SYS [R6], RZ"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x8b0: STG.E.SYS [R6], R53"
+      }
+    ],
+    "control": [
+      {
+        "block": 0,
+        "address": 2240,
+        "kind": "return",
+        "target": null,
+        "fallthrough": 2256,
+        "successors": [],
+        "guard": null,
+        "condition": null,
+        "origin": "0x8c0: EXIT"
+      }
+    ],
+    "verified_returns": [],
+    "call_contexts": {},
+    "integer_views": [
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "SR33"
+      },
+      {
+        "value": 5,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "SR37"
+      },
+      {
+        "value": 9,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "value": 7,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "value": 8,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "value": 11,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "value": 10,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "value": 13,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "value": 14,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "value": 2,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "value": 15,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: LOP3.LUT R14, R9, 0x1f, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: LOP3.LUT R14, R9, 0x1f, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 20,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: LOP3.LUT R14, R9, 0x1f, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 25,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xa0: IMAD R3, R8, 0x1b, RZ"
+      },
+      {
+        "value": 5,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xa0: IMAD R3, R8, 0x1b, RZ"
+      },
+      {
+        "value": 24,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xa0: IMAD R3, R8, 0x1b, RZ"
+      },
+      {
+        "value": 30,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0xd0: ISETP.GE.U32.AND P2, PT, R7, 0x20, PT"
+      },
+      {
+        "value": 29,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xd0: ISETP.GE.U32.AND P2, PT, R7, 0x20, PT"
+      },
+      {
+        "value": 23,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xd0: ISETP.GE.U32.AND P2, PT, R7, 0x20, PT"
+      },
+      {
+        "value": 31,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "value": 25,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "value": 32,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "value": 14,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "value": 38,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0xf0: ISETP.NE.AND P1, PT, R10, 0x1, PT"
+      },
+      {
+        "value": 28,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xf0: ISETP.NE.AND P1, PT, R10, 0x1, PT"
+      },
+      {
+        "value": 37,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xf0: ISETP.NE.AND P1, PT, R10, 0x1, PT"
+      },
+      {
+        "value": 40,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "value": 39,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "value": 44,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "value": 23,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "value": 43,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "value": 48,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "value": 27,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "value": 47,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "value": 54,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x150: ISETP.NE.AND P0, PT, R10, 0x2, PT"
+      },
+      {
+        "value": 28,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x150: ISETP.NE.AND P0, PT, R10, 0x2, PT"
+      },
+      {
+        "value": 53,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x150: ISETP.NE.AND P0, PT, R10, 0x2, PT"
+      },
+      {
+        "value": 59,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x170: ISETP.GT.U32.AND P3, PT, R0, 0x1f, PT"
+      },
+      {
+        "value": 58,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x170: ISETP.GT.U32.AND P3, PT, R0, 0x1f, PT"
+      },
+      {
+        "value": 12,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x170: ISETP.GT.U32.AND P3, PT, R0, 0x1f, PT"
+      },
+      {
+        "value": 67,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1a0: ISETP.NE.AND P5, PT, R14, RZ, PT"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1a0: ISETP.NE.AND P5, PT, R14, RZ, PT"
+      },
+      {
+        "value": 66,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1a0: ISETP.NE.AND P5, PT, R14, RZ, PT"
+      },
+      {
+        "value": 80,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "value": 23,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "value": 79,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "value": 89,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "value": 83,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "value": 88,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "value": 100,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "value": 99,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "value": 103,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "value": 102,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "value": 110,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 109,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 12,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 122,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "value": 121,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "value": 27,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "value": 125,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "value": 117,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "value": 124,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "value": 131,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "value": 130,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "value": 83,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "value": 139,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "value": 27,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "value": 138,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "value": 142,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 141,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 117,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "value": 154,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "value": 117,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "value": 153,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "value": 162,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "value": 83,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "value": 161,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "value": 465,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "value": 5,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "value": 464,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "value": 485,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "value": 466,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "value": 486,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "value": 14,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "value": 23,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x90: IADD3 R7, R0, -0x1, RZ"
+      },
+      {
+        "value": 12,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x90: IADD3 R7, R0, -0x1, RZ"
+      },
+      {
+        "value": 22,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x90: IADD3 R7, R0, -0x1, RZ"
+      },
+      {
+        "value": 27,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xb0: IADD3 R19, R14, 0x1, RZ"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xb0: IADD3 R19, R14, 0x1, RZ"
+      },
+      {
+        "value": 26,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xb0: IADD3 R19, R14, 0x1, RZ"
+      },
+      {
+        "value": 50,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]"
+      },
+      {
+        "value": 61,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "value": 68,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]"
+      },
+      {
+        "value": 71,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "value": 83,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1f0: IADD3 R7, R14.reuse, 0x2, RZ"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1f0: IADD3 R7, R14.reuse, 0x2, RZ"
+      },
+      {
+        "value": 82,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1f0: IADD3 R7, R14.reuse, 0x2, RZ"
+      },
+      {
+        "value": 84,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "value": 91,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "value": 95,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "value": 105,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "value": 117,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x290: IADD3 R0, R0, 0x1, RZ"
+      },
+      {
+        "value": 12,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x290: IADD3 R0, R0, 0x1, RZ"
+      },
+      {
+        "value": 116,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x290: IADD3 R0, R0, 0x1, RZ"
+      },
+      {
+        "value": 118,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]"
+      },
+      {
+        "value": 127,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]"
+      },
+      {
+        "value": 133,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "value": 145,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "value": 164,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]"
+      },
+      {
+        "value": 168,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "value": 174,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]"
+      },
+      {
+        "value": 178,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "value": 183,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]"
+      },
+      {
+        "value": 186,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "value": 191,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]"
+      },
+      {
+        "value": 194,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "value": 200,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]"
+      },
+      {
+        "value": 204,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]"
+      },
+      {
+        "value": 208,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]"
+      },
+      {
+        "value": 211,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "value": 216,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]"
+      },
+      {
+        "value": 219,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "value": 224,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]"
+      },
+      {
+        "value": 227,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "value": 232,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]"
+      },
+      {
+        "value": 235,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "value": 240,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]"
+      },
+      {
+        "value": 243,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "value": 247,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]"
+      },
+      {
+        "value": 250,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "value": 254,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]"
+      },
+      {
+        "value": 257,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "value": 262,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]"
+      },
+      {
+        "value": 268,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]"
+      },
+      {
+        "value": 271,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "value": 275,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]"
+      },
+      {
+        "value": 281,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "value": 285,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]"
+      },
+      {
+        "value": 288,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "value": 292,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]"
+      },
+      {
+        "value": 296,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "value": 301,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "value": 305,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "value": 309,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "value": 320,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]"
+      },
+      {
+        "value": 329,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]"
+      },
+      {
+        "value": 332,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]"
+      },
+      {
+        "value": 335,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]"
+      },
+      {
+        "value": 466,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      }
+    ],
+    "values": [
+      {
+        "id": 0,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "cb28"
+        ],
+        "type": "'t3:32",
+        "origin": "cb28"
+      },
+      {
+        "id": 1,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "SR33"
+        ],
+        "type": "i32",
+        "origin": "SR33"
+      },
+      {
+        "id": 2,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4
+        ],
+        "type": "i32",
+        "origin": "0x20: MOV R6, 0x4"
+      },
+      {
+        "id": 3,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x30: IMAD.MOV.U32 R56, RZ, RZ, RZ"
+      },
+      {
+        "id": 4,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x40: MOV R53, RZ"
+      },
+      {
+        "id": 5,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "SR37"
+        ],
+        "type": "i32",
+        "origin": "SR37"
+      },
+      {
+        "id": 6,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t4:32",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 7,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          1,
+          6
+        ],
+        "type": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 8,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          5
+        ],
+        "type": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 9,
+        "operation": "sar",
+        "width": 64,
+        "arguments": [
+          7,
+          8
+        ],
+        "type": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 10,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 11,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          9,
+          10
+        ],
+        "type": "i64",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 12,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          11,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x60: SHF.R.S32.HI R0, RZ, 0x5, R9"
+      },
+      {
+        "id": 13,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          1
+        ],
+        "type": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 14,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          2
+        ],
+        "type": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 15,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          13,
+          14
+        ],
+        "type": "i64",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 16,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb170"
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "cb170"
+      },
+      {
+        "id": 17,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          15,
+          16
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 18,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          17,
+          31,
+          0
+        ],
+        "type": "'t5:32",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 19,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          17,
+          63,
+          32
+        ],
+        "type": "'t6:32",
+        "origin": "0x70: IMAD.WIDE R4, R9.reuse, R6.reuse, c[0x0][0x170]"
+      },
+      {
+        "id": 20,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          31
+        ],
+        "type": "i32",
+        "origin": "0x80: LOP3.LUT R14, R9, 0x1f, RZ, 0xc0, !PT"
+      },
+      {
+        "id": 21,
+        "operation": "and",
+        "width": 32,
+        "arguments": [
+          1,
+          20
+        ],
+        "type": "i32",
+        "origin": "0x80: LOP3.LUT R14, R9, 0x1f, RZ, 0xc0, !PT"
+      },
+      {
+        "id": 22,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i32",
+        "origin": "0x90: IADD3 R7, R0, -0x1, RZ"
+      },
+      {
+        "id": 23,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          12,
+          22
+        ],
+        "type": "i32",
+        "origin": "0x90: IADD3 R7, R0, -0x1, RZ"
+      },
+      {
+        "id": 24,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          27
+        ],
+        "type": "i32",
+        "origin": "0xa0: IMAD R3, R8, 0x1b, RZ"
+      },
+      {
+        "id": 25,
+        "operation": "mul",
+        "width": 32,
+        "arguments": [
+          5,
+          24
+        ],
+        "type": "i32",
+        "origin": "0xa0: IMAD R3, R8, 0x1b, RZ"
+      },
+      {
+        "id": 26,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          1
+        ],
+        "type": "i32",
+        "origin": "0xb0: IADD3 R19, R14, 0x1, RZ"
+      },
+      {
+        "id": 27,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          21,
+          26
+        ],
+        "type": "i32",
+        "origin": "0xb0: IADD3 R19, R14, 0x1, RZ"
+      },
+      {
+        "id": 28,
+        "operation": "neg",
+        "width": 32,
+        "arguments": [
+          21
+        ],
+        "type": "i32",
+        "origin": "0xc0: IMAD.MOV R10, RZ, RZ, -R14"
+      },
+      {
+        "id": 29,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0xd0: ISETP.GE.U32.AND P2, PT, R7, 0x20, PT"
+      },
+      {
+        "id": 30,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          29,
+          23
+        ],
+        "type": "bool",
+        "origin": "0xd0: ISETP.GE.U32.AND P2, PT, R7, 0x20, PT"
+      },
+      {
+        "id": 31,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          25
+        ],
+        "type": "i64",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "id": 32,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          31,
+          14
+        ],
+        "type": "i64",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "id": 33,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb160"
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "cb160"
+      },
+      {
+        "id": 34,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          32,
+          33
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "id": 35,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          34,
+          31,
+          0
+        ],
+        "type": "'t7:32",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "id": 36,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          34,
+          63,
+          32
+        ],
+        "type": "'t8:32",
+        "origin": "0xe0: IMAD.WIDE R2, R3, R6, c[0x0][0x160]"
+      },
+      {
+        "id": 37,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          1
+        ],
+        "type": "i32",
+        "origin": "0xf0: ISETP.NE.AND P1, PT, R10, 0x1, PT"
+      },
+      {
+        "id": 38,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          28,
+          37
+        ],
+        "type": "bool",
+        "origin": "0xf0: ISETP.NE.AND P1, PT, R10, 0x1, PT"
+      },
+      {
+        "id": 39,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "i32",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "id": 40,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          21,
+          39
+        ],
+        "type": "bool",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "id": 41,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          30
+        ],
+        "type": "bool",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "id": 42,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          40,
+          41
+        ],
+        "type": "bool",
+        "origin": "0x100: ISETP.NE.AND P2, PT, R14, RZ, !P2"
+      },
+      {
+        "id": 43,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "id": 44,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          23,
+          43
+        ],
+        "type": "bool",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "id": 45,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          44,
+          38
+        ],
+        "type": "bool",
+        "origin": "0x110: ISETP.LT.U32.AND P6, PT, R7, 0x20, P1"
+      },
+      {
+        "id": 46,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          34
+        ],
+        "type": "f32",
+        "origin": "0x120: LDG.E.CONSTANT.SYS R57, [R2]"
+      },
+      {
+        "id": 47,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          33
+        ],
+        "type": "i32",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "id": 48,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          27,
+          47
+        ],
+        "type": "bool",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "id": 49,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          48,
+          45
+        ],
+        "type": "bool",
+        "origin": "0x130: ISETP.LT.U32.AND P6, PT, R19, 0x21, P6"
+      },
+      {
+        "id": 50,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4
+        ],
+        "type": "i64",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]"
+      },
+      {
+        "id": 51,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          50
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]"
+      },
+      {
+        "id": 52,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          51
+        ],
+        "type": "f32",
+        "origin": "0x140: LDG.E.CONSTANT.SYS R52, [R2+0x4]"
+      },
+      {
+        "id": 53,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2
+        ],
+        "type": "i32",
+        "origin": "0x150: ISETP.NE.AND P0, PT, R10, 0x2, PT"
+      },
+      {
+        "id": 54,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          28,
+          53
+        ],
+        "type": "bool",
+        "origin": "0x150: ISETP.NE.AND P0, PT, R10, 0x2, PT"
+      },
+      {
+        "id": 55,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t9:64",
+        "origin": "0x160: CS2R R12, SRZ"
+      },
+      {
+        "id": 56,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          55,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x160: CS2R R12, SRZ"
+      },
+      {
+        "id": 57,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          55,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x160: CS2R R12, SRZ"
+      },
+      {
+        "id": 58,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          31
+        ],
+        "type": "i32",
+        "origin": "0x170: ISETP.GT.U32.AND P3, PT, R0, 0x1f, PT"
+      },
+      {
+        "id": 59,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          58,
+          12
+        ],
+        "type": "bool",
+        "origin": "0x170: ISETP.GT.U32.AND P3, PT, R0, 0x1f, PT"
+      },
+      {
+        "id": 60,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x180: IMAD.MOV.U32 R16, RZ, RZ, RZ"
+      },
+      {
+        "id": 61,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          18446744073709551484
+        ],
+        "type": "i64",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "id": 62,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          61
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "id": 63,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          62
+        ],
+        "type": "f32",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "id": 64,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          42,
+          63,
+          3
+        ],
+        "type": "f32",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "id": 65,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          42
+        ],
+        "type": "'t10:1",
+        "origin": "0x190: @P2 LDG.E.CONSTANT.SYS R56, [R4+-0x84]"
+      },
+      {
+        "id": 66,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "i32",
+        "origin": "0x1a0: ISETP.NE.AND P5, PT, R14, RZ, PT"
+      },
+      {
+        "id": 67,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          21,
+          66
+        ],
+        "type": "bool",
+        "origin": "0x1a0: ISETP.NE.AND P5, PT, R14, RZ, PT"
+      },
+      {
+        "id": 68,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8
+        ],
+        "type": "i64",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]"
+      },
+      {
+        "id": 69,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          68
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]"
+      },
+      {
+        "id": 70,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          69
+        ],
+        "type": "f32",
+        "origin": "0x1b0: LDG.E.CONSTANT.SYS R17, [R2+0x8]"
+      },
+      {
+        "id": 71,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          18446744073709551488
+        ],
+        "type": "i64",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "id": 72,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          71
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "id": 73,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          72
+        ],
+        "type": "f32",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "id": 74,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          49,
+          73,
+          4
+        ],
+        "type": "f32",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "id": 75,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          49
+        ],
+        "type": "'t11:1",
+        "origin": "0x1c0: @P6 LDG.E.CONSTANT.SYS R53, [R4+-0x80]"
+      },
+      {
+        "id": 76,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t12:64",
+        "origin": "0x1d0: CS2R R10, SRZ"
+      },
+      {
+        "id": 77,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          76,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x1d0: CS2R R10, SRZ"
+      },
+      {
+        "id": 78,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          76,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x1d0: CS2R R10, SRZ"
+      },
+      {
+        "id": 79,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "id": 80,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          23,
+          79
+        ],
+        "type": "bool",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "id": 81,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          80,
+          54
+        ],
+        "type": "bool",
+        "origin": "0x1e0: ISETP.LT.U32.AND P4, PT, R7, 0x20, P0"
+      },
+      {
+        "id": 82,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2
+        ],
+        "type": "i32",
+        "origin": "0x1f0: IADD3 R7, R14.reuse, 0x2, RZ"
+      },
+      {
+        "id": 83,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          21,
+          82
+        ],
+        "type": "i32",
+        "origin": "0x1f0: IADD3 R7, R14.reuse, 0x2, RZ"
+      },
+      {
+        "id": 84,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          3968
+        ],
+        "type": "i64",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "id": 85,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          84
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "id": 86,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          85
+        ],
+        "type": "f32",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "id": 87,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          49,
+          86,
+          56
+        ],
+        "type": "f32",
+        "origin": "0x200: @P6 LDG.E.CONSTANT.SYS R12, [R4+0xf80]"
+      },
+      {
+        "id": 88,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          33
+        ],
+        "type": "i32",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "id": 89,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          83,
+          88
+        ],
+        "type": "bool",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "id": 90,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          89,
+          81
+        ],
+        "type": "bool",
+        "origin": "0x210: ISETP.LT.U32.AND P4, PT, R7, 0x21, P4"
+      },
+      {
+        "id": 91,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          3964
+        ],
+        "type": "i64",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "id": 92,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          91
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "id": 93,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          92
+        ],
+        "type": "f32",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "id": 94,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          42,
+          93,
+          77
+        ],
+        "type": "f32",
+        "origin": "0x220: @P2 LDG.E.CONSTANT.SYS R10, [R4+0xf7c]"
+      },
+      {
+        "id": 95,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8060
+        ],
+        "type": "i64",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "id": 96,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          95
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "id": 97,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          96
+        ],
+        "type": "f32",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "id": 98,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          42,
+          97,
+          78
+        ],
+        "type": "f32",
+        "origin": "0x230: @P2 LDG.E.CONSTANT.SYS R11, [R4+0x1f7c]"
+      },
+      {
+        "id": 99,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i32",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "id": 100,
+        "operation": "eq",
+        "width": 1,
+        "arguments": [
+          21,
+          99
+        ],
+        "type": "bool",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "id": 101,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          100,
+          59
+        ],
+        "type": "bool",
+        "origin": "0x240: ISETP.EQ.OR P2, PT, R14, -0x1, P3"
+      },
+      {
+        "id": 102,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967294
+        ],
+        "type": "i32",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "id": 103,
+        "operation": "eq",
+        "width": 1,
+        "arguments": [
+          21,
+          102
+        ],
+        "type": "bool",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "id": 104,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          103,
+          59
+        ],
+        "type": "bool",
+        "origin": "0x250: ISETP.EQ.OR P3, PT, R14, -0x2, P3"
+      },
+      {
+        "id": 105,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8064
+        ],
+        "type": "i64",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "id": 106,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          105
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "id": 107,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          106
+        ],
+        "type": "f32",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "id": 108,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          49,
+          107,
+          57
+        ],
+        "type": "f32",
+        "origin": "0x260: @P6 LDG.E.CONSTANT.SYS R13, [R4+0x1f80]"
+      },
+      {
+        "id": 109,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          31
+        ],
+        "type": "i32",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 110,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          109,
+          12
+        ],
+        "type": "bool",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 111,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          67
+        ],
+        "type": "bool",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 112,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          110,
+          111
+        ],
+        "type": "bool",
+        "origin": "0x270: ISETP.GT.U32.OR P6, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 113,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t13:64",
+        "origin": "0x280: CS2R R14, SRZ"
+      },
+      {
+        "id": 114,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          113,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x280: CS2R R14, SRZ"
+      },
+      {
+        "id": 115,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          113,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x280: CS2R R14, SRZ"
+      },
+      {
+        "id": 116,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          1
+        ],
+        "type": "i32",
+        "origin": "0x290: IADD3 R0, R0, 0x1, RZ"
+      },
+      {
+        "id": 117,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          12,
+          116
+        ],
+        "type": "i32",
+        "origin": "0x290: IADD3 R0, R0, 0x1, RZ"
+      },
+      {
+        "id": 118,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          12
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]"
+      },
+      {
+        "id": 119,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          118
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]"
+      },
+      {
+        "id": 120,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          119
+        ],
+        "type": "f32",
+        "origin": "0x2a0: LDG.E.CONSTANT.SYS R20, [R2+0xc]"
+      },
+      {
+        "id": 121,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "id": 122,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          121,
+          27
+        ],
+        "type": "bool",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "id": 123,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          122,
+          101
+        ],
+        "type": "bool",
+        "origin": "0x2b0: ISETP.GT.U32.OR P2, PT, R19, 0x20, P2"
+      },
+      {
+        "id": 124,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "id": 125,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          117,
+          124
+        ],
+        "type": "bool",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "id": 126,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          125,
+          38
+        ],
+        "type": "bool",
+        "origin": "0x2c0: ISETP.LT.U32.AND P1, PT, R0, 0x20, P1"
+      },
+      {
+        "id": 127,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          16
+        ],
+        "type": "i64",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]"
+      },
+      {
+        "id": 128,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          127
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]"
+      },
+      {
+        "id": 129,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          128
+        ],
+        "type": "f32",
+        "origin": "0x2d0: LDG.E.CONSTANT.SYS R21, [R2+0x10]"
+      },
+      {
+        "id": 130,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "id": 131,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          130,
+          83
+        ],
+        "type": "bool",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "id": 132,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          131,
+          104
+        ],
+        "type": "bool",
+        "origin": "0x2e0: ISETP.GT.U32.OR P3, PT, R7, 0x20, P3"
+      },
+      {
+        "id": 133,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          18446744073709551492
+        ],
+        "type": "i64",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "id": 134,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          133
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "id": 135,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          134
+        ],
+        "type": "f32",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "id": 136,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          90,
+          135,
+          114
+        ],
+        "type": "f32",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "id": 137,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          90
+        ],
+        "type": "'t14:1",
+        "origin": "0x2f0: @P4 LDG.E.CONSTANT.SYS R14, [R4+-0x7c]"
+      },
+      {
+        "id": 138,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          33
+        ],
+        "type": "i32",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "id": 139,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          27,
+          138
+        ],
+        "type": "bool",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "id": 140,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          139,
+          126
+        ],
+        "type": "bool",
+        "origin": "0x300: ISETP.LT.U32.AND P1, PT, R19, 0x21, P1"
+      },
+      {
+        "id": 141,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          31
+        ],
+        "type": "i32",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 142,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          141,
+          117
+        ],
+        "type": "bool",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 143,
+        "operation": "or",
+        "width": 1,
+        "arguments": [
+          142,
+          111
+        ],
+        "type": "bool",
+        "origin": "0x310: ISETP.GT.U32.OR P5, PT, R0.reuse, 0x1f, !P5"
+      },
+      {
+        "id": 144,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          112
+        ],
+        "type": "bool",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 145,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          18446744073709551612
+        ],
+        "type": "i64",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 146,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          145
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 147,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          146
+        ],
+        "type": "f32",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 148,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          144,
+          147,
+          115
+        ],
+        "type": "f32",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 149,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          144
+        ],
+        "type": "'t15:1",
+        "origin": "0x320: @!P6 LDG.E.CONSTANT.SYS R15, [R4+-0x4]"
+      },
+      {
+        "id": 150,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t16:64",
+        "origin": "0x330: CS2R R18, SRZ"
+      },
+      {
+        "id": 151,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          150,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x330: CS2R R18, SRZ"
+      },
+      {
+        "id": 152,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          150,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x330: CS2R R18, SRZ"
+      },
+      {
+        "id": 153,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          32
+        ],
+        "type": "i32",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "id": 154,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          117,
+          153
+        ],
+        "type": "bool",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "id": 155,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          154,
+          54
+        ],
+        "type": "bool",
+        "origin": "0x340: ISETP.LT.U32.AND P0, PT, R0, 0x20, P0"
+      },
+      {
+        "id": 156,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          123
+        ],
+        "type": "bool",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]"
+      },
+      {
+        "id": 157,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          17
+        ],
+        "type": "f32",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]"
+      },
+      {
+        "id": 158,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          156,
+          157,
+          60
+        ],
+        "type": "f32",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]"
+      },
+      {
+        "id": 159,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          156
+        ],
+        "type": "'t17:1",
+        "origin": "0x350: @!P2 LDG.E.CONSTANT.SYS R16, [R4]"
+      },
+      {
+        "id": 160,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x360: MOV R49, RZ"
+      },
+      {
+        "id": 161,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          33
+        ],
+        "type": "i32",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "id": 162,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          83,
+          161
+        ],
+        "type": "bool",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "id": 163,
+        "operation": "and",
+        "width": 1,
+        "arguments": [
+          162,
+          155
+        ],
+        "type": "bool",
+        "origin": "0x370: ISETP.LT.U32.AND P0, PT, R7, 0x21, P0"
+      },
+      {
+        "id": 164,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          20
+        ],
+        "type": "i64",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]"
+      },
+      {
+        "id": 165,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          164
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]"
+      },
+      {
+        "id": 166,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          165
+        ],
+        "type": "f32",
+        "origin": "0x380: LDG.E.CONSTANT.SYS R51, [R2+0x14]"
+      },
+      {
+        "id": 167,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          132
+        ],
+        "type": "bool",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 168,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4
+        ],
+        "type": "i64",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 169,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          168
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 170,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          169
+        ],
+        "type": "f32",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 171,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          167,
+          170,
+          151
+        ],
+        "type": "f32",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 172,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          167
+        ],
+        "type": "'t18:1",
+        "origin": "0x390: @!P3 LDG.E.CONSTANT.SYS R18, [R4+0x4]"
+      },
+      {
+        "id": 173,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x3a0: IMAD.MOV.U32 R47, RZ, RZ, RZ"
+      },
+      {
+        "id": 174,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          24
+        ],
+        "type": "i64",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]"
+      },
+      {
+        "id": 175,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          174
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]"
+      },
+      {
+        "id": 176,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          175
+        ],
+        "type": "f32",
+        "origin": "0x3b0: LDG.E.CONSTANT.SYS R50, [R2+0x18]"
+      },
+      {
+        "id": 177,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          143
+        ],
+        "type": "bool",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 178,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          124
+        ],
+        "type": "i64",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 179,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          178
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 180,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          179
+        ],
+        "type": "f32",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 181,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          177,
+          180,
+          152
+        ],
+        "type": "f32",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 182,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          177
+        ],
+        "type": "'t19:1",
+        "origin": "0x3c0: @!P5 LDG.E.CONSTANT.SYS R19, [R4+0x7c]"
+      },
+      {
+        "id": 183,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          28
+        ],
+        "type": "i64",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]"
+      },
+      {
+        "id": 184,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          183
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]"
+      },
+      {
+        "id": 185,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          184
+        ],
+        "type": "f32",
+        "origin": "0x3d0: LDG.E.CONSTANT.SYS R48, [R2+0x1c]"
+      },
+      {
+        "id": 186,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          128
+        ],
+        "type": "i64",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "id": 187,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          186
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "id": 188,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          187
+        ],
+        "type": "f32",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "id": 189,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          140,
+          188,
+          160
+        ],
+        "type": "f32",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "id": 190,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          140
+        ],
+        "type": "'t20:1",
+        "origin": "0x3e0: @P1 LDG.E.CONSTANT.SYS R49, [R4+0x80]"
+      },
+      {
+        "id": 191,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]"
+      },
+      {
+        "id": 192,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          191
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]"
+      },
+      {
+        "id": 193,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          192
+        ],
+        "type": "f32",
+        "origin": "0x3f0: LDG.E.CONSTANT.SYS R46, [R2+0x20]"
+      },
+      {
+        "id": 194,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          132
+        ],
+        "type": "i64",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "id": 195,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          194
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "id": 196,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          195
+        ],
+        "type": "f32",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "id": 197,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          163,
+          196,
+          173
+        ],
+        "type": "f32",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "id": 198,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          163
+        ],
+        "type": "'t21:1",
+        "origin": "0x400: @P0 LDG.E.CONSTANT.SYS R47, [R4+0x84]"
+      },
+      {
+        "id": 199,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x410: MOV R44, RZ"
+      },
+      {
+        "id": 200,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          36
+        ],
+        "type": "i64",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]"
+      },
+      {
+        "id": 201,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          200
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]"
+      },
+      {
+        "id": 202,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          201
+        ],
+        "type": "f32",
+        "origin": "0x420: LDG.E.CONSTANT.SYS R45, [R2+0x24]"
+      },
+      {
+        "id": 203,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x430: MOV R42, RZ"
+      },
+      {
+        "id": 204,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          40
+        ],
+        "type": "i64",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]"
+      },
+      {
+        "id": 205,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          204
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]"
+      },
+      {
+        "id": 206,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          205
+        ],
+        "type": "f32",
+        "origin": "0x440: LDG.E.CONSTANT.SYS R43, [R2+0x28]"
+      },
+      {
+        "id": 207,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x450: IMAD.MOV.U32 R40, RZ, RZ, RZ"
+      },
+      {
+        "id": 208,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          44
+        ],
+        "type": "i64",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]"
+      },
+      {
+        "id": 209,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          208
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]"
+      },
+      {
+        "id": 210,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          209
+        ],
+        "type": "f32",
+        "origin": "0x460: LDG.E.CONSTANT.SYS R41, [R2+0x2c]"
+      },
+      {
+        "id": 211,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          3972
+        ],
+        "type": "i64",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "id": 212,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          211
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "id": 213,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          212
+        ],
+        "type": "f32",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "id": 214,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          90,
+          213,
+          199
+        ],
+        "type": "f32",
+        "origin": "0x470: @P4 LDG.E.CONSTANT.SYS R44, [R4+0xf84]"
+      },
+      {
+        "id": 215,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x480: MOV R38, RZ"
+      },
+      {
+        "id": 216,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          48
+        ],
+        "type": "i64",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]"
+      },
+      {
+        "id": 217,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          216
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]"
+      },
+      {
+        "id": 218,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          217
+        ],
+        "type": "f32",
+        "origin": "0x490: LDG.E.CONSTANT.SYS R39, [R2+0x30]"
+      },
+      {
+        "id": 219,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4092
+        ],
+        "type": "i64",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "id": 220,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          219
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "id": 221,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          220
+        ],
+        "type": "f32",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "id": 222,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          144,
+          221,
+          203
+        ],
+        "type": "f32",
+        "origin": "0x4a0: @!P6 LDG.E.CONSTANT.SYS R42, [R4+0xffc]"
+      },
+      {
+        "id": 223,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x4b0: MOV R36, RZ"
+      },
+      {
+        "id": 224,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          52
+        ],
+        "type": "i64",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]"
+      },
+      {
+        "id": 225,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          224
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]"
+      },
+      {
+        "id": 226,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          225
+        ],
+        "type": "f32",
+        "origin": "0x4c0: LDG.E.CONSTANT.SYS R37, [R2+0x34]"
+      },
+      {
+        "id": 227,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4096
+        ],
+        "type": "i64",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "id": 228,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          227
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "id": 229,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          228
+        ],
+        "type": "f32",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "id": 230,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          156,
+          229,
+          207
+        ],
+        "type": "f32",
+        "origin": "0x4d0: @!P2 LDG.E.CONSTANT.SYS R40, [R4+0x1000]"
+      },
+      {
+        "id": 231,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x4e0: IMAD.MOV.U32 R34, RZ, RZ, RZ"
+      },
+      {
+        "id": 232,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          56
+        ],
+        "type": "i64",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]"
+      },
+      {
+        "id": 233,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          232
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]"
+      },
+      {
+        "id": 234,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          233
+        ],
+        "type": "f32",
+        "origin": "0x4f0: LDG.E.CONSTANT.SYS R35, [R2+0x38]"
+      },
+      {
+        "id": 235,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4100
+        ],
+        "type": "i64",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "id": 236,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          235
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "id": 237,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          236
+        ],
+        "type": "f32",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "id": 238,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          167,
+          237,
+          215
+        ],
+        "type": "f32",
+        "origin": "0x500: @!P3 LDG.E.CONSTANT.SYS R38, [R4+0x1004]"
+      },
+      {
+        "id": 239,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x510: MOV R32, RZ"
+      },
+      {
+        "id": 240,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          60
+        ],
+        "type": "i64",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]"
+      },
+      {
+        "id": 241,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          240
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]"
+      },
+      {
+        "id": 242,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          241
+        ],
+        "type": "f32",
+        "origin": "0x520: LDG.E.CONSTANT.SYS R33, [R2+0x3c]"
+      },
+      {
+        "id": 243,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4220
+        ],
+        "type": "i64",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "id": 244,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          243
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "id": 245,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          244
+        ],
+        "type": "f32",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "id": 246,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          177,
+          245,
+          223
+        ],
+        "type": "f32",
+        "origin": "0x530: @!P5 LDG.E.CONSTANT.SYS R36, [R4+0x107c]"
+      },
+      {
+        "id": 247,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          64
+        ],
+        "type": "i64",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]"
+      },
+      {
+        "id": 248,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          247
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]"
+      },
+      {
+        "id": 249,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          248
+        ],
+        "type": "f32",
+        "origin": "0x540: LDG.E.CONSTANT.SYS R31, [R2+0x40]"
+      },
+      {
+        "id": 250,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4224
+        ],
+        "type": "i64",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "id": 251,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          250
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "id": 252,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          251
+        ],
+        "type": "f32",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "id": 253,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          140,
+          252,
+          231
+        ],
+        "type": "f32",
+        "origin": "0x550: @P1 LDG.E.CONSTANT.SYS R34, [R4+0x1080]"
+      },
+      {
+        "id": 254,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          68
+        ],
+        "type": "i64",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]"
+      },
+      {
+        "id": 255,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          254
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]"
+      },
+      {
+        "id": 256,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          255
+        ],
+        "type": "f32",
+        "origin": "0x560: LDG.E.CONSTANT.SYS R29, [R2+0x44]"
+      },
+      {
+        "id": 257,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4228
+        ],
+        "type": "i64",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "id": 258,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          257
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "id": 259,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          258
+        ],
+        "type": "f32",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "id": 260,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          163,
+          259,
+          239
+        ],
+        "type": "f32",
+        "origin": "0x570: @P0 LDG.E.CONSTANT.SYS R32, [R4+0x1084]"
+      },
+      {
+        "id": 261,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x580: MOV R27, RZ"
+      },
+      {
+        "id": 262,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          72
+        ],
+        "type": "i64",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]"
+      },
+      {
+        "id": 263,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          262
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]"
+      },
+      {
+        "id": 264,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          263
+        ],
+        "type": "f32",
+        "origin": "0x590: LDG.E.CONSTANT.SYS R30, [R2+0x48]"
+      },
+      {
+        "id": 265,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t22:64",
+        "origin": "0x5a0: CS2R R24, SRZ"
+      },
+      {
+        "id": 266,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          265,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x5a0: CS2R R24, SRZ"
+      },
+      {
+        "id": 267,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          265,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x5a0: CS2R R24, SRZ"
+      },
+      {
+        "id": 268,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          76
+        ],
+        "type": "i64",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]"
+      },
+      {
+        "id": 269,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          268
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]"
+      },
+      {
+        "id": 270,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          269
+        ],
+        "type": "f32",
+        "origin": "0x5b0: LDG.E.CONSTANT.SYS R28, [R2+0x4c]"
+      },
+      {
+        "id": 271,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8068
+        ],
+        "type": "i64",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "id": 272,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          271
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "id": 273,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          272
+        ],
+        "type": "f32",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "id": 274,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          90,
+          273,
+          261
+        ],
+        "type": "f32",
+        "origin": "0x5c0: @P4 LDG.E.CONSTANT.SYS R27, [R4+0x1f84]"
+      },
+      {
+        "id": 275,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          80
+        ],
+        "type": "i64",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]"
+      },
+      {
+        "id": 276,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          275
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]"
+      },
+      {
+        "id": 277,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          276
+        ],
+        "type": "f32",
+        "origin": "0x5d0: LDG.E.CONSTANT.SYS R26, [R2+0x50]"
+      },
+      {
+        "id": 278,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          0
+        ],
+        "type": "'t23:64",
+        "origin": "0x5e0: CS2R R22, SRZ"
+      },
+      {
+        "id": 279,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          278,
+          31,
+          0
+        ],
+        "type": "f32",
+        "origin": "0x5e0: CS2R R22, SRZ"
+      },
+      {
+        "id": 280,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          278,
+          63,
+          32
+        ],
+        "type": "f32",
+        "origin": "0x5e0: CS2R R22, SRZ"
+      },
+      {
+        "id": 281,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8188
+        ],
+        "type": "i64",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "id": 282,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          281
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "id": 283,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          282
+        ],
+        "type": "f32",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "id": 284,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          144,
+          283,
+          267
+        ],
+        "type": "f32",
+        "origin": "0x5f0: @!P6 LDG.E.CONSTANT.SYS R25, [R4+0x1ffc]"
+      },
+      {
+        "id": 285,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          84
+        ],
+        "type": "i64",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]"
+      },
+      {
+        "id": 286,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          285
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]"
+      },
+      {
+        "id": 287,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          286
+        ],
+        "type": "f32",
+        "origin": "0x600: LDG.E.CONSTANT.SYS R54, [R2+0x54]"
+      },
+      {
+        "id": 288,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8192
+        ],
+        "type": "i64",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "id": 289,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          288
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "id": 290,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          289
+        ],
+        "type": "f32",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "id": 291,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          156,
+          290,
+          266
+        ],
+        "type": "f32",
+        "origin": "0x610: @!P2 LDG.E.CONSTANT.SYS R24, [R4+0x2000]"
+      },
+      {
+        "id": 292,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          88
+        ],
+        "type": "i64",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]"
+      },
+      {
+        "id": 293,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          292
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]"
+      },
+      {
+        "id": 294,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          293
+        ],
+        "type": "f32",
+        "origin": "0x620: LDG.E.CONSTANT.SYS R55, [R2+0x58]"
+      },
+      {
+        "id": 295,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x630: IMAD.MOV.U32 R7, RZ, RZ, RZ"
+      },
+      {
+        "id": 296,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8196
+        ],
+        "type": "i64",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "id": 297,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          296
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "id": 298,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          297
+        ],
+        "type": "f32",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "id": 299,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          167,
+          298,
+          280
+        ],
+        "type": "f32",
+        "origin": "0x640: @!P3 LDG.E.CONSTANT.SYS R23, [R4+0x2004]"
+      },
+      {
+        "id": 300,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x650: MOV R0, RZ"
+      },
+      {
+        "id": 301,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8316
+        ],
+        "type": "i64",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "id": 302,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          301
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "id": 303,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          302
+        ],
+        "type": "f32",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "id": 304,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          177,
+          303,
+          279
+        ],
+        "type": "f32",
+        "origin": "0x660: @!P5 LDG.E.CONSTANT.SYS R22, [R4+0x207c]"
+      },
+      {
+        "id": 305,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8320
+        ],
+        "type": "i64",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "id": 306,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          305
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "id": 307,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          306
+        ],
+        "type": "f32",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "id": 308,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          140,
+          307,
+          295
+        ],
+        "type": "f32",
+        "origin": "0x670: @P1 LDG.E.CONSTANT.SYS R7, [R4+0x2080]"
+      },
+      {
+        "id": 309,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8324
+        ],
+        "type": "i64",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "id": 310,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          17,
+          309
+        ],
+        "type": "ptr64<global, f32, 's2>",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "id": 311,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          310
+        ],
+        "type": "f32",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "id": 312,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          163,
+          311,
+          300
+        ],
+        "type": "f32",
+        "origin": "0x680: @P0 LDG.E.CONSTANT.SYS R0, [R4+0x2084]"
+      },
+      {
+        "id": 313,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          46,
+          64,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 314,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t24:32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 315,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          313,
+          314
+        ],
+        "type": "f32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 316,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 317,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          315,
+          316,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 318,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t25:32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 319,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          317,
+          318
+        ],
+        "type": "f32",
+        "origin": "0x690: FFMA R57, R57, R56, RZ"
+      },
+      {
+        "id": 320,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          92
+        ],
+        "type": "i64",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]"
+      },
+      {
+        "id": 321,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          320
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]"
+      },
+      {
+        "id": 322,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          321
+        ],
+        "type": "f32",
+        "origin": "0x6a0: LDG.E.CONSTANT.SYS R56, [R2+0x5c]"
+      },
+      {
+        "id": 323,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          52,
+          74,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 324,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t26:32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 325,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          323,
+          324
+        ],
+        "type": "f32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 326,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          325,
+          319,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 327,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t27:32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 328,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          326,
+          327
+        ],
+        "type": "f32",
+        "origin": "0x6b0: FFMA R58, R52, R53, R57"
+      },
+      {
+        "id": 329,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          96
+        ],
+        "type": "i64",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]"
+      },
+      {
+        "id": 330,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          329
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]"
+      },
+      {
+        "id": 331,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          330
+        ],
+        "type": "f32",
+        "origin": "0x6c0: LDG.E.CONSTANT.SYS R57, [R2+0x60]"
+      },
+      {
+        "id": 332,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          100
+        ],
+        "type": "i64",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]"
+      },
+      {
+        "id": 333,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          332
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]"
+      },
+      {
+        "id": 334,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          333
+        ],
+        "type": "f32",
+        "origin": "0x6d0: LDG.E.CONSTANT.SYS R52, [R2+0x64]"
+      },
+      {
+        "id": 335,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          104
+        ],
+        "type": "i64",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]"
+      },
+      {
+        "id": 336,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          34,
+          335
+        ],
+        "type": "ptr64<global, f32, 's0>",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]"
+      },
+      {
+        "id": 337,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          336
+        ],
+        "type": "f32",
+        "origin": "0x6e0: LDG.E.CONSTANT.SYS R53, [R2+0x68]"
+      },
+      {
+        "id": 338,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          70,
+          136,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 339,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t28:32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 340,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          338,
+          339
+        ],
+        "type": "f32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 341,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          340,
+          328,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 342,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t29:32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 343,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          341,
+          342
+        ],
+        "type": "f32",
+        "origin": "0x6f0: FFMA R14, R17, R14, R58"
+      },
+      {
+        "id": 344,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          120,
+          148,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 345,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t30:32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 346,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          344,
+          345
+        ],
+        "type": "f32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 347,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          346,
+          343,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 348,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t31:32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 349,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          347,
+          348
+        ],
+        "type": "f32",
+        "origin": "0x700: FFMA R14, R20, R15, R14"
+      },
+      {
+        "id": 350,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          129,
+          158,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 351,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t32:32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 352,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          350,
+          351
+        ],
+        "type": "f32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 353,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          352,
+          349,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 354,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t33:32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 355,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          353,
+          354
+        ],
+        "type": "f32",
+        "origin": "0x710: FFMA R14, R21, R16, R14"
+      },
+      {
+        "id": 356,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          166,
+          171,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 357,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t34:32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 358,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          356,
+          357
+        ],
+        "type": "f32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 359,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          358,
+          355,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 360,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t35:32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 361,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          359,
+          360
+        ],
+        "type": "f32",
+        "origin": "0x720: FFMA R14, R51, R18, R14"
+      },
+      {
+        "id": 362,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          176,
+          181,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 363,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t36:32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 364,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          362,
+          363
+        ],
+        "type": "f32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 365,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          364,
+          361,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 366,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t37:32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 367,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          365,
+          366
+        ],
+        "type": "f32",
+        "origin": "0x730: FFMA R14, R50, R19, R14"
+      },
+      {
+        "id": 368,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          185,
+          189,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 369,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t38:32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 370,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          368,
+          369
+        ],
+        "type": "f32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 371,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          370,
+          367,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 372,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t39:32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 373,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          371,
+          372
+        ],
+        "type": "f32",
+        "origin": "0x740: FFMA R14, R48, R49, R14"
+      },
+      {
+        "id": 374,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          193,
+          197,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 375,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t40:32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 376,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          374,
+          375
+        ],
+        "type": "f32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 377,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          376,
+          373,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 378,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t41:32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 379,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          377,
+          378
+        ],
+        "type": "f32",
+        "origin": "0x750: FFMA R14, R46, R47, R14"
+      },
+      {
+        "id": 380,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          202,
+          94,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 381,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t42:32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 382,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          380,
+          381
+        ],
+        "type": "f32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 383,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          382,
+          379,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 384,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t43:32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 385,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          383,
+          384
+        ],
+        "type": "f32",
+        "origin": "0x760: FFMA R10, R45, R10, R14"
+      },
+      {
+        "id": 386,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          206,
+          87,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 387,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t44:32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 388,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          386,
+          387
+        ],
+        "type": "f32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 389,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          388,
+          385,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 390,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t45:32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 391,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          389,
+          390
+        ],
+        "type": "f32",
+        "origin": "0x770: FFMA R10, R43, R12, R10"
+      },
+      {
+        "id": 392,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          210,
+          214,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 393,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t46:32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 394,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          392,
+          393
+        ],
+        "type": "f32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 395,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          394,
+          391,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 396,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t47:32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 397,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          395,
+          396
+        ],
+        "type": "f32",
+        "origin": "0x780: FFMA R10, R41, R44, R10"
+      },
+      {
+        "id": 398,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          218,
+          222,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 399,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t48:32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 400,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          398,
+          399
+        ],
+        "type": "f32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 401,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          400,
+          397,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 402,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t49:32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 403,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          401,
+          402
+        ],
+        "type": "f32",
+        "origin": "0x790: FFMA R10, R39, R42, R10"
+      },
+      {
+        "id": 404,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          226,
+          230,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 405,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t50:32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 406,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          404,
+          405
+        ],
+        "type": "f32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 407,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          406,
+          403,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 408,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t51:32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 409,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          407,
+          408
+        ],
+        "type": "f32",
+        "origin": "0x7a0: FFMA R10, R37, R40, R10"
+      },
+      {
+        "id": 410,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          234,
+          238,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 411,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t52:32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 412,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          410,
+          411
+        ],
+        "type": "f32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 413,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          412,
+          409,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 414,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t53:32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 415,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          413,
+          414
+        ],
+        "type": "f32",
+        "origin": "0x7b0: FFMA R10, R35, R38, R10"
+      },
+      {
+        "id": 416,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          242,
+          246,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 417,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t54:32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 418,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          416,
+          417
+        ],
+        "type": "f32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 419,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          418,
+          415,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 420,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t55:32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 421,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          419,
+          420
+        ],
+        "type": "f32",
+        "origin": "0x7c0: FFMA R10, R33, R36, R10"
+      },
+      {
+        "id": 422,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          249,
+          253,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 423,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t56:32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 424,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          422,
+          423
+        ],
+        "type": "f32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 425,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          424,
+          421,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 426,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t57:32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 427,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          425,
+          426
+        ],
+        "type": "f32",
+        "origin": "0x7d0: FFMA R10, R31, R34, R10"
+      },
+      {
+        "id": 428,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          256,
+          260,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 429,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t58:32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 430,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          428,
+          429
+        ],
+        "type": "f32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 431,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          430,
+          427,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 432,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t59:32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 433,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          431,
+          432
+        ],
+        "type": "f32",
+        "origin": "0x7e0: FFMA R10, R29, R32, R10"
+      },
+      {
+        "id": 434,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          264,
+          98,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 435,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t60:32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 436,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          434,
+          435
+        ],
+        "type": "f32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 437,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          436,
+          433,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 438,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t61:32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 439,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          437,
+          438
+        ],
+        "type": "f32",
+        "origin": "0x7f0: FFMA R10, R30, R11, R10"
+      },
+      {
+        "id": 440,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          270,
+          108,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 441,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t62:32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 442,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          440,
+          441
+        ],
+        "type": "f32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 443,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          442,
+          439,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 444,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t63:32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 445,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          443,
+          444
+        ],
+        "type": "f32",
+        "origin": "0x800: FFMA R10, R28, R13, R10"
+      },
+      {
+        "id": 446,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          277,
+          274,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 447,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t64:32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 448,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          446,
+          447
+        ],
+        "type": "f32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 449,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          448,
+          445,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 450,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t65:32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 451,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          449,
+          450
+        ],
+        "type": "f32",
+        "origin": "0x810: FFMA R10, R26, R27, R10"
+      },
+      {
+        "id": 452,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          287,
+          284,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 453,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t66:32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 454,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          452,
+          453
+        ],
+        "type": "f32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 455,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          454,
+          451,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 456,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t67:32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 457,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          455,
+          456
+        ],
+        "type": "f32",
+        "origin": "0x820: FFMA R10, R54, R25, R10"
+      },
+      {
+        "id": 458,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          294,
+          291,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 459,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t68:32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 460,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          458,
+          459
+        ],
+        "type": "f32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 461,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          460,
+          457,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 462,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t69:32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 463,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          461,
+          462
+        ],
+        "type": "f32",
+        "origin": "0x830: FFMA R10, R55, R24, R10"
+      },
+      {
+        "id": 464,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          10
+        ],
+        "type": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "id": 465,
+        "operation": "shl",
+        "width": 32,
+        "arguments": [
+          5,
+          464
+        ],
+        "type": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "id": 466,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          465,
+          1
+        ],
+        "type": "i32",
+        "origin": "0x840: LEA R9, R8, R9, 0xa"
+      },
+      {
+        "id": 467,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          322,
+          299,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 468,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t70:32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 469,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          467,
+          468
+        ],
+        "type": "f32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 470,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          469,
+          463,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 471,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t71:32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 472,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          470,
+          471
+        ],
+        "type": "f32",
+        "origin": "0x850: FFMA R10, R56, R23, R10"
+      },
+      {
+        "id": 473,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          331,
+          304,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 474,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t72:32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 475,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          473,
+          474
+        ],
+        "type": "f32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 476,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          475,
+          472,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 477,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t73:32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 478,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          476,
+          477
+        ],
+        "type": "f32",
+        "origin": "0x860: FFMA R10, R57, R22, R10"
+      },
+      {
+        "id": 479,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          334,
+          308,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 480,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t74:32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 481,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          479,
+          480
+        ],
+        "type": "f32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 482,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          481,
+          478,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 483,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t75:32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 484,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          482,
+          483
+        ],
+        "type": "f32",
+        "origin": "0x870: FFMA R10, R52, R7, R10"
+      },
+      {
+        "id": 485,
+        "operation": "sext",
+        "width": 64,
+        "arguments": [
+          466
+        ],
+        "type": "i64",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "id": 486,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          485,
+          14
+        ],
+        "type": "i64",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "id": 487,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb168"
+        ],
+        "type": "ptr64<global, f32, 's1>",
+        "origin": "cb168"
+      },
+      {
+        "id": 488,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          486,
+          487
+        ],
+        "type": "ptr64<global, f32, 's1>",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "id": 489,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          488,
+          31,
+          0
+        ],
+        "type": "'t76:32",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "id": 490,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          488,
+          63,
+          32
+        ],
+        "type": "'t77:32",
+        "origin": "0x880: IMAD.WIDE R6, R9, R6, c[0x0][0x168]"
+      },
+      {
+        "id": 491,
+        "operation": "fmul",
+        "width": 32,
+        "arguments": [
+          337,
+          312,
+          "RN",
+          0
+        ],
+        "type": "f32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 492,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t78:32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 493,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          491,
+          492
+        ],
+        "type": "f32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 494,
+        "operation": "fadd",
+        "width": 32,
+        "arguments": [
+          493,
+          484,
+          "RN"
+        ],
+        "type": "f32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 495,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2147483647
+        ],
+        "type": "'t79:32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 496,
+        "operation": "nanresult",
+        "width": 32,
+        "arguments": [
+          494,
+          495
+        ],
+        "type": "f32",
+        "origin": "0x890: FFMA R53, R53, R0, R10"
+      },
+      {
+        "id": 497,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "f32",
+        "origin": "0x8a0: STG.E.SYS [R6], RZ"
+      }
+    ]
+  },
+  "memory": {
+    "input_ranges": {},
+    "cell_types": {},
+    "accesses": [],
+    "residuals": [],
+    "semantics": "monomorphic_word_cells",
+    "initialization_proven": false,
+    "synchronization_proven": false
+  },
+  "phases": {
+    "lift": 0.7522317719995044,
+    "types": 0.0025319569977000356,
+    "bounds": 0.19667688000481576
+  },
+  "elapsed": 0.9521448879968375
+}

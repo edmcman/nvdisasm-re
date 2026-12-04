@@ -1,0 +1,236 @@
+{
+  "case": "63d8e07bc88b399831a8e171",
+  "entry": "main_async_dispatch_2_reduction_2x256_f32",
+  "cubin": "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/e599df01dc13d587f26d9a34c932f21f664a2b19/artifacts/sm_121_iree/Linear-Norm-GELU.cubin",
+  "status": "sampled",
+  "seconds": 30.00764760299353,
+  "sample_limit_seconds": 30,
+  "verification_credit": false,
+  "top_functions": [
+    {
+      "file": "research/tensor_shapes/evaluation/worker.py",
+      "line": 17,
+      "function": "current",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.001109448,
+      "cumulative_seconds": 29.999987811
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 117,
+      "function": "phi_aliases",
+      "primitive_calls": 3,
+      "calls": 3,
+      "self_seconds": 0.569715533,
+      "cumulative_seconds": 22.508878904000003
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 128,
+      "function": "depends",
+      "primitive_calls": 9036,
+      "calls": 9036,
+      "self_seconds": 8.072355755,
+      "cumulative_seconds": 21.691606648
+    },
+    {
+      "file": "research/tensor_shapes/access_relations.py",
+      "line": 56,
+      "function": "__init__",
+      "primitive_calls": 2,
+      "calls": 2,
+      "self_seconds": 0.001006229,
+      "cumulative_seconds": 15.724032521000002
+    },
+    {
+      "file": "research/tensor_shapes/common_shapes.py",
+      "line": 98,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 2.7417000000000002e-05,
+      "cumulative_seconds": 11.749544039
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 57,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.004260308,
+      "cumulative_seconds": 11.749516622000002
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'extend' of 'list' objects>",
+      "primitive_calls": 8246226,
+      "calls": 8246226,
+      "self_seconds": 4.692824239,
+      "cumulative_seconds": 10.49649046
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 525,
+      "function": "kernel",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.002414339,
+      "cumulative_seconds": 9.455935721000001
+    },
+    {
+      "file": "research/tensor_shapes/memory_types.py",
+      "line": 103,
+      "function": "infer",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 8.6882e-05,
+      "cumulative_seconds": 8.006773366000001
+    },
+    {
+      "file": "research/tensor_shapes/memory_types.py",
+      "line": 59,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 1.6559000000000002e-05,
+      "cumulative_seconds": 7.586523754000001
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 214,
+      "function": "build",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.02040341,
+      "cumulative_seconds": 7.358805557
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 140,
+      "function": "pack_joins",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.000614295,
+      "cumulative_seconds": 6.786657091
+    },
+    {
+      "file": "research/tensor_shapes/infer_types.py",
+      "line": 135,
+      "function": "<genexpr>",
+      "primitive_calls": 18250950,
+      "calls": 18250950,
+      "self_seconds": 4.259154567,
+      "cumulative_seconds": 5.801880712
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 372,
+      "function": "close_features",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.033710229,
+      "cumulative_seconds": 3.4060190460000004
+    },
+    {
+      "file": "research/tensor_shapes/common_constraints.py",
+      "line": 342,
+      "function": "substitute_edge",
+      "primitive_calls": 14664,
+      "calls": 14664,
+      "self_seconds": 0.078362056,
+      "cumulative_seconds": 2.2399853320000003
+    },
+    {
+      "file": "src/sass/semantics/lifter.py",
+      "line": 141,
+      "function": "lift",
+      "primitive_calls": 488,
+      "calls": 488,
+      "self_seconds": 0.009797564,
+      "cumulative_seconds": 2.001474381
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'add' of 'set' objects>",
+      "primitive_calls": 8566745,
+      "calls": 8566745,
+      "self_seconds": 1.629908519,
+      "cumulative_seconds": 1.7334281550000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.isinstance>",
+      "primitive_calls": 14623355,
+      "calls": 14623355,
+      "self_seconds": 1.701685115,
+      "cumulative_seconds": 1.7314634720000002
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'pop' of 'list' objects>",
+      "primitive_calls": 10052520,
+      "calls": 10052520,
+      "self_seconds": 1.606960025,
+      "cumulative_seconds": 1.606960025
+    },
+    {
+      "file": "src/sass/semantics/family.py",
+      "line": 184,
+      "function": "checked",
+      "primitive_calls": 488,
+      "calls": 488,
+      "self_seconds": 0.0013413790000000002,
+      "cumulative_seconds": 1.4946127200000001
+    },
+    {
+      "file": "research/tensor_shapes/constraint_domain.py",
+      "line": 23,
+      "function": "multiply",
+      "primitive_calls": 24175,
+      "calls": 24175,
+      "self_seconds": 0.111447027,
+      "cumulative_seconds": 1.470098954
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.sorted>",
+      "primitive_calls": 39020,
+      "calls": 39020,
+      "self_seconds": 0.065805768,
+      "cumulative_seconds": 1.4096975420000002
+    },
+    {
+      "file": "src/sass/decode/ir.py",
+      "line": 203,
+      "function": "load",
+      "primitive_calls": 10,
+      "calls": 10,
+      "self_seconds": 0.370939988,
+      "cumulative_seconds": 1.302054867
+    },
+    {
+      "file": "src/sass/semantics/family.py",
+      "line": 372,
+      "function": "__eq__",
+      "primitive_calls": 785,
+      "calls": 785,
+      "self_seconds": 0.0008104010000000001,
+      "cumulative_seconds": 1.2446129400000001
+    },
+    {
+      "file": "src/sass/semantics/family.py",
+      "line": 368,
+      "function": "check",
+      "primitive_calls": 785,
+      "calls": 785,
+      "self_seconds": 0.000353878,
+      "cumulative_seconds": 1.243698109
+    }
+  ]
+}

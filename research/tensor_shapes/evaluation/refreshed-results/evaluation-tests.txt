@@ -1,0 +1,29 @@
+test_exact_count_does_not_hide_incomplete_bounds (test_evaluation.FailureInventoryTests.test_exact_count_does_not_hide_incomplete_bounds) ... ok
+test_latest_keeps_membership_oracles_and_context_track (test_evaluation.FailureInventoryTests.test_latest_keeps_membership_oracles_and_context_track) ... ok
+test_timeout_and_weak_count_are_visible (test_evaluation.FailureInventoryTests.test_timeout_and_weak_count_are_visible) ... ok
+test_unavailable_reference_alone_is_not_failure (test_evaluation.FailureInventoryTests.test_unavailable_reference_alone_is_not_failure) ... ok
+test_compiler_suffix_keeps_model_identity (test_evaluation.OracleTests.test_compiler_suffix_keeps_model_identity) ... ok
+test_constant_expression_never_executes (test_evaluation.OracleTests.test_constant_expression_never_executes) ... ok
+test_context_track_does_not_leak_into_primary (test_evaluation.OracleTests.test_context_track_does_not_leak_into_primary) ... ok
+test_grid_compatibility_is_not_exact (test_evaluation.OracleTests.test_grid_compatibility_is_not_exact) ... ok
+test_model_inputs_keep_identity_and_dtype (test_evaluation.OracleTests.test_model_inputs_keep_identity_and_dtype) ... ok
+test_parameter_ordinal_counts_scalars_and_all_inputs (test_evaluation.OracleTests.test_parameter_ordinal_counts_scalars_and_all_inputs) ... ok
+test_size_categories (test_evaluation.OracleTests.test_size_categories) ... ok
+test_symbolic_products_preserve_width_qualified_inputs (test_evaluation.OracleTests.test_symbolic_products_preserve_width_qualified_inputs) ... ok
+test_unknown_shapes_do_not_shift_input_indices (test_evaluation.OracleTests.test_unknown_shapes_do_not_shift_input_indices) ... ok
+test_resume_and_timeout_have_durable_results (test_evaluation.ProcessTests.test_resume_and_timeout_have_durable_results) ... ok
+test_failures_and_each_kernel_input_remain_in_denominator (test_evaluation.ScoringTests.test_failures_and_each_kernel_input_remain_in_denominator) ... ok
+test_grid_compatibility_normalizes_only_the_established_launch_abi (test_evaluation.ScoringTests.test_grid_compatibility_normalizes_only_the_established_launch_abi) ... ok
+test_listing_normalization_resolves_targets_but_preserves_predicates (test_evaluation.ScoringTests.test_listing_normalization_resolves_targets_but_preserves_predicates) ... ok
+test_shared_binary_keeps_each_models_oracle (test_evaluation.ScoringTests.test_shared_binary_keeps_each_models_oracle) ... ok
+test_accuracy_and_proof_completeness_are_independent (test_evaluation.WebpageTests.test_accuracy_and_proof_completeness_are_independent) ... ok
+test_all_kernels_and_tracks_keep_the_latest_matching_measurement (test_evaluation.WebpageTests.test_all_kernels_and_tracks_keep_the_latest_matching_measurement) ... ok
+test_glu_access_extent_and_allocation_remain_distinct (test_evaluation.WebpageTests.test_glu_access_extent_and_allocation_remain_distinct) ... ok
+test_legacy_coverage_uses_raw_evidence_or_stays_unknown (test_evaluation.WebpageTests.test_legacy_coverage_uses_raw_evidence_or_stays_unknown) ... ok
+test_shapes_keep_buffer_identity_missing_results_and_reference_order (test_evaluation.WebpageTests.test_shapes_keep_buffer_identity_missing_results_and_reference_order) ... ok
+test_unresolved_accesses_override_complete_buffer_bounds (test_evaluation.WebpageTests.test_unresolved_accesses_override_complete_buffer_bounds) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.171s
+
+OK

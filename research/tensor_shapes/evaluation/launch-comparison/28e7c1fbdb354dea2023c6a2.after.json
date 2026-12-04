@@ -1,0 +1,4227 @@
+{
+  "status": "ok",
+  "tensors": [
+    {
+      "offset": 528,
+      "dtype": null,
+      "dimensions": [
+        "972"
+      ],
+      "complete": true,
+      "numel": 972,
+      "numel_expr": null,
+      "coordinate_checks": [
+        {
+          "origin": "0x300: STG.E desc[UR4][R2.64], R5",
+          "dimension": 0,
+          "upper_bound_proven": true,
+          "nonnegative_proven": true
+        }
+      ],
+      "remaining_index": []
+    }
+  ],
+  "shapes": {
+    "analysis": "common equality and inequality fixed point",
+    "fixed_point_verified": true,
+    "tensors": [
+      {
+        "buffer": "cb210",
+        "dimensions": [
+          "972"
+        ],
+        "dimensions_recovered": true,
+        "accesses": 1,
+        "coordinate_checks": [
+          {
+            "origin": "0x300: STG.E desc[UR4][R2.64], R5",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          }
+        ],
+        "remaining_index": [],
+        "integer_interpretation_proven": false
+      }
+    ],
+    "residuals": [
+      {
+        "origin": "0x2e0: LDG.E.CONSTANT R5, desc[UR4][R4.64]",
+        "reason": "address base not determined by common constraints"
+      }
+    ],
+    "iterations": 6,
+    "numerical_assumptions": [],
+    "source_rank_inferred": false,
+    "integer_interpretation_proven": false
+  },
+  "types": {
+    "bounds_checked": false,
+    "inputs": {
+      "SR33:32": "i32",
+      "cb208:64": "'t0:64",
+      "cb210:64": "ptr64<global, 't1:32, 's2>",
+      "cb218:64": "'t3:64",
+      "cb28:32": "'t4:32"
+    },
+    "accesses": [
+      {
+        "constraint": "access_within",
+        "kind": "read",
+        "address": 177,
+        "value": 178,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s5",
+        "origin": "0x2e0: LDG.E.CONSTANT R5, desc[UR4][R4.64]",
+        "element": "'t1:32"
+      },
+      {
+        "constraint": "access_within",
+        "kind": "write",
+        "address": 181,
+        "value": 178,
+        "bytes": 4,
+        "guard": null,
+        "shape": "'s2",
+        "origin": "0x300: STG.E desc[UR4][R2.64], R5",
+        "element": "'t1:32"
+      }
+    ],
+    "residuals": [
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 9,
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 10,
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 12,
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x208]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 13,
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x208]"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 15,
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 20,
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 29,
+        "origin": "block 0xb0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 36,
+        "origin": "block 0xf0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 40,
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 41,
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 43,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 48,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 52,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 59,
+        "origin": "block 0x130"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 63,
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 64,
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 67,
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 72,
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 79,
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 80,
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 82,
+        "origin": "0x190: ULDC.64 UR6, c[0x0][0x218]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 83,
+        "origin": "0x190: ULDC.64 UR6, c[0x0][0x218]"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 85,
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 90,
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 101,
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 106,
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 120,
+        "origin": "block 0x170"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 129,
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 140,
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 146,
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 151,
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 160,
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 163,
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 169,
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 174,
+        "origin": "0x2d0: LDC.64 R2, c[0x0][0x210]"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 175,
+        "origin": "0x2d0: LDC.64 R2, c[0x0][0x210]"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 176,
+        "origin": "block 0x170 R4:2"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 182,
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 183,
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 184,
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 185,
+        "origin": "block 0xb0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 190,
+        "origin": "block 0xb0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 191,
+        "origin": "block 0xb0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 193,
+        "origin": "block 0xf0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 194,
+        "origin": "block 0xf0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 196,
+        "origin": "block 0x130"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 197,
+        "origin": "block 0x130"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 199,
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 202,
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 203,
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 206,
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 209,
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 212,
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 213,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 216,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 222,
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 223,
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 226,
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 227,
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "extract",
+        "value": 230,
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "kind": "representation",
+        "operation": "concat",
+        "value": 232,
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "arithmetic_overload",
+        "value": 144,
+        "operation": "add",
+        "origin": "0x290: IMAD.X R3, RZ, RZ, R3, P1"
+      },
+      {
+        "kind": "arithmetic_overload",
+        "value": 152,
+        "operation": "add",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "arithmetic_overload",
+        "value": 154,
+        "operation": "add",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "kind": "arithmetic_overload",
+        "value": 170,
+        "operation": "add",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "kind": "arithmetic_overload",
+        "value": 172,
+        "operation": "add",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 5,
+        "origin": "block 0x40 R0:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 28,
+        "origin": "block 0xb0 R4:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 35,
+        "origin": "block 0xf0 R4:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 58,
+        "origin": "block 0x130 R4:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 75,
+        "origin": "block 0x170 R0:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 119,
+        "origin": "block 0x170 R2:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 125,
+        "origin": "0x250: SEL R4, R6, R5, !P1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 133,
+        "origin": "0x270: SEL R3, R4, RZ, P0"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 145,
+        "origin": "block 0x170 R8:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 186,
+        "origin": "block 0xb0 R0:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 187,
+        "origin": "block 0xf0 R0:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 188,
+        "origin": "block 0x130 R0:1"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 189,
+        "origin": "block 0xb0 R2:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 192,
+        "origin": "block 0xf0 R2:2"
+      },
+      {
+        "kind": "unresolved_join",
+        "value": 195,
+        "origin": "block 0x130 R2:2"
+      }
+    ],
+    "unsupported": [
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x0: LDC R1, c[0x0][0x28]"
+      },
+      {
+        "effect": "sass_prim_bssy",
+        "origin": "0x60: BSSY B0, 0x180"
+      },
+      {
+        "effect": "sass_prim_bsync",
+        "origin": "0x170: BSYNC B0"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x2d0: LDC.64 R2, c[0x0][0x210]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x2e0: LDG.E.CONSTANT R5, desc[UR4][R4.64]"
+      },
+      {
+        "effect": "sass_memory_descriptor",
+        "origin": "0x2e0: LDG.E.CONSTANT R5, desc[UR4][R4.64]"
+      },
+      {
+        "effect": "sass_memory_order",
+        "origin": "0x300: STG.E desc[UR4][R2.64], R5"
+      },
+      {
+        "effect": "sass_memory_descriptor",
+        "origin": "0x300: STG.E desc[UR4][R2.64], R5"
+      }
+    ],
+    "control": [
+      {
+        "block": 0,
+        "address": 48,
+        "kind": "return",
+        "target": null,
+        "fallthrough": 64,
+        "successors": [
+          64
+        ],
+        "guard": 3,
+        "condition": null,
+        "origin": "0x30: @P0 EXIT"
+      },
+      {
+        "block": 64,
+        "address": 160,
+        "kind": "goto",
+        "target": 304,
+        "fallthrough": 176,
+        "successors": [
+          304,
+          176
+        ],
+        "guard": 25,
+        "condition": null,
+        "origin": "0xa0: @P0 BRA 0x130"
+      },
+      {
+        "block": 176,
+        "address": 224,
+        "kind": "goto",
+        "target": 368,
+        "fallthrough": 240,
+        "successors": [
+          368,
+          240
+        ],
+        "guard": 33,
+        "condition": null,
+        "origin": "0xe0: @!P0 BRA 0x170"
+      },
+      {
+        "block": 240,
+        "address": 288,
+        "kind": "goto",
+        "target": 368,
+        "fallthrough": 304,
+        "successors": [
+          368
+        ],
+        "guard": null,
+        "condition": null,
+        "origin": "0x120: BRA 0x170"
+      },
+      {
+        "block": 368,
+        "address": 784,
+        "kind": "return",
+        "target": null,
+        "fallthrough": 800,
+        "successors": [],
+        "guard": null,
+        "condition": null,
+        "origin": "0x310: EXIT"
+      }
+    ],
+    "verified_returns": [],
+    "call_contexts": {},
+    "integer_views": [
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "SR33"
+      },
+      {
+        "value": 3,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x20: ISETP.GT.U32.AND P0, PT, R0, 0x3cb, PT"
+      },
+      {
+        "value": 2,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x20: ISETP.GT.U32.AND P0, PT, R0, 0x3cb, PT"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x20: ISETP.GT.U32.AND P0, PT, R0, 0x3cb, PT"
+      },
+      {
+        "value": 6,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 8,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 200,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 7,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 17,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 203,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 16,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 19,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 204,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 18,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 22,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 206,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 21,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 25,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x90: ISETP.GT.U32.AND P0, PT, R4, 0x131, PT"
+      },
+      {
+        "value": 24,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x90: ISETP.GT.U32.AND P0, PT, R4, 0x131, PT"
+      },
+      {
+        "value": 208,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x90: ISETP.GT.U32.AND P0, PT, R4, 0x131, PT"
+      },
+      {
+        "value": 30,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0xb0: ISETP.GE.U32.AND P0, PT, R4, 0x12, PT"
+      },
+      {
+        "value": 27,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xb0: ISETP.GE.U32.AND P0, PT, R4, 0x12, PT"
+      },
+      {
+        "value": 208,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xb0: ISETP.GE.U32.AND P0, PT, R4, 0x12, PT"
+      },
+      {
+        "value": 37,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 208,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 39,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 210,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 38,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 45,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 213,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 44,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 47,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 214,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 46,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 49,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 216,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 54,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 53,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 218,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 55,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 219,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 60,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 208,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 62,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 210,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 61,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 69,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 227,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 68,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 71,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 228,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 70,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 74,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "value": 230,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "value": 73,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "value": 76,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "value": 78,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "value": 77,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "value": 87,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "value": 85,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "value": 86,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "value": 89,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "value": 88,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "value": 92,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "value": 90,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "value": 91,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "value": 95,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1c0: ISETP.NE.AND P1, PT, R2.reuse, RZ, PT"
+      },
+      {
+        "value": 93,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1c0: ISETP.NE.AND P1, PT, R2.reuse, RZ, PT"
+      },
+      {
+        "value": 94,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1c0: ISETP.NE.AND P1, PT, R2.reuse, RZ, PT"
+      },
+      {
+        "value": 96,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 93,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 98,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 97,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 103,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 102,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 100,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 108,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "value": 107,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "value": 105,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "value": 110,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x1f0: ISETP.NE.AND P0, PT, R2, 0x11, PT"
+      },
+      {
+        "value": 93,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1f0: ISETP.NE.AND P0, PT, R2, 0x11, PT"
+      },
+      {
+        "value": 109,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1f0: ISETP.NE.AND P0, PT, R2, 0x11, PT"
+      },
+      {
+        "value": 111,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "value": 103,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "value": 116,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "value": 108,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "value": 122,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x230: LOP3.LUT R2, R3, 0xffffff00, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 202,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x230: LOP3.LUT R2, R3, 0xffffff00, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 121,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x230: LOP3.LUT R2, R3, 0xffffff00, RZ, 0xc0, !PT"
+      },
+      {
+        "value": 126,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 122,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 127,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 124,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 131,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 130,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 128,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "value": 136,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 134,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 135,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 137,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 138,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 129,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 142,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 141,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 139,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "value": 143,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x290: IMAD.X R3, RZ, RZ, R3, P1"
+      },
+      {
+        "value": 131,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x290: IMAD.X R3, RZ, RZ, R3, P1"
+      },
+      {
+        "value": 148,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 198,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 147,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 150,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 149,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 153,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 142,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 156,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 140,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 155,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 157,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 158,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 82,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 162,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 161,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 159,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "value": 166,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 164,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 165,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 168,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 167,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 171,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 162,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 180,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "value": 76,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "value": 179,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "value": 201,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "value": 205,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "value": 207,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 211,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 215,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 217,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 219,
+        "as": "bool",
+        "storage": "bool",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 220,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 225,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "value": 229,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "value": 231,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "value": 23,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 51,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 50,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "value": 57,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 56,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 93,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "value": 1,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "value": 99,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "value": 96,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "value": 104,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "value": 113,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "value": 112,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "value": 118,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "value": 117,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "value": 163,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 138,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "value": 158,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "block 0x170 R4:2"
+      },
+      {
+        "value": 208,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "value": 221,
+        "as": "i32",
+        "storage": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "value": 224,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 223,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "value": 50,
+        "as": "i64",
+        "storage": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      }
+    ],
+    "values": [
+      {
+        "id": 0,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "cb28"
+        ],
+        "type": "'t4:32",
+        "origin": "cb28"
+      },
+      {
+        "id": 1,
+        "operation": "input",
+        "width": 32,
+        "arguments": [
+          "SR33"
+        ],
+        "type": "i32",
+        "origin": "SR33"
+      },
+      {
+        "id": 2,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          971
+        ],
+        "type": "i32",
+        "origin": "0x20: ISETP.GT.U32.AND P0, PT, R0, 0x3cb, PT"
+      },
+      {
+        "id": 3,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          2,
+          1
+        ],
+        "type": "bool",
+        "origin": "0x20: ISETP.GT.U32.AND P0, PT, R0, 0x3cb, PT"
+      },
+      {
+        "id": 4,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          3
+        ],
+        "type": "'t6:1",
+        "origin": "0x30: @P0 EXIT"
+      },
+      {
+        "id": 5,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          1
+        ],
+        "type": "'t7:32",
+        "origin": "block 0x40 R0:1"
+      },
+      {
+        "id": 6,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          1
+        ],
+        "type": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 7,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          3393554407
+        ],
+        "type": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 8,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          200,
+          7
+        ],
+        "type": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 9,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          31,
+          0
+        ],
+        "type": "'t8:32",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 10,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "'t9:32",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 11,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb208"
+        ],
+        "type": "'t0:64",
+        "origin": "cb208"
+      },
+      {
+        "id": 12,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          11,
+          31,
+          0
+        ],
+        "type": "'t10:32",
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x208]"
+      },
+      {
+        "id": 13,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          11,
+          63,
+          32
+        ],
+        "type": "'t11:32",
+        "origin": "0x50: ULDC.64 UR4, c[0x0][0x208]"
+      },
+      {
+        "id": 14,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t12:32",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 15,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          202,
+          14
+        ],
+        "type": "'t13:64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 16,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          8
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 17,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          203,
+          16
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 18,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 19,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          204,
+          18
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 20,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          205,
+          31,
+          0
+        ],
+        "type": "'t14:32",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 21,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294966972
+        ],
+        "type": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "id": 22,
+        "operation": "mul",
+        "width": 32,
+        "arguments": [
+          206,
+          21
+        ],
+        "type": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "id": 23,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          207,
+          1
+        ],
+        "type": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "id": 24,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          305
+        ],
+        "type": "i32",
+        "origin": "0x90: ISETP.GT.U32.AND P0, PT, R4, 0x131, PT"
+      },
+      {
+        "id": 25,
+        "operation": "ult",
+        "width": 1,
+        "arguments": [
+          24,
+          208
+        ],
+        "type": "bool",
+        "origin": "0x90: ISETP.GT.U32.AND P0, PT, R4, 0x131, PT"
+      },
+      {
+        "id": 26,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          25
+        ],
+        "type": "'t15:1",
+        "origin": "0xa0: @P0 BRA 0x130"
+      },
+      {
+        "id": 27,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          18
+        ],
+        "type": "i32",
+        "origin": "0xb0: ISETP.GE.U32.AND P0, PT, R4, 0x12, PT"
+      },
+      {
+        "id": 28,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          184
+        ],
+        "type": "'t16:64",
+        "origin": "block 0xb0 R4:2"
+      },
+      {
+        "id": 29,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          209,
+          31,
+          0
+        ],
+        "type": "'t17:32",
+        "origin": "block 0xb0"
+      },
+      {
+        "id": 30,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          27,
+          208
+        ],
+        "type": "bool",
+        "origin": "0xb0: ISETP.GE.U32.AND P0, PT, R4, 0x12, PT"
+      },
+      {
+        "id": 31,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          1
+        ],
+        "type": "i32",
+        "origin": "0xc0: IMAD.MOV.U32 R7, RZ, RZ, 0x1"
+      },
+      {
+        "id": 32,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t18:32",
+        "origin": "0xd0: IMAD.MOV.U32 R8, RZ, RZ, RZ"
+      },
+      {
+        "id": 33,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          30
+        ],
+        "type": "bool",
+        "origin": "0xe0: @!P0 BRA 0x170"
+      },
+      {
+        "id": 34,
+        "operation": "guard",
+        "width": 1,
+        "arguments": [
+          33
+        ],
+        "type": "'t19:1",
+        "origin": "0xe0: @!P0 BRA 0x170"
+      },
+      {
+        "id": 35,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          28
+        ],
+        "type": "'t20:64",
+        "origin": "block 0xf0 R4:2"
+      },
+      {
+        "id": 36,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          209,
+          31,
+          0
+        ],
+        "type": "'t21:32",
+        "origin": "block 0xf0"
+      },
+      {
+        "id": 37,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          208
+        ],
+        "type": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 38,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          954437177
+        ],
+        "type": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 39,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          210,
+          38
+        ],
+        "type": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 40,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          211,
+          31,
+          0
+        ],
+        "type": "'t22:32",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 41,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          211,
+          63,
+          32
+        ],
+        "type": "'t23:32",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 42,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t24:32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 43,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          42,
+          212
+        ],
+        "type": "'t25:64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 44,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          30
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 45,
+        "operation": "shl",
+        "width": 64,
+        "arguments": [
+          213,
+          44
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 46,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 47,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          214,
+          46
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 48,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          215,
+          31,
+          0
+        ],
+        "type": "'t26:32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 49,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          216
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 50,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 51,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          217,
+          50
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 52,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          218,
+          31,
+          0
+        ],
+        "type": "'t27:32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 53,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 54,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          53,
+          218
+        ],
+        "type": "bool",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 55,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          219
+        ],
+        "type": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "id": 56,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "id": 57,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          220,
+          56
+        ],
+        "type": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "id": 58,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          184
+        ],
+        "type": "'t28:64",
+        "origin": "block 0x130 R4:2"
+      },
+      {
+        "id": 59,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          209,
+          31,
+          0
+        ],
+        "type": "'t29:32",
+        "origin": "block 0x130"
+      },
+      {
+        "id": 60,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          208
+        ],
+        "type": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 61,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          954437177
+        ],
+        "type": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 62,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          210,
+          61
+        ],
+        "type": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 63,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          225,
+          31,
+          0
+        ],
+        "type": "'t30:32",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 64,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          225,
+          63,
+          32
+        ],
+        "type": "'t31:32",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 65,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t32:32",
+        "origin": "0x140: IMAD.MOV.U32 R8, RZ, RZ, RZ"
+      },
+      {
+        "id": 66,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t33:32",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 67,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          226,
+          66
+        ],
+        "type": "'t34:64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 68,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          2
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 69,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          227,
+          68
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 70,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 71,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          228,
+          70
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 72,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          229,
+          31,
+          0
+        ],
+        "type": "'t35:32",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 73,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          31
+        ],
+        "type": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "id": 74,
+        "operation": "xor",
+        "width": 32,
+        "arguments": [
+          230,
+          73
+        ],
+        "type": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "id": 75,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          186,
+          187,
+          188
+        ],
+        "type": "'t36:32",
+        "origin": "block 0x170 R0:1"
+      },
+      {
+        "id": 76,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          1
+        ],
+        "type": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "id": 77,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          954437177
+        ],
+        "type": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "id": 78,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          76,
+          77
+        ],
+        "type": "i64",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "id": 79,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          78,
+          31,
+          0
+        ],
+        "type": "'t37:32",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "id": 80,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          78,
+          63,
+          32
+        ],
+        "type": "'t38:32",
+        "origin": "0x180: IMAD.WIDE.U32 R4, R0, 0x38e38e39, RZ"
+      },
+      {
+        "id": 81,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb218"
+        ],
+        "type": "'t3:64",
+        "origin": "cb218"
+      },
+      {
+        "id": 82,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          81,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x190: ULDC.64 UR6, c[0x0][0x218]"
+      },
+      {
+        "id": 83,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          81,
+          63,
+          32
+        ],
+        "type": "'t39:32",
+        "origin": "0x190: ULDC.64 UR6, c[0x0][0x218]"
+      },
+      {
+        "id": 84,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t40:32",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 85,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          80,
+          84
+        ],
+        "type": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 86,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          2
+        ],
+        "type": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 87,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          85,
+          86
+        ],
+        "type": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 88,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 89,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          87,
+          88
+        ],
+        "type": "i64",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 90,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          89,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x1a0: SHF.R.U32.HI R5, RZ, 0x2, R5"
+      },
+      {
+        "id": 91,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967278
+        ],
+        "type": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "id": 92,
+        "operation": "mul",
+        "width": 32,
+        "arguments": [
+          90,
+          91
+        ],
+        "type": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "id": 93,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          92,
+          1
+        ],
+        "type": "i32",
+        "origin": "0x1b0: IMAD R2, R5, -0x12, R0"
+      },
+      {
+        "id": 94,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "i32",
+        "origin": "0x1c0: ISETP.NE.AND P1, PT, R2.reuse, RZ, PT"
+      },
+      {
+        "id": 95,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          93,
+          94
+        ],
+        "type": "bool",
+        "origin": "0x1c0: ISETP.NE.AND P1, PT, R2.reuse, RZ, PT"
+      },
+      {
+        "id": 96,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          93
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 97,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 98,
+        "operation": "xor",
+        "width": 64,
+        "arguments": [
+          96,
+          97
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 99,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          2
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 100,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          98,
+          99
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 101,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          100,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 102,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 103,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          102,
+          100
+        ],
+        "type": "bool",
+        "origin": "0x1d0: IADD3 R5, P2, -R2.reuse, 0x1, RZ"
+      },
+      {
+        "id": 104,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "id": 105,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          96,
+          104
+        ],
+        "type": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "id": 106,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          105,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "id": 107,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "id": 108,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          107,
+          105
+        ],
+        "type": "bool",
+        "origin": "0x1e0: IADD3 R4, P3, R2.reuse, -0x1, RZ"
+      },
+      {
+        "id": 109,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          17
+        ],
+        "type": "i32",
+        "origin": "0x1f0: ISETP.NE.AND P0, PT, R2, 0x11, PT"
+      },
+      {
+        "id": 110,
+        "operation": "ne",
+        "width": 1,
+        "arguments": [
+          93,
+          109
+        ],
+        "type": "bool",
+        "origin": "0x1f0: ISETP.NE.AND P0, PT, R2, 0x11, PT"
+      },
+      {
+        "id": 111,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          103
+        ],
+        "type": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "id": 112,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "id": 113,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          111,
+          112
+        ],
+        "type": "i32",
+        "origin": "0x200: IMAD.X R6, RZ, RZ, -0x1, P2"
+      },
+      {
+        "id": 114,
+        "operation": "not",
+        "width": 1,
+        "arguments": [
+          95
+        ],
+        "type": "bool",
+        "origin": "0x210: SEL R4, R5, R4, !P1"
+      },
+      {
+        "id": 115,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          114,
+          101,
+          106
+        ],
+        "type": "i32",
+        "origin": "0x210: SEL R4, R5, R4, !P1"
+      },
+      {
+        "id": 116,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          108
+        ],
+        "type": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "id": 117,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967295
+        ],
+        "type": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "id": 118,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          116,
+          117
+        ],
+        "type": "i32",
+        "origin": "0x220: IMAD.X R5, RZ, RZ, -0x1, P3"
+      },
+      {
+        "id": 119,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          189,
+          192,
+          195
+        ],
+        "type": "'t41:64",
+        "origin": "block 0x170 R2:2"
+      },
+      {
+        "id": 120,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "'t42:32",
+        "origin": "block 0x170"
+      },
+      {
+        "id": 121,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4294967040
+        ],
+        "type": "i32",
+        "origin": "0x230: LOP3.LUT R2, R3, 0xffffff00, RZ, 0xc0, !PT"
+      },
+      {
+        "id": 122,
+        "operation": "and",
+        "width": 32,
+        "arguments": [
+          202,
+          121
+        ],
+        "type": "i32",
+        "origin": "0x230: LOP3.LUT R2, R3, 0xffffff00, RZ, 0xc0, !PT"
+      },
+      {
+        "id": 123,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          14
+        ],
+        "type": "i32",
+        "origin": "0x240: SEL R3, R4, 0xe, P0"
+      },
+      {
+        "id": 124,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          110,
+          115,
+          123
+        ],
+        "type": "i32",
+        "origin": "0x240: SEL R3, R4, 0xe, P0"
+      },
+      {
+        "id": 125,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          114,
+          113,
+          118
+        ],
+        "type": "'t43:32",
+        "origin": "0x250: SEL R4, R6, R5, !P1"
+      },
+      {
+        "id": 126,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          122
+        ],
+        "type": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 127,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          124
+        ],
+        "type": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 128,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          126,
+          127
+        ],
+        "type": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 129,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          128,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 130,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 131,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          130,
+          128
+        ],
+        "type": "bool",
+        "origin": "0x260: IADD3 R2, P1, R2, R3, RZ"
+      },
+      {
+        "id": 132,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          0
+        ],
+        "type": "'t44:32",
+        "origin": "0x270: SEL R3, R4, RZ, P0"
+      },
+      {
+        "id": 133,
+        "operation": "ite",
+        "width": 32,
+        "arguments": [
+          110,
+          125,
+          132
+        ],
+        "type": "'t45:32",
+        "origin": "0x270: SEL R3, R4, RZ, P0"
+      },
+      {
+        "id": 134,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          31,
+          222,
+          231
+        ],
+        "type": "i32",
+        "origin": "block 0x170 R7:1"
+      },
+      {
+        "id": 135,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          4
+        ],
+        "type": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 136,
+        "operation": "shl",
+        "width": 32,
+        "arguments": [
+          134,
+          135
+        ],
+        "type": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 137,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          136
+        ],
+        "type": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 138,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          129
+        ],
+        "type": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 139,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          137,
+          138
+        ],
+        "type": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 140,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          139,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 141,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 142,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          141,
+          139
+        ],
+        "type": "bool",
+        "origin": "0x280: LEA R2, P0, R7, R2, 0x4"
+      },
+      {
+        "id": 143,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          131
+        ],
+        "type": "i32",
+        "origin": "0x290: IMAD.X R3, RZ, RZ, R3, P1"
+      },
+      {
+        "id": 144,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          133,
+          143
+        ],
+        "type": "'t46:32",
+        "origin": "0x290: IMAD.X R3, RZ, RZ, R3, P1"
+      },
+      {
+        "id": 145,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          32,
+          221,
+          65
+        ],
+        "type": "'t47:32",
+        "origin": "block 0x170 R8:1"
+      },
+      {
+        "id": 146,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          145,
+          134
+        ],
+        "type": "'t48:64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 147,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 148,
+        "operation": "shl",
+        "width": 64,
+        "arguments": [
+          198,
+          147
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 149,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 150,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          148,
+          149
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 151,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          150,
+          31,
+          0
+        ],
+        "type": "'t49:32",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 152,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          151,
+          144
+        ],
+        "type": "'t50:32",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 153,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          142
+        ],
+        "type": "i32",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 154,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          152,
+          153
+        ],
+        "type": "'t51:32",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 155,
+        "operation": "const",
+        "width": 32,
+        "arguments": [
+          2
+        ],
+        "type": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 156,
+        "operation": "shl",
+        "width": 32,
+        "arguments": [
+          140,
+          155
+        ],
+        "type": "i32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 157,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          156
+        ],
+        "type": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 158,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          82
+        ],
+        "type": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 159,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          157,
+          158
+        ],
+        "type": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 160,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          159,
+          31,
+          0
+        ],
+        "type": "'t52:32",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 161,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4294967296
+        ],
+        "type": "i64",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 162,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          161,
+          159
+        ],
+        "type": "bool",
+        "origin": "0x2b0: LEA R4, P0, R2, UR6, 0x2"
+      },
+      {
+        "id": 163,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          152,
+          136
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 164,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          163,
+          138
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 165,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          2
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 166,
+        "operation": "shl",
+        "width": 64,
+        "arguments": [
+          164,
+          165
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 167,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          32
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 168,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          166,
+          167
+        ],
+        "type": "i64",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 169,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          168,
+          31,
+          0
+        ],
+        "type": "'t53:32",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 170,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          169,
+          83
+        ],
+        "type": "'t54:32",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 171,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          162
+        ],
+        "type": "i32",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 172,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          170,
+          171
+        ],
+        "type": "'t55:32",
+        "origin": "0x2c0: LEA.HI.X R5, R2, UR7, R3, 0x2, P0"
+      },
+      {
+        "id": 173,
+        "operation": "input",
+        "width": 64,
+        "arguments": [
+          "cb210"
+        ],
+        "type": "ptr64<global, 't1:32, 's2>",
+        "origin": "cb210"
+      },
+      {
+        "id": 174,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          173,
+          31,
+          0
+        ],
+        "type": "'t56:32",
+        "origin": "0x2d0: LDC.64 R2, c[0x0][0x210]"
+      },
+      {
+        "id": 175,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          173,
+          63,
+          32
+        ],
+        "type": "'t57:32",
+        "origin": "0x2d0: LDC.64 R2, c[0x0][0x210]"
+      },
+      {
+        "id": 176,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          170,
+          156
+        ],
+        "type": "ptr64<global, 't1:32, 's5>",
+        "origin": "block 0x170 R4:2"
+      },
+      {
+        "id": 177,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          176,
+          158
+        ],
+        "type": "ptr64<global, 't1:32, 's5>",
+        "origin": "block 0x170 R4:2"
+      },
+      {
+        "id": 178,
+        "operation": "load",
+        "width": 32,
+        "arguments": [
+          "ram",
+          177
+        ],
+        "type": "'t1:32",
+        "origin": "0x2e0: LDG.E.CONSTANT R5, desc[UR4][R4.64]"
+      },
+      {
+        "id": 179,
+        "operation": "const",
+        "width": 64,
+        "arguments": [
+          4
+        ],
+        "type": "i64",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "id": 180,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          76,
+          179
+        ],
+        "type": "i64",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "id": 181,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          180,
+          173
+        ],
+        "type": "ptr64<global, 't1:32, 's2>",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "id": 182,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          181,
+          31,
+          0
+        ],
+        "type": "'t58:32",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "id": 183,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          181,
+          63,
+          32
+        ],
+        "type": "'t59:32",
+        "origin": "0x2f0: IMAD.WIDE.U32 R2, R0, 0x4, R2"
+      },
+      {
+        "id": 184,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          206,
+          208
+        ],
+        "type": "'t60:64",
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "id": 185,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          209,
+          63,
+          32
+        ],
+        "type": "'t61:32",
+        "origin": "block 0xb0"
+      },
+      {
+        "id": 186,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          5
+        ],
+        "type": "'t62:32",
+        "origin": "block 0xb0 R0:1"
+      },
+      {
+        "id": 187,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          186
+        ],
+        "type": "'t63:32",
+        "origin": "block 0xf0 R0:1"
+      },
+      {
+        "id": 188,
+        "operation": "phi",
+        "width": 32,
+        "arguments": [
+          5
+        ],
+        "type": "'t64:32",
+        "origin": "block 0x130 R0:1"
+      },
+      {
+        "id": 189,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          8
+        ],
+        "type": "'t65:64",
+        "origin": "block 0xb0 R2:2"
+      },
+      {
+        "id": 190,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "'t66:32",
+        "origin": "block 0xb0"
+      },
+      {
+        "id": 191,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          31,
+          0
+        ],
+        "type": "'t67:32",
+        "origin": "block 0xb0"
+      },
+      {
+        "id": 192,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          189
+        ],
+        "type": "'t68:64",
+        "origin": "block 0xf0 R2:2"
+      },
+      {
+        "id": 193,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "'t69:32",
+        "origin": "block 0xf0"
+      },
+      {
+        "id": 194,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          31,
+          0
+        ],
+        "type": "'t70:32",
+        "origin": "block 0xf0"
+      },
+      {
+        "id": 195,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          8
+        ],
+        "type": "'t71:64",
+        "origin": "block 0x130 R2:2"
+      },
+      {
+        "id": 196,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "'t72:32",
+        "origin": "block 0x130"
+      },
+      {
+        "id": 197,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          31,
+          0
+        ],
+        "type": "'t73:32",
+        "origin": "block 0x130"
+      },
+      {
+        "id": 198,
+        "operation": "phi",
+        "width": 64,
+        "arguments": [
+          199,
+          224,
+          232
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 199,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          32,
+          31
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 200,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          1
+        ],
+        "type": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 201,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          200,
+          7
+        ],
+        "type": "i64",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 202,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          201,
+          63,
+          32
+        ],
+        "type": "i32",
+        "origin": "0x40: IMAD.WIDE.U32 R2, R0, -0x35ba7819, RZ"
+      },
+      {
+        "id": 203,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          202,
+          14
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 204,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          203,
+          16
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 205,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          204,
+          18
+        ],
+        "type": "i64",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 206,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          205,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x70: SHF.R.U32.HI R5, RZ, 0x8, R3"
+      },
+      {
+        "id": 207,
+        "operation": "mul",
+        "width": 32,
+        "arguments": [
+          206,
+          21
+        ],
+        "type": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "id": 208,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          207,
+          1
+        ],
+        "type": "i32",
+        "origin": "0x80: IMAD R4, R5, -0x144, R0"
+      },
+      {
+        "id": 209,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          206,
+          208
+        ],
+        "type": "'t74:64",
+        "origin": "block 0x40 R4:2"
+      },
+      {
+        "id": 210,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          208
+        ],
+        "type": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 211,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          210,
+          38
+        ],
+        "type": "i64",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 212,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          211,
+          63,
+          32
+        ],
+        "type": "'t75:32",
+        "origin": "0xf0: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 213,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          42,
+          212
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 214,
+        "operation": "shl",
+        "width": 64,
+        "arguments": [
+          213,
+          44
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 215,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          214,
+          46
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 216,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          215,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 217,
+        "operation": "zext",
+        "width": 64,
+        "arguments": [
+          216
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 218,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          217,
+          50
+        ],
+        "type": "i64",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 219,
+        "operation": "ule",
+        "width": 1,
+        "arguments": [
+          53,
+          218
+        ],
+        "type": "bool",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 220,
+        "operation": "zext",
+        "width": 32,
+        "arguments": [
+          219
+        ],
+        "type": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "id": 221,
+        "operation": "add",
+        "width": 32,
+        "arguments": [
+          220,
+          56
+        ],
+        "type": "i32",
+        "origin": "0x110: IMAD.X R8, RZ, RZ, -0x1, P0"
+      },
+      {
+        "id": 222,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          218,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x100: LEA.HI R7, P0, R5, 0xffffffff, RZ, 0x1e"
+      },
+      {
+        "id": 223,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          56,
+          216
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 224,
+        "operation": "add",
+        "width": 64,
+        "arguments": [
+          223,
+          50
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      },
+      {
+        "id": 225,
+        "operation": "mul",
+        "width": 64,
+        "arguments": [
+          210,
+          61
+        ],
+        "type": "i64",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 226,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          225,
+          63,
+          32
+        ],
+        "type": "'t76:32",
+        "origin": "0x130: IMAD.WIDE.U32 R4, R4, 0x38e38e39, RZ"
+      },
+      {
+        "id": 227,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          226,
+          66
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 228,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          227,
+          68
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 229,
+        "operation": "shr",
+        "width": 64,
+        "arguments": [
+          228,
+          70
+        ],
+        "type": "i64",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 230,
+        "operation": "extract",
+        "width": 32,
+        "arguments": [
+          229,
+          31,
+          0
+        ],
+        "type": "i32",
+        "origin": "0x150: SHF.R.U32.HI R4, RZ, 0x2, R5"
+      },
+      {
+        "id": 231,
+        "operation": "xor",
+        "width": 32,
+        "arguments": [
+          230,
+          73
+        ],
+        "type": "i32",
+        "origin": "0x160: LOP3.LUT R7, R4, 0x1f, RZ, 0x3c, !PT"
+      },
+      {
+        "id": 232,
+        "operation": "concat",
+        "width": 64,
+        "arguments": [
+          65,
+          231
+        ],
+        "type": "i64",
+        "origin": "0x2a0: LEA.HI.X R3, R7, R3, R8, 0x4, P0"
+      }
+    ]
+  },
+  "memory": {
+    "input_ranges": {},
+    "cell_types": {},
+    "accesses": [],
+    "residuals": [],
+    "semantics": "monomorphic_word_cells",
+    "initialization_proven": false,
+    "synchronization_proven": false
+  },
+  "phases": {
+    "lift": 0.5956375550013036,
+    "types": 0.001019293995341286,
+    "bounds": 1.862174928013701
+  },
+  "elapsed": 2.4593592140008695
+}

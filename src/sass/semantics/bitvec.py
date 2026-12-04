@@ -278,6 +278,15 @@ def sext(x, w):
     return op("sext", x, w=w)
 
 
+def concat_slice(widths, hi, lo):
+    offset = 0
+    for index in reversed(range(len(widths))):
+        if offset <= lo <= hi < offset + widths[index]:
+            return index, hi - offset, lo - offset
+        offset += widths[index]
+    return None
+
+
 def extract(x, hi, lo):
     """Bits hi..lo of x (inclusive), a (hi - lo + 1)-bit value."""
     if not 0 <= lo <= hi < x.w: raise TypeError(f"extract [{hi}:{lo}] of a {x.w}-bit value")
@@ -292,11 +301,9 @@ def extract(x, hi, lo):
         case "zext" if lo == 0: return zext(a[0], w)
         case "sext" if lo == 0: return sext(a[0], w)
         case "concat":
-            offset = 0
-            for part in reversed(a):
-                if offset <= lo and hi < offset + part.w:
-                    return extract(part, hi - offset, lo - offset)
-                offset += part.w
+            if (part := concat_slice(tuple(p.w for p in a), hi, lo)) is not None:
+                index, top, bottom = part
+                return extract(a[index], top, bottom)
     return op("extract", x, hi, lo, w=w)
 
 

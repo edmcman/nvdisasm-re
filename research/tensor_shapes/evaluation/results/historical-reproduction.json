@@ -1,0 +1,76 @@
+[
+  {
+    "name": "historical-sm_75-metadata",
+    "command": [
+      "nice",
+      "/home/ed/.cache/uv/archive-v0/b4X0H9MTEY9jnxWSBXDf_/bin/python3",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/8648f4b7c693b7e11dd2e36477251c391f1646e9/find_tensors/eval_corpus.py",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/historical/8648f4b7c693b7e11dd2e36477251c391f1646e9/artifacts/sm_75"
+    ],
+    "returncode": 0,
+    "seconds": 0.2885022740229033,
+    "counts": {
+      "exact": 64,
+      "grid": 10,
+      "approx": 9,
+      "non-affine": 6,
+      "no-input-kernel": 1
+    }
+  },
+  {
+    "name": "historical-sm_75-no-metadata",
+    "command": [
+      "nice",
+      "/home/ed/.cache/uv/archive-v0/b4X0H9MTEY9jnxWSBXDf_/bin/python3",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/8648f4b7c693b7e11dd2e36477251c391f1646e9/find_tensors/eval_corpus.py",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/historical/8648f4b7c693b7e11dd2e36477251c391f1646e9/artifacts/sm_75",
+      "--no-metadata"
+    ],
+    "returncode": 0,
+    "seconds": 0.2820673530222848,
+    "counts": {
+      "exact": 64,
+      "grid": 10,
+      "approx": 9,
+      "non-affine": 6,
+      "no-input-kernel": 1
+    }
+  },
+  {
+    "name": "historical-sm_80-metadata",
+    "command": [
+      "nice",
+      "/home/ed/.cache/uv/archive-v0/b4X0H9MTEY9jnxWSBXDf_/bin/python3",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/8648f4b7c693b7e11dd2e36477251c391f1646e9/find_tensors/eval_corpus.py",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/historical/8648f4b7c693b7e11dd2e36477251c391f1646e9/artifacts/sm_80"
+    ],
+    "returncode": 0,
+    "seconds": 0.28041723000933416,
+    "counts": {
+      "exact": 64,
+      "grid": 10,
+      "approx": 9,
+      "non-affine": 6,
+      "no-input-kernel": 1
+    }
+  },
+  {
+    "name": "historical-sm_80-no-metadata",
+    "command": [
+      "nice",
+      "/home/ed/.cache/uv/archive-v0/b4X0H9MTEY9jnxWSBXDf_/bin/python3",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/snapshots/8648f4b7c693b7e11dd2e36477251c391f1646e9/find_tensors/eval_corpus.py",
+      "/home/ed/Projects/nvdisasm-re/.cache/shape-evaluation/historical/8648f4b7c693b7e11dd2e36477251c391f1646e9/artifacts/sm_80",
+      "--no-metadata"
+    ],
+    "returncode": 0,
+    "seconds": 0.27429905501776375,
+    "counts": {
+      "exact": 64,
+      "grid": 10,
+      "approx": 9,
+      "non-affine": 6,
+      "no-input-kernel": 1
+    }
+  }
+]

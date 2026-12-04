@@ -1,0 +1,23 @@
+test_exact_count_does_not_hide_incomplete_bounds (research.tensor_shapes.evaluation.test_evaluation.FailureInventoryTests.test_exact_count_does_not_hide_incomplete_bounds) ... ok
+test_latest_keeps_membership_oracles_and_context_track (research.tensor_shapes.evaluation.test_evaluation.FailureInventoryTests.test_latest_keeps_membership_oracles_and_context_track) ... ok
+test_timeout_and_weak_count_are_visible (research.tensor_shapes.evaluation.test_evaluation.FailureInventoryTests.test_timeout_and_weak_count_are_visible) ... ok
+test_unavailable_reference_alone_is_not_failure (research.tensor_shapes.evaluation.test_evaluation.FailureInventoryTests.test_unavailable_reference_alone_is_not_failure) ... ok
+test_compiler_suffix_keeps_model_identity (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_compiler_suffix_keeps_model_identity) ... ok
+test_constant_expression_never_executes (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_constant_expression_never_executes) ... ok
+test_context_track_does_not_leak_into_primary (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_context_track_does_not_leak_into_primary) ... ok
+test_grid_compatibility_is_not_exact (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_grid_compatibility_is_not_exact) ... ok
+test_model_inputs_keep_identity_and_dtype (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_model_inputs_keep_identity_and_dtype) ... ok
+test_parameter_ordinal_counts_scalars_and_all_inputs (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_parameter_ordinal_counts_scalars_and_all_inputs) ... ok
+test_size_categories (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_size_categories) ... ok
+test_symbolic_products_preserve_width_qualified_inputs (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_symbolic_products_preserve_width_qualified_inputs) ... ok
+test_unknown_shapes_do_not_shift_input_indices (research.tensor_shapes.evaluation.test_evaluation.OracleTests.test_unknown_shapes_do_not_shift_input_indices) ... ok
+test_resume_and_timeout_have_durable_results (research.tensor_shapes.evaluation.test_evaluation.ProcessTests.test_resume_and_timeout_have_durable_results) ... ok
+test_failures_and_each_kernel_input_remain_in_denominator (research.tensor_shapes.evaluation.test_evaluation.ScoringTests.test_failures_and_each_kernel_input_remain_in_denominator) ... ok
+test_grid_compatibility_normalizes_only_the_established_launch_abi (research.tensor_shapes.evaluation.test_evaluation.ScoringTests.test_grid_compatibility_normalizes_only_the_established_launch_abi) ... ok
+test_listing_normalization_resolves_targets_but_preserves_predicates (research.tensor_shapes.evaluation.test_evaluation.ScoringTests.test_listing_normalization_resolves_targets_but_preserves_predicates) ... ok
+test_shared_binary_keeps_each_models_oracle (research.tensor_shapes.evaluation.test_evaluation.ScoringTests.test_shared_binary_keeps_each_models_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.169s
+
+OK
