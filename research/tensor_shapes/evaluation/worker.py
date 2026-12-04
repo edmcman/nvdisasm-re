@@ -60,6 +60,7 @@ def current(path, entry, ranges, proof_limits=None):
                 })
         return {
             "status": "ok", "tensors": tensors, "shapes": shapes, "types": report,
+            "unresolved_accesses": shapes["residuals"],
             "memory": memory.report(),
             "word_proofs": analysis.analysis.exact.report(),
             "phases": {"lift": lifted - start, "types": typed - lifted, "bounds": time.monotonic() - typed},

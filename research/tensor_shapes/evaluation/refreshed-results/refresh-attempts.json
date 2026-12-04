@@ -1,0 +1,23 @@
+[
+  {
+    "directory": ".cache/shape-evaluation/refresh-buffer-identity-first-attempt-20261204",
+    "finished_jobs": 1027,
+    "last_logged_wall_seconds": 496,
+    "reason": "Mixed scalar/vector transfers exposed incompatible whole-transfer storage widths; fixed lane typing and full-transfer bounds.",
+    "published": false
+  },
+  {
+    "directory": ".cache/shape-evaluation/refresh-buffer-identity-before-remainder-fix-20261204",
+    "finished_jobs": 2378,
+    "last_logged_wall_seconds": 1952,
+    "reason": "New buffer identities exposed a loss of correlated-remainder proofs; fixed general decomposition using existing whole-expression bounds.",
+    "published": false
+  },
+  {
+    "directory": ".cache/shape-evaluation/refresh-buffer-identity-before-fallback-order-20261204",
+    "finished_jobs": 695,
+    "last_logged_wall_seconds": 309,
+    "reason": "A whole-expression decomposition replaced an existing structured proof; restrict it to a fallback after incomplete arithmetic and exact attempts.",
+    "published": false
+  }
+]

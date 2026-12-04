@@ -68,6 +68,33 @@ word operations modular and widens finite arithmetic rows before comparing them;
 it does not assume away overflow or unroll loops. Reference shapes are not inputs
 to either analysis. Already complete arithmetic reports are retained.
 
+Buffer identity is separate from offset bounds. Declared 64-bit argument slices
+share an input, and exact carry/borrow rewrites and packed phi projections retain
+full-width arithmetic through loops. Structural type constraints supply the
+buffer root; common constraints and the bounded exact fallback analyze the
+remaining byte offset. Joins must agree on their root, and cycles need an
+argument seed. Numeric concatenations can be offsets without making every
+64-bit argument a pointer. Named float-rounding operations retain their floating
+format signatures; integer conversions retain integer result types.
+
+Storage elements are distinct from memory-transfer widths. Mixed scalar and
+vector accesses share their inferred lane type, and bounds analysis includes
+every transferred lane. A genuine wide scalar retains its format; incompatible
+scalar views leave the storage type unresolved.
+
+Dimension decomposition retains a whole index when existing arithmetic facts
+already prove it lies within the candidate extent. For example,
+`x - 32 * (x >> 5)` can lie in `[0, 31]` even when its individual terms are
+large. Splitting those terms must not discard their proved relationship. This
+check adds no exact queries. It runs only after the existing arithmetic and
+exact attempts remain incomplete, preserving their complete structured results.
+
+The evaluation records shape residuals as `unresolved_accesses`, with instruction
+origins and reasons. Whole-kernel completeness requires recovered buffers,
+complete bounds, and no unresolved reachable global-memory accesses. Buffer-bound
+counts and allocation-size/type accuracy remain independent. Legacy records use
+raw evidence when available and otherwise have unknown access coverage.
+
 `ProofLimits` defaults to 250 ms per solver check, 64 checks, five seconds of
 solver time per kernel, and 256 nodes per translated expression slice. Pass
 `proof_limits=ProofLimits(queries=0)` to `CommonShapes` to disable exact queries.
@@ -89,6 +116,30 @@ kernels sampled from the failure inventory, 52 gained 70 complete conditional
 buffer proofs. Previously complete buffers retained their proofs and dimensions;
 the same four kernels remained unsupported. These counts measure inference
 completeness; ground-truth accuracy is scored separately.
+
+The subsequent buffer-identity and completeness change passed 158 research tests
+in 485.6 seconds and 24 evaluation tests. All 12 strict handwritten reports
+retain their dimensions and proof checks; only STRSM's convergence counter
+changes from 224 to 248. A same-input control confirms the other shape fields
+are identical, with the largest per-block template count reduced from 60 to 48.
+Its regenerated constraint companion reflects the canonical aliases; fixed-point
+verification passes, with 90 equality rows and 1,038 recorded bounds.
+Proof budgets are unchanged. A type-only preflight checked all 3,614 recorded
+kernels without new failures, and 78 target cases verified buffer identity,
+rounding storage types, and GLU's access/allocation distinction. Concrete tests used
+Clang 18 with the installed GCC 13 headers through
+`SASS_CXXFLAGS=--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13`; the host's
+automatically selected GCC 14 installation lacks C++ headers.
+
+The full 3,626-analysis refresh took 62.7 minutes and regenerated 5,330 HTML
+rows with frozen binary inputs and unchanged independent oracles. The corrected
+completeness baseline is 2,368 runs, excluding 358 formerly complete runs with
+unresolved accesses; the new analysis reaches 2,668 with no complete-run losses.
+Unresolved accesses fall from 4,571 to 910. Exact size matches rise from 942 to
+1,006, with no previously exact size or correct type score lost. There remain
+41 unsupported runs and two timeouts, one newly added. The
+[evaluation record](evaluation/README.md) separates coverage corrections,
+inference gains, accuracy, and investigated performance costs.
 
 Launch-coordinate assumptions follow `sass.launch`'s recorded block/grid layouts
 for each architecture, including SM75/SM80 and SM100-family offsets. Unknown or

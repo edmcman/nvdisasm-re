@@ -2,18 +2,18 @@
   "jobs": 3626,
   "workers": 12,
   "timeout": 600,
-  "wall_seconds": 3514.0805208790116,
+  "wall_seconds": 3762.1693986930186,
   "harness_sha256": {
-    "benchmark.py": "b65c1222047cdfbf848778a96374b63359022964d825dada3349eb8e7d8f5a90",
-    "worker.py": "aa347a6d0f67dfc18d234c9e92083b7c935f547cb4afc0aa85295e79ba3bca0b",
+    "benchmark.py": "941a980dc4b3f2f441b76f48e5007f308118d583a1c196f2950fbed42d6a86df",
+    "worker.py": "0d32cf931cef128771c781c0aa2ce6b2ec881fb2d548900c092fc1ddf6809fb6",
     "oracle.py": "84da51643c1f7b7b10b342d1bb32cf7eb7d4aa511cb11746834c3e9e8f90e284"
   },
-  "fingerprint": "8a096e768dc5f95133221ee23215733400dafcce627773cc8f595888225e6073",
+  "fingerprint": "ed0b50fc01c4bc4b2ca2f4f40eaade2d2a9dd1382fd7db2b9f780fceea2e54d6",
   "command": [
     "research/tensor_shapes/evaluation/benchmark.py",
     "run",
     "--output",
-    ".cache/shape-evaluation/refresh-061936c-20261204",
+    ".cache/shape-evaluation/refresh-buffer-identity-20261204",
     "--analyzer",
     "current",
     "--workers",

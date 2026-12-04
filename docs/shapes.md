@@ -70,6 +70,41 @@ The recorded handwritten shape corpus remains SM90.
 
 Every coordinate of every access must be nonnegative and below its extent, and
 the remaining quotient must be zero, before an argument is marked complete.
+Whole-kernel completeness also requires every reachable global-memory access to
+have an identified buffer. Unresolved instructions and their reasons remain
+visible even when the recovered buffers all have complete bounds. Older results
+use their raw shape evidence when available; missing access-coverage evidence
+means unknown completeness.
+
+On 2026-12-04, address reconstruction was extended to separately loaded words of
+declared 64-bit arguments, carries, borrows, and joins. Cubin parameter offsets
+and sizes connect the words without assuming that a 64-bit argument is a pointer.
+Packed joins retain matching word projections through loop updates. Type
+constraints identify a buffer, and the shared analysis retains its byte-offset
+expression through same-buffer arithmetic and joins. Different roots, ambiguous
+arithmetic, and cycles without an argument seed remain unresolved. These facts
+establish buffer identity, not bounds or absence of address wrapping.
+
+Named floating-point rounding operations retain their format signatures during
+type inference. Ceil, Floor, and Round store floating-point values; conversions
+to integers use their declared integer result types. The opcode semantics and
+lowering are unchanged.
+
+Storage typing distinguishes an element from a wide memory transfer. Scalar and
+vector transfers can share `f32` storage, with every vector lane included in
+access bounds. Genuine wide scalars retain their format; incompatible scalar
+views do not establish an element type.
+
+Dimension decomposition preserves a whole index whose existing bounds already
+fit the candidate extent. This retains correlations such as the bounded
+remainder `x - 32 * (x >> 5)` without adding exact queries. It is a fallback
+after the existing attempts, so complete structured results are retained.
+
+The comparison labels recovered dimensions and counts as **access bounds**, and
+reference shapes and counts as the **allocation**. GLU's first split accesses
+320 elements of a 640-element reference allocation. Both numbers are retained:
+the smaller bound does not establish the full allocation size or prove partial
+coverage. Numeric comparison categories remain unchanged.
 
 ## Reciprocal arithmetic and DOT
 
@@ -112,6 +147,26 @@ and modular operations can lose precision. Boundary tests ensure that short vali
 inputs are admitted, including when intermediate word arithmetic wraps.
 
 ## Validation and limits
+
+The 2026-12-04 buffer-identity and completeness change passed 158 research tests
+in 485.6 seconds and 24 evaluation tests. All 12 strict handwritten reports preserve their
+dimensions and proof checks. Only STRSM's convergence counter changes, from
+224 to 248; a same-input control confirms all other shape fields are identical.
+The existing solver and template budgets are unchanged. All 3,614 recorded
+kernels passed a type-only preflight without new failures, and 78 target cases
+checked buffer identity, floating rounding types, and GLU's two size measures.
+
+The full refresh completed all 3,626 analyses in 62.7 minutes and regenerated
+5,330 comparison rows. Accounting for unresolved accesses corrects 358 formerly
+complete runs, including 292 green runs. Against that corrected baseline,
+complete runs rise from 2,368 to 2,668 with no losses; unresolved accesses fall
+from 4,571 to 910. Exact size matches rise from 942 to 1,006, and all 42 incorrect
+type scores become correct. No previously exact size match or correct type score
+is lost. There remain 41 unsupported analyses and two timeouts, one newly added.
+The [refresh evidence](../research/tensor_shapes/evaluation/refreshed-results/refresh-summary.json)
+separates coverage corrections, inference gains, accuracy changes, and timings.
+Paired bounds analysis costs 11.3% more; the recorded constraint controls and
+profiles investigate this as a performance issue rather than a new baseline.
 
 The [VINE comparison](shape-inference-comparison.html) evaluates this analyzer and
 VINE's `find-tensors` on shared binaries, including VINE's expanded TVM and IREE

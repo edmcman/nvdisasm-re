@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import benchmark
+import completeness
 import failures
 import report
 import webpage
@@ -17,7 +18,7 @@ class WebpageTests(unittest.TestCase):
         record = {
             'row': {'tensors': [
                 {'offset': 0, 'dimensions': ['32', '2'], 'numel': 64, 'dtype': 'f32', 'complete': True},
-                {'offset': 8, 'dimensions': [], 'complete': False},
+                {'offset': 8, 'dimensions': [], 'complete': False, 'remaining_index': ['unknown(index)']},
             ]},
             'scores': [
                 {'offset': 0, 'parameter': '<input>', 'expected_shape': [2, 32],
@@ -26,13 +27,14 @@ class WebpageTests(unittest.TestCase):
             ],
         }
         details = webpage.shape_details(record)
-        self.assertIn('Inferred: [32, 2]; elements: 64', details)
-        self.assertIn('Ground truth: [2, 32] (source order); elements: 64', details)
+        self.assertIn('Recovered access bounds: [32, 2]; elements: 64', details)
+        self.assertIn('Reference allocation: [2, 32] (source order); elements: 64', details)
         self.assertIn('cb0 — &lt;input&gt;', details)
         self.assertIn('Shape unresolved', details)
-        self.assertIn('Ground truth: No ground truth', details)
+        self.assertIn('unresolved index remainders: unknown(index)', details)
+        self.assertIn('Reference allocation: No ground truth', details)
         self.assertIn('cb10 — missing', details)
-        self.assertIn('Inferred: Not recovered', details)
+        self.assertIn('Recovered access bounds: Not recovered', details)
         self.assertIn('Shape unavailable; elements: 8', details)
 
     def test_accuracy_and_proof_completeness_are_independent(self):
@@ -40,7 +42,7 @@ class WebpageTests(unittest.TestCase):
             'arch': 'SM75', 'entry': 'kernel', 'case': 'case', 'track': 'binary',
             'membership': {'directory': 'sm_75', 'corpus': 'test', 'model': 'test', 'toolkit': 'original'},
             'measurement': 'Refreshed', 'issues': ['input: under'],
-            'row': {'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}]},
+            'row': {'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}], 'unresolved_accesses': []},
             'scores': [{'parameter': 'input', 'size': 'under', 'dtype': 'unknown',
                         'expected_numel': 64, 'numel': 32, 'expected_dtype': 'f32'}],
         }
@@ -69,7 +71,7 @@ class WebpageTests(unittest.TestCase):
                    'membership': next(case['memberships'][0] for case in cases if case['id'] == row['case']),
                    'scores': []} for row in rows]
         rerun = {'cases': [{'id': 'a', 'memberships': [member], 'results': {'before': {}, 'after': {
-            'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}]}}}]}
+            'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}], 'unresolved_accesses': []}}}]}
         records = webpage.measurements({'cases': cases}, rows, scores, [rerun])
         self.assertEqual(len(records), 3)
         indexed = {(record['case'], record['track']): record for record in records}
@@ -92,6 +94,36 @@ class WebpageTests(unittest.TestCase):
         refreshed = webpage.measurements({'cases': cases, 'provenance': {'baseline_manifest_sha256': 'prior'}},
                                          rows, scores)
         self.assertEqual({record['measurement'] for record in refreshed}, {'Refreshed'})
+
+    def test_unresolved_accesses_override_complete_buffer_bounds(self):
+        row = {'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}],
+               'unresolved_accesses': [{'origin': '0x10: LDG <unknown>', 'reason': 'ambiguous base'}]}
+        self.assertEqual(completeness.classify(row), 'INCOMPLETE')
+        self.assertEqual(failures.issues(row, []), ['1 unresolved global-memory accesses'])
+        details = webpage.shape_details({'row': row, 'scores': []})
+        self.assertIn('0x10: LDG &lt;unknown&gt;: ambiguous base', details)
+
+    def test_legacy_coverage_uses_raw_evidence_or_stays_unknown(self):
+        row = {'status': 'ok', 'tensors': [{'complete': True}]}
+        self.assertEqual(completeness.classify(row), 'UNKNOWN')
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory) / 'raw.json'
+            raw.write_text(json.dumps({'shapes': {'residuals': []}}))
+            self.assertEqual(completeness.classify({**row, 'raw': str(raw)}), 'COMPLETE')
+            other = Path(directory) / 'unresolved.json'
+            other.write_text(json.dumps({'shapes': {'residuals': [{'origin': 'load', 'reason': 'unknown'}]}}))
+            self.assertEqual(completeness.classify({**row, 'raw': str(other)}), 'INCOMPLETE')
+        self.assertEqual(completeness.classify({**row, 'raw': '/missing'}), 'UNKNOWN')
+
+    def test_glu_access_extent_and_allocation_remain_distinct(self):
+        details = webpage.shape_details({
+            'row': {'unresolved_accesses': [], 'tensors': [
+                {'offset': 0, 'dimensions': ['320'], 'numel': 320, 'dtype': 'f32', 'complete': True}]},
+            'scores': [{'offset': 0, 'parameter': 'input', 'expected_numel': 640, 'size': 'under'}]})
+        self.assertIn('Recovered access bounds: [320]; elements: 320', details)
+        self.assertIn('Reference allocation: Shape unavailable; elements: 640', details)
+        self.assertIn('full allocation size is not established', details)
+        self.assertNotIn('partial coverage', details)
 
 
 class OracleTests(unittest.TestCase):
@@ -164,13 +196,18 @@ class ProcessTests(unittest.TestCase):
                 "from pathlib import Path\n"
                 "job=json.loads(Path(sys.argv[1]).read_text())\n"
                 "time.sleep(job.get('delay',0))\n"
-                "Path(sys.argv[2]).write_text(json.dumps({'status':'ok','elapsed':0,'tensors':[]}))\n"
+                "Path(sys.argv[2]).write_text(json.dumps({'status':'ok','elapsed':0,"
+                "'unresolved_accesses':[{'origin':'load','reason':'unknown base'}],"
+                "'tensors':[{'offset':0,'remaining_index':['unknown(index)'],'coordinate_checks':[]}]}))\n"
             )
             job = {"case": "case", "analyzer": "vine", "track": "binary", "context_unused": []}
             with patch.object(benchmark, "DIRECTORY", root):
                 first = benchmark.run_job(job, root, root, 2, "source-hash")
                 resumed = benchmark.run_job(job, root, root, 2, "source-hash")
                 self.assertEqual(first, resumed)
+                self.assertEqual(first['tensors'][0]['remaining_index'], ['unknown(index)'])
+                self.assertNotIn('coordinate_checks', first['tensors'][0])
+                self.assertEqual(first['unresolved_accesses'], [{'origin': 'load', 'reason': 'unknown base'}])
                 timed = benchmark.run_job({**job, "delay": 5}, root, root, .1, "source-hash")
                 self.assertEqual(timed["status"], "timeout")
                 self.assertEqual(json.loads(Path(timed["raw"]).read_text())["status"], "timeout")
@@ -236,25 +273,25 @@ class ScoringTests(unittest.TestCase):
 
 class FailureInventoryTests(unittest.TestCase):
     def test_exact_count_does_not_hide_incomplete_bounds(self):
-        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': False}]}
+        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': False}], 'unresolved_accesses': []}
         scores = [{'parameter': 'input0_ptr', 'size': 'exact', 'dtype': 'correct'}]
         self.assertEqual(failures.issues(row, scores), ['1 incomplete buffer bounds'])
 
     def test_unavailable_reference_alone_is_not_failure(self):
-        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': True}]}
+        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': True}], 'unresolved_accesses': []}
         scores = [{'parameter': 'x', 'size': 'no_oracle', 'dtype': 'unknown'}]
         self.assertEqual(failures.issues(row, scores), [])
 
     def test_timeout_and_weak_count_are_visible(self):
         self.assertEqual(failures.issues({'status': 'timeout', 'tensors': []}, []), ['timeout'])
-        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': True}]}
+        row = {'status': 'ok', 'tensors': [{'offset': 352, 'complete': True}], 'unresolved_accesses': []}
         scores = [{'parameter': 'x', 'size': 'grid_compatible', 'dtype': 'incorrect'}]
         self.assertEqual(failures.issues(row, scores), ['x: grid_compatible', 'x: incorrect dtype'])
 
     def test_latest_keeps_membership_oracles_and_context_track(self):
         members = [{'corpus': 'test', 'artifact': f'{name}.cubin'} for name in ('a', 'b')]
         case = {'id': 'c', 'arch': 'SM90', 'entry': 'k', 'ranges': {'n': [1, 1]}, 'oracle': []}
-        result = {'status': 'ok', 'tensors': [{'offset': 352, 'numel': 64, 'complete': True}]}
+        result = {'status': 'ok', 'tensors': [{'offset': 352, 'numel': 64, 'complete': True}], 'unresolved_accesses': []}
         update = {'cases': [{'id': 'c', 'memberships': members, 'results': {'after': result},
                              'raw': '/tmp/followup.after.json'}]}
         oracles = {membership_key('c', member): [{'offset': 352, 'numel': count, 'parameter': 'x'}]

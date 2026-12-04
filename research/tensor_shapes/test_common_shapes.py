@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest import mock
 from functools import lru_cache
 from pathlib import Path
 
@@ -43,6 +44,52 @@ def flat_grid(max_threads=None):
 
 
 class DimensionTests(unittest.TestCase):
+    def test_bounded_whole_remainder_preserves_correlations(self):
+        x, quotient = (Atom('variable', 64, (name,)) for name in ('x', 'quotient'))
+        expression = {(x,): 1, (quotient,): -32}
+        negative = {m: -c for m, c in expression.items()}
+        for low, high in ((0, 31), (-1, 31), (0, 32)):
+            state = ConstraintState().assume(inequalities=[(expression, high), (negative, -low)])
+            proofs = mock.Mock()
+            access = Access({}, state, expression, [], expression, proofs=proofs, retain_whole=True)
+            divided = decompose(access, expression, {(): 32})
+            self.assertEqual(divided == ({}, expression), (low, high) == (0, 31))
+            proofs.entails.assert_not_called()
+
+    def test_same_buffer_joins_recover_offsets_without_merging_distinct_buffers(self):
+        for same in (False, True):
+            g = Graph()
+            left, right = g.input('p', 64), g.input('q', 64)
+            address = g.node('phi', 64, g.node('add', 64, left, g.node('const', 64, 4)),
+                             g.node('add', 64, left if same else right, g.node('const', 64, 8)))
+            g.blocks = {0: {'successors': [1, 2], 'predecessors': []},
+                        1: {'successors': [3], 'predecessors': [0]},
+                        2: {'successors': [3], 'predecessors': [0]},
+                        3: {'successors': [], 'predecessors': [1, 2]}}
+            g.phi_blocks[address], g.phi_predecessors[address] = 3, [1, 2]
+            g.accesses.append(('write', 'ram', address, g.node('const', 32, 0), None, 'joined access'))
+            g.source_blocks['joined access'] = 3
+            result = CommonShapes(Inference(g).generate().solve()).report()
+            self.assertEqual(bool(result['residuals']), not same)
+            if same:
+                tensor, = result['tensors']
+                self.assertEqual(tensor['buffer'], 'p')
+                self.assertFalse(tensor['integer_interpretation_proven'])
+
+    def test_reachable_unresolved_access_is_retained_but_false_guard_is_not(self):
+        for reachable in (False, True):
+            inference = guarded_vector()
+            g = inference.graph
+            address = g.node('add', 64, g.input('a', 64), g.input('b', 64))
+            value = g.node('load', 32, 'ram', address, origin='unresolved load')
+            g.load_guards[value] = g.node('const', 1, int(reachable))
+            g.source_blocks['unresolved load'] = 0
+            result = CommonShapes(Inference(g).generate().solve()).report()
+            self.assertTrue(all(t['dimensions_recovered'] for t in result['tensors']))
+            self.assertEqual(len(result['residuals']), int(reachable))
+            if reachable:
+                self.assertEqual(result['residuals'][0]['origin'], 'unresolved load')
+
     def test_unrolled_row_stride_beats_a_loose_whole_index_bound(self):
         g = Graph()
         g.arch, g.max_threads = 'SM75', (1024, 1, 1)

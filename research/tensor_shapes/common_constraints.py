@@ -89,11 +89,20 @@ class CommonConstraints:
         self.guards = self.edge_guards()
         self.local_guards = {}
         self.accesses = []
-        for access in inference.accesses:
-            row = self.value(self.graph.values[access["address"]])
+        bases = inference.address_bases()
+        for access, byte_offset in ((a, offset) for a in inference.accesses
+                                    for offset in range(0, a.get("span", a["bytes"]), a["bytes"])):
+            address = self.graph.values[access["address"]]
+            row = self.value(address)
+            if byte_offset: row = add(row, {(): byte_offset})
             block = self.graph.source_blocks[access["origin"]]
             self.observe(block, row)
-            self.accesses.append({**access, "expression": row, "block": block})
+            record = {**access, "expression": row, "block": block}
+            if address in bases:
+                record["base"] = bases[address].index
+                record["offset"] = add(row, self.value(bases[address]), -1)
+                self.observe(block, record["offset"])
+            self.accesses.append(record)
             if access["guard"] is not None:
                 self.local_guards[access["origin"]] = self.predicates(self.graph.values[access["guard"]], True, access["origin"])
         self.conditions = list(self.guards.values()) + list(self.local_guards.values())

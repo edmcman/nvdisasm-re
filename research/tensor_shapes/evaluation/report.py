@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import benchmark
+import completeness
 import failures
 import oracle_audit
 from oracle import grid_compatible, polynomial, score
@@ -68,7 +69,7 @@ def summarize(manifest, rows, oracles=None):
     cases = {c["id"]: c for c in manifest["cases"]}
     groups = defaultdict(lambda: {
         "jobs": 0, "status": Counter(), "sizes": Counter(), "dtypes": Counter(),
-        "mapped_arguments": 0, "buffers": 0, "complete_buffers": 0,
+        "mapped_arguments": 0, "buffers": 0, "complete_buffers": 0, "completeness": Counter(),
         "unmapped_jobs": 0, "seconds": [], "unique_seconds": {}, "diagnostics": Counter(),
     })
     scores = []
@@ -92,6 +93,7 @@ def summarize(manifest, rows, oracles=None):
             group = groups[f'{corpus}/{directory}/{toolkit}/{row["analyzer"]}/{row["track"]}']
             group["jobs"] += 1
             group["status"][row["status"]] += 1
+            group["completeness"][completeness.classify(row)] += 1
             group["seconds"].append(row["elapsed"])
             group["unique_seconds"][row["case"]] = row["elapsed"]
             group["mapped_arguments"] += len(argument_scores)

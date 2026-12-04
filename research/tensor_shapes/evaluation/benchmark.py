@@ -264,10 +264,11 @@ def run_job(job, output, cache, timeout, fingerprint):
         result = read_json(result_path)
     return {**record, "status": result["status"], "elapsed": result["elapsed"],
             "diagnostic": result.get("diagnostic"), "tensors": [
-                {k: v for k, v in tensor.items() if k not in ("patterns", "coordinate_checks", "remaining_index")}
+                {k: v for k, v in tensor.items() if k not in ("patterns", "coordinate_checks")}
                 for tensor in result.get("tensors", [])],
             "raw": str(result_path), "fingerprint": fingerprint,
             "phases": result.get("phases"), "unresolved": result.get("unresolved"),
+            "unresolved_accesses": result.get("unresolved_accesses", result.get("shapes", {}).get("residuals")),
             "context_used": result.get("context_used"), "timeout_seconds": timeout}
 
 

@@ -1,7 +1,9 @@
 import argparse
 import json
+import re
 from collections import defaultdict
 from dataclasses import dataclass
+from math import gcd
 from pathlib import Path
 
 from sass.decode import cubin
@@ -11,10 +13,13 @@ import call_graph
 
 
 FLOAT_UNARY = frozenset(f"{op}.f{width}" for op in ("neg", "abs", "sat") for width in (16, 32, 64))
+FLOAT_ROUND = frozenset(f"cvt.{mode}i.f{width}.f{width}" for mode in ("rn", "rz", "rm", "rp", "r")
+                        for width in (16, 32, 64))
+PRESERVED = FLOAT_UNARY | FLOAT_ROUND
 STABLE_SPECIAL = frozenset((33, 34, 35, 37, 38, 39, 136))
 
 
-def lower(e): return bitvec.lowered(e, preserve=FLOAT_UNARY)
+def lower(e): return bitvec.lowered(e, preserve=PRESERVED)
 
 
 @dataclass(eq=False)
@@ -39,14 +44,49 @@ class Graph:
         self.source_blocks = {}
         self.return_checks, self.verified_returns, self.call_contexts = {}, [], {}
         self.numeric_operations = {}
+        self.parameters = ()
+
+    def constant_bank(self, offset, width):
+        for start, size in self.parameters:
+            if size == 8 and start <= offset and offset * 8 + width <= (start + size) * 8:
+                return self.extract(self.input(f"cb{start:x}", 64), (offset - start) * 8 + width - 1,
+                                    (offset - start) * 8)
+        return self.input(f"cb{offset:x}", width)
 
     def node(self, op, width, *args, origin=""):
+        if op == "add" and width == 64:
+            for combined, low in (args, args[::-1]):
+                if combined.op != "concat" or len(combined.args) != 2: continue
+                if low.op != "zext" or low.args[0].op != "extract": continue
+                base, hi, lo = low.args[0].args
+                if base.width != 64 or (hi, lo) != (31, 0): continue
+                high, bottom = combined.args
+                if high.width != 32 or bottom.width != 32: continue
+                terms = self.summands(high)
+                projection = self.extract(base, 63, 32)
+                if projection not in terms: continue
+                terms.remove(projection)
+                offset_high = self.sum_words(terms, 32)
+                offset = self.node("or", 64, self.node("shl", 64, self.node("zext", 64, offset_high),
+                                                     self.node("const", 64, 32)),
+                                   self.node("zext", 64, bottom))
+                return self.node("add", 64, base, offset, origin=origin)
         key = op, width, args, origin if op == "load" else ""
         if op not in ("const", "phi") and key in self.memo: return self.memo[key]
         v = Value(len(self.values), op, width, args, origin)
         self.values.append(v)
         if op not in ("const", "phi"): self.memo[key] = v
         return v
+
+    def summands(self, value):
+        if value.op == "add": return [*self.summands(value.args[0]), *self.summands(value.args[1])]
+        return [value]
+
+    def sum_words(self, terms, width):
+        if not terms: return self.node("const", width, 0)
+        result, *rest = terms
+        for term in rest: result = self.node("add", width, result, term)
+        return result
 
     def input(self, name, width):
         return self.inputs.setdefault((name, width), self.node("input", width, name, origin=name))
@@ -104,16 +144,28 @@ class Graph:
                 h = self.low_word(h.args[0], 32) or h
             if h.op == "add" and l.op == "extract" and l.args[1:] == (31, 0):
                 total = l.args[0]
-                for high, carry in (h.args, h.args[::-1]):
+                terms = self.summands(h)
+                for carry in terms:
                     if carry.op != "zext" or carry.args[0].op != "ule": continue
                     threshold, summed = carry.args[0].args
                     if threshold.op != "const" or threshold.args[0] != 1 << 32 or summed is not total or total.op != "add": continue
+                    remaining = terms.copy()
+                    remaining.remove(carry)
+                    high = self.sum_words(remaining, 32)
                     for low, offset in (total.args, total.args[::-1]):
                         if low.op != "zext" or low.args[0].width != 32: continue
                         bounded = (offset.op == "zext" and offset.args[0].width <= 32) or (offset.op == "const" and 0 <= offset.args[0] < 1 << 32)
                         if not bounded: continue
                         base = self.concat((high, low.args[0]), origin)
                         return self.node("add", 64, base, offset, origin=origin)
+            if h.op == "sub" and l.op == "extract" and l.args[1:] == (31, 0):
+                high, borrow = h.args
+                total = l.args[0]
+                if total.op == "sub" and borrow.op == "zext" and borrow.args[0].op == "ult":
+                    left, right = total.args
+                    if left.op == right.op == "zext" and left.args[0].width == right.args[0].width == 32:
+                        if borrow.args[0].args == (left.args[0], right.args[0]):
+                            return self.node("sub", 64, self.concat((high, left.args[0]), origin), right, origin=origin)
         return self.node("concat", width, *parts, origin=origin)
 
     def under(self, v, guard):
@@ -134,6 +186,21 @@ class Graph:
 
 def phi_aliases(values):
     phis = [v for v in values if v.op == "phi"]
+    aliases = {}
+    def resolve(v):
+        while v in aliases: v = aliases[v]
+        return v
+    changed = True
+    while changed:
+        changed = False
+        for v in phis:
+            if v in aliases: continue
+            sources = {resolve(a) for a in v.args} - {v}
+            if len(sources) != 1: continue
+            source, = sources
+            if source.op != "phi": continue
+            aliases[v] = source
+            changed = True
     leaves = {v: {a for a in v.args if a.op != "phi"} for v in phis}
     changed = True
     while changed:
@@ -150,9 +217,16 @@ def phi_aliases(values):
             if v is target: return True
             if v in seen: continue
             seen.add(v)
+            if v in aliases:
+                pending.append(aliases[v])
+                continue
+            if v.op == "phi": continue
             pending.extend(a for a in v.args if isinstance(a, Value))
         return False
-    return {v: next(iter(sources)) for v, sources in leaves.items() if len(sources) == 1 and not depends(next(iter(sources)), v)}
+    for v, sources in leaves.items():
+        if len(sources) == 1 and not depends(source := next(iter(sources)), v):
+            aliases[v] = source
+    return aliases
 
 
 def pack_joins(graph):
@@ -183,6 +257,11 @@ def pack_joins(graph):
         replacements[value] = whole
         packed.append(whole)
     if not packed: return graph
+    for whole in packed:
+        for position, (parent, hi, lo) in enumerate(graph.phi_components[whole]):
+            component = graph.extract(parent, hi, lo)
+            if component not in replacements:
+                replacements[component] = graph.extract(whole, 63 - position * 32, 32 - position * 32)
     memo = {}
     def rewrite(value):
         if not isinstance(value, Value): return value
@@ -229,8 +308,9 @@ def expressions(e):
         for a in e.args: yield from expressions(a)
 
 
-def build(sems, return_checks=None):
+def build(sems, return_checks=None, parameters=()):
     graph = Graph()
+    graph.parameters = parameters
     graph.arch = sems[0].arch
     by_address = {s.addr: s for s in sems}
     controls = {s.addr: call_graph.control(s) for s in sems}
@@ -330,7 +410,7 @@ def build(sems, return_checks=None):
                             case _: v = read(state, a, file, index, count)
                         if guard is not None: v = graph.under(v, guard)
                     case "load" if e.args[0] == "cbank" and bitvec.is_const(e.args[1]):
-                        v = graph.input(f"cb{bitvec.value(e.args[1]):x}", e.w)
+                        v = graph.constant_bank(bitvec.value(e.args[1]), e.w)
                     case "param": v = graph.input(e.args[0], e.w)
                     case "extract": v = graph.extract(translate(e.args[0]), *e.args[1:], origin)
                     case "concat": v = graph.concat(tuple(translate(x) for x in e.args), origin)
@@ -345,7 +425,7 @@ def build(sems, return_checks=None):
                 conversions = []
                 def observe(expansion, node):
                     if node.op.startswith('cvt.'): conversions.append((expansion, node))
-                expanded = bitvec.lowered(expression, origin=observe, preserve=FLOAT_UNARY)
+                expanded = bitvec.lowered(expression, origin=observe, preserve=PRESERVED)
                 result = translate(expanded)
                 for expansion, node in conversions:
                     graph.numeric_operations[translate(expansion)] = node.op, tuple(translate(lower(x)) for x in node.args)
@@ -441,6 +521,7 @@ class Inference:
         self.integer_views = []
         self.demanded = set()
         self.projections = {}
+        self.storage = []
 
     def projected_type(self, value, hi, lo):
         if hi == value.width - 1 and lo == 0: return self.types[value]
@@ -475,11 +556,51 @@ class Inference:
             self.residuals.append({"kind": "memory_cell", "space": space, "address": address.index, "value": value.index, "origin": origin})
             return
         layout = self.solver.fresh("shape")
+        element = self.solver.fresh()
         self.solver.constrain(self.roles[address], ADDRESS, origin)
-        self.solver.constrain(self.types[address], pointer("global", address.width, self.types[value], layout), origin)
-        self.accesses.append({"constraint": "access_within", "kind": kind, "address": address.index, "value": value.index, "bytes": (value.width + 7) // 8, "guard": None if guard is None else guard.index, "shape": layout, "origin": origin})
+        self.solver.constrain(self.types[address], pointer("global", address.width, element, layout), origin)
+        record = {"constraint": "access_within", "kind": kind, "address": address.index, "value": value.index, "bytes": (value.width + 7) // 8, "guard": None if guard is None else guard.index, "shape": layout, "origin": origin}
+        self.accesses.append(record)
+        self.storage.append((element, record))
+
+    def storage_types(self):
+        views = {v for v, _ in self.integer_views}
+        projected_views = {v.args for v in views if v.op == "extract"}
+        groups, origins = defaultdict(list), {}
+        for element, record in self.storage:
+            origin = record["origin"]
+            while element in self.solver.bindings:
+                origin = self.solver.reasons[element]
+                element = self.solver.bindings[element]
+            groups[element].append(record)
+            origins[element] = origin
+        for element, records in groups.items():
+            values = tuple(dict.fromkeys(self.graph.values[r["value"]] for r in records))
+            widths = [v.width for v in values]
+            if element.width is not None: widths.append(element.width)
+            widths.extend(hi - lo + 1 for (v, hi, lo), term in self.projections.items()
+                          if v in values and not isinstance(self.solver.root(self.types[v]), Type)
+                          and lo % 8 == 0 and (hi + 1) % 8 == 0
+                          and (isinstance(self.solver.root(term), Type) or (v, hi, lo) in projected_views))
+            widths.extend(a.width for v in values if v.op == "concat" and not isinstance(self.solver.root(self.types[v]), Type)
+                          for a in v.args if a.width % 8 == 0 and (a in views or isinstance(self.solver.root(self.types[a]), Type)))
+            width = gcd(*widths)
+            ambiguous = any(isinstance(t := self.solver.root(self.types[v]), Type) and t.width > width for v in values)
+            if not ambiguous:
+                for value in values:
+                    for lo in range(0, value.width, width):
+                        self.solver.unify(element, self.projected_type(value, lo + width - 1, lo), origins[element] or value.origin)
+            for record in records:
+                size = (width + 7) // 8
+                if record["bytes"] != size:
+                    record["span"], record["bytes"] = record["bytes"], size
 
     def generate(self):
+        for value, (operation, _) in self.graph.numeric_operations.items():
+            destination = operation.split(".")[-2]
+            if re.fullmatch(r"[su]\d+", destination):
+                self.solver.constrain(self.types[value], integer(value.width), value.origin)
+                self.numeric([value], value.origin)
         for v in self.graph.values:
             args = [a for a in v.args if isinstance(a, Value)]
             origin = v.origin or f"value {v.index} ({v.op})"
@@ -494,6 +615,12 @@ class Inference:
                     self.solver.constrain(self.types[args[0]], predicate(), origin)
                     self.joins.append(v)
                 case "guard": self.solver.constrain(self.types[args[0]], predicate(), origin)
+                case op if op in FLOAT_ROUND:
+                    _, destination, source = op.rsplit(".", 2)
+                    operands = [a for a in args if a.width == int(source[1:])]
+                    self.solver.constrain(self.types[v], floating(int(destination[1:])), origin)
+                    for x in operands: self.solver.constrain(self.types[x], floating(int(source[1:])), origin)
+                    self.numeric([v, *operands], origin)
                 case op if op in FLOAT_UNARY or op in ("fadd", "fmul", "ffma", "fneg", "fabs", "nanresult"):
                     operands = args[:1] if v.op == "nanresult" else args
                     for x in [v, *operands]: self.solver.constrain(self.types[x], floating(v.width), origin)
@@ -523,6 +650,19 @@ class Inference:
         extractions = [v for v in self.graph.values if v.op == "extract"]
         while pending or joins or extractions:
             remaining, before = [], (len(self.solver.bindings), len(self.demanded))
+            numeric_views = {}
+            def numeric_view(value):
+                if value in numeric_views: return numeric_views[value]
+                match self.solver.root(self.roles[value]):
+                    case role if role == NUMERIC: result = True
+                    case role if role == ADDRESS: result = False
+                    case _:
+                        match value.op:
+                            case "extract": result = numeric_view(value.args[0])
+                            case "concat": result = all(numeric_view(a) for a in value.args)
+                            case _: result = False
+                numeric_views[value] = result
+                return result
             waiting = []
             for value in extractions:
                 if value not in self.demanded and not isinstance(self.solver.root(self.types[value]), Type):
@@ -546,11 +686,12 @@ class Inference:
                 a, b = v.args
                 origin = v.origin
                 orientations = [(a, b), (b, a)] if v.op == "add" else [(a, b)]
-                selected = next(((base, offset) for base, offset in orientations if self.solver.root(self.roles[offset]) == NUMERIC), None)
+                selected = next(((base, offset) for base, offset in orientations if numeric_view(offset)), None)
                 if selected is None:
                     remaining.append(v)
                     continue
                 base, offset = selected
+                self.solver.unify(self.roles[offset], NUMERIC, origin)
                 self.solver.unify(self.roles[v], self.roles[base], origin)
                 match self.solver.root(self.roles[base]):
                     case role if role == ADDRESS:
@@ -565,8 +706,10 @@ class Inference:
             pending = remaining
         self.residuals.extend({"kind": "arithmetic_overload", "value": v.index, "operation": v.op, "origin": v.origin} for v in pending)
         self.residuals.extend({"kind": "unresolved_join", "value": v.index, "origin": v.origin} for v in joins)
-        for value, origin in self.integer_views:
+        for value, _ in self.integer_views:
             if value.op == "extract": self.solver.unify(self.types[value], self.projected_type(*value.args), value.origin)
+        self.storage_types()
+        for value, origin in self.integer_views:
             term = self.solver.root(self.types[value])
             if not isinstance(term, Type): self.solver.unify(self.types[value], integer(value.width), origin)
         return self
@@ -576,6 +719,39 @@ class Inference:
         self.solver.constrain(self.types[v], term, f"annotation {name}:{width}")
         if term.tag == "pointer": self.solver.constrain(self.roles[v], ADDRESS, f"annotation {name}:{width}")
         return self
+
+    def address_bases(self):
+        roots = {v for v in self.graph.inputs.values()
+                 if isinstance(t := self.solver.resolve(self.types[v]), Type) and t.tag == "pointer"}
+        dependencies, candidates = {}, {}
+        for v in self.graph.values:
+            if v.width != 64: continue
+            match v.op:
+                case _ if v in roots: candidates[v] = {v}
+                case "phi" if v.args: dependencies[v] = v.args
+                case "ite": dependencies[v] = v.args[1:]
+                case "add" | "sub":
+                    a, b = v.args
+                    orientations = ((a, b), (b, a)) if v.op == "add" else ((a, b),)
+                    sources = tuple(base for base, offset in orientations if self.solver.root(self.roles[offset]) == NUMERIC)
+                    if sources: dependencies[v] = sources
+                    else: candidates[v] = {None}
+                case _: candidates[v] = {None}
+        for v in dependencies: candidates[v] = set()
+        def propagate():
+            changed = True
+            while changed:
+                changed = False
+                for v, sources in dependencies.items():
+                    incoming = set().union(*(candidates.get(a, {None}) for a in sources))
+                    if incoming != candidates[v]:
+                        candidates[v] = incoming
+                        changed = True
+        propagate()
+        for v, choices in candidates.items():
+            if not choices: choices.add(None)
+        propagate()
+        return {v: next(iter(choices)) for v, choices in candidates.items() if len(choices) == 1 and None not in choices}
 
     def report(self):
         printer = Printer(self.solver)
@@ -600,7 +776,8 @@ def kernel(path, name=None):
     image = cubin.kernel_image(data, name)
     sems = [lifter.lift(image["arch"], w, i * 16, fp="readable") for i, w in enumerate(cubin.words(image["code"]))]
     sems, checks, contexts = call_graph.expand(sems)
-    graph = build(sems, checks)
+    parameters = tuple((image["parameter_base"] + p["offset"], p["size"]) for p in image["parameters"])
+    graph = build(sems, checks, parameters)
     graph.call_contexts = contexts
     graph.max_threads = image.get("max_threads")
     return graph

@@ -1,0 +1,23 @@
+{
+  "artifact": "research/tensor_shapes/common_results/KC_strsm_lower_8x8.constraints.json",
+  "changed_fields": [
+    "blocks",
+    "bounds",
+    "accesses",
+    "cast_obligations"
+  ],
+  "before": {
+    "equality_rows": 103,
+    "bounds": 1064,
+    "accesses": 17,
+    "casts": 8
+  },
+  "after": {
+    "equality_rows": 90,
+    "bounds": 1038,
+    "accesses": 17,
+    "casts": 8
+  },
+  "shape_json_unchanged": true,
+  "finding": "Regenerated companion constraints reflect canonical relay joins and renamed graph values. Fixed-point verification passes; all strict shape dimensions and coordinate checks are unchanged."
+}

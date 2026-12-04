@@ -1,0 +1,74 @@
+[
+  {
+    "entry": "kc_asum_simple",
+    "values": 558,
+    "maximum_templates": 74,
+    "seconds": 5.163281079032458
+  },
+  {
+    "entry": "kc_axpy",
+    "values": 66,
+    "maximum_templates": 24,
+    "seconds": 0.009684616990853101
+  },
+  {
+    "entry": "kc_dot_reduce",
+    "values": 285,
+    "maximum_templates": 38,
+    "seconds": 0.04667154204798862
+  },
+  {
+    "entry": "kc_dot_partial",
+    "values": 768,
+    "maximum_templates": 470,
+    "seconds": 1.0426319919642992
+  },
+  {
+    "entry": "kc_gemv_n_simple",
+    "values": 1240,
+    "maximum_templates": 140,
+    "seconds": 0.8737128719803877
+  },
+  {
+    "entry": "kc_nrm2_final",
+    "values": 544,
+    "maximum_templates": 50,
+    "seconds": 0.14311170898145065
+  },
+  {
+    "entry": "kc_nrm2_partial",
+    "values": 278,
+    "maximum_templates": 108,
+    "seconds": 0.12472830200567842
+  },
+  {
+    "entry": "kc_nrm2_unrolled",
+    "values": 349,
+    "maximum_templates": 84,
+    "seconds": 0.07286250899778679
+  },
+  {
+    "entry": "kc_nrm2_with_imnmx",
+    "values": 359,
+    "maximum_templates": 90,
+    "seconds": 0.08119652495952323
+  },
+  {
+    "entry": "kc_sgemm_naive",
+    "values": 1360,
+    "maximum_templates": 246,
+    "seconds": 1.368310288991779
+  },
+  {
+    "entry": "kc_sgemm_tiled",
+    "values": 566,
+    "maximum_templates": 278,
+    "seconds": 0.32430069596739486
+  },
+  {
+    "entry": "kc_strsm_lower_8x8",
+    "values": 2314,
+    "maximum_templates": 60,
+    "seconds": 3.026000915968325
+  }
+]

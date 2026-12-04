@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from access_relations import Atom, execution_dependent
@@ -75,6 +75,7 @@ class Access:
     original: dict
     unresolved: str | None = None
     proofs: object = None
+    retain_whole: bool = False
 
     def expand(self, expression):
         result = expression
@@ -93,6 +94,11 @@ def decompose(access, expression, extent):
     divided = divide(expression, extent)
     if divided is None: return None
     quotient, remainder = divided
+    if quotient and access.retain_whole:
+        upper = access.upper(add(expression, extent, -1))
+        lower = access.upper({m: -c for m, c in expression.items()})
+        if upper is not None and upper <= -1 and lower is not None and lower <= 0:
+            return {}, expression
     upper = access.upper(remainder)
     lower = access.upper(add({m: -c for m, c in remainder.items()}, extent, -1))
     if upper is not None and upper <= -1 and lower is not None and lower <= 0:
@@ -214,9 +220,14 @@ class CommonShapes:
             self.access_states[context] = state
         expression = state.reduce(record["expression"])
         bases = [(a, c) for m, c in expression.items() if len(m) == 1 for a in m if a in self.roots]
-        if len(bases) != 1 or bases[0][1] != 1: return Access(record, state, {}, [], {}, "address base not determined by common constraints")
-        root = bases[0][0]
-        offset = add(expression, {(root,): 1}, -1)
+        if "base" in record:
+            root = next(iter(self.analysis.value(self.inference.graph.values[record["base"]])))[0]
+            offset = state.reduce(record["offset"])
+        elif len(bases) == 1 and bases[0][1] == 1:
+            root = bases[0][0]
+            offset = add(expression, {(root,): 1}, -1)
+        else:
+            return Access(record, state, {}, [], {}, "address base not determined by common constraints")
         index = {m: c / record["bytes"] for m, c in offset.items()}
         rewritten, coordinates = self.coordinates(state, index, record["block"])
         record = {**record, "buffer": self.roots[root]}
@@ -277,22 +288,27 @@ class CommonShapes:
 
     def report(self):
         accesses, residuals = [], []
+        unresolved = set()
         for record in self.analysis.accesses:
             access = self.access(record)
             if access is None: continue
-            if access.unresolved: residuals.append({"origin": record["origin"], "reason": access.unresolved})
+            if access.unresolved:
+                key = tuple(record[k] for k in ("origin", "kind", "address", "value", "guard")), access.unresolved
+                if key not in unresolved:
+                    residuals.append({"origin": record["origin"], "reason": access.unresolved})
+                    unresolved.add(key)
             else: accesses.append(access)
         tensors = []
         for root in sorted({a.record["buffer"] for a in accesses}):
             group = [a for a in accesses if a.record["buffer"] == root]
-            tensor = self.tensor(root, group)
-            if not tensor['dimensions_recovered'] and self.analysis.exact.limits.queries:
+            candidates = [self.tensor(root, group)]
+            if not candidates[0]['dimensions_recovered'] and self.analysis.exact.limits.queries:
                 refined = [self.access(access.record, exact=True) for access in group]
                 if all(access is not None and not access.unresolved and access.record['buffer'] == root for access in refined):
-                    candidate = self.tensor(root, refined)
-                    if candidate['dimensions_recovered'] or len(candidate['dimensions']) > len(tensor['dimensions']):
-                        tensor = candidate
-            tensors.append(tensor)
+                    candidates.append(self.tensor(root, refined))
+            if not any(t['dimensions_recovered'] for t in candidates):
+                candidates.append(self.tensor(root, [replace(a, retain_whole=True) for a in group]))
+            tensors.append(max(candidates, key=lambda t: (t['dimensions_recovered'], len(t['dimensions']))))
         return {"analysis": "common equality and inequality fixed point", "fixed_point_verified": True,
                 "tensors": tensors, "residuals": residuals, "iterations": self.analysis.iterations,
                 "numerical_assumptions": ["MUFU.RCP has at most one ulp error for positive normal operands and results"] if self.analysis.numeric_relation_blocks else [],

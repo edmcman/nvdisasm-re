@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 import benchmark
+import completeness
 import failures
 import report
 from oracle_audit import membership_key
@@ -88,6 +89,7 @@ def accuracy_cell(scores, field, correct, absent):
     details = '; '.join(
         f"{s['parameter']}: {s[field]}; expected "
         f"{s.get('expected_expression') or s.get('expected_numel')} / inferred {s.get('numel_expr') or s.get('numel')}"
+        + ("; full allocation size is not established" if s[field] == 'under' else "")
         if field == 'size' else
         f"{s['parameter']}: {s[field]}; expected {s.get('expected_dtype')} / inferred {s.get('dtype_got')}"
         for s in scored)
@@ -110,6 +112,8 @@ def shape_details(record):
             if count is not None: inferred += f"; elements: {count}"
             inferred += f"; type: {tensor.get('dtype') or 'unknown'}"
             if not tensor.get('complete'): inferred += '; incomplete bounds'
+            if tensor.get('remaining_index'):
+                inferred += '; unresolved index remainders: ' + ', '.join(tensor['remaining_index'])
         reference = 'No ground truth'
         if truth:
             shape = truth.get('expected_shape')
@@ -117,10 +121,17 @@ def shape_details(record):
             count = truth.get('expected_expression') or truth.get('expected_numel')
             if count is not None: reference += f"; elements: {count}"
             reference += f"; type: {truth.get('expected_dtype') or 'unknown'}"
-        entries.append(f'<dt>{html.escape(name)}</dt><dd>Inferred: {html.escape(inferred)}'
-                       f'<br>Ground truth: {html.escape(reference)}</dd>')
-    return ('<p>Inferred dimensions run from innermost to outermost. Source axes may differ.</p>'
-               '<dl>' + ''.join(entries) + '</dl>' if entries else '<p>No buffers or mapped ground truth</p>')
+        if truth and truth.get('size') == 'under':
+            inferred += '; full allocation size is not established'
+        entries.append(f'<dt>{html.escape(name)}</dt><dd>Recovered access bounds: {html.escape(inferred)}'
+                       f'<br>Reference allocation: {html.escape(reference)}</dd>')
+    accesses = completeness.unresolved(record['row'])
+    coverage = ('<p>Global-memory access coverage unknown.</p>' if accesses is None else
+                '<p>Unresolved global-memory accesses:</p><ul>' + ''.join(
+                    f'<li>{html.escape(a["origin"])}: {html.escape(a["reason"])}</li>' for a in accesses) + '</ul>'
+                if accesses else '<p>Every reachable global-memory access is accounted for.</p>')
+    return (('<p>Access dimensions run from innermost to outermost. Source axes may differ.</p>'
+             '<dl>' + ''.join(entries) + '</dl>' if entries else '<p>No buffers or mapped ground truth</p>') + coverage)
 
 
 def kernel_row(record, index=0):
@@ -128,8 +139,7 @@ def kernel_row(record, index=0):
     tensors = row['tensors']
     complete = sum(t.get('complete', False) for t in tensors)
     failed = bool(record['issues'])
-    status = (row['status'].upper() if row['status'] != 'ok' else
-              'COMPLETE' if tensors and complete == len(tensors) else 'INCOMPLETE')
+    status = completeness.classify(row)
     counts = f"{complete} / {len(tensors)}" if tensors else '—'
     target = re.match(r'sm_(\d+)(?:_|$)', member['directory'])
     architecture = f'SM{target[1]}' if target else record['arch']

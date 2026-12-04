@@ -5,8 +5,17 @@ from pathlib import Path
 
 from sass.semantics import bitvec, ordered
 from sass.semantics.family import float_neg
-from infer_types import Graph, Inference, build, kernel
+from infer_types import Graph, Inference, Value, build, kernel, pack_joins, phi_aliases
 from type_system import ADDRESS, NUMERIC, InferenceError, Scheme, Solver, arrow, dimension, floating, integer, pointer, shape
+
+
+def concrete(v, environment):
+    match v.op:
+        case 'input': return environment[v.args[0]]
+        case 'const': return v.args[0]
+        case _:
+            args = tuple(bitvec.const(concrete(a, environment), a.width) if isinstance(a, Value) else a for a in v.args)
+            return bitvec.value(bitvec.op(v.op, *args, w=v.width))
 
 
 class UnificationTests(unittest.TestCase):
@@ -45,6 +54,17 @@ class UnificationTests(unittest.TestCase):
 
 
 class InferenceTests(unittest.TestCase):
+    def test_concatenated_numeric_words_are_an_offset_without_typing_the_base(self):
+        g = Graph()
+        base = g.input('p', 64)
+        wide = g.node('shl', 64, g.node('zext', 64, g.input('index', 32)), g.node('const', 64, 2))
+        high = g.extract(g.node('shr', 64, wide, g.node('const', 64, 32)), 31, 0)
+        low = g.extract(wide, 31, 0)
+        address = g.node('add', 64, base, g.concat((high, low)))
+        g.node('load', 32, 'ram', address)
+        inference = Inference(g).generate().solve()
+        self.assertIs(inference.address_bases()[address], base)
+
     def test_projected_join_keeps_fields_independent(self):
         g = Graph()
         tid, x = g.input("SR33", 32), g.input("x", 32)
@@ -134,6 +154,127 @@ class InferenceTests(unittest.TestCase):
 
 
 class RepresentationTests(unittest.TestCase):
+    def test_declared_argument_slices_share_a_value_without_pointer_assumptions(self):
+        g = Graph()
+        g.parameters = ((0x160, 8), (0x168, 4), (0x170, 8))
+        low, high = g.constant_bank(0x160, 32), g.constant_bank(0x164, 32)
+        self.assertIs(g.concat((high, low)), g.constant_bank(0x160, 64))
+        self.assertIsNot(g.constant_bank(0x168, 32), g.constant_bank(0x16c, 32))
+        self.assertNotEqual(g.constant_bank(0x170, 64), g.constant_bank(0x160, 64))
+        inference = Inference(g).generate().solve()
+        self.assertNotEqual(inference.solver.root(inference.roles[g.inputs['cb160', 64]]), ADDRESS)
+
+    def test_split_arithmetic_matches_concrete_execution_at_word_boundaries(self):
+        for operation in ('add', 'sub'):
+            g = Graph()
+            base, offset = g.input('p', 64), g.input('offset', 32)
+            lo, hi = g.extract(base, 31, 0), g.extract(base, 63, 32)
+            wide_offset = g.node('zext', 64, offset)
+            total = g.node(operation, 64, g.node('zext', 64, lo), wide_offset)
+            flag = (g.node('ule', 1, g.node('const', 64, 1 << 32), total) if operation == 'add'
+                    else g.node('ult', 1, lo, offset))
+            upper = g.node(operation, 32, hi, g.node('zext', 32, flag))
+            lower = g.extract(total, 31, 0)
+            original = g.node('concat', 64, upper, lower)
+            recovered = g.concat((upper, lower))
+            self.assertEqual(recovered.op, operation)
+            self.assertIs(recovered.args[0], base)
+            for pointer_value in (0, 1, (1 << 32) - 1, 1 << 32, (7 << 32) + 3, (1 << 64) - 1):
+                for amount in (0, 1, 4, (1 << 32) - 1):
+                    values = {'p': pointer_value, 'offset': amount}
+                    self.assertEqual(concrete(recovered, values), concrete(original, values))
+
+    def test_split_high_offset_and_late_carry_recover_the_full_base(self):
+        g = Graph()
+        base, high_offset, low_offset = g.input('p', 64), g.input('high', 32), g.input('low', 32)
+        lo, hi = g.extract(base, 31, 0), g.extract(base, 63, 32)
+        total = g.node('add', 64, g.node('zext', 64, low_offset), g.node('zext', 64, lo))
+        carry = g.node('zext', 32, g.node('ule', 1, g.node('const', 64, 1 << 32), total))
+        high = g.node('add', 32, g.node('add', 32, high_offset, hi), carry)
+        address = g.concat((high, g.extract(total, 31, 0)))
+        self.assertEqual(address.op, 'add')
+        self.assertIs(address.args[0], base)
+        for pointer_value in (0, (1 << 32) - 1, 1 << 32, (1 << 64) - 1):
+            for upper in (0, 1, (1 << 32) - 1):
+                for lower in (0, 1, (1 << 32) - 1):
+                    actual = concrete(address, {'p': pointer_value, 'high': upper, 'low': lower})
+                    self.assertEqual(actual, (pointer_value + (upper << 32) + lower) % (1 << 64))
+        g.node('load', 32, 'ram', address)
+        inference = Inference(g).generate().solve()
+        self.assertEqual(inference.solver.root(inference.roles[base]), ADDRESS)
+
+    def test_packed_loop_retains_pointer_updates_through_relay_joins(self):
+        g = Graph()
+        base = g.input('p', 64)
+        high, low = g.node('phi', 32), g.node('phi', 32)
+        full = g.concat((high, low))
+        total = g.node('add', 64, g.node('zext', 64, low), g.node('const', 64, 4))
+        next_low = g.extract(total, 31, 0)
+        relay = g.node('phi', 32, next_low)
+        carry = g.node('zext', 32, g.node('ule', 1, g.node('const', 64, 1 << 32), total))
+        high.args = g.extract(base, 63, 32), g.node('add', 32, high, carry)
+        low.args = g.extract(base, 31, 0), relay
+        for phi in (high, low):
+            g.phi_blocks[phi], g.phi_predecessors[phi] = 1, (0, 1)
+        g.node('load', 32, 'ram', full)
+        pack_joins(g)
+        packed, = g.phi_components
+        self.assertIs(packed.args[0], base)
+        self.assertEqual(packed.args[1].op, 'add')
+        self.assertIs(packed.args[1].args[0], packed)
+        inference = Inference(g).generate().solve()
+        self.assertEqual(inference.solver.root(inference.roles[base]), ADDRESS)
+        self.assertEqual(inference.solver.resolve(inference.types[base]), inference.solver.resolve(inference.types[packed]))
+
+    def test_unseeded_phi_cycle_has_no_argument_alias(self):
+        g = Graph()
+        left, right = g.node('phi', 64), g.node('phi', 64)
+        left.args, right.args = (right,), (left,)
+        aliases = phi_aliases(g.values)
+        self.assertTrue(all(v.op == 'phi' for v in aliases.values()))
+
+    def test_address_identity_requires_every_join_arm_and_a_seed(self):
+        for kind in ('same', 'distinct', 'unseeded', 'ambiguous'):
+            g = Graph()
+            base, other = g.input('p', 64), g.input('q', 64)
+            address, cycle = g.node('phi', 64), g.node('phi', 64)
+            cycle.args = (cycle,)
+            match kind:
+                case 'same': incoming = g.node('add', 64, base, g.node('const', 64, 4))
+                case 'distinct': incoming = other
+                case 'unseeded': incoming = cycle
+                case 'ambiguous': incoming = g.node('add', 64, g.input('a', 64), g.input('b', 64))
+            address.args = (base, incoming)
+            g.node('load', 32, 'ram', address)
+            inference = Inference(g).generate().solve()
+            bases = inference.address_bases()
+            if kind == 'same': self.assertIs(bases[address], base)
+            else: self.assertNotIn(address, bases)
+
+    def test_integral_float_rounding_preserves_storage_type(self):
+        from sass.semantics.families import convert
+        from sass.semantics.fp import fpformat
+        for width in (32, 64):
+            for mode in ('RN', 'RZ', 'RM', 'RP'):
+                source = bitvec.load('cbank', bitvec.const(0x210, 64), width)
+                value = convert.integral(f'F{width}', fpformat.rounding(mode), source)
+                sem = semantics('SM90', 'test', 'round float', 0, 'native',
+                                writes=[(bitvec.reg('R', 0, width // 32), value)])
+                g = build([sem])
+                inference = Inference(g).generate().solve()
+                self.assertEqual(inference.solver.resolve(inference.types[g.inputs['cb210', width]]), floating(width))
+                rounded, = [v for v in g.values if v.op.startswith('cvt.')]
+                self.assertEqual(inference.solver.resolve(inference.types[rounded]), floating(width))
+        value = convert.float_to_int(source, 'F64', 32, bitvec.const(1, 1), fpformat.rounding('RZ'),
+                                     bitvec.const(1 << 31, 32))
+        g = build([semantics('SM90', 'test', 'convert integer', 0, 'native',
+                             writes=[(bitvec.reg('R', 0, 1), value)])])
+        converted = g.values[-1]
+        g.accesses.append(('write', 'ram', g.input('out', 64), converted, None, 'integer output'))
+        inference = Inference(g).generate().solve()
+        self.assertFalse(any(v.op.startswith('cvt.') for v in g.values))
+        self.assertEqual(inference.solver.resolve(inference.types[converted]), integer(32))
+
     def test_exact_slices_reassemble_only_same_source(self):
         g = Graph()
         a, b = g.input("a", 64), g.input("b", 64)

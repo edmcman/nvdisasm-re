@@ -125,6 +125,16 @@ class AlgebraTests(unittest.TestCase):
         n = Normal(g)
         self.assertFalse(invariant(n(phi)))
 
+    def test_mutually_recursive_expressions_keep_an_unseeded_phi(self):
+        for relay in (False, True):
+            g = Graph()
+            left, right = g.node('phi', 32), g.node('phi', 32)
+            left.args = (g.node('add', 32, right, g.node('const', 32, 1)),)
+            right.args = (left if relay else g.node('add', 32, left, g.node('const', 32, 1)),)
+            normal = Normal(g)
+            self.assertFalse(invariant(normal(left)))
+            self.assertFalse(invariant(normal(right)))
+
 class FlowTests(unittest.TestCase):
 
     def test_unknown_special_register_is_not_a_loop_invariant_input(self):

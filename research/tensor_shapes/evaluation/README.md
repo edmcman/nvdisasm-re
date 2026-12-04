@@ -19,6 +19,14 @@ repository/cache. Generate it directly from recorded JSON results:
 nice uv run research/tensor_shapes/evaluation/webpage.py
 ```
 
+`COMPLETE` requires a successful analysis, recovered buffers with complete bounds,
+and no unresolved reachable global-memory accesses. Expanded rows show unresolved
+instructions and reasons. Legacy records use their raw evidence when available;
+missing access-coverage evidence remains unknown. Size and type accuracy are
+scored independently. Recovered dimensions describe access bounds, while the
+reference describes an allocation: GLU's first split retains 320 accessed elements
+and a 640-element allocation without claiming an exact allocation match.
+
 The full refresh retains the original manifest's kernel cases and independent
 oracles, with a new analyzer revision and source hashes. It runs only the current
 analyzer, leaving the frozen `results/` and earlier selected comparisons unchanged:
@@ -76,6 +84,49 @@ at the frozen baseline versus 333 seconds in the 2026-12-03 measurement. Tracked
 333 to 677, and bound templates from 776 to 2,412. It gains one partial
 dimension but remains incomplete. This is a performance issue, not a new
 timing baseline; the original measurements remain frozen.
+
+The subsequent 2026-12-04 buffer-identity refresh uses revision `769149c` plus
+the working-tree source hashes in its manifest. All 3,626 analyses finished in
+62.7 minutes with 12 workers: 3,583 succeeded, 41 were unsupported, and two
+timed out. All 5,330 HTML rows were regenerated. Binary and source hashes
+match the frozen inputs, and independent oracle entries and sources are unchanged.
+Validation passed 158 research tests, including all 12 strict handwritten
+reports, and 24 evaluation tests.
+
+Coverage corrections are separate from inference gains. Of the previously
+reported 2,726 complete runs, 358 had unresolved accesses, including 292
+previously green runs. The corrected baseline is 2,368 complete runs; the new
+analysis reaches 2,668, gaining 300 without losing any previously complete run.
+Unresolved accesses fall from 4,571 to 910. Complete buffer summaries rise from
+6,408 to 6,855, with 451 gains and four LayerNorm summaries correctly becoming
+incomplete as additional accesses are identified. Separate checks retain the
+original four-access subsets' bounds in all four cases; newly attached offsets
+remain unresolved. Runs with recovery gaps fall from 1,456 to 1,144, and red
+table memberships from 2,084 to 1,522, using the corrected coverage definition.
+
+Exact size matches rise from 942 to 1,006. All 42 incorrect type scores become
+correct, and 41 previously missing type scores become correct. No previously
+exact size match or correct type score is lost. Five previously unresolved
+size scores become overestimates; two symbolic and two grid-compatible scores
+become unresolved. One unresolved score becomes missing after the added Conv3d
+timeout. `accuracy-audit.json` and `refresh-summary.json` retain every category
+change rather than treating completeness as accuracy.
+
+Across 3,554 paired runs, aggregate bounds time rises from 27,471 to 30,579
+seconds (11.3%); lift time falls from 6,123 to 5,882 seconds, and type time
+rises from 47.7 to 55.2 seconds. Exact checks consume 1,139 seconds with unchanged
+proof budgets. Same-input Cumsum controls and profiles are in
+`performance-controls.json`; Conv3d constraint controls and the live-stack
+investigation are in `conv3d-performance-investigation.json`.
+`conv2d-constraint-controls.json` isolates the two largest paired slowdowns:
+relay-join normalization adds 72 features and 152 templates in each, while
+substituting the baseline join aliases restores the original constraint counts.
+Both retain three incomplete buffer summaries. These construction controls
+explain constraint growth, not the full solver timing.
+One Conv3d case
+that previously returned only incomplete buffers now reaches the existing
+600-second limit; the other timeout was already present. These costs remain
+performance issues, not accepted timing baselines.
 
 From the nvdisasm-re root:
 

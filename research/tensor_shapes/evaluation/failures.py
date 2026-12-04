@@ -2,15 +2,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import benchmark
+import completeness
 from oracle_audit import membership_key
 
 
 def issues(row, scores):
-    result = []
-    if row['status'] != 'ok': result.append(row['status'])
-    if row['status'] == 'ok' and not row['tensors']: result.append('no buffers recovered')
-    incomplete = [t for t in row['tensors'] if not t.get('complete', False)]
-    if incomplete: result.append(f'{len(incomplete)} incomplete buffer bounds')
+    result = completeness.issues(row)
     result.extend(f"{s['parameter']}: {s['size']}" for s in scores
                   if s['size'] not in ('exact', 'conditional_exact', 'no_oracle'))
     result.extend(f"{s['parameter']}: incorrect dtype" for s in scores if s['dtype'] == 'incorrect')
@@ -32,7 +29,8 @@ def latest(manifest, data, oracles, argument_score):
     result = []
     for update in data['cases']:
         case = cases[update['id']]
-        row = update['results']['after']
+        row = {**update['results']['after'],
+               'raw': update.get('raw', str(benchmark.DIRECTORY / 'launch-comparison' / f"{case['id']}.after.json"))}
         tensors = {t['offset']: t for t in row['tensors']}
         track = 'binary' if 'before' in update['results'] else 'context' if case['ranges'] else 'binary'
         for member in update['memberships']:
@@ -43,7 +41,7 @@ def latest(manifest, data, oracles, argument_score):
                       for t in truths]
             result.append({'case': case['id'], 'entry': case['entry'], 'arch': case['arch'],
                            'membership': member, 'track': track, 'status': row['status'], 'scores': scores,
-                           'row': {**row, 'raw': update.get('raw', str(benchmark.DIRECTORY / 'launch-comparison' / f"{case['id']}.after.json"))},
+                           'row': row,
                            'issues': issues(row, scores)})
     return result
 
