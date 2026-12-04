@@ -2,31 +2,96 @@
   "runs": 3626,
   "display_rows": 5330,
   "status": {
-    "unsupported": 70,
     "ok": 3555,
+    "unsupported": 70,
     "timeout": 1
   },
-  "complete_bounds_runs": 2247,
-  "newly_complete_runs": 1689,
+  "complete_bounds_runs": 2726,
+  "previous_complete_bounds_runs": 2247,
+  "newly_complete_runs": 479,
   "lost_completeness_runs": 0,
-  "gap_runs": 1567,
-  "gap_display_rows": 2020,
+  "complete_buffers": 6408,
+  "previous_complete_buffers": 5571,
+  "newly_complete_buffers": 837,
+  "lost_complete_buffers": 0,
+  "gap_runs": 1164,
+  "previous_gap_runs": 1567,
+  "gap_display_rows": 1546,
+  "previous_gap_display_rows": 2020,
+  "size_accuracy": {
+    "exact": 942,
+    "unresolved": 272,
+    "symbolic": 172,
+    "over": 69,
+    "missing": 141,
+    "under": 14,
+    "grid_compatible": 62,
+    "conditional_exact": 36,
+    "no_oracle": 10
+  },
+  "previous_size_accuracy": {
+    "exact": 912,
+    "unresolved": 395,
+    "symbolic": 146,
+    "over": 13,
+    "missing": 140,
+    "under": 14,
+    "grid_compatible": 52,
+    "conditional_exact": 36,
+    "no_oracle": 10
+  },
+  "dtype_accuracy": {
+    "correct": 1252,
+    "incorrect": 42,
+    "missing": 141,
+    "unknown": 283
+  },
+  "previous_dtype_accuracy": {
+    "correct": 1252,
+    "incorrect": 42,
+    "missing": 140,
+    "unknown": 284
+  },
+  "performance": {
+    "paired_phase_runs": 3554,
+    "previous_phase_seconds": {
+      "lift": 5669.465363050287,
+      "types": 44.50855955533916,
+      "bounds": 15413.693977805466
+    },
+    "current_phase_seconds": {
+      "lift": 6122.535233488423,
+      "types": 46.36022692336701,
+      "bounds": 27830.69879021484
+    },
+    "exact_solver_check_seconds": 974.1983320247382,
+    "maximum_exact_checks_per_kernel": 64,
+    "exact_proof_counts": {
+      "queries": 36238,
+      "proved": 1617,
+      "timeouts": 3094,
+      "disproved": 14910,
+      "budget_exhausted": 97370,
+      "unknown": 3141,
+      "unsupported": 281
+    }
+  },
   "run_metadata": {
     "jobs": 3626,
     "workers": 12,
     "timeout": 600,
-    "wall_seconds": 2445.436822189018,
+    "wall_seconds": 3514.0805208790116,
     "harness_sha256": {
       "benchmark.py": "b65c1222047cdfbf848778a96374b63359022964d825dada3349eb8e7d8f5a90",
-      "worker.py": "68a2f56e49adbed383fe47a5473143d5e0e77ca1c981391c0c618eef9578e853",
+      "worker.py": "aa347a6d0f67dfc18d234c9e92083b7c935f547cb4afc0aa85295e79ba3bca0b",
       "oracle.py": "84da51643c1f7b7b10b342d1bb32cf7eb7d4aa511cb11746834c3e9e8f90e284"
     },
-    "fingerprint": "6250a5f39872ead1c148a79b780d3647f3f89e90e5d2ac04d504f718b126a65d",
+    "fingerprint": "8a096e768dc5f95133221ee23215733400dafcce627773cc8f595888225e6073",
     "command": [
       "research/tensor_shapes/evaluation/benchmark.py",
       "run",
       "--output",
-      "research/tensor_shapes/evaluation/refreshed-results",
+      ".cache/shape-evaluation/refresh-061936c-20261204",
       "--analyzer",
       "current",
       "--workers",
@@ -35,10 +100,11 @@
       "600"
     ]
   },
-  "previous_gap_runs": 3108,
-  "previous_gap_display_rows": 4467,
-  "previous_complete_bounds_runs": 558,
   "source_hashes_verified": true,
   "independent_oracles_unchanged": true,
-  "input_binary_hashes_verified": true
+  "input_binary_hashes_verified": true,
+  "previous_refresh": ".cache/shape-evaluation/refresh-baselines/061936c-before-20261204",
+  "complete_bound_regressions": [],
+  "analyzer_revision": "061936c763be2d95bad4232a61f3009304d2ef57",
+  "refreshed_utc": "2026-12-04T17:57:14.486524+00:00"
 }

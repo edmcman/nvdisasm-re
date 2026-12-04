@@ -37,7 +37,7 @@ The source-frozen refresh manifest is required before running; a source mismatch
 is rejected. Finished jobs are cached, so rerunning the same manifest resumes
 them. The 3,626 jobs comprise 3,614 binary runs and 12 recorded context runs.
 The previous eight-worker full comparison took 51 minutes; allow roughly
-30–50 minutes for the current-only refresh with 12 workers and the same
+40–60 minutes for the current-only refresh with 12 workers and the same
 600-second per-job limit. `refresh-summary.json` records the final validation
 and completeness changes.
 
@@ -49,9 +49,30 @@ from 4,467 to 2,020. There remain 70 unsupported runs and one timeout. All
 input hashes and source hashes were verified, and the independent oracle
 entries are unchanged. Nineteen evaluation tests passed.
 
+The 2026-12-04 refresh uses analyzer revision `061936c` and completed all
+3,626 jobs in 58.6 minutes. Complete conditional bounds rose from 2,247 to
+2,726 runs, adding 837 complete buffers without losing any previously complete
+proofs. Runs with recovery gaps fell from 1,567 to 1,164; red table memberships
+fell from 2,020 to 1,546. There remain 70 unsupported runs and one timeout.
+All 5,330 table rows were regenerated, source and binary hashes were verified,
+independent oracle entries were unchanged, and 21 evaluation tests passed.
+
+Ground-truth accuracy is separate from completeness: exact size matches rose
+from 912 to 942. Of the previously unresolved scores, 56 became overestimates,
+26 became symbolic, 10 became grid-compatible, and one became missing after
+a Conv3d timeout. No previously exact size matches changed. Overestimates
+remain red even when their bounds proof is complete.
+
+The refresh also exposed a performance regression. Across 3,554 paired runs
+with phase timings, bounds analysis rose from 15,414 to 27,831 aggregate
+seconds; the new exact solver checks account for 974 seconds. The timed-out
+Conv3d case was in the existing linear solver before the exact fallback.
+These costs remain a performance issue rather than an accepted timing baseline.
+`refresh-summary.json` records the paired phase totals and exact proof budgets.
+
 `refreshed-results/performance-control.json` records a solver-cost regression:
 a same-input convolution control takes about 50 seconds in bounds analysis
-at the frozen baseline versus 333 seconds now. Tracked expressions grow from
+at the frozen baseline versus 333 seconds in the 2026-12-03 measurement. Tracked expressions grow from
 333 to 677, and bound templates from 776 to 2,412. It gains one partial
 dimension but remains incomplete. This is a performance issue, not a new
 timing baseline; the original measurements remain frozen.
