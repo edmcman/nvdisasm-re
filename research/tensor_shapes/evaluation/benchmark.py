@@ -213,12 +213,12 @@ def prepare(args):
     print(f"Prepared {len(artifacts)} artifacts, {len(cases)} distinct entries in {time.monotonic() - started:.1f}s", flush=True)
 
 
-def jobs(manifest, selection=None):
+def jobs(manifest, selection=None, analyzers=("current", "vine")):
     for case in manifest["cases"]:
         if selection and not any(re.search(selection, m["model"]) or re.search(selection, m["directory"])
                                  for m in case["memberships"]):
             continue
-        for analyzer in ("current", "vine"):
+        for analyzer in analyzers:
             for track in (("binary", "context") if case["ranges"] else ("binary",)):
                 yield {
                     "case": case["id"], "analyzer": analyzer, "track": track,
@@ -280,7 +280,7 @@ def run(args):
     harness_hashes = {name: digest((DIRECTORY / name).read_bytes())
                       for name in ("benchmark.py", "worker.py", "oracle.py")}
     fingerprint = digest(json.dumps({"provenance": manifest["provenance"], "harness": harness_hashes}, sort_keys=True).encode())
-    selected = list(jobs(manifest, args.select))
+    selected = list(jobs(manifest, args.select, args.analyzer or ("current", "vine")))
     if args.limit:
         selected = selected[:args.limit]
     destination = args.output / (args.results or "results.jsonl")
@@ -341,6 +341,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--select")
+    parser.add_argument("--analyzer", nargs="+", choices=("current", "vine"))
     parser.add_argument("--limit", type=int)
     parser.add_argument("--results")
     args = parser.parse_args()

@@ -1,0 +1,282 @@
+{
+  "case": "f775ae49e0065846e153d9f7",
+  "baseline_revision": "f022c9cf9611a6665e2047cca35962d6e3bad656",
+  "baseline_source_hashes_verified": true,
+  "worker_sha256": "68a2f56e49adbed383fe47a5473143d5e0e77ca1c981391c0c618eef9578e853",
+  "oracle_sha256": "84da51643c1f7b7b10b342d1bb32cf7eb7d4aa511cb11746834c3e9e8f90e284",
+  "baseline": {
+    "status": "ok",
+    "elapsed": 62.497370257013245,
+    "phases": {
+      "lift": 11.680357222008752,
+      "types": 0.060413750004954636,
+      "bounds": 50.316040778998286
+    },
+    "tensors": [
+      {
+        "offset": 352,
+        "dtype": null,
+        "dimensions": [],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0)",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 1",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 2",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 3",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 4",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 5",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 6",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 1),)))),), 1),)), 31, 0)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='phi', width=64, arguments=(101,)),), 1),)), 63, 32)),), 1),)))),), 1),)), 31, 0))) + 108 * c0:64 + 27 * bits(%45, 31:0) + 7"
+        ]
+      },
+      {
+        "offset": 360,
+        "dtype": "f32",
+        "dimensions": [],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0)",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 1024",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 2048",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 3072",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 1",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 1025",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 2049",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 3073",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 2",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 1026",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 2050",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 3074",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 3",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 1027",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 2051",
+          "4 * bits(concat(0, SR33:32 + 1024 * SR34:32 + 8 * SR37:32), 31:0) + 3075"
+        ]
+      },
+      {
+        "offset": 368,
+        "dtype": null,
+        "dimensions": [],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((Atom(operation='opaque', width=32, arguments=(110,)),), 1),)),)),), 954437177),)), 63, 32)),), 1),)))),), 1),)), 31, 0)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(141,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(160,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(110,))) + bits(%33, 31:0) + 2 * SR34:32 + 32 * SR37:32 + -33",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 1), ((Atom(operation='opaque', width=32, arguments=(110,)),), 1))),)),), 954437177),)), 63, 32)),), 1),)))),), 1),)), 31, 0)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(250,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(269,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(110,))) + bits(%33, 31:0) + 2 * SR34:32 + 32 * SR37:32 + -32",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 2), ((Atom(operation='opaque', width=32, arguments=(110,)),), 1))),)),), 954437177),)), 63, 32)),), 1),)))),), 1),)), 31, 0)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(346,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(364,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(110,))) + bits(%33, 31:0) + 2 * SR34:32 + 32 * SR37:32 + -31",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='concat', width=64, arguments=(Polynomial(width=32, terms=()), Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 3), ((Atom(operation='opaque', width=32, arguments=(110,)),), 1))),)),), 954437177),)), 63, 32)),), 1),)))),), 1),)), 31, 0)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 29 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(431,)),), 1),)), 31, 0))) + -96 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(445,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(110,))) + bits(%33, 31:0) + 2 * SR34:32 + 32 * SR37:32 + -1"
+        ]
+      }
+    ]
+  },
+  "current": {
+    "status": "ok",
+    "elapsed": 335.82898223699885,
+    "phases": {
+      "lift": 2.6049189740151633,
+      "types": 0.04708134799147956,
+      "bounds": 332.7670602519938
+    },
+    "tensors": [
+      {
+        "offset": 352,
+        "dtype": null,
+        "dimensions": [],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v798[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1)",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v798[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 1",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v798[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 2",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v798[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 3",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * v117[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 4",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v280[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 5",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + 16 * v117[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 6",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='input', width=32, arguments=('SR33',)),), 8),)), Polynomial(width=32, terms=(((), 8),))))) + v798[31:0] + 108 * SR34:32 + 27 * (SR33:32 >> 1) + 7"
+        ]
+      },
+      {
+        "offset": 360,
+        "dtype": "f32",
+        "dimensions": [
+          "4"
+        ],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [
+          {
+            "origin": "0x1fa0: STG.E.SYS [R2], R55",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x1fb0: STG.E.SYS [R2+0x1000], R57",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x1fc0: STG.E.SYS [R2+0x2000], R59",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x1fd0: STG.E.SYS [R2+0x3000], R34",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x1fe0: STG.E.SYS [R2+0x4], R41",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x1ff0: STG.E.SYS [R2+0x1004], R43",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2000: STG.E.SYS [R2+0x2004], R61",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2010: STG.E.SYS [R2+0x3004], R32",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2020: STG.E.SYS [R2+0x8], R37",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2030: STG.E.SYS [R2+0x1008], R35",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2040: STG.E.SYS [R2+0x2008], R33",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2050: STG.E.SYS [R2+0x3008], R39",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2060: STG.E.SYS [R2+0xc], R36",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2070: STG.E.SYS [R2+0x100c], R38",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2080: STG.E.SYS [R2+0x200c], R40",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          },
+          {
+            "origin": "0x2090: STG.E.SYS [R2+0x300c], R54",
+            "dimension": 0,
+            "upper_bound_proven": true,
+            "nonnegative_proven": true
+          }
+        ],
+        "remaining_index": [
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 256",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 512",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 768",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 256",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 512",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 768",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 256",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 512",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 768",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 256",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 512",
+          "SR33:32 + 1024 * SR34:32 + 8 * SR37:32 + 768"
+        ]
+      },
+      {
+        "offset": 368,
+        "dtype": null,
+        "dimensions": [],
+        "complete": false,
+        "numel": null,
+        "numel_expr": null,
+        "coordinate_checks": [],
+        "remaining_index": [
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((Atom(operation='opaque', width=32, arguments=(133,)),), 1),)),)),), 954437177),)), 63, 32)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(183,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(208,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(133,))) + 2 * SR34:32 + 32 * SR37:32 + (SR33:32 >> 2) + -33",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 1), ((Atom(operation='opaque', width=32, arguments=(133,)),), 1))),)),), 954437177),)), 63, 32)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(357,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(382,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(133,))) + 2 * SR34:32 + 32 * SR37:32 + (SR33:32 >> 2) + -32",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 2), ((Atom(operation='opaque', width=32, arguments=(133,)),), 1))),)),), 954437177),)), 63, 32)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 32 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(519,)),), 1),)), 31, 0))) + -3 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(543,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(133,))) + 2 * SR34:32 + 32 * SR37:32 + (SR33:32 >> 2) + -31",
+          "unknown(Atom(operation='and', width=32, arguments=(Polynomial(width=32, terms=(((Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='zext', width=64, arguments=(Polynomial(width=32, terms=(((), 3), ((Atom(operation='opaque', width=32, arguments=(133,)),), 1))),)),), 954437177),)), 63, 32)),), 512),)), Polynomial(width=32, terms=(((), 4294966272),))))) + 29 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(673,)),), 1),)), 31, 0))) + -96 * unknown(Atom(operation='extract', width=32, arguments=(Polynomial(width=64, terms=(((Atom(operation='opaque', width=64, arguments=(689,)),), 1),)), 31, 0))) + unknown(Atom(operation='opaque', width=32, arguments=(133,))) + 2 * SR34:32 + 32 * SR37:32 + (SR33:32 >> 2) + -1"
+        ]
+      }
+    ]
+  },
+  "profiled_stacks": [
+    "LinearBounds.upper -> Z3 Optimize.check in CommonConstraints.reduce_words",
+    "LinearBounds.upper -> Z3 Optimize.check in ConstraintState.join"
+  ],
+  "note": "Same cubin and oracle/worker harness; isolated baseline source hashes match the frozen manifest. Twelve current-run workers were active. Baseline cache was cold. No timing baseline is replaced.",
+  "constraint_model_before": {
+    "root": "/tmp/shape-refresh-baseline-control",
+    "seconds": 9.221519502985757,
+    "values": 3264,
+    "blocks": 20,
+    "features": 333,
+    "max_features": 20,
+    "templates": 776,
+    "environment": 0,
+    "masks": 1,
+    "quotients": 1,
+    "shift_aliases": 0
+  },
+  "constraint_model_after": {
+    "root": "/home/ed/Projects/nvdisasm-re",
+    "seconds": 3.499270467000315,
+    "values": 3804,
+    "blocks": 20,
+    "features": 677,
+    "max_features": 38,
+    "templates": 2412,
+    "environment": 11,
+    "masks": 1,
+    "quotients": 1,
+    "shift_aliases": 2
+  },
+  "finding": "Solver model growth: total tracked features 333 -> 677; bound templates 776 -> 2412. Common-constraint iterations 155 -> 157. All buffers remain incomplete; one dimension of size 4 gains 16 proved coordinate checks. The measured increase is a performance issue, not an accepted timing baseline."
+}

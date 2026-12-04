@@ -51,7 +51,8 @@ document.querySelectorAll('.table-block').forEach((block,i)=>{
 
 def measurements(manifest, rows, scores, comparisons=(), oracles=None):
     key = lambda record: (record['case'], *failures.cohort(record))
-    result = {key(record): {**record, 'measurement': 'Baseline'}
+    label = 'Refreshed' if manifest.get('provenance', {}).get('baseline_manifest_sha256') else 'Baseline'
+    result = {key(record): {**record, 'measurement': label}
               for record in failures.inventory(manifest, rows, scores)}
     for comparison in comparisons:
         for record in failures.latest(manifest, comparison, oracles or {}, report.argument_score):
@@ -99,17 +100,23 @@ def render(records):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results", type=Path, default=benchmark.DIRECTORY / "results")
-    parser.add_argument("--comparisons", type=Path, nargs="*", default=[benchmark.DIRECTORY / name / 'comparison.json'
-                        for name in ('launch-comparison', 'bounds-comparison', 'thread-limits-comparison', 'row-comparison', 'sum-comparison')])
+    refreshed = benchmark.DIRECTORY / 'refreshed-results'
+    ready = all((refreshed / name).exists() for name in ('results.run.json', 'scores.jsonl', 'oracles.json'))
+    parser.add_argument("--results", type=Path, default=refreshed if ready else benchmark.DIRECTORY / "results")
+    parser.add_argument("--comparisons", type=Path, nargs="*")
     parser.add_argument("--output", type=Path, default=Path("docs/shape-inference-comparison.html"))
     args = parser.parse_args()
     manifest = benchmark.read_json(args.results / 'manifest.json')
     read_lines = lambda name: [json.loads(line) for line in (args.results / name).read_text().splitlines()]
     truth = benchmark.read_json(args.results / 'oracles.json')
     oracles = {membership_key(record['case'], record['membership']): record['oracle'] for record in truth['entries']}
+    comparisons = args.comparisons
+    if comparisons is None:
+        comparisons = [] if manifest['provenance'].get('baseline_manifest_sha256') else [
+            benchmark.DIRECTORY / name / 'comparison.json'
+            for name in ('launch-comparison', 'bounds-comparison', 'thread-limits-comparison', 'row-comparison', 'sum-comparison')]
     records = measurements(manifest, read_lines('results.jsonl'), read_lines('scores.jsonl'),
-                           [benchmark.read_json(path) for path in args.comparisons if path.exists()], oracles)
+                           [benchmark.read_json(path) for path in comparisons if path.exists()], oracles)
     args.output.write_text(render(records))
     print(f'{args.output}: {len(records)} kernel rows')
 

@@ -1,6 +1,6 @@
 # Shape inference evaluation
 
-Compare the unchanged analyzer in this branch with VINE's `find-tensors`, using
+Compare recorded versions of this branch's analyzer with VINE's `find-tensors`, using
 VINE's historical corpus, the expanded corpus on its `main` branch, and the
 12 handwritten SM90 entries recorded by this branch.
 
@@ -9,13 +9,52 @@ searchable table covering all 3,614 recorded binary/kernel pairs, retaining mode
 corpus, build, and analysis-track memberships (5,330 rows). Incomplete results
 and other recovery gaps are red. The measurement column distinguishes the frozen
 baseline from separately rerun results; the newest applicable rerun replaces its
-matching baseline row. Actual targets are displayed, including SM121 (whose
+matching baseline row. A completed full refresh in `refreshed-results/` replaces
+those mixed measurements by default and labels every row `Refreshed`; earlier
+comparisons are not overlaid on it. Actual targets are displayed, including SM121 (whose
 decoder family is SM120). It works offline; evidence links require the local
 repository/cache. Generate it directly from recorded JSON results:
 
 ```sh
 nice uv run research/tensor_shapes/evaluation/webpage.py
 ```
+
+The full refresh retains the original manifest's kernel cases and independent
+oracles, with a new analyzer revision and source hashes. It runs only the current
+analyzer, leaving the frozen `results/` and earlier selected comparisons unchanged:
+
+```sh
+nice uv run research/tensor_shapes/evaluation/benchmark.py run \
+  --output research/tensor_shapes/evaluation/refreshed-results \
+  --analyzer current --workers 12 --timeout 600
+nice uv run --no-project --python 3.13 --with lz4 --with z3-solver==5.3.3 \
+  python research/tensor_shapes/evaluation/report.py \
+  research/tensor_shapes/evaluation/refreshed-results
+nice uv run research/tensor_shapes/evaluation/webpage.py
+```
+
+The source-frozen refresh manifest is required before running; a source mismatch
+is rejected. Finished jobs are cached, so rerunning the same manifest resumes
+them. The 3,626 jobs comprise 3,614 binary runs and 12 recorded context runs.
+The previous eight-worker full comparison took 51 minutes; allow roughly
+30–50 minutes for the current-only refresh with 12 workers and the same
+600-second per-job limit. `refresh-summary.json` records the final validation
+and completeness changes.
+
+The 2026-12-03 refresh completed all 3,626 jobs in 40.8 minutes. Complete
+conditional bounds rose from 558 to 2,247 distinct runs, with 1,689 gains and
+no completeness losses relative to the previously displayed measurements.
+Runs with recovery gaps fell from 3,108 to 1,567; red table memberships fell
+from 4,467 to 2,020. There remain 70 unsupported runs and one timeout. All
+input hashes and source hashes were verified, and the independent oracle
+entries are unchanged. Nineteen evaluation tests passed.
+
+`refreshed-results/performance-control.json` records a solver-cost regression:
+a same-input convolution control takes about 50 seconds in bounds analysis
+at the frozen baseline versus 333 seconds now. Tracked expressions grow from
+333 to 677, and bound templates from 776 to 2,412. It gains one partial
+dimension but remains incomplete. This is a performance issue, not a new
+timing baseline; the original measurements remain frozen.
 
 From the nvdisasm-re root:
 

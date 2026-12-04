@@ -43,6 +43,9 @@ class WebpageTests(unittest.TestCase):
         self.assertIn('Decoder family: SM120', page)
         self.assertIn('Rerun', page)
         self.assertNotIn('<h2', page)
+        refreshed = webpage.measurements({'cases': cases, 'provenance': {'baseline_manifest_sha256': 'prior'}},
+                                         rows, scores)
+        self.assertEqual({record['measurement'] for record in refreshed}, {'Refreshed'})
 
 
 class OracleTests(unittest.TestCase):
@@ -101,6 +104,9 @@ class OracleTests(unittest.TestCase):
         self.assertTrue(all("oracle" not in j and "model_inputs" not in j for j in jobs))
         contextual_vine, = [j for j in jobs if j["track"] == "context" and j["analyzer"] == "vine"]
         self.assertEqual(contextual_vine["context_unused"], ["SR33:32"])
+        current = list(benchmark.jobs(manifest, analyzers=('current',)))
+        self.assertEqual({job['analyzer'] for job in current}, {'current'})
+        self.assertEqual({job['track'] for job in current}, {'binary', 'context'})
 
 
 class ProcessTests(unittest.TestCase):

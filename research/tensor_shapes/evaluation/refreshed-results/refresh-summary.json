@@ -1,0 +1,44 @@
+{
+  "runs": 3626,
+  "display_rows": 5330,
+  "status": {
+    "unsupported": 70,
+    "ok": 3555,
+    "timeout": 1
+  },
+  "complete_bounds_runs": 2247,
+  "newly_complete_runs": 1689,
+  "lost_completeness_runs": 0,
+  "gap_runs": 1567,
+  "gap_display_rows": 2020,
+  "run_metadata": {
+    "jobs": 3626,
+    "workers": 12,
+    "timeout": 600,
+    "wall_seconds": 2445.436822189018,
+    "harness_sha256": {
+      "benchmark.py": "b65c1222047cdfbf848778a96374b63359022964d825dada3349eb8e7d8f5a90",
+      "worker.py": "68a2f56e49adbed383fe47a5473143d5e0e77ca1c981391c0c618eef9578e853",
+      "oracle.py": "84da51643c1f7b7b10b342d1bb32cf7eb7d4aa511cb11746834c3e9e8f90e284"
+    },
+    "fingerprint": "6250a5f39872ead1c148a79b780d3647f3f89e90e5d2ac04d504f718b126a65d",
+    "command": [
+      "research/tensor_shapes/evaluation/benchmark.py",
+      "run",
+      "--output",
+      "research/tensor_shapes/evaluation/refreshed-results",
+      "--analyzer",
+      "current",
+      "--workers",
+      "12",
+      "--timeout",
+      "600"
+    ]
+  },
+  "previous_gap_runs": 3108,
+  "previous_gap_display_rows": 4467,
+  "previous_complete_bounds_runs": 558,
+  "source_hashes_verified": true,
+  "independent_oracles_unchanged": true,
+  "input_binary_hashes_verified": true
+}
