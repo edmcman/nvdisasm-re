@@ -25,7 +25,7 @@ main{padding:1rem;max-width:1660px;margin:auto}
 .table-tools output{font-size:.875rem;color:var(--muted);margin-left:auto}
 .scroll{overflow:auto;max-height:calc(100vh - 8rem)}table{border-collapse:separate;border-spacing:0;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
 th,td{padding:.8rem 1rem;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:#e8eff8;color:#243f60}th,td{text-align:left}td:nth-child(3),td:nth-child(9){white-space:normal;min-width:250px;max-width:500px;overflow-wrap:anywhere}a{color:#175bc0}
+th{position:sticky;top:0;background:#e8eff8;color:#243f60}th,td{text-align:left}td:nth-child(3),td:nth-child(11){white-space:normal;min-width:250px;max-width:500px;overflow-wrap:anywhere}a{color:#175bc0}
 tr:nth-child(even) td{background:#f8fafd}tbody tr:hover td{background:#edf4ff}tr:last-child td{border-bottom:0}
 tbody tr.incomplete td{background:#fff1f2;border-bottom-color:#fecdd3}
 tbody tr.incomplete:hover td{background:#ffe4e6}
@@ -60,23 +60,43 @@ def measurements(manifest, rows, scores, comparisons=(), oracles=None):
     return sorted(result.values(), key=lambda record: (int(record['arch'][2:]), failures.cohort(record), record['entry']))
 
 
+def accuracy_cell(scores, field, correct, absent):
+    scored = [s for s in scores if s[field] not in absent]
+    if not scored:
+        return '<td>No ground truth</td>'
+    matched = sum(s[field] in correct for s in scored)
+    details = '; '.join(
+        f"{s['parameter']}: {s[field]}; expected "
+        f"{s.get('expected_expression') or s.get('expected_numel')} / inferred {s.get('numel_expr') or s.get('numel')}"
+        if field == 'size' else
+        f"{s['parameter']}: {s[field]}; expected {s.get('expected_dtype')} / inferred {s.get('dtype_got')}"
+        for s in scored)
+    outcome = 'outcome-pass' if matched == len(scored) else 'outcome-fail'
+    return f'<td class="{outcome}" title="{html.escape(details, quote=True)}">{matched} / {len(scored)} match</td>'
+
+
 def kernel_row(record):
     row, member = record['row'], record['membership']
     tensors = row['tensors']
     complete = sum(t.get('complete', False) for t in tensors)
     failed = bool(record['issues'])
-    status = row['status'].upper() if row['status'] != 'ok' else 'INCOMPLETE' if failed else 'COMPLETE'
+    status = (row['status'].upper() if row['status'] != 'ok' else
+              'COMPLETE' if tensors and complete == len(tensors) else 'INCOMPLETE')
     counts = f"{complete} / {len(tensors)}" if tensors else '—'
     target = re.match(r'sm_(\d+)(?:_|$)', member['directory'])
     architecture = f'SM{target[1]}' if target else record['arch']
     fields = [architecture, member['model'], record['entry'],
               f"{member['directory']} / {member['corpus']}", member['toolkit'], record['track'],
-              counts, status, '; '.join(record['issues']) or '—', record['measurement']]
+              counts, status, '', '', '; '.join(record['issues']) or '—', record['measurement']]
     cells = [f'<td>{html.escape(str(value))}</td>' for value in fields]
     if architecture != record['arch']:
         cells[0] = f'<td title="Decoder family: {html.escape(record["arch"], quote=True)}">{architecture}</td>'
-    outcome = 'outcome-fail' if failed else 'outcome-pass'
+    outcome = 'outcome-pass' if status == 'COMPLETE' else 'outcome-fail'
     cells[7] = f'<td class="{outcome}">{html.escape(status)}</td>'
+    cells[8] = accuracy_cell(record['scores'], 'size', ('exact', 'conditional_exact'), ('no_oracle',))
+    cells[9] = accuracy_cell(
+        [s for s in record['scores'] if s.get('expected_dtype') or s['dtype'] != 'unknown'],
+        'dtype', ('correct',), ())
     if complete < len(tensors): cells[6] = f'<td class="outcome-fail">{counts}</td>'
     raw = Path(row['raw']) if row.get('raw') else None
     evidence = (f'<a href="{html.escape("../" + str(raw.relative_to(benchmark.ROOT)), quote=True)}">{record["case"]}</a>'
@@ -86,7 +106,9 @@ def kernel_row(record):
 
 def render(records):
     headers = ('Architecture', 'Model', 'Kernel', 'Target / corpus', 'Build', 'Track',
-               'Complete / buffers', 'Recovery status', 'Gaps', 'Measurement', 'Evidence')
+               'Proved / recovered buffers', 'Inference completeness',
+               'Size accuracy (mapped arguments)', 'Type accuracy (mapped arguments)',
+               'Gaps', 'Measurement', 'Evidence')
     heading = ''.join(f'<th scope="col">{name}</th>' for name in headers)
     content = '\n'.join(kernel_row(record) for record in records)
     return f"""<!doctype html>

@@ -13,6 +13,25 @@ from oracle import constant, grid_compatible, input_oracle, model_inputs, polyno
 
 
 class WebpageTests(unittest.TestCase):
+    def test_accuracy_and_proof_completeness_are_independent(self):
+        record = {
+            'arch': 'SM75', 'entry': 'kernel', 'case': 'case', 'track': 'binary',
+            'membership': {'directory': 'sm_75', 'corpus': 'test', 'model': 'test', 'toolkit': 'original'},
+            'measurement': 'Refreshed', 'issues': ['input: under'],
+            'row': {'status': 'ok', 'tensors': [{'complete': True}]},
+            'scores': [{'parameter': 'input', 'size': 'under', 'dtype': 'unknown',
+                        'expected_numel': 64, 'numel': 32, 'expected_dtype': 'f32'}],
+        }
+        page = webpage.kernel_row(record)
+        self.assertIn('outcome-pass">COMPLETE', page)
+        self.assertEqual(page.count('>0 / 1 match</td>'), 2)
+        self.assertIn('expected 64 / inferred 32', page)
+        record.update(scores=[], issues=['1 incomplete buffer bounds'])
+        record['row']['tensors'][0]['complete'] = False
+        page = webpage.kernel_row(record)
+        self.assertIn('outcome-fail">INCOMPLETE', page)
+        self.assertEqual(page.count('>No ground truth</td>'), 2)
+
     def test_all_kernels_and_tracks_keep_the_latest_matching_measurement(self):
         member = {'corpus': 'test', 'directory': 'sm_75', 'model': 'Sum', 'toolkit': 'original'}
         cases = [{'id': name, 'entry': '<kernel>' if name == 'b' else name, 'arch': arch,
