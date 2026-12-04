@@ -1,7 +1,6 @@
 import unittest
 
-from scalar_bounds import WordRange
-from word_ranges import Interval
+from word_ranges import Interval, WordRange
 from test_infer_types import CORPUS
 from test_common_shapes import corpus
 from sass.decode import cubin

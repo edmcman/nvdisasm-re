@@ -40,6 +40,8 @@ PYTHONPATH=src:research/tensor_shapes nice uv run --no-project \
 - `linear_algebra.py`, `linear_bounds.py`, `polynomial_bounds.py`: solver support.
 - `word_ranges.py`, `scalar_bounds.py`, `numeric_relations.py`: integer ranges,
   congruences, and numerical error constraints.
+- `word_proofs.py`: bounded exact bitvector proofs for unresolved word relationships
+  and coordinate bounds.
 - `common_shapes.py`: tensor dimensions from bounded element indices.
 - `experiment.py`, `type_suite.py`: reproduction and corpus runners.
 - `render_common_report.py`, `constraint_rules.html`: the HTML report and rules.
@@ -49,6 +51,44 @@ PYTHONPATH=src:research/tensor_shapes nice uv run --no-project \
 Dimensions remain conditional on the integer interpretation of machine arithmetic
 and the recorded input contexts. DOT also assumes the stated reciprocal accuracy.
 Overflow, address wrapping, source rank, and allocation capacity are not certified.
+
+## Shared word ranges and exact fallback
+
+`word_ranges.py` owns the operation transfers for both context-free `Ranges` and
+the branch/loop analysis in `ScalarBounds`. `WordRange` combines an unsigned
+interval, a congruence (such as `value % 4 = 0`), and masks of bits known to be
+zero or one. Joins,
+restrictions, widening, and fixed-point checks retain all three kinds of facts.
+The existing `Ranges.word()` interface still returns an interval.
+
+`CommonShapes` first attempts ordinary arithmetic recovery. Only unresolved
+buffers get exact relationship and bound queries, using the original word
+expressions, applicable guards, and verified invariants. The query adapter keeps
+word operations modular and widens finite arithmetic rows before comparing them;
+it does not assume away overflow or unroll loops. Reference shapes are not inputs
+to either analysis. Already complete arithmetic reports are retained.
+
+`ProofLimits` defaults to 250 ms per solver check, 64 checks, five seconds of
+solver time per kernel, and 256 nodes per translated expression slice. Pass
+`proof_limits=ProofLimits(queries=0)` to `CommonShapes` to disable exact queries.
+Unsupported expressions, counterexamples, unknown results, infeasible contexts,
+and exhausted budgets cannot establish a proof. The evaluation worker adds
+`word_proofs` counters and elapsed solver time to raw results; the shape-report
+schema is unchanged.
+
+Normalization reuses `sass.semantics.bitvec`'s constant folding. The shared range
+domain also folds expressions proved constant without input assumptions, so
+constants do not become symbolic parameters. Arithmetic SSA identities remain
+stable, exact expression translation is shared across proof contexts, and
+immutable normalized expressions cache their hashes.
+
+Validation on 2026-12-04 passed 141 test methods, all 12 strict recorded-report
+comparisons, and 21 evaluation tests. Only the approved STRSM iteration counter
+changed (223 to 224); shape and proof expectations were retained. Among 120
+kernels sampled from the failure inventory, 52 gained 70 complete conditional
+buffer proofs. Previously complete buffers retained their proofs and dimensions;
+the same four kernels remained unsupported. These counts measure inference
+completeness; ground-truth accuracy is scored separately.
 
 Launch-coordinate assumptions follow `sass.launch`'s recorded block/grid layouts
 for each architecture, including SM75/SM80 and SM100-family offsets. Unknown or

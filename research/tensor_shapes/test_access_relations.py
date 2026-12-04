@@ -80,7 +80,7 @@ class AlgebraTests(unittest.TestCase):
             for value in (0, 1, 127, (1 << width) - 1):
                 self.assertEqual(interpret(projected, {'x': value}), value ^ ((1 << width) - 1))
             partial = g.node('xor', width * 2, wide, g.node('const', width * 2, 15))
-            self.assertEqual(normal(partial).single_atom().operation, 'opaque')
+        self.assertEqual(normal(partial).single_atom().operation, 'xor')
         g = Graph()
         flag = g.node('xor', 1, g.input('flag', 1), g.node('const', 1, 1))
         self.assertEqual(Normal(g)(flag).single_atom().operation, 'opaque')

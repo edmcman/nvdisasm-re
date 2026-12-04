@@ -37,7 +37,9 @@ def latest(manifest, data, oracles, argument_score):
         track = 'binary' if 'before' in update['results'] else 'context' if case['ranges'] else 'binary'
         for member in update['memberships']:
             truths = oracles.get(membership_key(case['id'], member), case['oracle'])
-            scores = [{**argument_score(tensors.get(t['offset']), t, case['arch']), 'parameter': t['parameter']}
+            scores = [{**argument_score(tensors.get(t['offset']), t, case['arch']), 'parameter': t['parameter'],
+                       'offset': t['offset'], 'expected_shape': t.get('shape'),
+                       'expected_expression': t.get('numel_expr')}
                       for t in truths]
             result.append({'case': case['id'], 'entry': case['entry'], 'arch': case['arch'],
                            'membership': member, 'track': track, 'status': row['status'], 'scores': scores,

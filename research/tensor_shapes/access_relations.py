@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import cached_property
 
 from infer_types import Value, phi_aliases
 from sass.semantics import bitvec
@@ -14,11 +15,21 @@ class Atom:
     width: int
     arguments: tuple
 
+    @cached_property
+    def _hash(self): return hash((self.operation, self.width, self.arguments))
+
+    def __hash__(self): return self._hash
+
 
 @dataclass(frozen=True)
 class Polynomial:
     width: int
     terms: tuple
+
+    @cached_property
+    def _hash(self): return hash((self.width, self.terms))
+
+    def __hash__(self): return self._hash
 
     @staticmethod
     def make(width, terms):
@@ -57,8 +68,13 @@ class Normal:
     def __init__(self, graph):
         self.graph, self.aliases, self.memo = graph, phi_aliases(graph.values), {}
         self.projections = {}
+        self.sources = {}
 
-    def atom(self, operation, width, *arguments): return Polynomial.atom(Atom(operation, width, arguments))
+    def atom(self, operation, width, *arguments):
+        if operation in bitvec.OPS and all(isinstance(a, Polynomial) and a.constant_value() is not None for a in arguments):
+            value = bitvec.op(operation, *(bitvec.const(a.constant_value(), a.width) for a in arguments), w=width)
+            return Polynomial.constant(width, bitvec.value(value))
+        return Polynomial.atom(Atom(operation, width, arguments))
 
     def __call__(self, v):
         if v in self.memo: return self.memo[v]
@@ -82,16 +98,19 @@ class Normal:
                     if inverted == (1 << v.width) - 1 or bounded:
                         result = Polynomial.constant(v.width, inverted) - self(source)
                         break
-                if result is None: result = self.atom("opaque", v.width, v.index)
-            case "and": result = self.atom("and", v.width, *(self(a) for a in args))
+                if result is None: result = self.atom("xor", v.width, *(self(a) for a in args))
+            case "and" | "or" | "shr" | "sar": result = self.atom(v.op, v.width, *(self(a) for a in args))
             case "shl" if args[1].op == "const":
                 result = self(args[0]).scale(1 << args[1].args[0]) if args[1].args[0] < v.width else Polynomial.constant(v.width, 0)
+            case "shl": result = self.atom("shl", v.width, *(self(a) for a in args))
             case "extract": result = self.slice(args[0], *args[1:])
             case "concat": result = self.atom("concat", v.width, *(self(a) for a in args))
             case "zext" | "sext": result = self.extend(self(args[0]), v.width, v.op)
             case _:
                 result = self.atom("opaque", v.width, v.index)
         self.memo[v] = result
+        if (atom := result.single_atom()) is not None and atom.operation == v.op:
+            self.sources.setdefault(atom, v)
         return result
 
     def slice(self, value, hi, lo):
@@ -161,14 +180,17 @@ def render(term):
     match term:
         case Atom("pure", _, (index, *_)): return f"%{index}"
         case Atom("iteration", _, (header,)): return f"iteration({header:#x})"
-        case Atom("shr", _, (source, shift)): return f"({render(source)} >> {render(shift)})"
+        case Atom("shl" | "shr" | "sar" as op, _, (source, shift)):
+            return f"({render(source)} {'<<' if op == 'shl' else '>>s' if op == 'sar' else '>>'} {render(shift)})"
         case Atom("input", width, (name,)): return f"{name}:{width}"
         case Atom("coordinate", width, (name,)): return f"{name}:{width}"
         case Atom("word", _, (source,)): return f"int32({render(source)})"
         case Atom("phi", _, (index,)) | Atom("opaque", _, (index,)): return f"%{index}"
         case Atom("extract", _, (source, hi, lo)): return f"bits({render(source)}, {hi}:{lo})"
         case Atom("concat", _, parts): return "concat(" + ", ".join(map(render, parts)) + ")"
-        case Atom("and", _, (a, b)): return f"({render(a)} & {render(b)})"
+        case Atom("and" | "or" | "xor" as op, _, (a, b)):
+            symbol = {'and': '&', 'or': '|', 'xor': '^'}[op]
+            return f"({render(a)} {symbol} {render(b)})"
         case Atom(op, width, (source,)): return f"{op}{width}({render(source)})"
         case Polynomial(width, terms):
             pieces = []
@@ -184,7 +206,8 @@ def invariant(term):
     match term:
         case Atom("input"): return True
         case Atom("pure"): return True
-        case Atom("extract" | "zext" | "sext" | "concat" | "and" | "shr"): return all(invariant(a) for a in term.arguments if isinstance(a, (Atom, Polynomial)))
+        case Atom("extract" | "zext" | "sext" | "concat" | "and" | "or" | "xor" | "not" | "shl" | "shr" | "sar"):
+            return all(invariant(a) for a in term.arguments if isinstance(a, (Atom, Polynomial)))
         case Polynomial(): return all(invariant(a) for factors, _ in term.terms for a in factors)
         case _: return False
 

@@ -7,11 +7,11 @@ VINE's historical corpus, the expanded corpus on its `main` branch, and the
 The [webpage report](../../../docs/shape-inference-comparison.html) shows one
 searchable table covering all 3,614 recorded binary/kernel pairs, retaining model,
 corpus, build, and analysis-track memberships (5,330 rows). Incomplete results
-and other recovery gaps are red. The measurement column distinguishes the frozen
-baseline from separately rerun results; the newest applicable rerun replaces its
+and other recovery gaps are red. Click a row to compare inferred and ground-truth
+shapes across the full table width. The newest applicable rerun replaces its
 matching baseline row. A completed full refresh in `refreshed-results/` replaces
-those mixed measurements by default and labels every row `Refreshed`; earlier
-comparisons are not overlaid on it. Actual targets are displayed, including SM121 (whose
+those mixed measurements by default; earlier comparisons are not overlaid on it.
+Actual targets are displayed, including SM121 (whose
 decoder family is SM120). It works offline; evidence links require the local
 repository/cache. Generate it directly from recorded JSON results:
 

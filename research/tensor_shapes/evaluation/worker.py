@@ -14,7 +14,7 @@ sys.path[:0] = [str(ROOT / "src"), str(RESEARCH)]
 from oracle import constant
 
 
-def current(path, entry, ranges):
+def current(path, entry, ranges, proof_limits=None):
     from infer_types import kernel
     import memory_types
     from common_shapes import CommonShapes
@@ -27,7 +27,8 @@ def current(path, entry, ranges):
         inference, memory = memory_types.infer(graph, ranges)
         typed = time.monotonic()
         report = inference.report()
-        shapes = CommonShapes(inference, ranges).report()
+        analysis = CommonShapes(inference, ranges, proof_limits=proof_limits)
+        shapes = analysis.report()
         tensors = []
         for tensor in shapes["tensors"]:
             match = re.fullmatch(r"cb([0-9a-f]+)", tensor["buffer"])
@@ -60,6 +61,7 @@ def current(path, entry, ranges):
         return {
             "status": "ok", "tensors": tensors, "shapes": shapes, "types": report,
             "memory": memory.report(),
+            "word_proofs": analysis.analysis.exact.report(),
             "phases": {"lift": lifted - start, "types": typed - lifted, "bounds": time.monotonic() - typed},
         }
     except InferenceError as error:

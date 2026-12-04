@@ -34,6 +34,17 @@ def model(graph, context):
 
 
 class NumericRelationTests(unittest.TestCase):
+    def test_explicit_bit_operations_reuse_the_original_numeric_word(self):
+        g = Graph()
+        x = g.input('x', 32)
+        packed = g.node('or', 32, x, g.node('const', 32, 1 << 31))
+        shifted = g.node('shr', 32, packed, g.node('const', 32, 8))
+        m = model(g, {'x:32': [0, 127]})
+        term = m.analysis.normal(shifted)
+        word = m.polynomial(term)
+        self.assertEqual(m.solver.check(), z3.sat)
+        self.assertTrue(m.prove(word == 1 << 23))
+
     def test_normalized_arithmetic_keeps_small_values_after_intermediate_wrap(self):
         g = Graph()
         n, d = g.input('n', 32), g.input('d', 32)

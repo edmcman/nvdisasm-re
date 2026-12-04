@@ -13,12 +13,34 @@ from oracle import constant, grid_compatible, input_oracle, model_inputs, polyno
 
 
 class WebpageTests(unittest.TestCase):
+    def test_shapes_keep_buffer_identity_missing_results_and_reference_order(self):
+        record = {
+            'row': {'tensors': [
+                {'offset': 0, 'dimensions': ['32', '2'], 'numel': 64, 'dtype': 'f32', 'complete': True},
+                {'offset': 8, 'dimensions': [], 'complete': False},
+            ]},
+            'scores': [
+                {'offset': 0, 'parameter': '<input>', 'expected_shape': [2, 32],
+                 'expected_numel': 64, 'expected_dtype': 'f32'},
+                {'offset': 16, 'parameter': 'missing', 'expected_numel': 8, 'expected_dtype': 'f32'},
+            ],
+        }
+        details = webpage.shape_details(record)
+        self.assertIn('Inferred: [32, 2]; elements: 64', details)
+        self.assertIn('Ground truth: [2, 32] (source order); elements: 64', details)
+        self.assertIn('cb0 — &lt;input&gt;', details)
+        self.assertIn('Shape unresolved', details)
+        self.assertIn('Ground truth: No ground truth', details)
+        self.assertIn('cb10 — missing', details)
+        self.assertIn('Inferred: Not recovered', details)
+        self.assertIn('Shape unavailable; elements: 8', details)
+
     def test_accuracy_and_proof_completeness_are_independent(self):
         record = {
             'arch': 'SM75', 'entry': 'kernel', 'case': 'case', 'track': 'binary',
             'membership': {'directory': 'sm_75', 'corpus': 'test', 'model': 'test', 'toolkit': 'original'},
             'measurement': 'Refreshed', 'issues': ['input: under'],
-            'row': {'status': 'ok', 'tensors': [{'complete': True}]},
+            'row': {'status': 'ok', 'tensors': [{'offset': 0, 'complete': True}]},
             'scores': [{'parameter': 'input', 'size': 'under', 'dtype': 'unknown',
                         'expected_numel': 64, 'numel': 32, 'expected_dtype': 'f32'}],
         }
@@ -56,11 +78,16 @@ class WebpageTests(unittest.TestCase):
         self.assertEqual(indexed['b', 'binary']['issues'], ['unsupported'])
         page = webpage.render(records)
         self.assertEqual(page.count('<table>'), 1)
-        self.assertEqual(page.count('<tr class="incomplete">'), 2)
+        self.assertEqual(page.count('<tr class="incomplete"'), 2)
+        self.assertEqual(page.count('colspan="12"'), 3)
+        self.assertIn('aria-controls="shapes-2"', page)
+        self.assertIn('<tr id="shapes-2" hidden>', page)
+        self.assertNotIn('Shapes</th>', page)
         self.assertIn('&lt;kernel&gt;', page)
         self.assertIn('>SM121</td>', page)
         self.assertIn('Decoder family: SM120', page)
-        self.assertIn('Rerun', page)
+        self.assertNotIn('Measurement</th>', page)
+        self.assertNotIn('Rerun</td>', page)
         self.assertNotIn('<h2', page)
         refreshed = webpage.measurements({'cases': cases, 'provenance': {'baseline_manifest_sha256': 'prior'}},
                                          rows, scores)

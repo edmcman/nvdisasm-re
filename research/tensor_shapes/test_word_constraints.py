@@ -1,4 +1,6 @@
 import unittest
+from fractions import Fraction
+from unittest.mock import patch
 import z3
 
 from access_relations import Atom, Normal, Polynomial
@@ -7,6 +9,8 @@ from common_shapes import CommonShapes
 from constraint_domain import add
 from constraint_state import ConstraintState
 from infer_types import Graph, Inference
+from word_proofs import ProofLimits
+from word_ranges import Infeasible
 from test_access_relations import interpret
 from test_common_constraints import loop
 
@@ -32,6 +36,89 @@ def high_word_shift(g, width, shift, offset):
 
 
 class WordConstraintTests(unittest.TestCase):
+    def test_constant_bit_operations_do_not_become_parameters(self):
+        g = Graph()
+        packed = g.node('concat', 64, g.node('const', 32, 1068827891), g.node('const', 32, 0))
+        shifted = g.node('shr', 64, packed, g.node('const', 64, 23))
+        high = g.node('shr', 64, shifted, g.node('const', 64, 32))
+        exponent = g.node('and', 32, g.extract(high, 31, 0), g.node('const', 32, 255))
+        index = g.node('add', 32, g.input('SR33', 32), exponent)
+        analysis = CommonConstraints(store_graph((g, index)))
+        self.assertEqual(analysis.value(exponent), {(): 127})
+        self.assertEqual(analysis.parameter_factors, set())
+
+    def test_exact_fallback_proves_a_shifted_launch_coordinate(self):
+        g = Graph()
+        g.arch = 'SM75'
+        block = g.input('SR37', 32)
+        index = g.node('shr', 32, block, g.node('const', 32, 2))
+        inference = store_graph((g, index))
+        without = CommonShapes(inference, proof_limits=ProofLimits(queries=0))
+        self.assertFalse(without.report()['tensors'][0]['dimensions_recovered'])
+        with_proofs = CommonShapes(inference)
+        tensor, = with_proofs.report()['tensors']
+        self.assertTrue(tensor['dimensions_recovered'])
+        self.assertEqual(tensor['dimensions'], ['cbc:32'])
+        self.assertGreater(with_proofs.analysis.exact.counts['proved'], 0)
+
+    def test_fractional_input_interval_is_infeasible_for_a_word(self):
+        g = Graph()
+        x = g.input('x', 32)
+        analysis = CommonConstraints(store_graph((g, x)))
+        source = analysis.value(x)
+        state = ConstraintState().assume(inequalities=[
+            (source, Fraction(1, 2)), ({m: -c for m, c in source.items()}, Fraction(-1, 2))])
+        with self.assertRaises(Infeasible): analysis.word_domain(analysis.normal(x), state)
+
+    def test_or_packed_grid_reuses_existing_coordinate_decomposition(self):
+        g = Graph()
+        g.arch, g.max_threads = 'SM75', (32, 1, 1)
+        thread, block = g.input('SR33', 32), g.input('SR37', 32)
+        shifted = g.node('shl', 32, block, g.node('const', 32, 5))
+        inference = store_graph((g, g.node('or', 32, thread, shifted)))
+        without = CommonShapes(inference, proof_limits=ProofLimits(queries=0)).report()
+        self.assertFalse(without['tensors'][0]['dimensions_recovered'])
+        tensor, = CommonShapes(inference).report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['32', 'cbc:32'])
+        self.assertTrue(tensor['dimensions_recovered'])
+
+    def test_completed_arithmetic_buffer_does_not_query_exact_solver(self):
+        from test_common_shapes import flat_grid
+        shapes = CommonShapes(flat_grid((64, 1, 1)))
+        with patch.object(shapes.analysis.exact, 'entails', side_effect=AssertionError('unnecessary fallback')):
+            self.assertTrue(shapes.report()['tensors'][0]['dimensions_recovered'])
+
+    def test_dynamic_bit_operation_is_preserved_and_invalidated_at_loop_entry(self):
+        g, (_, _, _, counter, _, _) = loop()
+        inference = Inference(g).generate().solve()
+        analysis = CommonConstraints(inference)
+        masked = g.node('and', 32, counter, g.node('const', 32, 0x3fc0))
+        expression = analysis.value(masked)
+        (feature, coefficient), = expression.items()
+        atom, = feature
+        self.assertEqual(atom.operation, 'word')
+        self.assertEqual(coefficient, 1)
+        self.assertTrue(analysis.word_changes(atom.arguments[0], 1))
+
+    def test_unsigned_extract_does_not_acquire_a_signed_initial_bound(self):
+        g = Graph()
+        x = g.input('index', 64)
+        index = g.extract(x, 31, 0)
+        analysis = CommonConstraints(store_graph((g, index)))
+        state = analysis.initial_state()
+        self.assertEqual(state.query(analysis.value(index)), (1 << 32) - 1)
+        self.assertEqual(state.query({m: -c for m, c in analysis.value(index).items()}), 0)
+
+    def test_boolean_word_ranges_keep_zero_and_one(self):
+        g = Graph()
+        left, right = g.input('left', 1), g.input('right', 1)
+        bit = g.node('or', 1, left, right)
+        index = g.node('sext', 32, bit)
+        analysis = CommonConstraints(store_graph((g, index)))
+        state = analysis.initial_state()
+        self.assertEqual(state.query(analysis.value(bit)), 1)
+        self.assertEqual(state.query({m: -c for m, c in analysis.value(bit).items()}), 0)
+
     def test_high_word_shift_identity_requires_nonnegative_source(self):
         for width in (8, 16, 32):
             for shift in (1, 5, width - 1):

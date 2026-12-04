@@ -1,9 +1,12 @@
 from copy import copy
 from dataclasses import dataclass
 from fractions import Fraction
+from math import ceil, floor
 import z3
 from access_relations import Atom, Normal, Polynomial, signed
+from infer_types import Value
 from sass.semantics.fp import softfloat
+from word_ranges import Infeasible, Interval, WordRange
 
 EPS = Fraction(1, 1 << 23)
 
@@ -122,6 +125,9 @@ class NumericRelations:
         return self.polynomials[term]
 
     def compute_polynomial(self, term):
+        if isinstance(term, Atom) and term.operation in ('or', 'xor', 'shl', 'shr', 'sar'):
+            source = self.analysis.normal.sources.get(term) or self.normal.sources.get(term)
+            if source is not None: return self.word(source)
         if isinstance(term, Polynomial):
             result=q(0)
             for factors,c in term.terms:
@@ -334,6 +340,16 @@ class NumericRelations:
                                     self.restrict(value,int(low)&mask,int(high)&mask)
                                 break
                 case _: raise NotImplementedError(op)
+        if value.op in ('and', 'or', 'xor', 'not', 'shl', 'shr', 'sar', 'concat', 'extract', 'zext', 'sext'):
+            context = {}
+            for operand in value.args:
+                if not isinstance(operand, Value) or operand not in self.intervals: continue
+                lower, upper = self.intervals[operand]
+                if ceil(lower) <= floor(upper):
+                    context[self.normal(operand)] = WordRange(Interval(ceil(lower), floor(upper)))
+            try: domain = self.analysis.range_context.abstract(self.normal(value), context)
+            except Infeasible as error: raise NotImplementedError('infeasible word bounds') from error
+            self.restrict(value, domain.interval.lower, domain.interval.upper)
         self.active.remove(value)
         return result
 

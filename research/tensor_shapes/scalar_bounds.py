@@ -1,53 +1,5 @@
-from dataclasses import dataclass
-from math import gcd
-
 from access_relations import Atom, Polynomial, signed
-from word_ranges import Interval, input_view
-
-
-class Infeasible(Exception):
-    pass
-
-
-@dataclass(frozen=True)
-class WordRange:
-    interval: Interval
-    modulus: int = 1
-    residue: int = 0
-
-    @staticmethod
-    def full(width): return WordRange(Interval(0, (1 << width) - 1))
-
-    @staticmethod
-    def constant(value, width):
-        value %= 1 << width
-        return WordRange(Interval(value, value), 0, value)
-
-    def join(self, other):
-        return WordRange(Interval(min(self.interval.lower, other.interval.lower), max(self.interval.upper, other.interval.upper)),
-                         gcd(self.modulus, other.modulus, self.residue - other.residue), self.residue)
-
-    def restrict(self, interval):
-        lower, upper = max(self.interval.lower, interval.lower), min(self.interval.upper, interval.upper)
-        if self.modulus:
-            lower += (self.residue - lower) % self.modulus
-            upper -= (upper - self.residue) % self.modulus
-        elif not lower <= self.residue <= upper: return None
-        if lower > upper: return None
-        return WordRange(Interval(lower, upper), self.modulus, self.residue)
-
-    def add(self, other, width):
-        modulus = gcd(self.modulus, other.modulus, 1 << width)
-        return WordRange((self.interval + other.interval).modulo(width), modulus, (self.residue + other.residue) % (modulus or (1 << width)))
-
-    def multiply(self, other, width):
-        modulus = gcd(self.modulus * other.modulus, self.modulus * other.residue, other.modulus * self.residue, 1 << width)
-        return WordRange((self.interval * other.interval).modulo(width), modulus, (self.residue * other.residue) % (modulus or (1 << width)))
-
-    def scale(self, coefficient, width):
-        modulus = gcd(abs(coefficient) * self.modulus, 1 << width)
-        return WordRange((self.interval * Interval(coefficient, coefficient)).modulo(width), modulus,
-                         (self.residue * coefficient) % (modulus or (1 << width)))
+from word_ranges import Infeasible, Interval, WordRange
 
 
 class ScalarBounds:
@@ -63,57 +15,7 @@ class ScalarBounds:
                 if atom is not None and loops.projection(atom) == (value, hi, lo): self.projections.setdefault(block, []).append((atom, value, hi, lo))
 
     def word(self, term, state):
-        result = self.compute(term, state)
-        key = input_view(term) if isinstance(term, Atom) else None
-        if key in self.shapes.ranges.inputs:
-            result = result.restrict(self.shapes.ranges.inputs[key])
-            if result is None: raise Infeasible()
-        return result
-
-    def compute(self, term, state):
-        if term in state:
-            stored = state[term]
-            if isinstance(term, Atom) and self.loops.projection(term) is not None: return stored
-            computed = self.word(term, {key: value for key, value in state.items() if key != term})
-            result = computed.restrict(stored.interval) if computed.modulus % (stored.modulus or 1) == 0 else stored.restrict(computed.interval)
-            if result is None: raise Infeasible()
-            return result
-        width = term.width
-        match term:
-            case Polynomial(_, terms):
-                for factors, coefficient in terms:
-                    if len(factors) != 1 or signed(coefficient, width) != -1 or factors[0].operation != "and": continue
-                    for source, mask in (factors[0].arguments, factors[0].arguments[::-1]):
-                        constant = mask.constant_value()
-                        if constant is None or constant & (constant + 1) or term != source - Polynomial.atom(factors[0]): continue
-                        original = self.word(source, state)
-                        interval = Interval(original.interval.lower & ~constant, original.interval.upper & ~constant)
-                        return WordRange(interval, constant + 1, 0)
-                result = WordRange.constant(0, width)
-                interval = Interval(0, 0)
-                for factors, coefficient in terms:
-                    product = WordRange.constant(1, width)
-                    term_interval = Interval(signed(coefficient, width), signed(coefficient, width))
-                    for atom in factors:
-                        atom_range = self.word(atom, state)
-                        product = product.multiply(atom_range, width)
-                        term_interval = term_interval * atom_range.interval
-                    product = product.scale(signed(coefficient, width), width)
-                    result = result.add(product, width)
-                    interval = interval + term_interval
-                return WordRange(interval.modulo(width), result.modulus, result.residue)
-            case Atom("phi") | Atom("opaque"): return WordRange.full(width)
-            case Atom("and", _, (left, right)):
-                a, b = self.word(left, state), self.word(right, state)
-                upper = min(a.interval.upper, b.interval.upper)
-                return WordRange(Interval(0, upper))
-            case Atom("extract", _, (source, _, lo)):
-                parent = self.word(source, state)
-                return WordRange(Interval(parent.interval.lower >> lo, parent.interval.upper >> lo).modulo(width))
-            case Atom("zext", _, (source,)): return self.word(source, state)
-            case Atom("sext", _, (source,)):
-                return WordRange(self.word(source, state).interval.signed(source.width).modulo(width))
-            case _: return WordRange(self.shapes.ranges.word(term))
+        return self.shapes.ranges.abstract(term, state, self.loops.projection)
 
     def expression(self, value, state):
         result = self.word(self.normal(value), state)
@@ -251,7 +153,7 @@ class ScalarBounds:
                         old = previous.get(atom, WordRange.full(atom.width))
                         interval = Interval(0 if current.interval.lower < old.interval.lower else current.interval.lower,
                                             (1 << atom.width) - 1 if current.interval.upper > old.interval.upper else current.interval.upper)
-                        merged[atom] = WordRange(interval, current.modulus, current.residue)
+                        merged[atom] = WordRange(interval, current.modulus, current.residue, current.zero, current.one)
                 if merged != previous:
                     target_partitions[target_signature] = merged
                     item = target, target_signature
@@ -279,6 +181,5 @@ class ScalarBounds:
                     if stored is None: return False
                     for key, value in outgoing.items():
                         allowed = stored.get(key, WordRange.full(key.width))
-                        if value.interval.lower < allowed.interval.lower or value.interval.upper > allowed.interval.upper: return False
-                        if allowed.modulus and (value.modulus % allowed.modulus or (value.residue - allowed.residue) % allowed.modulus): return False
+                        if not allowed.contains(value): return False
         return True

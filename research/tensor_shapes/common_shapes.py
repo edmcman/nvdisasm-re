@@ -74,13 +74,19 @@ class Access:
     coordinates: list
     original: dict
     unresolved: str | None = None
+    proofs: object = None
 
     def expand(self, expression):
         result = expression
         for atom, definition in reversed(self.coordinates): result = substitute(result, atom, definition)
         return result
 
-    def upper(self, expression): return self.state.query(self.expand(expression))
+    def upper(self, expression, limit=None):
+        expanded = self.expand(expression)
+        bound = self.state.query(expanded)
+        if limit is not None and (bound is None or bound > limit) and self.proofs is not None:
+            if self.proofs.entails(self.state, expanded, limit, block=self.record.get('block')): return limit
+        return bound
 
 
 def decompose(access, expression, extent):
@@ -102,17 +108,17 @@ def bounded_remainders(accesses, expressions, extent):
         divided = decompose(access, expression, extent)
         if divided is None: return False
         remainder = divided[1]
-        lower = access.upper({m: -c for m, c in remainder.items()})
-        upper = access.upper(add(remainder, extent, -1))
+        lower = access.upper({m: -c for m, c in remainder.items()}, 0)
+        upper = access.upper(add(remainder, extent, -1), -1)
         if lower is None or lower > 0 or upper is None or upper > -1: return False
     return True
 
 
 class CommonShapes:
-    def __init__(self, inference, ranges=None):
+    def __init__(self, inference, ranges=None, proof_limits=None):
         self.inference, self.ranges = inference, ranges or {}
         self.access_states = {}
-        self.analysis = CommonConstraints(inference, ranges).solve()
+        self.analysis = CommonConstraints(inference, ranges, proof_limits=proof_limits).solve()
         if not self.analysis.verify(): raise RuntimeError("common constraint fixed point did not verify")
         self.printer = Printer(inference.solver)
         self.roots = {}
@@ -150,6 +156,8 @@ class CommonShapes:
                               if len(expression) == 1 and next(iter(expression)) in index and not uniform(expression)}
         expressions.extend(thaw(expression) for expression in sorted(launch_coordinates, key=repr))
         expressions.extend({(a,): 1} for m in self.analysis.features[block] for a in m if a in self.analysis.variables and self.analysis.variables[a][1] - self.analysis.variables[a][2] == 31)
+        expressions.extend({(a,): 1} for m in index for a in m
+                           if a.operation == 'word' and execution_dependent(a.arguments[0]))
         result, substitutions = [], []
         changed = True
         while changed:
@@ -181,10 +189,10 @@ class CommonShapes:
                 changed = True
         return index, result
 
-    def access(self, record):
+    def access(self, record, exact=False):
         if record["block"] not in self.analysis.states: return None
         temporaries = frozenset(a for m in record["expression"] for a in m if a.operation == "variable")
-        context = record["block"], record["guard"], temporaries
+        context = record["block"], record["guard"], temporaries, exact
         state = self.access_states.get(context)
         if state is None:
             state = self.analysis.states[record["block"]]
@@ -197,9 +205,11 @@ class CommonShapes:
             for other in guarded[1:]: state = state.join(other, self.analysis.templates[record["block"]])
             state = self.analysis.refine_selects(state, record['block'])
             if state is None: return None
-            state = self.analysis.numeric_reduce(state, record['block'])
+            state = self.analysis.numeric_reduce(state, record['block'], exact=exact)
             if state is None: return None
-            key = lambda m: (not any(a in temporaries for a in m), order(m))
+            key = lambda m: (not any(a in temporaries for a in m),
+                             not any(a in self.analysis.word_operations for a in m) if exact else False,
+                             order(m))
             state = ConstraintState(Equalities.make([dict(r) for r in state.rows], key), state.bounds)
             self.access_states[context] = state
         expression = state.reduce(record["expression"])
@@ -210,11 +220,11 @@ class CommonShapes:
         index = {m: c / record["bytes"] for m, c in offset.items()}
         rewritten, coordinates = self.coordinates(state, index, record["block"])
         record = {**record, "buffer": self.roots[root]}
-        return Access(record, state, rewritten, coordinates, index)
+        return Access(record, state, rewritten, coordinates, index, proofs=self.analysis.exact if exact else None)
 
     def options(self, access, expression):
         return {freeze(access.state.reduce(extent)) for extent in self.extents
-                if (upper := access.upper(add(expression, extent, -1))) is not None and upper <= -1}
+                if (upper := access.upper(add(expression, extent, -1), -1)) is not None and upper <= -1}
 
     def dimension(self, accesses, expressions):
         choices, strides = [], set()
@@ -242,6 +252,29 @@ class CommonShapes:
         minimal = preferred or minimal
         return thaw(minimal[0]) if len(minimal) == 1 else None
 
+    def tensor(self, root, group):
+        expressions = [a.index for a in group]
+        dimensions, checks = [], []
+        for _ in range(4):
+            extent = self.dimension(group, expressions)
+            if extent is None: break
+            divided = [decompose(access, expression, extent) for access, expression in zip(group, expressions)]
+            if any(value is None for value in divided): break
+            dimensions.append(extent)
+            for access, (_, remainder) in zip(group, divided):
+                upper = access.upper(add(remainder, extent, -1), -1)
+                lower = access.upper({m: -c for m, c in remainder.items()}, 0)
+                checks.append({"origin": access.record["origin"], "dimension": len(dimensions) - 1,
+                               "upper_bound_proven": upper is not None and upper <= -1,
+                               "nonnegative_proven": lower is not None and lower <= 0})
+            expressions = [value[0] for value in divided]
+            if not any(expressions): break
+        complete = bool(dimensions) and not any(expressions) and all(c["upper_bound_proven"] and c["nonnegative_proven"] for c in checks)
+        return {"buffer": root, "dimensions": [show(d) for d in dimensions], "dimensions_recovered": complete,
+                "accesses": len(group), "coordinate_checks": checks,
+                "remaining_index": [show(a.expand(e)) for a, e in zip(group, expressions) if e],
+                "integer_interpretation_proven": False}
+
     def report(self):
         accesses, residuals = [], []
         for record in self.analysis.accesses:
@@ -252,27 +285,14 @@ class CommonShapes:
         tensors = []
         for root in sorted({a.record["buffer"] for a in accesses}):
             group = [a for a in accesses if a.record["buffer"] == root]
-            expressions = [a.index for a in group]
-            dimensions, checks = [], []
-            for _ in range(4):
-                extent = self.dimension(group, expressions)
-                if extent is None: break
-                divided = [decompose(access, expression, extent) for access, expression in zip(group, expressions)]
-                if any(value is None for value in divided): break
-                dimensions.append(extent)
-                for access, (_, remainder) in zip(group, divided):
-                    upper = access.upper(add(remainder, extent, -1))
-                    lower = access.upper({m: -c for m, c in remainder.items()})
-                    checks.append({"origin": access.record["origin"], "dimension": len(dimensions) - 1,
-                                   "upper_bound_proven": upper is not None and upper <= -1,
-                                   "nonnegative_proven": lower is not None and lower <= 0})
-                expressions = [value[0] for value in divided]
-                if not any(expressions): break
-            complete = bool(dimensions) and not any(expressions) and all(c["upper_bound_proven"] and c["nonnegative_proven"] for c in checks)
-            tensors.append({"buffer": root, "dimensions": [show(d) for d in dimensions], "dimensions_recovered": complete,
-                            "accesses": len(group), "coordinate_checks": checks,
-                            "remaining_index": [show(a.expand(e)) for a, e in zip(group, expressions) if e],
-                            "integer_interpretation_proven": False})
+            tensor = self.tensor(root, group)
+            if not tensor['dimensions_recovered'] and self.analysis.exact.limits.queries:
+                refined = [self.access(access.record, exact=True) for access in group]
+                if all(access is not None and not access.unresolved and access.record['buffer'] == root for access in refined):
+                    candidate = self.tensor(root, refined)
+                    if candidate['dimensions_recovered'] or len(candidate['dimensions']) > len(tensor['dimensions']):
+                        tensor = candidate
+            tensors.append(tensor)
         return {"analysis": "common equality and inequality fixed point", "fixed_point_verified": True,
                 "tensors": tensors, "residuals": residuals, "iterations": self.analysis.iterations,
                 "numerical_assumptions": ["MUFU.RCP has at most one ulp error for positive normal operands and results"] if self.analysis.numeric_relation_blocks else [],

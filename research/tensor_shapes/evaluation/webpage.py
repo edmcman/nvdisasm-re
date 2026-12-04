@@ -26,11 +26,14 @@ main{padding:1rem;max-width:1660px;margin:auto}
 .scroll{overflow:auto;max-height:calc(100vh - 8rem)}table{border-collapse:separate;border-spacing:0;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
 th,td{padding:.8rem 1rem;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th{position:sticky;top:0;background:#e8eff8;color:#243f60}th,td{text-align:left}td:nth-child(3),td:nth-child(11){white-space:normal;min-width:250px;max-width:500px;overflow-wrap:anywhere}a{color:#175bc0}
-tr:nth-child(even) td{background:#f8fafd}tbody tr:hover td{background:#edf4ff}tr:last-child td{border-bottom:0}
+tr[data-kernel]:nth-child(4n+3) td{background:#f8fafd}tbody tr[data-kernel]:hover td{background:#edf4ff}tr:last-child td{border-bottom:0}
+tr[data-kernel]{cursor:pointer}tr[data-kernel]:focus-visible{outline:2px solid #175bc0;outline-offset:-2px}
 tbody tr.incomplete td{background:#fff1f2;border-bottom-color:#fecdd3}
 tbody tr.incomplete:hover td{background:#ffe4e6}
 tbody tr.incomplete td:first-child{border-left:4px solid #be123c}
 td.outcome-fail{color:#a10f2b;font-weight:750}td.outcome-pass{color:#166534;font-weight:750}
+.shapes{white-space:normal}
+.shapes dl{margin:.5rem 0}.shapes dt{font-weight:650}.shapes dd{margin:0 0 .6rem 1rem;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media(max-width:600px){main{padding:.5rem}.table-tools output{margin-left:0}.table-tools input{width:100%}th,td{padding:.65rem}}
 @media print{.table-tools{display:none}main{padding:0}body{background:white}th,td{white-space:normal;padding:4px}}
@@ -38,12 +41,29 @@ td.outcome-fail{color:#a10f2b;font-weight:750}td.outcome-pass{color:#166534;font
 
 SCRIPT = """
 document.querySelectorAll('.table-block').forEach((block,i)=>{
-  const table=block.querySelector('table'),rows=[...table.tBodies[0].rows],text=rows.map(row=>row.textContent.toLowerCase());
+  const table=block.querySelector('table'),body=table.tBodies[0],rows=[...body.querySelectorAll('tr[data-kernel]')];
+  const text=rows.map(row=>(row.textContent+' '+row.nextElementSibling.textContent).toLowerCase());
+  const toggle=row=>{
+    const expanded=row.getAttribute('aria-expanded')!=='true';
+    row.setAttribute('aria-expanded',String(expanded));row.nextElementSibling.hidden=!expanded;
+  };
+  body.addEventListener('click',event=>{
+    if(event.target.closest('a,summary,button,input,select,textarea')||window.getSelection()?.toString())return;
+    const row=event.target.closest('tr[data-kernel]');
+    if(row)toggle(row);
+  });
+  body.addEventListener('keydown',event=>{
+    if(!event.target.matches('tr[data-kernel]')||!['Enter',' '].includes(event.key))return;
+    event.preventDefault();toggle(event.target);
+  });
   const tools=document.createElement('div');tools.className='table-tools';
   const label=document.createElement('label');label.htmlFor=`filter-${i}`;label.textContent='Filter rows';
   const input=document.createElement('input');input.type='search';input.id=label.htmlFor;input.placeholder='Search this table…';
   const output=document.createElement('output');output.setAttribute('aria-live','polite');
-  const update=()=>{const query=input.value.trim().toLowerCase();rows.forEach((row,j)=>row.hidden=!text[j].includes(query));output.textContent=`${rows.filter(row=>!row.hidden).length} of ${rows.length} rows`;};
+  const update=()=>{const query=input.value.trim().toLowerCase();rows.forEach((row,j)=>{
+    row.hidden=!text[j].includes(query);
+    row.nextElementSibling.hidden=row.hidden||row.getAttribute('aria-expanded')!=='true';
+  });output.textContent=`${rows.filter(row=>!row.hidden).length} of ${rows.length} rows`;};
   input.addEventListener('input',update);tools.append(label,input,output);block.prepend(tools);update();
 });
 """
@@ -75,7 +95,35 @@ def accuracy_cell(scores, field, correct, absent):
     return f'<td class="{outcome}" title="{html.escape(details, quote=True)}">{matched} / {len(scored)} match</td>'
 
 
-def kernel_row(record):
+def shape_details(record):
+    tensors = {t['offset']: t for t in record['row']['tensors']}
+    truths = {s['offset']: s for s in record['scores'] if 'offset' in s}
+    entries = []
+    for offset in sorted(tensors.keys() | truths.keys()):
+        tensor, truth = tensors.get(offset), truths.get(offset)
+        name = f"cb{offset:x}" + (f" — {truth['parameter']}" if truth else '')
+        inferred = 'Not recovered'
+        if tensor:
+            dimensions = tensor.get('dimensions')
+            inferred = f"[{', '.join(map(str, dimensions))}]" if dimensions else 'Shape unresolved'
+            count = tensor.get('numel_expr') or tensor.get('numel')
+            if count is not None: inferred += f"; elements: {count}"
+            inferred += f"; type: {tensor.get('dtype') or 'unknown'}"
+            if not tensor.get('complete'): inferred += '; incomplete bounds'
+        reference = 'No ground truth'
+        if truth:
+            shape = truth.get('expected_shape')
+            reference = f"{shape} (source order)" if shape is not None else 'Shape unavailable'
+            count = truth.get('expected_expression') or truth.get('expected_numel')
+            if count is not None: reference += f"; elements: {count}"
+            reference += f"; type: {truth.get('expected_dtype') or 'unknown'}"
+        entries.append(f'<dt>{html.escape(name)}</dt><dd>Inferred: {html.escape(inferred)}'
+                       f'<br>Ground truth: {html.escape(reference)}</dd>')
+    return ('<p>Inferred dimensions run from innermost to outermost. Source axes may differ.</p>'
+               '<dl>' + ''.join(entries) + '</dl>' if entries else '<p>No buffers or mapped ground truth</p>')
+
+
+def kernel_row(record, index=0):
     row, member = record['row'], record['membership']
     tensors = row['tensors']
     complete = sum(t.get('complete', False) for t in tensors)
@@ -87,7 +135,7 @@ def kernel_row(record):
     architecture = f'SM{target[1]}' if target else record['arch']
     fields = [architecture, member['model'], record['entry'],
               f"{member['directory']} / {member['corpus']}", member['toolkit'], record['track'],
-              counts, status, '', '', '; '.join(record['issues']) or '—', record['measurement']]
+              counts, status, '', '', '; '.join(record['issues']) or '—']
     cells = [f'<td>{html.escape(str(value))}</td>' for value in fields]
     if architecture != record['arch']:
         cells[0] = f'<td title="Decoder family: {html.escape(record["arch"], quote=True)}">{architecture}</td>'
@@ -101,16 +149,20 @@ def kernel_row(record):
     raw = Path(row['raw']) if row.get('raw') else None
     evidence = (f'<a href="{html.escape("../" + str(raw.relative_to(benchmark.ROOT)), quote=True)}">{record["case"]}</a>'
                 if raw and raw.is_relative_to(benchmark.ROOT) else html.escape(record['case']))
-    return f'<tr class="{"incomplete" if failed else "complete"}">' + ''.join(cells) + f'<td>{evidence}</td></tr>'
+    return (f'<tr class="{"incomplete" if failed else "complete"}" data-kernel tabindex="0"'
+            f' aria-expanded="false" aria-controls="shapes-{index}" title="Click to expand shape details">'
+            + ''.join(cells) + f'<td>{evidence}</td></tr>'
+            + f'<tr id="shapes-{index}" hidden><td class="shapes" colspan="{len(cells) + 1}">'
+            + shape_details(record) + '</td></tr>')
 
 
 def render(records):
     headers = ('Architecture', 'Model', 'Kernel', 'Target / corpus', 'Build', 'Track',
                'Proved / recovered buffers', 'Inference completeness',
                'Size accuracy (mapped arguments)', 'Type accuracy (mapped arguments)',
-               'Gaps', 'Measurement', 'Evidence')
+               'Gaps', 'Evidence')
     heading = ''.join(f'<th scope="col">{name}</th>' for name in headers)
-    content = '\n'.join(kernel_row(record) for record in records)
+    content = '\n'.join(kernel_row(record, index) for index, record in enumerate(records))
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shape inference comparison</title><style>{STYLE}</style></head>
