@@ -100,10 +100,12 @@ def test_gpu_geometry_before_resources(monkeypatch, changes):
 
 
 def test_fixture_geometry_fingerprint(monkeypatch):
-    monkeypatch.setattr(cubin, "kernel_image", lambda *_: {})
+    image = dict(name="k", arch="SM89", code=b"", constants={},
+                 parameter_base=0, parameter_size=0, parameters=[])
+    monkeypatch.setattr(cubin, "kernel_image", lambda *_: image)
     f = gpu.Fixture("k", b"", "k", bytes(12 * 32), [0] * 32)
     import hashlib
-    old = ({}, f.kernel, f.input_size, f.output_size, f.arguments, f.block, f.expected)
+    old = (image, f.kernel, f.input_size, f.output_size, f.arguments, f.block, f.expected)
     assert f.fingerprint == hashlib.sha256(f.data + repr(old).encode()).hexdigest()[:16]
     assert f.fingerprint != replace(f, grid=1).fingerprint
 
