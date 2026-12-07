@@ -103,9 +103,10 @@ def exact(e):
 
 
 @cache
-def readable(e):
-    """e as an integer polynomial under the reader's assumptions (module docstring)."""
-    return sugared(assumed(value(lowered(e))).signed(e.w))
+def readable(e, unit=1):
+    """e as an integer polynomial under the reader's assumptions (module docstring); an address of
+    `unit`-byte elements keeps unit ⌊a / unit⌋, an index scaled to bytes, as written (`cleared`)."""
+    return cleared(sugared(assumed(value(lowered(e))).signed(e.w)), unit)
 
 
 LOWERED = {}
@@ -367,6 +368,15 @@ def regrouped(p):
     return p
 
 
+def cleared(p, unit):
+    """p with ±2^k ⌊a / 2^k⌋ written ±(a & ~(2^k - 1)), where the multiplication undoes the shift
+    and 2^k is more than the element size."""
+    def term(m, c):
+        if len(m) != 1 or m[0] not in FLOORS or abs(c) != 1 << (k := FLOORS[m[0]][1]) or abs(c) <= unit: return Poly({m: c})
+        return Poly.atom(bitvec.op("and", FLOORS[m[0]][0].expr(WIDE), bitvec.const(-(1 << k), WIDE))).scale(c >> k)
+    return sum((term(m, c) for m, c in p.terms.items()), ZERO)
+
+
 @cache
 def text(e):
     """Readable text of an expression, with polynomial subterms normalized."""
@@ -379,6 +389,8 @@ def text(e):
         case "extract": return f"{operand(a[0])}[{a[1]}:{a[2]}]"
         case "concat": return "{" + ", ".join(str(readable(x)) for x in a) + "}"
         case "not": return f"~{operand(a[0])}"
+        case "and" | "or" if bitvec.is_const(a[1]) and (v := bitvec.signed(bitvec.value(a[1]), e.w)) < 0:
+            return f"{operand(a[0])} {bitvec.INFIX[e.op]} ~{~v}"
         case op if op in bitvec.INFIX: return f"{operand(a[0])} {bitvec.INFIX[op]} {operand(a[1])}"
         case op:
             label = a[0] if op == "primitive" else op

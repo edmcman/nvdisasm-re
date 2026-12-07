@@ -17,7 +17,7 @@ def load(path):
 
 def records(access):
     return [dict(pc=access.pc, text=access.text, kind=access.kind, space=access.space, width=access.width,
-                 address=str(normal.readable(address)), condition=normal.condition(condition),
+                 address=str(normal.readable(address, access.width // 8)), condition=normal.condition(condition),
                  exact_address=repr(address), exact_condition=repr(condition))
             for condition, address in normal.cases(access.address, access.condition)]
 

@@ -142,6 +142,10 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
   `c·⌊((a & (2^k − 1)) + r)/2^j⌋`, so ConvTranspose2d's `4*((tid.x + 1) >> 1) - 64*(tid.x >> 5)`
   reads `4*(((tid.x & 31) + 1) >> 1)`. And `~y` stays `~y` as the operand of an operator kept
   opaque (an `&` that is not a mask), where nothing could cancel its `-y - 1` (Tile-2x).
+- `2^k*(x >> k)` reads `x & ~(2^k - 1)`, the multiplication undoing the shift, when 2^k is more
+  than the access's element size (`readable(e, unit)`): ConvTranspose2d's `64*(tid.x >> 6)`
+  reads `tid.x & ~63`, while a 4-byte load of `T[ctaid.x >> 2]` keeps `4*(ctaid.x >> 2)`.
+  Constant masks with high bits set print as complements (`tid.x | ~15`).
 - `condition(c)` prints an unsigned comparison of `x - s` against a constant k as the range test
   it is: `(x - s) mod 2^w <u k` is `s <= x && x < s + k`, exactly, for 0 < s and s + k ≤ 2^w,
   with s read from the exact form. Conv3d's padding check `1 <= d && d < 17`, compiled to

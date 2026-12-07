@@ -20,7 +20,7 @@ def kernel(body, params=".param data, 8, 8\n.param count, 4, 4"):
 
 def show(data, name="k"):
     """[(pc, kind, space, readable address, readable condition)] of each access case."""
-    return [(a.pc, a.kind, a.space, str(normal.readable(address)), normal.condition(c))
+    return [(a.pc, a.kind, a.space, str(normal.readable(address, a.width // 8)), normal.condition(c))
             for a in execute.accesses(data, name) for c, address in normal.cases(a.address, a.condition)]
 
 
@@ -201,6 +201,7 @@ EXIT;""")
     ((bitvec.param("x", 32) & 255) >> 4, "(x >> 4) & 15"),
     ((((bitvec.param("x", 32) & 31) + 1) >> 1) * 4, "4*(((x & 31) + 1) >> 1)"),
     (bitvec.param("y", 32) & ~(bitvec.param("x", 32) << 4), "y & ~(16*x)"),
+    ((bitvec.param("x", 32) >> 6) << 6, "x & ~63"),
     (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "4294967296*x"),
 ])
 def test_readable(e, text):
