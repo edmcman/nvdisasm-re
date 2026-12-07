@@ -272,7 +272,7 @@ class Instruction:
                 case "const" | "param" | "sel": out = x
                 case "reg": out = self.read(*x.args)
                 case "load" if x.args[0] == "cbank": out = self.k.inputs.cbank(walk(x.args[1]), x.w)
-                case _: out = normal.boolean(bitvec.rebuilt(x, [walk(a) for a in x.args]))
+                case _: out = normal.simplified(bitvec.rebuilt(x, [walk(a) for a in x.args]))
             memo[x] = out
             return out
         return walk(e)

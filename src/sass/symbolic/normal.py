@@ -81,7 +81,7 @@ class Poly:
         out = ""
         for m in order:
             c = self.terms[m]
-            body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or abs(c) != 1 or len(self.terms) > 1 else text(m[0])
+            body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or c != 1 or len(self.terms) > 1 else text(m[0])
             magnitude = str(abs(c)) if not body else body if abs(c) == 1 else f"{abs(c)}*{body}"
             out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
         return out
@@ -292,6 +292,7 @@ def span(e):
             for part in a: l, h = span(part); lo, hi = lo << part.w | l, hi << part.w | h
             return lo, hi
         case "ite": return min(span(a[1])[0], span(a[2])[0]), max(span(a[1])[1], span(a[2])[1])
+        case op if op in bitvec.DEFINED and (low := lowered(e)) is not e: return span(low)
     return full
 
 
@@ -332,17 +333,21 @@ def runs(mask):
 
 
 def sugared(p):
-    """p with c a + d ⌊a / 2^k⌋ written c (a & (2^k - 1)) + (d + c 2^k) ⌊a / 2^k⌋ where that shrinks
-    the floor's coefficient, so masks and extracts read as written: a = (a & (2^k - 1)) + 2^k ⌊a / 2^k⌋."""
+    """p with c b + d ⌊a / 2^k⌋, b being a or ⌊a / 2^j⌋ (j < k), written c (b & (2^n - 1)) +
+    (d + c 2^n) ⌊a / 2^k⌋ where that shrinks the floor's coefficient, n = k - j, so masks and
+    extracts read as written: b = (b & (2^n - 1)) + 2^n ⌊b / 2^n⌋ and ⌊b / 2^n⌋ = ⌊a / 2^k⌋."""
     for m, d in p.terms.items():
         if len(m) != 1 or m[0] not in FLOORS: continue
         a, k = FLOORS[m[0]]
-        n = next((n for n in a.terms if n), None)
-        if n is None or p.terms.get(n, 0) % a.terms[n]: continue
-        c = p.terms.get(n, 0) // a.terms[n]
-        if not c or any(p.terms.get(n, 0) != c * e for n, e in a.terms.items() if n) or abs(d + (c << k)) >= abs(d): continue
-        masked = bitvec.op("and", a.expr(WIDE), bitvec.const(bitvec.mask(k), WIDE))
-        return sugared(p - a.scale(c) + Poly.atom(masked).scale(c) + Poly({m: c << k}))
+        bases = [(a, 0)] + [(Poly.atom(g), FLOORS[g][1]) for g in p.atoms()
+                            if g in FLOORS and FLOORS[g][1] < k and FLOORS[g][0].key() == a.key()]
+        for base, j in bases:
+            n, x = k - j, next((x for x in base.terms if x), None)
+            if x is None or p.terms.get(x, 0) % base.terms[x]: continue
+            c = p.terms.get(x, 0) // base.terms[x]
+            if not c or any(p.terms.get(y, 0) != c * e for y, e in base.terms.items() if y) or abs(d + (c << n)) >= abs(d): continue
+            masked = bitvec.op("and", base.expr(WIDE), bitvec.const(bitvec.mask(n), WIDE))
+            return sugared(p - base.scale(c) + Poly.atom(masked).scale(c) + Poly({m: c << n}))
     return p
 
 
@@ -389,9 +394,25 @@ def condition(c):
             x, y = c.args[0].args
             return condition(bitvec.op(FLIPPED[c.args[0].op], y, x, w=1))
         case "not" if c.w == 1: return f"!{conjunct(c.args[0])}"
+        case "ult" | "ule" if (r := ranged(c)) is not None: return condition(r)
         case op if op in ("eq", "ne", "ult", "ule", "slt", "sle"):
             return f"{readable(c.args[0])} {bitvec.INFIX[op]} {readable(c.args[1])}"
     return str(readable(c))
+
+
+def ranged(c):
+    """An unsigned test of y = x - s against a constant k, as the range test it is:
+    (x - s) mod 2^w <u k ⇔ s <= x < s + k, exact for 0 < s and s + k <= 2^w."""
+    a, b = c.args
+    if bitvec.is_const(b): y, k, inside = a, bitvec.value(b) + (c.op == "ule"), True
+    elif bitvec.is_const(a): y, k, inside = b, bitvec.value(a) + (c.op == "ult"), False
+    else: return None
+    w = y.w
+    s = -bitvec.signed(exact(y).terms.get((), 0) % (1 << w), w)
+    if not (0 < s < 1 << (w - 1) and 0 < k and s + k <= 1 << w): return None
+    x, lo = y + bitvec.const(s, w), bitvec.const(s, w)
+    below, above = bitvec.op("ult", x, lo, w=1), (bitvec.op("ule", bitvec.const(s + k, w), x, w=1) if s + k < 1 << w else FALSE)
+    return bitvec.op("and", negate(below), negate(above)) if inside else bitvec.op("or", below, above)
 
 
 def conjunct(c): return f"({condition(c)})" if c.op == "or" else condition(c)
@@ -450,6 +471,33 @@ def disj(conds):
 def all_of(terms): return bitvec.all_of(*terms) if terms else TRUE
 
 
+def simplified(e):
+    """e as the executor and case splitting build it: one-bit definitions as sums of products,
+    comparisons that bounds decide as constants."""
+    return decided(boolean(e))
+
+
+def decided(e):
+    """x == c (or !=) as a constant when c is outside x's range. Negations, constant offsets and
+    low slices move from x to c modulo 2^w: the compiler's lower-bound check of R13 + 2,
+    R13 == -2 for R13 = tid.x & 15, is false, since tid.x & 15 is in [0, 15]."""
+    if e.op not in ("eq", "ne") or not any(bitvec.is_const(x) for x in e.args): return e
+    x, c = (e.args[1], e.args[0]) if bitvec.is_const(e.args[0]) else e.args
+    w, c = x.w, bitvec.value(c)
+    while True:
+        y = x.args
+        match x.op:
+            case "neg": x, c = y[0], -c
+            case "add" | "sub" if bitvec.is_const(y[1]): x, c = y[0], c - bitvec.value(y[1]) if x.op == "add" else c + bitvec.value(y[1])
+            case "add" if bitvec.is_const(y[0]): x, c = y[1], c - bitvec.value(y[0])
+            case "extract" if y[2] == 0 and y[1] == w - 1: x = y[0]
+            case "zext" if y[0].w <= w: x = y[0]
+            case _: break
+    lo, hi = span(x)
+    if x.w > w and hi > bitvec.mask(w) or lo <= c % (1 << w) <= hi: return e
+    return FALSE if e.op == "eq" else TRUE
+
+
 def boolean(e, limit=4):
     """A one-bit defined operator on one-bit inputs (PLOP3's lut3) as a simplified sum of products of
     its non-constant inputs, from its own expansion's truth table; anything else unchanged."""
@@ -484,7 +532,7 @@ def cases(e, context=TRUE, cap=16):
                 partial = [(k2, values + (v,)) for k, values in partial
                            for k2, v in (split(y, k) if isinstance(y, bitvec.Expr) else [(k, y)])]
                 if len(partial) > cap: raise Overflow
-            out = [(k, bitvec.rebuilt(x, list(values))) for k, values in partial]
+            out = [(k, simplified(bitvec.rebuilt(x, list(values)))) for k, values in partial]
         if len(out) > cap: raise Overflow
         memo[x, known] = out
         return out

@@ -198,10 +198,33 @@ EXIT;""")
     (bitvec.zext(bitvec.param("x", 32), 64) * 4 + bitvec.const(-8, 64), "4*x - 8"),
     ((bitvec.param("x", 32) << 4) >> 6, "x >> 2"),
     ((bitvec.param("x", 32) << 4) & 0x30, "16*(x & 3)"),
+    ((bitvec.param("x", 32) & 255) >> 4, "(x >> 4) & 15"),
     (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "4294967296*x"),
 ])
 def test_readable(e, text):
     assert str(normal.readable(e)) == text
+
+
+@pytest.mark.parametrize("c, text", [
+    (bitvec.op("ult", bitvec.const(15, 32), bitvec.param("x", 32) - 1, w=1), "x < 1 || 17 <= x"),
+    (bitvec.op("ult", bitvec.param("x", 32) - 1, bitvec.const(16, 32), w=1), "1 <= x && x < 17"),
+    (bitvec.op("ule", bitvec.param("x", 32) + 5, bitvec.const(9, 32), w=1), "x + 5 <= 9"),   # no offset below x
+    (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), "-(x & 15) == 1"),
+])
+def test_range_conditions(c, text):
+    """Conv3d's padding check: the compiler's unsigned test of x - 1 is the range 1 <= x < 17."""
+    assert normal.condition(c) == text
+
+
+@pytest.mark.parametrize("c, decided", [
+    (bitvec.op("eq", bitvec.param("x", 32) & 15, bitvec.const(0xfffffffe, 32), w=1), normal.FALSE),
+    (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), normal.FALSE),
+    (bitvec.op("ne", (bitvec.param("x", 32) & 15) + 2, bitvec.const(0, 32), w=1), normal.TRUE),
+    (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(0xfffffff1, 32), w=1), None),   # x & 15 == 15
+])
+def test_comparisons_decided_by_range(c, decided):
+    """Conv3d's dead lower-bound checks of ax7 + (tid.x & 15): tid.x & 15 is never -1 or -2."""
+    assert normal.decided(c) is (c if decided is None else decided)
 
 
 def test_exact_is_modular():
