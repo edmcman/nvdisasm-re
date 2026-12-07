@@ -95,19 +95,56 @@ R11, 0x4, R4` then `@P3 LDG [R14.64]`, P3 being `t2 > 6 && t4 > 0`). The registe
 
 ## Normal forms (`normal.py`)
 
-- `exact(e)` is a polynomial modulo 2^w over atoms. Add, sub, neg, not, mul and shifts by a
-  constant are exact. Low extracts are narrowed first with `bitvec.narrowed`, so
-  `(zext64(x) + 1)[31:0]` is `x + 1`. This form decides loop steps. Carries are atoms `S >> j`:
-  `zext(S[hi:lo]) = (S >> lo) - 2^(hi-lo+1) (S >> hi+1)` and `concat(hi, lo) = 2^k zext(hi) +
-  zext(lo)`. A carry-out predicate `S >= 2^j` is `S >> j` when `S < 2^(j+1)`, or
-  `(S >> j) - (S >> j+1)` when `S < 3 * 2^j` (IADD3's `Pu` beside `Pv`). The bound comes from
-  `upper`. With the same atoms on both sides, an `IADD3` / `IADD3.X` pair cancels to a 64-bit
-  addition.
-- `readable(e)` lowers defined operators. It reads through zext, sext, low extracts and
-  `concat`, reads constants as signed, and rewrites `2^j q >> k` and `2^j q & m` (when 2^j
-  divides m) exactly. A `concat` whose carries cancel in the exact form is read from it. It
-  assumes no intermediate result wraps around or changes sign, so the output header says that. JSON output keeps the exact expressions (`exact_address`,
-  `exact_condition`).
+Both forms come from one integer form, `value(e)`: e's unsigned value as a polynomial with
+integer coefficients (no modulus) over atoms. Defined operators are lowered first. Every rule is
+an integer identity, with `⌊P/2^k⌋` written for a floor:
+
+| expression | value |
+|---|---|
+| w-bit add, sub, neg, mul, shl by k | P − 2^w·⌊P/2^w⌋, P the operands' polynomial (the truncation spelled out) |
+| `x[n-1:0]` of a computed x | the same truncation to n bits |
+| zext, not | P, (2^w − 1) − P |
+| `concat(h, l)` | 2^k·h + l |
+| `x[hi:lo]`, `x >> k` | ⌊x/2^lo⌋ − 2^(hi−lo+1)·⌊x/2^(hi+1)⌋, ⌊x/2^k⌋ |
+| `x & m` | per run of ones `lo..hi` in m: 2^lo·⌊x/2^lo⌋ − 2^(hi+1)·⌊x/2^(hi+1)⌋ |
+| msb, sext, `sar` | msb = ⌊x/2^(w−1)⌋; sext(x) = x + (2^W − 2^w)·msb; sar adds the sign's fill |
+| carry `2^j <= S` | ⌊S/2^j⌋ when S < 2^(j+1), ⌊S/2^j⌋ − ⌊S/2^(j+1)⌋ when S < 3·2^j (IADD3's `Pu` beside `Pv`) |
+| `x | y`, no common bits | x + y (one's low zeros cover the other's bound) |
+| anything else | an opaque atom |
+
+A floor is kept canonical (`floor`), so floors equal by these identities are one atom and cancel:
+
+- ⌊(R + 2^k·Q)/2^k⌋ = ⌊R/2^k⌋ + Q, splitting each coefficient into its low k bits (R) and the rest (Q);
+- ⌊(2^j·A + B)/2^k⌋ = ⌊A/2^(k−j)⌋ when 0 ≤ B < 2^j;
+- ⌊⌊A/2^j⌋/2^k⌋ = ⌊A/2^(j+k)⌋;
+- a floor whose bounds decide it is that constant.
+
+Bounds come from the polynomial (an atom of w bits is in [0, 2^w), a truncation
+`a − 2^k·⌊a/2^k⌋` in [0, 2^k)) and from the expression it was built from (`span`: widths,
+extensions, sums, masks, shifts, extracts, concat, ite). The expression's bound is the robust
+one: a polynomial forgets its operands' widths once its coefficients are split. A floor atom is
+the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w + k ≤ 128.
+
+- `exact(e)` is `value(e)` modulo 2^w. It decides loop steps and is what JSON output reports
+  (`exact_address`, `exact_condition`). An `IADD3` / `IADD3.X` pair, `IMAD.X`, and
+  `LEA` / `LEA.HI.X` of a sign-extended index (`SHF.R.S32.HI` as the sign) all cancel to one
+  64-bit addition.
+- `readable(e)` assumes no w-bit operation overflows its signed range and no value is negative.
+  Each truncation's floor is then the value that turns its operands' sum into their signed sum
+  (so `x + 0xfffffffc` reads `x - 4`), and each sign bit is 0. A floor that is both a truncation
+  and the carry into a pointer's high half is the same atom, so the assumption holds for it
+  consistently. It records the first value seen per atom (`ASSUMED`). The result is read with
+  signed coefficients, and `c·a + d·⌊a/2^k⌋` is written back as `c·(a & (2^k − 1))` where that
+  shrinks d, so masks read as written.
+
+On the SM90 VINE corpus (2026-12-07):
+- readable addresses with a leftover carry predicate fell from 138 to 6;
+- 1,283 of the 6,412 accesses read shorter and 26 longer (magic-number divisions whose large
+  coefficients the first rule splits);
+- a randomized check of every exact address against its expression found no mismatch in 52,256
+  evaluations;
+- the corpus sweep takes 13.8 s against 13.0 s before, the cost spread over polynomial
+  arithmetic.
 
 ## Verification (2026-12-07)
 

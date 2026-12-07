@@ -6,7 +6,7 @@ from sass.assemble import assemble_cubin
 from sass.decode import cubin
 from sass.symbolic import execute, normal
 
-NOTE = ("readable forms assume no wraparound; i.<pc> counts iterations of the loop at <pc> and "
+NOTE = ("readable forms assume no signed overflow and no negative values; i.<pc> counts iterations of the loop at <pc> and "
         "n.<pc> is its trip count; h./loop. symbols are unsummarized loop values")
 
 

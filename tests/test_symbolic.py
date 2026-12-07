@@ -297,10 +297,27 @@ def carries():
     return [bitvec.concat(bitvec.extract(z(h) + z(two >= bitvec.const(1 << 32, 64)), 31, 0), bitvec.extract(two, 31, 0)),
             bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0)),
             z(bitvec.extract(x, 63, 32)), z(bitvec.extract(x, 47, 16)), z(bitvec.extract(x + 5, 31, 0)),
-            bitvec.concat(h + bitvec.zext(two >= bitvec.const(1 << 32, 64), 32), bitvec.extract(two, 31, 0))]   # IMAD.X
+            bitvec.concat(h + bitvec.zext(two >= bitvec.const(1 << 32, 64), 32), bitvec.extract(two, 31, 0)),   # IMAD.X
+            lea_sext(),
+            bitvec.sext(a + b, 64) * 3,
+            bitvec.op("shr", z(a) + (z(b) << 32), bitvec.const(32, 64)) + z(c)]   # unscaled: left alone
 
 
-@pytest.mark.parametrize("e", carries(), ids=range(6))
+def lea_sext():
+    """LEA / LEA.HI.X of a sign-extended index: {c, h} + 4*sext64(a), the sign from SHF.R.S32.HI."""
+    a, c, h = (bitvec.param(n, 32) for n in "ach")
+    z = lambda v: bitvec.zext(v, 64)
+    sign = bitvec.op("shf.r.clamp.hi.s32", bitvec.const(0, 32), a, bitvec.const(31, 32))
+    low = z(bitvec.extract(z(a) << 2, 31, 0)) + z(h)
+    high = bitvec.extract((bitvec.concat(sign, a) << 2) >> 32, 31, 0)
+    return bitvec.concat(bitvec.extract(z(high) + z(c) + z(low >= bitvec.const(1 << 32, 64)), 31, 0), bitvec.extract(low, 31, 0))
+
+
+def test_sign_extended_index_reads_as_sum():
+    assert str(normal.readable(lea_sext())) == "4*a + 4294967296*c + h"
+
+
+@pytest.mark.parametrize("e", carries(), ids=range(9))
 def test_carry_rewrites_are_exact(e):
     import random
     rng = random.Random(1)

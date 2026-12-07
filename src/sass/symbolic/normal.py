@@ -1,39 +1,41 @@
-"""Polynomial normal forms of bitvec expressions.
+"""Integer normal forms of bitvec expressions.
 
-`exact(e)` is a polynomial modulo 2^e.w over the atoms of e (add, sub, neg, not, mul and shifts
-by constants are exact in modular arithmetic; concat and zero extensions are rewritten exactly
-with carry atoms, below; anything else is an atom). `readable(e)` also
-reads through zext, sext and low extracts and lowers defined operators: it is the integer value
-of e assuming no intermediate result wraps around or changes sign.
+`value(e)` is e's unsigned value as a polynomial with integer coefficients over atoms, built from
+integer identities only. A w-bit add, sub, mul or shift left is its operands' polynomial P minus
+2^w ⌊P / 2^w⌋, its truncation spelled out. Concat, extract, right shifts, masks, extensions and carry
+predicates are sums of floors ⌊P / 2^k⌋. Anything else is an opaque atom. A floor's polynomial is
+kept canonical (`floor`), so values equal by these identities share atoms and cancel.
+
+`exact(e)` is that polynomial modulo 2^e.w. `readable(e)` makes the assumptions a reader makes:
+no w-bit operation overflows its signed range, and no value's sign bit is set. Each truncation's
+floor is then the one that turns its operands' sum into their signed sum, each sign bit 0
+(`ASSUMED`, first recorded value per atom). It writes a + d ⌊a / 2^k⌋ back as masks (`sugared`).
 """
 from functools import cache, reduce
 from itertools import product
 from sass.semantics import bitvec
 
-TRANSPARENT = ("zext", "sext")
+WIDE = 128   # floor atoms are built at this width: exact modulo 2^w for w + k <= WIDE
 
 
 class Poly:
-    """Sum of coefficient * monomial; a monomial is a sorted tuple of atom expressions."""
-    __slots__ = ("terms", "modulus")
+    """Sum of integer coefficient * monomial; a monomial is a sorted tuple of atom expressions."""
+    __slots__ = ("terms",)
 
-    def __init__(self, terms, modulus=None):
-        reduce_ = (lambda c: c % modulus) if modulus else (lambda c: c)
-        self.terms = {m: c for m, c in ((m, reduce_(c)) for m, c in terms.items()) if c}
-        self.modulus = modulus
+    def __init__(self, terms): self.terms = {m: c for m, c in terms.items() if c}
 
     @classmethod
-    def constant(cls, c, modulus=None): return cls({(): c}, modulus)
+    def constant(cls, c): return cls({(): c})
 
     @classmethod
-    def atom(cls, e, modulus=None): return cls({(e,): 1}, modulus)
+    def atom(cls, e): return cls({(e,): 1})
 
     def __add__(self, o):
         terms = dict(self.terms)
         for m, c in o.terms.items(): terms[m] = terms.get(m, 0) + c
-        return Poly(terms, self.modulus)
+        return Poly(terms)
 
-    def scale(self, k): return Poly({m: c * k for m, c in self.terms.items()}, self.modulus)
+    def scale(self, k): return Poly({m: c * k for m, c in self.terms.items()})
 
     def __neg__(self): return self.scale(-1)
 
@@ -44,7 +46,20 @@ class Poly:
         for (m, c), (n, d) in product(self.terms.items(), o.terms.items()):
             k = tuple(sorted(m + n, key=atom_key))
             terms[k] = terms.get(k, 0) + c * d
-        return Poly(terms, self.modulus)
+        return Poly(terms)
+
+    def map(self, f): return Poly({m: f(c) for m, c in self.terms.items()})
+
+    def modulo(self, w): return self.map(lambda c: c % (1 << w))
+
+    def signed(self, w): return self.map(lambda c: bitvec.signed(c % (1 << w), w)) if w > 1 else self
+
+    def substitute(self, f):
+        """The polynomial with atoms a replaced by f(a) where that is not None."""
+        one = lambda a: f(a) if f(a) is not None else Poly.atom(a)
+        return sum((reduce(lambda p, a: p * one(a), m, Poly.constant(c)) for m, c in self.terms.items()), Poly({}))
+
+    def key(self): return frozenset(self.terms.items())
 
     def atoms(self): return {a for m in self.terms for a in m}
 
@@ -52,137 +67,283 @@ class Poly:
 
     def twos(self):
         """The largest k with 2^k dividing every coefficient (None for 0)."""
-        return min(((c & -c).bit_length() - 1 for c in self.terms.values()), default=None)
+        return min((twos(c) for c in self.terms.values()), default=None)
 
     def expr(self, w):
-        """The polynomial as a w-bit bitvec expression (exact modulo 2^w if its atoms are w bits)."""
-        term = lambda m, c: reduce(lambda x, a: x * bitvec.resize(a, w), m, bitvec.const(c, w))
-        return reduce(lambda x, y: x + y, (term(m, c) for m, c in self.terms.items()), bitvec.const(0, w))
+        """The polynomial as a w-bit bitvec expression, exact modulo 2^w."""
+        term = lambda m, c: reduce(lambda x, a: x * bitvec.resize(a, w), m, bitvec.const(c % (1 << w), w))
+        order = sorted(self.terms.items(), key=lambda t: [atom_key(a) for a in t[0]])
+        return reduce(lambda x, y: x + y, (term(m, c) for m, c in order), bitvec.const(0, w))
 
     def __str__(self):
         if not self.terms: return "0"
-        signed = lambda c: c - self.modulus if self.modulus and c > self.modulus // 2 else c
         order = sorted(self.terms, key=lambda m: (not m, [atom_key(a) for a in m]))
         out = ""
         for m in order:
-            c = signed(self.terms[m])
+            c = self.terms[m]
             body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or abs(c) != 1 or len(self.terms) > 1 else text(m[0])
             magnitude = str(abs(c)) if not body else body if abs(c) == 1 else f"{abs(c)}*{body}"
             out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
         return out
 
 
+ZERO = Poly({})
+
+
+def twos(c): return (c & -c).bit_length() - 1
+
+
 def atom_key(e): return (e.op != "param", text(e))
 
 
+@cache
 def exact(e):
     """e as a polynomial modulo 2^e.w."""
-    return normal(e, False, {})
+    return value(lowered(e)).modulo(e.w)
 
 
 @cache
 def readable(e):
-    """e as an integer polynomial, assuming no wraparound."""
-    return normal(bitvec.lowered(e), True, {})
+    """e as an integer polynomial under the reader's assumptions (module docstring)."""
+    return sugared(assumed(value(lowered(e))).signed(e.w))
 
 
-def normal(e, through, memo):
-    if e in memo: return memo[e]
-    m = None if through else 1 << e.w
-    sub = lambda x: normal(x, through, memo)
-    a = e.args
-    constant = lambda x: bitvec.is_const(x) and bitvec.value(x) < e.w
-    match e.op:
-        case "const": p = Poly.constant(bitvec.signed(a[0], e.w) if through else a[0], m)
-        case "add": p = sub(a[0]) + sub(a[1])
-        case "sub": p = sub(a[0]) - sub(a[1])
-        case "neg": p = -sub(a[0])
-        case "not" if not through and e.w > 1: p = -sub(a[0]) - Poly.constant(1, m)
-        case "mul": p = sub(a[0]) * sub(a[1])
-        case "shl" if constant(a[1]): p = sub(a[0]).scale(1 << bitvec.value(a[1]))
-        case "extract" if a[2] == 0 and (n := bitvec.narrowed(a[0], e.w)) is not e: p = sub(n)
-        case op if through and op in TRANSPARENT: p = sub(a[0])
-        case "extract" if through and a[2] == 0: p = sub(a[0])
-        case "concat" if not through:
-            p, offset = Poly.constant(0, m), 0
-            for part in reversed(a): p, offset = p + sub(bitvec.zext(part, e.w)).scale(1 << offset), offset + part.w
-        case "zext" if not through: p = widened(e, sub)
-        case "concat" if through and (q := carry_free(e)) is not None:
-            p = sum((reduce(lambda x, y: x * y, map(readable, mono), Poly.constant(bitvec.signed(c, e.w)))
-                     for mono, c in q.terms.items()), Poly.constant(0))
-        case "concat" if through:
-            p, offset = Poly.constant(0), 0
-            for part in reversed(a): p, offset = p + sub(part).scale(1 << offset), offset + part.w
-        case "shr" | "sar" if through and constant(a[1]): p = shifted(e, sub(a[0]), bitvec.value(a[1]))
-        case "and" if through and bitvec.is_const(a[1]): p = masked(e, sub(a[0]), bitvec.value(a[1]))
-        case _: p = Poly.atom(e, m)
-    memo[e] = p
+LOWERED = {}
+
+
+def lowered(e): return bitvec.lowered(e, LOWERED)   # one memo: loop resolution lowers overlapping expressions
+
+
+# Floors. FLOORS maps each floor atom, the WIDE-bit expression P >> k, to (P, k); ASSUMED maps a
+# floor atom to its value under readable's assumptions.
+FLOORS, ASSUMED, MEMO = {}, {}, {}
+
+
+def floor(p, k, hint=None):
+    """⌊p / 2^k⌋ as a polynomial (hint: bounds on p known from its expression, `span`)."""
+    return sum(floor_parts(p, k, hint), ZERO)
+
+
+def floor_parts(p, k, hint=None):
+    """(q, r) with ⌊p / 2^k⌋ = q + r: q = Σ ⌊c / 2^k⌋ m, and r the floor of what is left, whose
+    coefficients are below 2^k: 0, a constant, or one canonical floor atom."""
+    if k == 0: return p, ZERO
+    lo, hi = bounds(p)
+    if hint: lo, hi = max(lo, hint[0]), min(hi, hint[1])
+    if lo >> k == hi >> k: return Poly.constant(lo >> k), ZERO
+    q = Poly({m: c >> k for m, c in p.terms.items()})
+    return q, rest(p.map(lambda c: c & ((1 << k) - 1)), k)
+
+
+def rest(r, k):
+    """⌊r / 2^k⌋, r's coefficients below 2^k."""
+    if not r.terms: return ZERO
+    key = r.key(), k
+    if key in MEMO: return MEMO[key]
+    lo, hi = bounds(r)
+    out = None
+    if lo >> k == hi >> k: out = Poly.constant(lo >> k)
+    else:
+        for j in sorted({twos(c) for c in r.terms.values()} - {0}, reverse=True):   # r = 2^j a + b, 0 <= b < 2^j
+            b = Poly({m: c for m, c in r.terms.items() if c % (1 << j)})
+            blo, bhi = bounds(b)
+            if 0 <= blo and bhi < 1 << j:
+                out = floor(Poly({m: c >> j for m, c in r.terms.items() if not c % (1 << j)}), k - j)
+                break
+        else:
+            (m, c), = r.terms.items() if len(r.terms) == 1 else ((((), 0),))
+            if c == 1 and len(m) == 1 and m[0] in FLOORS:   # ⌊⌊a / 2^j⌋ / 2^k⌋ = ⌊a / 2^(j+k)⌋
+                a, j = FLOORS[m[0]]
+                out = floor(a, j + k)
+            else:
+                atom = bitvec.op("shr", r.expr(WIDE), bitvec.const(k, WIDE))
+                FLOORS.setdefault(atom, (r, k))
+                out = Poly.atom(atom)
+    MEMO[key] = out
+    return out
+
+
+def bounds(p):
+    """(lo, hi) with lo <= p <= hi. A truncation c (a - 2^k ⌊a / 2^k⌋) lies in c [0, 2^k)."""
+    key = p.key()
+    if key in MEMO: return MEMO[key]
+    terms, lo, hi = dict(p.terms), 0, 0
+    for m, d in p.terms.items():
+        if m not in terms or len(m) != 1 or m[0] not in FLOORS: continue
+        a, k = FLOORS[m[0]]
+        if d % (1 << k) or not (c := -(d >> k)) or any(terms.get(n) != c * e for n, e in a.terms.items()): continue
+        for n in list(a.terms) + [m]: del terms[n]
+        lo, hi = lo + min(0, c * ((1 << k) - 1)), hi + max(0, c * ((1 << k) - 1))
+    for m, c in terms.items():
+        l, h = reduce(lambda x, a: product_bounds(x, atom_bounds(a)), m, (1, 1))
+        lo, hi = lo + min(c * l, c * h), hi + max(c * l, c * h)
+    MEMO[key] = lo, hi
+    return lo, hi
+
+
+def product_bounds(x, y):
+    ends = [a * b for a in x for b in y]
+    return min(ends), max(ends)
+
+
+def atom_bounds(a):
+    if a in FLOORS:
+        p, k = FLOORS[a]
+        lo, hi = bounds(p)
+        return lo >> k, hi >> k
+    return 0, bitvec.mask(a.w)
+
+
+def assume(parts, target):
+    """Record that the floor (q, r) equals `target` under readable's assumptions."""
+    q, r = parts
+    if len(r.terms) == 1 and (m := next(iter(r.terms))) and len(m) == 1 and r.terms[m] == 1 and m[0] in FLOORS:
+        ASSUMED.setdefault(m[0], target - q)
+
+
+def assumed(p):
+    """p with ASSUMED floor atoms replaced by their values."""
+    for _ in range(64):
+        if not any(a in ASSUMED for a in p.atoms()): return p
+        p = p.substitute(ASSUMED.get)
     return p
 
 
-# Carries. A value S splits into its bits and the carries above them:
-# zext(S[hi:lo]) = (S >> lo) - 2^(hi-lo+1) (S >> hi+1) exactly, so zext(S[k-1:0]) = S - 2^k (S >> k). A carry-out predicate S >= 2^j is the carry S >> j
-# when S < 2^(j+1), and (S >> j) - (S >> j+1) when S < 3 * 2^j (IADD3's Pu beside Pv). With
-# both rewritten to the same atoms, a 64-bit pointer stepped by an IADD3 / IADD3.X pair is a
-# 64-bit addition: {hi + c, S[31:0]} = 2^32 hi + S.
-
-def carry_free(e):
-    """e's exact polynomial when its carries cancel, else None."""
-    q = exact(e)
-    return None if any(carry(x) for x in q.atoms()) else q
+def trunc(p, w, hint=None):
+    """p modulo 2^w: p - 2^w ⌊p / 2^w⌋. Without signed overflow the floor is (p - p's signed
+    reading) / 2^w, p's signed reading being p with coefficients signed modulo 2^w."""
+    parts = floor_parts(p, w, hint)
+    assume(parts, Poly({m: (c - s) >> w for m, c in p.terms.items() if (s := bitvec.signed(c % (1 << w), w)) != c}))
+    return p - sum(parts, ZERO).scale(1 << w)
 
 
-def carry(e): return e.op == "shr" and bitvec.is_const(e.args[1]) and e.args[0].op == "add"
+def msb(p, w, hint=None):
+    """The sign bit of p, a w-bit value: 0 under readable's assumptions."""
+    parts = floor_parts(p, w - 1, hint)
+    assume(parts, ZERO)
+    return sum(parts, ZERO)
 
 
-def carry_atom(s, j, m): return Poly.atom(bitvec.op("shr", s, bitvec.const(j, s.w)), m)
-
-
-def widened(e, sub):
-    """zext(x) to e.w as a polynomial modulo 2^e.w."""
-    x, m = e.args[0], 1 << e.w
-    match x.op:
-        case "add" if x.w < e.w:   # zext(a + b) = zext(a) + zext(b) - 2^k ((zext(a) + zext(b)) >> k), as IMAD.X's high half
-            s = bitvec.zext(x.args[0], e.w) + bitvec.zext(x.args[1], e.w)
-            return sub(s) - carry_atom(s, x.w, m).scale(1 << x.w)
-        case "extract" if x.args[0].w == e.w:   # zext(s[hi:lo]) = (s >> lo) - 2^(hi-lo+1) (s >> hi+1)
-            s, hi, lo = x.args
-            above = lambda j: Poly.constant(0, m) if j >= s.w else sub(s) if j == 0 else carry_atom(s, j, m)
-            return above(lo) - above(hi + 1).scale(1 << (hi + 1 - lo))
-        case "ule" if bitvec.is_const(x.args[0]) and x.args[1].w == e.w and x.args[1].op == "add":
-            bound, s = bitvec.value(x.args[0]), x.args[1]
-            j = bound.bit_length() - 1
-            if bound == 1 << j and j > 0:
-                if upper(s) < 2 << j: return carry_atom(s, j, m)
-                if upper(s) < 3 << j: return carry_atom(s, j, m) - carry_atom(s, j + 1, m)
-    return Poly.atom(e, m)
-
-
-def upper(e):
-    """An upper bound on e's unsigned value."""
+@cache
+def value(e):
+    """e's unsigned value as an integer polynomial (module docstring)."""
+    w, a = e.w, e.args
+    v = lambda i: value(a[i])
+    sp = lambda i: span(a[i])
+    k = bitvec.value(a[1]) if len(a) > 1 and isinstance(a[1], bitvec.Expr) and bitvec.is_const(a[1]) else None
     match e.op:
-        case "const": return e.args[0]
-        case "zext": return bitvec.mask(e.args[0].w)
-        case "add": return min(upper(e.args[0]) + upper(e.args[1]), bitvec.mask(e.w))
-    return bitvec.mask(e.w)
+        case "const": return Poly.constant(a[0])
+        case "add": return trunc(v(0) + v(1), w, plus(sp(0), sp(1)))
+        case "sub": return trunc(v(0) - v(1), w, plus(sp(0), negated(sp(1))))
+        case "neg": return trunc(-v(0), w, negated(sp(0)))
+        case "mul": return trunc(v(0) * v(1), w, product_bounds(sp(0), sp(1)))
+        case "not": return Poly.constant(bitvec.mask(w)) - v(0)
+        case "shl" if k is not None: return trunc(v(0).scale(1 << k), w, (sp(0)[0] << k, sp(0)[1] << k)) if k < w else ZERO
+        case "shr" if k is not None: return floor(v(0), k, sp(0))
+        case "sar" if k is not None:
+            k = min(k, w - 1)
+            return floor(v(0), k, sp(0)) + msb(v(0), w, sp(0)).scale((1 << w) - (1 << (w - k)))
+        case "zext": return v(0)
+        case "sext": return v(0) + msb(v(0), a[0].w, sp(0)).scale((1 << w) - (1 << a[0].w))
+        case "extract" if a[2] == 0 and a[1] + 1 < a[0].w and not is_atom(value(a[0])):
+            return trunc(value(a[0]), a[1] + 1, sp(0))   # a low slice of a result truncates it
+        case "extract":
+            x, hi, lo = a
+            return floor(value(x), lo, sp(0)) - floor(value(x), hi + 1, sp(0)).scale(1 << (hi - lo + 1))
+        case "concat":
+            p, offset = ZERO, 0
+            for part in reversed(a): p, offset = p + value(part).scale(1 << offset), offset + part.w
+            return p
+        case "ule" if bitvec.is_const(a[0]) and (p := carry(bitvec.value(a[0]), v(1), sp(1))) is not None: return p
+        case "or" if disjoint(v(0), v(1), sp(0), sp(1)): return v(0) + v(1)
+        case "and" if k is not None and w > 1:
+            p = value(a[0])
+            return sum((floor(p, lo, sp(0)).scale(1 << lo) - floor(p, hi + 1, sp(0)).scale(1 << (hi + 1)) for lo, hi in runs(k)), ZERO)
+    return Poly.atom(e)
 
 
-def shifted(e, p, k):
-    """p >> k where p = 2^j q: floor(2^j q / 2^k) is q >> (k - j), exactly."""
-    j = min(p.twos() or 0, k)
-    if j == 0: return Poly.atom(e)
-    q = Poly({m: c >> j for m, c in p.terms.items()})
-    return q if j == k else Poly.atom(bitvec.op(e.op, q.expr(e.w), bitvec.const(k - j, e.args[1].w)))
+def plus(x, y): return x[0] + y[0], x[1] + y[1]
 
 
-def masked(e, p, mask):
-    """p & mask where p = 2^j q and 2^j divides mask: 2^j (q & mask >> j), since p's low j bits are 0."""
-    j = (p.twos() or 0)
-    j = min(j, (mask & -mask).bit_length() - 1) if mask else j
-    if j == 0: return Poly.atom(e)
-    if mask >> j == 0 or mask % (1 << j): return Poly.atom(e)
-    q = Poly({m: c >> j for m, c in p.terms.items()})
-    return Poly.atom(bitvec.op("and", q.expr(e.w), bitvec.const(mask >> j, e.w))).scale(1 << j)
+def negated(x): return -x[1], -x[0]
+
+
+@cache
+def span(e):
+    """(lo, hi) bounds on e's unsigned value, from its structure."""
+    full, a = (0, bitvec.mask(e.w)), e.args
+    fit = lambda b: b if 0 <= b[0] and b[1] <= full[1] else full
+    k = bitvec.value(a[1]) if len(a) > 1 and isinstance(a[1], bitvec.Expr) and bitvec.is_const(a[1]) else None
+    match e.op:
+        case "const": return a[0], a[0]
+        case "zext": return span(a[0])
+        case "add": return fit(plus(span(a[0]), span(a[1])))
+        case "sub": return fit(plus(span(a[0]), negated(span(a[1]))))
+        case "mul": return fit(product_bounds(span(a[0]), span(a[1])))
+        case "shl" if k is not None and k < e.w: return fit((span(a[0])[0] << k, span(a[0])[1] << k))
+        case "shr" if k is not None: return span(a[0])[0] >> k, span(a[0])[1] >> k
+        case "and" if k is not None: return 0, min(span(a[0])[1], k)
+        case "or": return 0, (1 << max(span(a[0])[1], span(a[1])[1]).bit_length()) - 1
+        case "extract":
+            lo, hi = span(a[0])
+            return (lo >> a[2], hi >> a[2]) if hi >> (a[1] + 1) == 0 else (0, full[1])
+        case "concat":
+            lo = hi = 0
+            for part in a: l, h = span(part); lo, hi = lo << part.w | l, hi << part.w | h
+            return lo, hi
+        case "ite": return min(span(a[1])[0], span(a[2])[0]), max(span(a[1])[1], span(a[2])[1])
+    return full
+
+
+def is_atom(p): return len(p.terms) == 1 and p.terms.get(m := next(iter(p.terms))) == 1 and len(m) == 1
+
+
+def carry(c, s, hint):
+    """[c <= s] as a polynomial when s's bounds decide it: a carry out of bit j is ⌊s / 2^j⌋ when
+    s < 2^(j+1), and ⌊s / 2^j⌋ - ⌊s / 2^(j+1)⌋ when s < 3 * 2^j (IADD3's Pu beside Pv)."""
+    lo, hi = bounds(s)
+    lo, hi = max(lo, hint[0]), min(hi, hint[1])
+    if hi < c: return ZERO
+    if lo >= c: return Poly.constant(1)
+    j = c.bit_length() - 1
+    if c != 1 << j: return None
+    if hi < 2 << j: return floor(s, j, hint)
+    if hi < 3 << j: return floor(s, j, hint) - floor(s, j + 1, hint)
+    return None
+
+
+def disjoint(x, y, sx, sy):
+    """Whether x and y share no set bit, x | y being x + y: one's low zeros cover the other."""
+    covers = lambda p, q, sq: (t := p.twos()) is None or min(bounds(q)[1], sq[1]) < 1 << t
+    return covers(x, y, sy) or covers(y, x, sx)
+
+
+def runs(mask):
+    """The (lo, hi) bit ranges of mask's runs of ones."""
+    out, i = [], 0
+    while mask >> i:
+        if mask >> i & 1:
+            j = i
+            while mask >> (j + 1) & 1: j += 1
+            out.append((i, j))
+            i = j + 1
+        else: i += 1
+    return out
+
+
+def sugared(p):
+    """p with c a + d ⌊a / 2^k⌋ written c (a & (2^k - 1)) + (d + c 2^k) ⌊a / 2^k⌋ where that shrinks
+    the floor's coefficient, so masks and extracts read as written: a = (a & (2^k - 1)) + 2^k ⌊a / 2^k⌋."""
+    for m, d in p.terms.items():
+        if len(m) != 1 or m[0] not in FLOORS: continue
+        a, k = FLOORS[m[0]]
+        n = next((n for n in a.terms if n), None)
+        if n is None or p.terms.get(n, 0) % a.terms[n]: continue
+        c = p.terms.get(n, 0) // a.terms[n]
+        if not c or any(p.terms.get(n, 0) != c * e for n, e in a.terms.items() if n) or abs(d + (c << k)) >= abs(d): continue
+        masked = bitvec.op("and", a.expr(WIDE), bitvec.const(bitvec.mask(k), WIDE))
+        return sugared(p - a.scale(c) + Poly.atom(masked).scale(c) + Poly({m: c << k}))
+    return p
 
 
 @cache
