@@ -137,6 +137,11 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
   signed coefficients, and `c·a + d·⌊a/2^k⌋` is written back as `c·(a & (2^k − 1))` where that
   shrinks d, so masks read as written; `b` may itself be a shift of a, so `(x & 255) >> 4` reads
   `(x >> 4) & 15`.
+- Two more display rules shorten the readable form without touching the exact one. A mask under a
+  shift is regrouped, the reverse of the floor split: `c·⌊(a + r)/2^j⌋ − c·2^(k−j)·⌊a/2^k⌋` is
+  `c·⌊((a & (2^k − 1)) + r)/2^j⌋`, so ConvTranspose2d's `4*((tid.x + 1) >> 1) - 64*(tid.x >> 5)`
+  reads `4*(((tid.x & 31) + 1) >> 1)`. And `~y` stays `~y` as the operand of an operator kept
+  opaque (an `&` that is not a mask), where nothing could cancel its `-y - 1` (Tile-2x).
 - `condition(c)` prints an unsigned comparison of `x - s` against a constant k as the range test
   it is: `(x - s) mod 2^w <u k` is `s <= x && x < s + k`, exactly, for 0 < s and s + k ≤ 2^w,
   with s read from the exact form. Conv3d's padding check `1 <= d && d < 17`, compiled to
@@ -150,8 +155,8 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
 
 On the SM90 VINE corpus (2026-12-07):
 - readable addresses with a leftover carry predicate fell from 138 to 6;
-- 1,283 of the 6,412 accesses read shorter and 26 longer (magic-number divisions whose large
-  coefficients the first rule splits);
+- 1,289 of the 6,412 accesses read shorter and 18 longer (magic-number divisions whose large
+  coefficients the first rule splits), with the regrouping and `~` rules;
 - a randomized check of every exact address against its expression found no mismatch in 52,256
   evaluations;
 - the corpus sweep takes 13.8 s against 13.0 s before, the cost spread over polynomial

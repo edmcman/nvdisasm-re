@@ -199,6 +199,8 @@ EXIT;""")
     ((bitvec.param("x", 32) << 4) >> 6, "x >> 2"),
     ((bitvec.param("x", 32) << 4) & 0x30, "16*(x & 3)"),
     ((bitvec.param("x", 32) & 255) >> 4, "(x >> 4) & 15"),
+    ((((bitvec.param("x", 32) & 31) + 1) >> 1) * 4, "4*(((x & 31) + 1) >> 1)"),
+    (bitvec.param("y", 32) & ~(bitvec.param("x", 32) << 4), "y & ~(16*x)"),
     (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "4294967296*x"),
 ])
 def test_readable(e, text):

@@ -348,6 +348,22 @@ def sugared(p):
             if not c or any(p.terms.get(y, 0) != c * e for y, e in base.terms.items() if y) or abs(d + (c << n)) >= abs(d): continue
             masked = bitvec.op("and", base.expr(WIDE), bitvec.const(bitvec.mask(n), WIDE))
             return sugared(p - base.scale(c) + Poly.atom(masked).scale(c) + Poly({m: c << n}))
+    return regrouped(p)
+
+
+def regrouped(p):
+    """p with c ⌊(a + r) / 2^j⌋ + d ⌊a / 2^k⌋ (j <= k) written c ⌊((a & (2^k - 1)) + r) / 2^j⌋ +
+    (d + c 2^(k-j)) ⌊a / 2^k⌋ where that shrinks d: the mask that floor splitting moved out of a
+    shift, put back, since a = (a & (2^k - 1)) + 2^k ⌊a / 2^k⌋."""
+    floors = [(m[0], p.terms[m]) for m in p.terms if len(m) == 1 and m[0] in FLOORS]
+    for (g, c), (f, d) in product(floors, floors):
+        (big, j), (a, k) = FLOORS[g], FLOORS[f]
+        if g is f or j > k or abs(d + (c << (k - j))) >= abs(d): continue
+        if any(big.terms.get(n) != e for n, e in a.terms.items() if n): continue
+        r = big - a
+        inner = bitvec.op("and", a.expr(WIDE), bitvec.const(bitvec.mask(k), WIDE)) + r.expr(WIDE)
+        shifted = bitvec.op("shr", inner, bitvec.const(j, WIDE))
+        return sugared(p - Poly({(g,): c, (f,): d}) + Poly({(shifted,): c, (f,): d + (c << (k - j))}))
     return p
 
 
@@ -371,6 +387,9 @@ def text(e):
 
 
 def operand(e):
+    """e as an operand of an operator the normal forms keep opaque: ~y stays ~y, since nothing
+    cancels across the operator, where readable(~y) would be -y - 1."""
+    if e.op == "not" and e.w > 1: return f"~{operand(e.args[0])}"
     p = readable(e)
     s = str(p)
     (m, c), = p.terms.items() if len(p.terms) == 1 else (((None, None),))
