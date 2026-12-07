@@ -66,7 +66,7 @@ class Poly:
         out = ""
         for m in order:
             c = signed(self.terms[m])
-            body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or abs(c) != 1 else text(m[0])
+            body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or abs(c) != 1 or len(self.terms) > 1 else text(m[0])
             magnitude = str(abs(c)) if not body else body if abs(c) == 1 else f"{abs(c)}*{body}"
             out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
         return out
@@ -142,6 +142,9 @@ def widened(e, sub):
     """zext(x) to e.w as a polynomial modulo 2^e.w."""
     x, m = e.args[0], 1 << e.w
     match x.op:
+        case "add" if x.w < e.w:   # zext(a + b) = zext(a) + zext(b) - 2^k ((zext(a) + zext(b)) >> k), as IMAD.X's high half
+            s = bitvec.zext(x.args[0], e.w) + bitvec.zext(x.args[1], e.w)
+            return sub(s) - carry_atom(s, x.w, m).scale(1 << x.w)
         case "extract" if x.args[0].w == e.w:   # zext(s[hi:lo]) = (s >> lo) - 2^(hi-lo+1) (s >> hi+1)
             s, hi, lo = x.args
             above = lambda j: Poly.constant(0, m) if j >= s.w else sub(s) if j == 0 else carry_atom(s, j, m)
@@ -301,34 +304,35 @@ def boolean(e, limit=4):
     return disj(products)
 
 
-def cases(e, cap=16):
-    """[(condition, ite-free e)]: e's ites lifted out into guarded alternatives, at most `cap`
-    of them (beyond it, e itself under `true`)."""
+def cases(e, context=TRUE, cap=16):
+    """[(condition, ite-free e)]: e's ites lifted out into alternatives under `context`, each
+    condition implying it. Arms contradicting the condition so far are pruned as they are
+    reached, so they don't count toward the `cap` alternatives (beyond it, e under `context`)."""
     memo = {}
 
-    def split(x):
-        if not isinstance(x, bitvec.Expr) or x.op in ("const", "param", "sel"): return [(TRUE, x)]
-        if x in memo: return memo[x]
+    def split(x, known):
+        if not isinstance(x, bitvec.Expr) or x.op in ("const", "param", "sel"): return [(known, x)]
+        if (x, known) in memo: return memo[x, known]
         if x.op == "ite":
-            c = x.args[0]
-            out = [(bitvec.op("and", c, k), v) for k, v in split(x.args[1])] + \
-                  [(bitvec.op("and", bitvec.op("not", c), k), v) for k, v in split(x.args[2])]
+            c, yes, no = x.args
+            out = [alternative for arm, taken in ((yes, c), (no, negate(c)))
+                   if (k := conj(known, taken)) is not FALSE for alternative in split(arm, k)]
         else:
-            options = [split(y) if isinstance(y, bitvec.Expr) else [(TRUE, y)] for y in x.args]
-            if prod_len(options) > cap: raise Overflow
-            out = [(reduce(lambda p, q: bitvec.op("and", p, q), (k for k, _ in choice), TRUE),
-                    bitvec.rebuilt(x, [v for _, v in choice])) for choice in product(*options)]
+            partial = [(known, ())]
+            for y in x.args:
+                partial = [(k2, values + (v,)) for k, values in partial
+                           for k2, v in (split(y, k) if isinstance(y, bitvec.Expr) else [(k, y)])]
+                if len(partial) > cap: raise Overflow
+            out = [(k, bitvec.rebuilt(x, list(values))) for k, values in partial]
         if len(out) > cap: raise Overflow
-        memo[x] = out
+        memo[x, known] = out
         return out
 
-    try: return split(e)
-    except Overflow: return [(TRUE, e)]
+    try: return split(e, context)
+    except Overflow: return [(context, e)]
 
 
 class Overflow(Exception): pass
 
-
-def prod_len(options): return reduce(lambda n, o: n * len(o), options, 1)
 
 

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from sass.assemble import assemble_cubin
 from sass.decode import cubin
-from sass.semantics import bitvec
 from sass.symbolic import execute, normal
 
 NOTE = ("readable forms assume no wraparound; i.<pc> counts iterations of the loop at <pc> and "
@@ -18,10 +17,9 @@ def load(path):
 
 def records(access):
     return [dict(pc=access.pc, text=access.text, kind=access.kind, space=access.space, width=access.width,
-                 address=str(normal.readable(address)), condition=normal.condition(execute.conj(access.condition, condition)),
-                 exact_address=repr(address), exact_condition=repr(execute.conj(access.condition, condition)))
-            for condition, address in normal.cases(access.address)
-            if not bitvec.is_const(execute.conj(access.condition, condition), 0)]
+                 address=str(normal.readable(address)), condition=normal.condition(condition),
+                 exact_address=repr(address), exact_condition=repr(condition))
+            for condition, address in normal.cases(access.address, access.condition)]
 
 
 def main(argv=None):

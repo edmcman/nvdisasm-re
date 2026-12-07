@@ -20,9 +20,8 @@ def kernel(body, params=".param data, 8, 8\n.param count, 4, 4"):
 
 def show(data, name="k"):
     """[(pc, kind, space, readable address, readable condition)] of each access case."""
-    return [(a.pc, a.kind, a.space, str(normal.readable(address)), normal.condition(normal.conj(a.condition, c)))
-            for a in execute.accesses(data, name) for c, address in normal.cases(a.address)
-            if not bitvec.is_const(normal.conj(a.condition, c), 0)]
+    return [(a.pc, a.kind, a.space, str(normal.readable(address)), normal.condition(c))
+            for a in execute.accesses(data, name) for c, address in normal.cases(a.address, a.condition)]
 
 
 def value(e, env, memo):
@@ -275,10 +274,11 @@ def carries():
     pu, pv = three >= bitvec.const(1 << 32, 64), three >= bitvec.const(1 << 33, 64)
     return [bitvec.concat(bitvec.extract(z(h) + z(two >= bitvec.const(1 << 32, 64)), 31, 0), bitvec.extract(two, 31, 0)),
             bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0)),
-            z(bitvec.extract(x, 63, 32)), z(bitvec.extract(x, 47, 16)), z(bitvec.extract(x + 5, 31, 0))]
+            z(bitvec.extract(x, 63, 32)), z(bitvec.extract(x, 47, 16)), z(bitvec.extract(x + 5, 31, 0)),
+            bitvec.concat(h + bitvec.zext(two >= bitvec.const(1 << 32, 64), 32), bitvec.extract(two, 31, 0))]   # IMAD.X
 
 
-@pytest.mark.parametrize("e", carries(), ids=range(5))
+@pytest.mark.parametrize("e", carries(), ids=range(6))
 def test_carry_rewrites_are_exact(e):
     import random
     rng = random.Random(1)

@@ -2,13 +2,13 @@
 
 Registers hold bitvec expressions over the kernel's inputs (`inputs.Inputs`). Paths merge at
 joins: a joined register is an ite over the absolute conditions of the incoming edges, which are
-mutually exclusive in an acyclic region. A natural loop runs twice: once with fresh header values
-to find each written register's step, then with registers stepping by a loop-invariant amount
-summarized as `init + i.<header> * step` (others as fresh `loop.<header>.<reg>` symbols), recording
-its accesses. Exits replace the iteration `i.<header>` by the trip count `n.<header>`.
+mutually exclusive in an acyclic region. A natural loop's body runs once, from fresh header
+symbols `h.<header>.<reg>`; what it computes, its exits included, stays in terms of them. Each
+reported expression is then resolved, innermost loop first (`Kernel.resolve`): inside the loop at
+iteration `i.<header>`, after it at its last, `n.<header> - 1`.
 """
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from sass.decode import cubin
 from sass.semantics import bitvec, lifter, ordered
 from sass.symbolic import normal
@@ -30,11 +30,25 @@ class Access:
     width: int         # bits
     address: bitvec.Expr
     condition: bitvec.Expr
+    loops: tuple = ()  # the headers of the loops it is in, outermost first
+
+
+@dataclass
+class Loop:
+    """A natural loop's single pass: header symbols -> entry values and values after one iteration."""
+    i: bitvec.Expr
+    n: bitvec.Expr
+    init: dict
+    next: dict
+    nested: frozenset
 
 
 def joined(parts):
     """concat(parts), most significant first, with adjacent slices of one value rejoined:
-    {x[63:32], x[31:0]} is x."""
+    {x[63:32], x[31:0]} is x, and parts all chosen by one condition (a predicated wide write) one
+    choice: {c ? a : b, c ? d : e} is c ? {a, d} : {b, e}."""
+    if len(parts) > 1 and all(p.op == "ite" and p.args[0] is parts[0].args[0] for p in parts):
+        return bitvec.ite(parts[0].args[0], joined([p.args[1] for p in parts]), joined([p.args[2] for p in parts]))
     out = []
     for p in parts:
         q = out[-1] if out else None
@@ -56,13 +70,14 @@ def independent(e, symbols): return not set(bitvec.leaves(e)) & symbols
 def independent_poly(p, symbols): return all(independent(a, symbols) for a in p.atoms())
 
 
-def affine(init, head, next_, i, heads):
-    """init + i*step when one iteration adds a loop-invariant step to the header symbol `head`
-    (exactly, modulo 2^w), else None."""
-    step = normal.exact(next_) - normal.exact(head)
-    if not independent_poly(step, heads): return None
-    if not step.terms: return init
-    return init + bitvec.resize(i, head.w) * step.expr(head.w) if head.w > 1 else None
+def same_at_zero(value, init, at):
+    """Whether value equals init (exactly, as polynomials) at the iteration where `at` is 0, at
+    being an iteration symbol plus a constant."""
+    p = normal.exact(at)
+    symbol = next(a for m in p.terms for a in m) if p.atoms() else None
+    if symbol is None or len(p.atoms()) != 1 or p.terms.get((symbol,)) != 1: return False
+    zero = bitvec.const(-p.terms.get((), 0), at.w)
+    return not (normal.exact(bitvec.substitute(value, lambda x: zero if x is symbol else None)) - normal.exact(init)).terms
 
 
 class Kernel:
@@ -128,13 +143,50 @@ class Kernel:
                     self.loops[h] |= body
         for h, body in self.loops.items():
             if any(index[b] < index[h] for b in body): raise Unsupported(f"irreducible loop at {h:#x}")
+        self.order = index
+        self.depth = {h: sum(h in body for body in self.loops.values()) for h in self.loops}
 
     def run(self):
-        self.accesses = []
-        self.region(set(self.rpo), self.entry, {}, TRUE, True, None)
-        return self.accesses
+        self.accesses, self.stack, self.info, self.owner = [], [], {}, {}
+        self.region(set(self.rpo), self.entry, {}, TRUE, None)
+        memo = {}
+        resolved = lambda e, a: memo.setdefault((e, a.loops), self.resolve(e, frozenset(a.loops)))
+        return [replace(a, address=resolved(a.address, a), condition=resolved(a.condition, a)) for a in self.accesses]
 
-    def region(self, blocks, start, state, cond, record, header):
+    def resolve(self, e, inside, within=None):
+        """e free of header symbols, innermost and latest loop first (`within`: only loops nested in
+        that one). A loop's iteration is i when e is inside it, else its last, n - 1."""
+        while loops := {self.owner[x] for x in bitvec.leaves(e) if x in self.owner} & (self.info[within].nested if within else set(self.info)):
+            h = max(loops, key=lambda h: (self.depth[h], self.order[h]))
+            info = self.info[h]
+            e = self.at_iteration(e, h, inside, info.i if h in inside else info.n - 1, {}, set())
+        return e
+
+    def at_iteration(self, e, h, inside, at, memo, pending):
+        """e at iteration `at` of loop h, free of its header symbols. The largest subexpressions E
+        whose first difference ΔE = E(next(h)) - E(h), exact modulo 2^w, is free of them are
+        E(init) + at ΔE. A header symbol outside those is its entry value at iteration 0 and its
+        next value at the previous iteration otherwise; on a cycle, a fresh loop symbol."""
+        if not isinstance(e, bitvec.Expr) or e.op in ("const", "sel"): return e
+        if (e, at) in memo: return memo[e, at]
+        info = self.info[h]
+        if independent(e, info.next.keys()): out = e
+        else:
+            stepped = self.resolve(bitvec.substitute(e, info.next.get), inside - info.nested, h)
+            delta = normal.exact(stepped) - normal.exact(e)
+            if independent_poly(delta, info.next.keys()) and (e.w > 1 or not delta.terms):
+                out = bitvec.substitute(e, info.init.get) + (bitvec.resize(at, e.w) * delta.expr(e.w) if delta.terms else 0)
+            elif e in info.next and e in pending: out = bitvec.param("loop" + e.args[0].removeprefix("h"), e.w)
+            elif e in info.next:
+                pending.add(e)
+                previous = self.at_iteration(info.next[e], h, inside, at - 1, memo, pending)
+                pending.discard(e)
+                out = previous if same_at_zero(previous, info.init[e], at) else bitvec.ite(at == 0, info.init[e], previous)
+            else: out = bitvec.rebuilt(e, [self.at_iteration(a, h, inside, at, memo, pending) for a in e.args])
+        memo[e, at] = out
+        return out
+
+    def region(self, blocks, start, state, cond, header):
         """Run `blocks` from `start`; returns (back-edge contributions to `header`, exits)."""
         incoming = defaultdict(list)
         incoming[start].append((cond, state))
@@ -143,49 +195,29 @@ class Kernel:
             if b in done or not incoming[b]: continue
             c, s = self.join(incoming[b])
             if b in self.loops and b != header:
-                outs = self.loop(b, s, c, record)
+                outs = self.loop(b, s, c)
                 done |= self.loops[b]
-            else: outs = self.block(b, s, c, record)
+            else: outs = self.block(b, s, c)
             for target, c, s in outs:
                 if target == header: back.append((c, s))
                 elif target in blocks and target not in done: incoming[target].append((c, s))
                 else: exits.append((target, c, s))
         return back, exits
 
-    def loop(self, h, state, cond, record):
+    def loop(self, h, state, cond):
         body = self.loops[h]
         written = {(f, i + k) for b in body for pc in self.blocks[b] for f, i, n in self.sems[pc].written_locations() for k in range(n)}
         fresh = {k: bitvec.param(f"h.{h:#x}.{name(k)}", width(k[0])) for k in written}
-        back, _ = self.region(body, h, {**state, **fresh}, cond, False, h)
+        self.owner |= dict.fromkeys(fresh.values(), h)
+        self.stack.append(h)
+        back, exits = self.region(body, h, {**state, **fresh}, cond, h)
+        self.stack.pop()
         _, after = self.join(back)
         i, n = bitvec.param(f"i.{h:#x}", 32), bitvec.param(f"n.{h:#x}", 32)
-        heads = set(fresh.values())
-        init = {k: self.value(state, k) for k in fresh}
-        next_ = {k: after.get(k, v) for k, v in fresh.items()}
-        summary = {k: s for k, v in fresh.items() if (s := affine(init[k], v, next_[k], i, heads)) is not None}
-        owner = {v: k for k, v in fresh.items()}
-        for hi in [k for k in fresh if k not in summary and width(k[0]) == 32]:
-            # A 64-bit value stepped through a carry into `hi`: the low half is among the header symbols its step reads.
-            step = normal.exact(next_[hi]) - normal.exact(fresh[hi])
-            for lo in dict.fromkeys(owner[x] for a in step.atoms() for x in bitvec.leaves(a) if x in owner):
-                if lo == hi or width(lo[0]) != 32: continue
-                pair = affine(*(joined([v[hi], v[lo]]) for v in (init, fresh, next_)), i, heads)
-                if pair is not None:
-                    summary[lo], summary[hi] = bitvec.extract(pair, 31, 0), bitvec.extract(pair, 63, 32)
-                    break
-        # Values computed from summarized ones: value(i) = next(value(i - 1)) after the first iteration.
-        progress = True
-        while progress:
-            progress = False
-            earlier = {fresh[k]: bitvec.substitute(v, lambda x: i - 1 if x is i else None) for k, v in summary.items()}
-            for k in [k for k in fresh if k not in summary]:
-                n_ = bitvec.substitute(next_[k], earlier.get)
-                if independent(n_, heads):
-                    summary[k], progress = bitvec.ite(i == 0, init[k], n_), True
-        summary |= {k: bitvec.param(f"loop.{h:#x}.{name(k)}", v.w) for k, v in fresh.items() if k not in summary}
-        _, exits = self.region(body, h, {**state, **summary}, cond, record, h)
-        last = lambda e: bitvec.substitute(e, lambda x: n - 1 if x is i else None)   # exits leave during iteration n - 1
-        return [(t, last(c), {k: last(v) for k, v in s.items()}) for t, c, s in exits]
+        init = {v: self.value(state, k) for k, v in fresh.items()}
+        next_ = {v: after.get(k, v) for k, v in fresh.items()}
+        self.info[h] = Loop(i, n, init, next_, frozenset(self.loops[h] & self.loops.keys()) - {h})
+        return exits
 
     def value(self, state, key):
         return state[key] if key in state else bitvec.param(f"entry.{name(key)}", width(key[0]))
@@ -202,10 +234,10 @@ class Kernel:
             state[k] = out
         return cond, state
 
-    def block(self, b, state, cond, record):
+    def block(self, b, state, cond):
         state = dict(state)
         for pc in self.blocks[b]:
-            transfers, state = Instruction(self, pc, state, cond, record).run()
+            transfers, state = Instruction(self, pc, state, cond).run()
             if transfers:
                 outs = [(bitvec.value(t), conj(cond, g), state) for kind, t, g in transfers if kind == "goto"]
                 rest = conj(cond, negate(disj([g for _, _, g in transfers])))
@@ -216,8 +248,8 @@ class Kernel:
 class Instruction:
     """One instruction's ordered body executed on a symbolic state (updated in place)."""
 
-    def __init__(self, kernel, pc, state, cond, record):
-        self.k, self.pc, self.state, self.cond, self.record = kernel, pc, state, cond, record
+    def __init__(self, kernel, pc, state, cond):
+        self.k, self.pc, self.state, self.cond = kernel, pc, state, cond
         self.sem = kernel.sems[pc]
         self.loads = 0
 
@@ -249,8 +281,8 @@ class Instruction:
         return temps[v.index] if isinstance(v, ordered.Handle) else self.resolve(v, temps)
 
     def access(self, kind, space, w, address, guard, atomic):
-        if self.record and space != "cbank":
-            self.k.accesses.append(Access(self.pc, self.sem.text, kind, space, w, address, conj(self.cond, guard)))
+        if space != "cbank":
+            self.k.accesses.append(Access(self.pc, self.sem.text, kind, space, w, address, conj(self.cond, guard), tuple(self.k.stack)))
 
     def execute(self, body, temps, guard, atomic):
         for st in body.statements:
@@ -307,7 +339,7 @@ def merged(group):
     out = {}
     for a in group:
         key = a.space, a.address, a.condition
-        out[key] = Access(a.pc, a.text, "atomic", a.space, max(a.width, out[key].width), a.address, a.condition) if key in out else a
+        out[key] = replace(a, kind="atomic", width=max(a.width, out[key].width)) if key in out else a
     return list(out.values())
 
 

@@ -49,41 +49,45 @@ with the instruction's guard.
 Merging rather than forking keeps the work linear in kernel size. For example, Conv3d's 27
 predicated loads per iteration would otherwise split into up to 2^27 paths. When a joined `ite`
 reaches an address, `normal.cases` lifts it out into separate guarded addresses at report time,
-at most 16 per access. Cases whose combined condition is contradictory are dropped.
+at most 16 per access. The split starts from the access's condition and skips an arm as soon as
+its condition contradicts what is already known (a condition and its negation), so impossible
+combinations of differently predicated halves never count toward the 16.
 
 PLOP3's `lut3` and other one-bit definitions on at most four one-bit inputs are replaced by a sum
 of products. It is computed from the definition's own expansion, so it stays exact.
 
 ## Loops
 
-A natural loop (a back edge to a dominating header) runs twice.
+A natural loop (a back edge to a dominating header) runs once. The registers it writes start as
+fresh `h.<header>.<reg>` symbols, and the back edges' states are joined into each register's next
+value. Accesses inside the loop, and values leaving it, stay in terms of those symbols until they
+are reported.
 
-1. The registers the loop writes start as fresh `h.<header>.<reg>` symbols. The body runs once
-   without recording anything, and the back edges' states are joined into each register's next
-   value.
-2. Each register is summarized, with `i.<header>` as the count of iterations completed:
-   - a next value that doesn't depend on any header symbol becomes `ite(i == 0, init, next)`, or
-     `init` when the two are the same;
-   - a step `next - h` that is an exact polynomial (modulo 2^w) free of header symbols becomes
-     `init + i*step`;
-   - anything else becomes a fresh `loop.<header>.<reg>`.
-3. The body runs again from the summary, recording its accesses. Exits leave during the last
-   iteration, so they substitute `n.<header> - 1` for `i`, where `n` is the trip count (free).
+Each reported address and condition is then resolved one loop at a time, innermost first
+(`Kernel.resolve`). Inside the loop it is taken at iteration `i.<header>`, the count of
+iterations completed. After the loop it is taken at the last iteration, `n.<header> - 1`, where
+`n` is the trip count (free). `Kernel.at_iteration` works on expressions, not registers:
 
-Two more cases come before the fresh symbol:
+- if an expression E's step over one iteration, `E(next) - E(h)` as an exact polynomial modulo
+  2^w, is free of header symbols, E at iteration `at` is `E(init) + at * step`;
+- otherwise its subexpressions are resolved the same way, largest first;
+- a header symbol left over is its entry value at iteration 0 and its next value at the previous
+  iteration otherwise, `ite(at == 0, init, next(at - 1))`, or just the latter when it equals init
+  at 0;
+- a header symbol whose next value leads back to itself without a polynomial step becomes a fresh
+  `loop.<header>.<reg>`. An address with one is *unresolved*.
 
-- **64-bit pairs.** When a 32-bit register's step reads another header symbol, the two may be
-  the halves of a 64-bit value stepped through a carry (`IADD3 Rlo, P1, Rlo, 0x80` then
-  `IADD3.X Rhi, ..., P1`). The pair, possibly unaligned (`R5:R0`), is checked as one 64-bit
-  value, and its halves become slices of `init + i*step`.
-- **Lagging values.** A register whose next value depends only on summarized registers is
-  `ite(i == 0, init, next[h := value(i - 1)])`. This covers a software-pipelined pointer copied
-  each iteration (`MOV R4, R0` in AdaptiveAvgPool's `mean_kernel`), and the reset case above.
+Because steps are taken for whole expressions, a 64-bit pointer stepped through a carry
+(`IADD3 Rlo, P1, Rlo, 0x80` then `IADD3.X Rhi, ..., P1`, or `IMAD.X`) is one 64-bit addition
+once its halves are rejoined, and a pointer copied each iteration (`MOV R4, R0` in
+AdaptiveAvgPool's `mean_kernel`) is the copied value at the previous iteration. Nested loops are
+regions inside the outer loop's pass.
 
-Nested loops are regions inside the outer loop's passes. On the SM90 VINE corpus (2026-12-07),
-the pair and lag cases reduced kernels with an unsummarized loop value in some address from 72 to
-24 of 664. At least one of the rest carries with `IMAD.X` rather than `IADD3.X` (Conv-GELU-Conv's
-`conv2d_kernel`); that one isn't investigated yet.
+On the SM90 VINE corpus (2026-12-07; 664 of 722 kernels analyze, the rest have local `CALL`s),
+unresolved accesses fell from 374 with per-register summaries to 14 with this approach and
+context-pruned case splitting (below): 12 in the two `Upsample-bilinear` `resize2d_kernel`s, whose
+index comes from a float-to-int conversion in the loop, and one each in resnet18's `conv2d6` and
+`conv2d8`.
 
 ## Normal forms (`normal.py`)
 
