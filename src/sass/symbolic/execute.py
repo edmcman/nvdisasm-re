@@ -56,6 +56,15 @@ def independent(e, symbols): return not set(bitvec.leaves(e)) & symbols
 def independent_poly(p, symbols): return all(independent(a, symbols) for a in p.atoms())
 
 
+def affine(init, head, next_, i, heads):
+    """init + i*step when one iteration adds a loop-invariant step to the header symbol `head`
+    (exactly, modulo 2^w), else None."""
+    step = normal.exact(next_) - normal.exact(head)
+    if not independent_poly(step, heads): return None
+    if not step.terms: return init
+    return init + bitvec.resize(i, head.w) * step.expr(head.w) if head.w > 1 else None
+
+
 class Kernel:
     def __init__(self, image):
         self.image, self.inputs = image, Inputs(image)
@@ -151,15 +160,29 @@ class Kernel:
         _, after = self.join(back)
         i, n = bitvec.param(f"i.{h:#x}", 32), bitvec.param(f"n.{h:#x}", 32)
         heads = set(fresh.values())
-        summary = {}
-        for k, v in fresh.items():
-            init, next_ = self.value(state, k), after.get(k, v)
-            step = normal.exact(next_) - normal.exact(v)
-            match independent(next_, heads), independent_poly(step, heads):
-                case True, _: summary[k] = init if next_ is init else bitvec.ite(i == 0, init, next_)
-                case _, True if not step.terms: summary[k] = init
-                case _, True if v.w > 1: summary[k] = init + bitvec.resize(i, v.w) * step.expr(v.w)
-                case _: summary[k] = bitvec.param(f"loop.{h:#x}.{name(k)}", v.w)
+        init = {k: self.value(state, k) for k in fresh}
+        next_ = {k: after.get(k, v) for k, v in fresh.items()}
+        summary = {k: s for k, v in fresh.items() if (s := affine(init[k], v, next_[k], i, heads)) is not None}
+        owner = {v: k for k, v in fresh.items()}
+        for hi in [k for k in fresh if k not in summary and width(k[0]) == 32]:
+            # A 64-bit value stepped through a carry into `hi`: the low half is among the header symbols its step reads.
+            step = normal.exact(next_[hi]) - normal.exact(fresh[hi])
+            for lo in dict.fromkeys(owner[x] for a in step.atoms() for x in bitvec.leaves(a) if x in owner):
+                if lo == hi or width(lo[0]) != 32: continue
+                pair = affine(*(joined([v[hi], v[lo]]) for v in (init, fresh, next_)), i, heads)
+                if pair is not None:
+                    summary[lo], summary[hi] = bitvec.extract(pair, 31, 0), bitvec.extract(pair, 63, 32)
+                    break
+        # Values computed from summarized ones: value(i) = next(value(i - 1)) after the first iteration.
+        progress = True
+        while progress:
+            progress = False
+            earlier = {fresh[k]: bitvec.substitute(v, lambda x: i - 1 if x is i else None) for k, v in summary.items()}
+            for k in [k for k in fresh if k not in summary]:
+                n_ = bitvec.substitute(next_[k], earlier.get)
+                if independent(n_, heads):
+                    summary[k], progress = bitvec.ite(i == 0, init[k], n_), True
+        summary |= {k: bitvec.param(f"loop.{h:#x}.{name(k)}", v.w) for k, v in fresh.items() if k not in summary}
         _, exits = self.region(body, h, {**state, **summary}, cond, record, h)
         last = lambda e: bitvec.substitute(e, lambda x: n - 1 if x is i else None)   # exits leave during iteration n - 1
         return [(t, last(c), {k: last(v) for k, v in s.items()}) for t, c, s in exits]

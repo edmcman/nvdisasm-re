@@ -217,3 +217,82 @@ def test_cli_json(capsys):
     assert record["kernel"] == "conv3d_kernel" and len(record["accesses"]) == 56
     assert {"exact_address", "exact_condition", "address", "condition"} <= record["accesses"][0].keys()
 
+
+POINTER_LOOP = """
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE.U32 R2, R0, R9, c[0][$data];
+MOV R6, RZ;
+loop:
+LDG.E R5, [R2.64];
+IADD3 R2, P1, PT, R2, 0x80, RZ;
+IADD3.X R3, RZ, R3, RZ, P1, !PT;
+IADD3 R6, R6, 0x1, RZ;
+ISETP.NE.AND P0, PT, R6, c[0][$count], PT;
+@P0 BRA loop;
+EXIT;"""
+
+
+def test_pointer_carry_loop():
+    """A 64-bit pointer stepped by an IADD3 / IADD3.X carry pair is one 64-bit induction variable."""
+    data = kernel(POINTER_LOOP)
+    assert show(data) == [(0x50, "load", "ram", "arg0 + 128*i.0x50 + 4*tid.x", "true")]
+    load, = execute.accesses(data, "k")
+    base = (1 << 32) - 0x100   # the carry fires during the loop
+    for tid, i in product((0, 1, 63), range(4)):
+        env = {"arg0": base, "tid.x": tid, "i.0x50": i}
+        assert value(load.address, env, {}) == base + 4 * tid + 128 * i
+
+
+def test_software_pipelined_pointer():
+    """AdaptiveAvgPool's mean_kernel pattern: the low half runs ahead in another register (R0),
+    copied into the address register (MOV R4, R0) before the loads, the carry applied after."""
+    data = kernel("""
+S2R R7, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE.U32 R4, R7, R9, c[0][$data];
+IADD3 R0, P1, PT, R4, 0x40, RZ;
+IADD3.X R5, RZ, R5, RZ, P1, !PT;
+MOV R6, RZ;
+loop:
+MOV R4, R0;
+IADD3 R0, P1, PT, R4, 0x80, RZ;
+LDG.E R8, [R4.64+-0x40];
+IADD3.X R5, RZ, R5, RZ, P1, !PT;
+IADD3 R6, R6, 0x1, RZ;
+ISETP.NE.AND P0, PT, R6, c[0][$count], PT;
+@P0 BRA loop;
+EXIT;""")
+    assert [r[3] for r in show(data)] == ["arg0 + 128*i.0x70 + 4*tid.x"]
+
+
+def carries():
+    a, b, c, h = (bitvec.param(n, 32) for n in "abch")
+    x = bitvec.param("x", 64)
+    z = lambda v: bitvec.zext(v, 64)
+    two = z(a) + 0x80
+    three = z(a) + z(b) + z(c)
+    pu, pv = three >= bitvec.const(1 << 32, 64), three >= bitvec.const(1 << 33, 64)
+    return [bitvec.concat(bitvec.extract(z(h) + z(two >= bitvec.const(1 << 32, 64)), 31, 0), bitvec.extract(two, 31, 0)),
+            bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0)),
+            z(bitvec.extract(x, 63, 32)), z(bitvec.extract(x, 47, 16)), z(bitvec.extract(x + 5, 31, 0))]
+
+
+@pytest.mark.parametrize("e", carries(), ids=range(5))
+def test_carry_rewrites_are_exact(e):
+    import random
+    rng = random.Random(1)
+    p = normal.exact(e).expr(64)
+    edges = (0, 1, 0x7f, 0x80, 0xffffff80, 0xfffffffe, 0xffffffff)
+    for _ in range(300):
+        env = {n: rng.choice(edges + (rng.getrandbits(32),)) for n in "abch"} | {"x": rng.getrandbits(64)}
+        assert value(e, env, {}) == value(p, env, {})
+
+
+def test_three_input_carry_cancels():
+    a, b, c, h = (bitvec.param(n, 32) for n in "abch")
+    z = lambda v: bitvec.zext(v, 64)
+    three = z(a) + z(b) + z(c)
+    pu, pv = three >= bitvec.const(1 << 32, 64), three >= bitvec.const(1 << 33, 64)
+    e = bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0))
+    assert str(normal.readable(e)) == "a + b + c + 4294967296*h"

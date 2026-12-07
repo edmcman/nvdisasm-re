@@ -1,7 +1,8 @@
 """Polynomial normal forms of bitvec expressions.
 
 `exact(e)` is a polynomial modulo 2^e.w over the atoms of e (add, sub, neg, not, mul and shifts
-by constants are exact in modular arithmetic; anything else is an atom). `readable(e)` also
+by constants are exact in modular arithmetic; concat and zero extensions are rewritten exactly
+with carry atoms, below; anything else is an atom). `readable(e)` also
 reads through zext, sext and low extracts and lowers defined operators: it is the integer value
 of e assuming no intermediate result wraps around or changes sign.
 """
@@ -102,6 +103,13 @@ def normal(e, through, memo):
         case "extract" if a[2] == 0 and (n := bitvec.narrowed(a[0], e.w)) is not e: p = sub(n)
         case op if through and op in TRANSPARENT: p = sub(a[0])
         case "extract" if through and a[2] == 0: p = sub(a[0])
+        case "concat" if not through:
+            p, offset = Poly.constant(0, m), 0
+            for part in reversed(a): p, offset = p + sub(bitvec.zext(part, e.w)).scale(1 << offset), offset + part.w
+        case "zext" if not through: p = widened(e, sub)
+        case "concat" if through and (q := carry_free(e)) is not None:
+            p = sum((reduce(lambda x, y: x * y, map(readable, mono), Poly.constant(bitvec.signed(c, e.w)))
+                     for mono, c in q.terms.items()), Poly.constant(0))
         case "concat" if through:
             p, offset = Poly.constant(0), 0
             for part in reversed(a): p, offset = p + sub(part).scale(1 << offset), offset + part.w
@@ -110,6 +118,50 @@ def normal(e, through, memo):
         case _: p = Poly.atom(e, m)
     memo[e] = p
     return p
+
+
+# Carries. A value S splits into its bits and the carries above them:
+# zext(S[hi:lo]) = (S >> lo) - 2^(hi-lo+1) (S >> hi+1) exactly, so zext(S[k-1:0]) = S - 2^k (S >> k). A carry-out predicate S >= 2^j is the carry S >> j
+# when S < 2^(j+1), and (S >> j) - (S >> j+1) when S < 3 * 2^j (IADD3's Pu beside Pv). With
+# both rewritten to the same atoms, a 64-bit pointer stepped by an IADD3 / IADD3.X pair is a
+# 64-bit addition: {hi + c, S[31:0]} = 2^32 hi + S.
+
+def carry_free(e):
+    """e's exact polynomial when its carries cancel, else None."""
+    q = exact(e)
+    return None if any(carry(x) for x in q.atoms()) else q
+
+
+def carry(e): return e.op == "shr" and bitvec.is_const(e.args[1]) and e.args[0].op == "add"
+
+
+def carry_atom(s, j, m): return Poly.atom(bitvec.op("shr", s, bitvec.const(j, s.w)), m)
+
+
+def widened(e, sub):
+    """zext(x) to e.w as a polynomial modulo 2^e.w."""
+    x, m = e.args[0], 1 << e.w
+    match x.op:
+        case "extract" if x.args[0].w == e.w:   # zext(s[hi:lo]) = (s >> lo) - 2^(hi-lo+1) (s >> hi+1)
+            s, hi, lo = x.args
+            above = lambda j: Poly.constant(0, m) if j >= s.w else sub(s) if j == 0 else carry_atom(s, j, m)
+            return above(lo) - above(hi + 1).scale(1 << (hi + 1 - lo))
+        case "ule" if bitvec.is_const(x.args[0]) and x.args[1].w == e.w and x.args[1].op == "add":
+            bound, s = bitvec.value(x.args[0]), x.args[1]
+            j = bound.bit_length() - 1
+            if bound == 1 << j and j > 0:
+                if upper(s) < 2 << j: return carry_atom(s, j, m)
+                if upper(s) < 3 << j: return carry_atom(s, j, m) - carry_atom(s, j + 1, m)
+    return Poly.atom(e, m)
+
+
+def upper(e):
+    """An upper bound on e's unsigned value."""
+    match e.op:
+        case "const": return e.args[0]
+        case "zext": return bitvec.mask(e.args[0].w)
+        case "add": return min(upper(e.args[0]) + upper(e.args[1]), bitvec.mask(e.w))
+    return bitvec.mask(e.w)
 
 
 def shifted(e, p, k):

@@ -70,20 +70,35 @@ A natural loop (a back edge to a dominating header) runs twice.
 3. The body runs again from the summary, recording its accesses. Exits leave during the last
    iteration, so they substitute `n.<header> - 1` for `i`, where `n` is the trip count (free).
 
-Nested loops are regions inside the outer loop's passes. The induction check is at 32-bit register
-granularity. The compiler's usual pattern, a 32-bit counter rescaled by `IMAD.WIDE` each
-iteration (as in Conv3d), is summarized exactly. A 64-bit pointer incremented by an `IADD3` /
-`IADD3.X` carry chain is not yet recognized and stays a `loop.` symbol.
+Two more cases come before the fresh symbol:
+
+- **64-bit pairs.** When a 32-bit register's step reads another header symbol, the two may be
+  the halves of a 64-bit value stepped through a carry (`IADD3 Rlo, P1, Rlo, 0x80` then
+  `IADD3.X Rhi, ..., P1`). The pair, possibly unaligned (`R5:R0`), is checked as one 64-bit
+  value, and its halves become slices of `init + i*step`.
+- **Lagging values.** A register whose next value depends only on summarized registers is
+  `ite(i == 0, init, next[h := value(i - 1)])`. This covers a software-pipelined pointer copied
+  each iteration (`MOV R4, R0` in AdaptiveAvgPool's `mean_kernel`), and the reset case above.
+
+Nested loops are regions inside the outer loop's passes. On the SM90 VINE corpus (2026-12-07),
+the pair and lag cases reduced kernels with an unsummarized loop value in some address from 72 to
+24 of 664. At least one of the rest carries with `IMAD.X` rather than `IADD3.X` (Conv-GELU-Conv's
+`conv2d_kernel`); that one isn't investigated yet.
 
 ## Normal forms (`normal.py`)
 
 - `exact(e)` is a polynomial modulo 2^w over atoms. Add, sub, neg, not, mul and shifts by a
   constant are exact. Low extracts are narrowed first with `bitvec.narrowed`, so
-  `(zext64(x) + 1)[31:0]` is `x + 1`. This form decides loop steps.
+  `(zext64(x) + 1)[31:0]` is `x + 1`. This form decides loop steps. Carries are atoms `S >> j`:
+  `zext(S[hi:lo]) = (S >> lo) - 2^(hi-lo+1) (S >> hi+1)` and `concat(hi, lo) = 2^k zext(hi) +
+  zext(lo)`. A carry-out predicate `S >= 2^j` is `S >> j` when `S < 2^(j+1)`, or
+  `(S >> j) - (S >> j+1)` when `S < 3 * 2^j` (IADD3's `Pu` beside `Pv`). The bound comes from
+  `upper`. With the same atoms on both sides, an `IADD3` / `IADD3.X` pair cancels to a 64-bit
+  addition.
 - `readable(e)` lowers defined operators. It reads through zext, sext, low extracts and
   `concat`, reads constants as signed, and rewrites `2^j q >> k` and `2^j q & m` (when 2^j
-  divides m) exactly. It assumes no intermediate result wraps around or changes sign, so the
-  output header says that. JSON output keeps the exact expressions (`exact_address`,
+  divides m) exactly. A `concat` whose carries cancel in the exact form is read from it. It
+  assumes no intermediate result wraps around or changes sign, so the output header says that. JSON output keeps the exact expressions (`exact_address`,
   `exact_condition`).
 
 ## Verification (2026-12-07)
@@ -94,4 +109,6 @@ addresses and conditions for 256 threads (each padding edge, each `tid.x >> 8`),
 iterations 0, 1 and 7. For each, the multiset of loads taken must equal what the source's index
 formulas and padding condition give over the unrolled 3×3×3 window. Small assembled SM89
 kernels cover bounds checks, a grid-stride loop, predication, joins split into cases, shared
-memory and dependent loads.
+memory, dependent loads, and 64-bit pointers stepped through carries (aligned, with the carry
+crossing 2^32, and software-pipelined). A randomized check confirms each carry rewrite evaluates
+like the original expression.
