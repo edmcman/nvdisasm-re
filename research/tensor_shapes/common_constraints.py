@@ -13,6 +13,7 @@ from constraint_state import ConstraintState
 from word_ranges import Infeasible, Interval, Ranges, WordRange
 from scalar_bounds import ScalarBounds
 from word_proofs import ExactProofs
+from discovery import Discovery
 from types import SimpleNamespace
 from infer_types import Value
 from numeric_relations import NumericRelations
@@ -57,7 +58,7 @@ def show_atom(atom):
 
 
 class CommonConstraints:
-    def __init__(self, inference, ranges=None, degree=4, feature_limit=256, proof_limits=None):
+    def __init__(self, inference, ranges=None, degree=4, feature_limit=256, proof_limits=None, discovery_settings=None):
         self.inference, self.graph = inference, inference.graph
         self.normal = Normal(self.graph)
         self.degree, self.feature_limit = degree, feature_limit
@@ -71,7 +72,9 @@ class CommonConstraints:
         self.assignments, self.states, self.edges = {}, {}, {}
         self.casts, self.residuals, self.variables = {}, [], {}
         self.masks, self.quotients = {}, {}
+        self.divisions = {}
         self.word_operations, self.word_reductions = {}, {}
+        self.atom_rows = {}
         self.word_feature_cache = {}
         self.shift_aliases = {}
         self.selects, self.unsigned, self.pure_cache = {}, {}, {}
@@ -83,8 +86,15 @@ class CommonConstraints:
                                        for value, (op, _) in self.graph.numeric_operations.items()
                                        if op.startswith('cvt.rzi')}
         self.memo, self.iterations = {}, 0
-        self.range_context, self.constants = Ranges(ranges), Ranges()
+        self.range_context, self.constants = Ranges(ranges, self.word_definition), Ranges()
         self.exact = ExactProofs(self, proof_limits)
+        self.discovery = Discovery(self.graph, discovery_settings, ranges, self.exact, self.normal)
+        self.normal.discovery = self.discovery
+        roots = [self.graph.values[a['address']] for a in inference.accesses]
+        roots.extend(self.graph.values[c[key]] for c in self.graph.control
+                     for key in ('guard', 'condition') if c.get(key) is not None)
+        roots.extend(self.graph.values[a['guard']] for a in inference.accesses if a['guard'] is not None)
+        self.discovery.prepare(roots)
         self.environment = self.launch_constraints()
         self.guards = self.edge_guards()
         self.local_guards = {}
@@ -133,7 +143,7 @@ class CommonConstraints:
             if not self.numeric.verify(): self.numeric = None
         except (RuntimeError, Infeasible): self.numeric = None
 
-        self.numeric_facts, self.numeric_domains = {}, {}
+        self.numeric_facts, self.numeric_domains, self.numeric_equalities = {}, {}, {}
         if self.numeric is not None:
             for block, features in self.features.items():
                 if block not in self.numeric.states: continue
@@ -148,8 +158,35 @@ class CommonConstraints:
                     interval = domain.interval
                     if term.width > 1: interval = interval.signed(term.width)
                     inequalities.extend([({feature: 1}, interval.upper), ({feature: -1}, -interval.lower)])
-                self.numeric_facts[block] = inequalities
+                equalities, word_bounds = self.scalar_constraints(block)
+                self.numeric_equalities[block] = equalities
+                self.numeric_facts[block] = inequalities + word_bounds
                 self.numeric_domains[block] = domains
+
+    def scalar_constraints(self, block, guard=None):
+        if self.numeric is None or block not in self.numeric.states: return [], []
+        context = self.numeric.states[block]
+        if guard is not None:
+            context = self.numeric.assume(guard, True, context)
+            if context is None: raise Infeasible()
+        equalities, inequalities = [], []
+        word = self.range_context.evaluator(context, self.projection)
+        for atom, source in self.word_operations.items():
+            if (atom,) not in self.features[block]: continue
+            domain = word(source)
+            interval = domain.interval if source.width == 1 or atom in self.unsigned else domain.interval.signed(source.width)
+            inequalities.extend([({(atom,): -1}, -interval.lower), ({(atom,): 1}, interval.upper)])
+            simplified = self.range_context.simplify(source, context, self.projection)
+            if simplified == source: continue
+            if atom in self.unsigned and source.width > 1 and domain.interval.upper >= 1 << (source.width - 1):
+                constant = simplified.constant_value()
+                if constant is None: continue
+                replacement = {(): constant} if constant else {}
+            else: replacement = self.expression(simplified, discover=False)
+            if replacement is None: continue
+            row = add({(atom,): 1}, replacement, -1)
+            if all(m in self.features[block] for m in row): equalities.append(row)
+        return equalities, inequalities
 
     def numeric_reduce(self, state, block, exact=False):
         for _ in range(16):
@@ -185,7 +222,7 @@ class CommonConstraints:
         features = self.proof_features(block) if exact else self.features[block]
         inequalities = list(self.numeric_facts.get(block, ()))
         inequalities.extend(({(count,): -1}, 0) for count in self.loop_counts.values() if (count,) in self.features[block])
-        equalities = []
+        equalities = list(self.numeric_equalities.get(block, ()))
         for atom, width in self.unsigned.items():
             if (atom,) in features: inequalities.extend([({(atom,): -1}, 0), ({(atom,): 1}, (1 << width) - 1)])
         for atom, source in list(self.word_operations.items()):
@@ -206,6 +243,16 @@ class CommonConstraints:
             upper = state.query(source)
             if lower is not None and lower <= 0 and upper is not None and upper < 1 << (width - 1):
                 equalities.append(add({(atom,): 1}, target, -1))
+        for atom, (source, quotient, divisor) in self.divisions.items():
+            if (atom,) not in features: continue
+            numerator = self.expression(source, discover=False)
+            divided = self.expression(quotient, discover=False)
+            if numerator is None or divided is None: continue
+            row = add(add(numerator, divided, -divisor), {(atom,): 1}, -1)
+            if any(m not in features for m in row) or not state.reduce(row): continue
+            lower, upper = state.query({m: -c for m, c in numerator.items()}), state.query(numerator)
+            if lower is not None and lower <= 0 and upper is not None and upper < 1 << source.width:
+                equalities.append(row)
         for atom, (source, mask) in self.masks.items():
             if (atom,) not in features: continue
             inequalities.extend([({(atom,): -1}, 0), ({(atom,): 1}, mask)])
@@ -259,29 +306,42 @@ class CommonConstraints:
     def word_domain(self, term, state):
         key = state, term
         if key in self.word_reductions: return self.word_reductions[key]
+        result = self.range_context.abstract(term, self.word_context(term, state))
+        self.word_reductions[key] = result
+        return result
+
+    def word_context(self, term, state):
         context = {}
-        for (name, width), value in self.graph.inputs.items():
+        for name, width in sorted(self.word_inputs(term)):
+            value = self.graph.inputs.get((name, width))
+            if value is None: continue
             if width > 32: continue
             expression = self.value(value)
             lo, hi = state.query({m: -c for m, c in expression.items()}), state.query(expression)
             if lo is not None and hi is not None and -lo <= hi:
                 if -floor(lo) > floor(hi): raise Infeasible()
                 context[Atom('input', width, (name,))] = WordRange(Interval(-floor(lo), floor(hi)).modulo(width))
-        result = self.range_context.abstract(term, context)
-        self.word_reductions[key] = result
-        return result
+        return context
+
+    def word_definition(self, term):
+        match term:
+            case Atom('pure', _, (index, *_)): return self.normal(self.graph.values[index])
+            case _: return None
+
+    def word_inputs(self, term):
+        match term:
+            case Polynomial(_, terms): return set().union(*(self.word_inputs(a) for m, _ in terms for a in m))
+            case Atom('input', width, (name,)): return {(name, width)}
+            case Atom(_, _, args): return set().union(*(self.word_inputs(a) for a in args if isinstance(a, (Atom, Polynomial))))
+            case _: return set()
 
     def word_relations(self, operation, state):
+        source = Polynomial.atom(operation)
+        simplified = self.range_context.simplify(source, self.word_context(source, state))
+        if simplified != source:
+            replacement = self.expression(simplified, discover=False)
+            if replacement is not None: yield replacement
         match operation:
-            case Atom('or' | 'xor', width, (left, right)):
-                a, b = self.word_domain(left, state), self.word_domain(right, state)
-                if ((1 << width) - 1) & ~(a.zero | b.zero) == 0:
-                    yield add(self.expression(left), self.expression(right))
-            case Atom('zext', _, (source,)):
-                child = source.single_atom()
-                if child is not None and child.operation in ('or', 'xor'):
-                    left, right = child.arguments
-                    yield add(self.unsigned_expression(left), self.unsigned_expression(right))
             case Atom('and', width, (left, right)):
                 for source, mask in ((left, right), (right, left)):
                     constant = mask.constant_value()
@@ -294,9 +354,6 @@ class CommonConstraints:
                             reduced = Polynomial.make(width, [(m, c // divisor) for m, c in source.terms])
                             yield {m: c * divisor for m, c in self.expression(Polynomial.atom(
                                 Atom('and', width, (reduced, Polynomial.constant(width, low_mask))))).items()}
-            case Atom('extract', width, (source, hi, 0)) if hi == width - 1:
-                lower = self.normal.extract(source, hi, 0)
-                if lower != Polynomial.atom(operation): yield self.expression(lower)
 
     def unsigned_expression(self, source):
         if len(source.terms) == 1:
@@ -330,7 +387,11 @@ class CommonConstraints:
 
     def launch_constraints(self):
         arch = getattr(self.graph, "arch", None)
+        self.thread_limit = None
         if arch not in launch.LAUNCH_LAYOUT or arch not in launch.GRID_LAYOUT: return []
+        if limits := getattr(self.graph, "max_threads", None):
+            # Only the tuple's product is a guaranteed limit.
+            self.thread_limit = prod(limits)
         constraints = []
         coordinates = ((33 + axis, launch.LAUNCH_LAYOUT[arch][0] + 4 * axis) for axis in range(3))
         blocks = ((37 + axis, launch.GRID_LAYOUT[arch] + 4 * axis) for axis in range(3))
@@ -342,9 +403,8 @@ class CommonConstraints:
             constraints.extend([Comparison(freeze(index), "<", freeze(size), 32, False, origin),
                                 Comparison(freeze(index), ">=", (), 32, False, origin),
                                 Comparison(freeze(size), ">", (), 32, False, origin)])
-            if 33 <= register <= 35 and (limits := getattr(self.graph, "max_threads", None)):
-                # Only the tuple's product is a guaranteed limit.
-                constraints.append(Comparison(freeze(size), "<=", freeze({(): prod(limits)}),
+            if 33 <= register <= 35 and self.thread_limit is not None:
+                constraints.append(Comparison(freeze(size), "<=", freeze({(): self.thread_limit}),
                                               32, False, "cubin EIATTR_MAX_THREADS"))
         return constraints
 
@@ -355,7 +415,7 @@ class CommonConstraints:
 
     def value(self, value): return self.expression(self.normal(value))
 
-    def expression(self, polynomial):
+    def expression(self, polynomial, discover=True):
         if polynomial in self.memo: return self.memo[polynomial]
         interval = self.constants.word(polynomial)
         if interval.lower == interval.upper:
@@ -365,9 +425,21 @@ class CommonConstraints:
         result = {}
         for factors, coefficient in polynomial.terms:
             term = {(): coefficient if polynomial.width == 1 else signed(coefficient, polynomial.width)}
-            for atom in factors: term = multiply(term, self.atom(atom), self.degree)
+            for atom in factors:
+                row = self.atom_rows.get(atom)
+                if row is None:
+                    if discover:
+                        row = self.atom_rows[atom] = self.atom(atom)
+                    else:
+                        match atom:
+                            case Atom('zext' | 'sext' as op, _, (source,)):
+                                row = self.expression(source, discover=False)
+                                if row is not None and op == 'sext' and source.width == 1: row = {m: -c for m, c in row.items()}
+                            case _: return None
+                        if row is None: return None
+                term = multiply(term, row, self.degree)
             result = add(result, term)
-        self.memo[polynomial] = result
+        if discover: self.memo[polynomial] = result
         return result
 
     def atom(self, atom):
@@ -376,6 +448,12 @@ class CommonConstraints:
                 return add({(): 1}, self.value(self.graph.values[index].args[0]), -1)
             case Atom("opaque", _, (index,)) if (source := self.pure_value(self.graph.values[index])) is not None:
                 return {(Atom("word", 64, (Polynomial.atom(source),)),): 1}
+            case Atom("urem", width, (source, denominator)) if (divisor := denominator.constant_value()) is not None and divisor > 0:
+                remainder = self.register_word(self.pure_term(Polynomial.atom(atom)), True, Polynomial.atom(atom))
+                word = next(iter(remainder))[0]
+                quotient = Atom("udiv", width, (source, denominator))
+                self.divisions[word] = source, Polynomial.atom(quotient), divisor
+                return remainder
             case Atom("and", width, (left, right)) if left.constant_value() is not None or right.constant_value() is not None:
                 source, mask = (right, left.constant_value()) if left.constant_value() is not None else (left, right.constant_value())
                 if mask & (mask + 1):
@@ -398,11 +476,11 @@ class CommonConstraints:
                 result = self.expression(source)
                 return {m: -c for m, c in result.items()} if atom.operation == "sext" and source.width == 1 else result
             case Atom("input", 64): return {(atom,): 1}
-            case Atom('and' | 'or' | 'xor' | 'shl' | 'shr' | 'sar' | 'extract' | 'concat', _, _):
+            case Atom('and' | 'or' | 'xor' | 'shl' | 'shr' | 'sar' | 'extract' | 'concat' | 'udiv' | 'urem', _, _):
                 source = self.pure_term(Polynomial.atom(atom))
                 word = Atom("word", 64, (source,))
                 if (alias := self.shift_alias(atom)) is not None: self.shift_aliases[word] = alias
-                return self.register_word(source, atom.operation in ('shr', 'extract'), Polynomial.atom(atom))
+                return self.register_word(source, atom.operation in ('shr', 'extract', 'udiv', 'urem'), Polynomial.atom(atom))
             case _ if invariant(source := self.pure_term(Polynomial.atom(atom))):
                 word = Atom("word", 64, (source,))
                 return {(word,): 1}
@@ -412,18 +490,20 @@ class CommonConstraints:
         match atom:
             case Atom("extract", width, (source, hi, 0)) if hi == width - 1:
                 high = source.single_atom()
-                if high is not None and high.operation == "shr":
-                    source, offset = high.arguments
-                    arithmetic = source.single_atom()
-                    if arithmetic is not None and arithmetic.operation == "sar" and offset.constant_value() == width:
-                        source, shift = arithmetic.arguments
-                        combined = source.single_atom()
-                        amount = shift.constant_value()
-                        if combined is not None and combined.operation == "concat" and len(combined.arguments) == 2 and amount is not None and 0 < amount < width:
-                            value, low = combined.arguments
-                            if value.width == low.width == width:
-                                logical = Atom("shr", width, (value, Polynomial.constant(width, amount)))
-                                return self.expression(value), self.expression(Polynomial.atom(logical)), width
+                if high is None or high.operation != 'shr' or high.arguments[1].constant_value() != width: return None
+                source = high.arguments[0]
+            case Atom("extract", width, (source, hi, lo)) if lo == width and hi == 2 * width - 1:
+                pass
+            case _: return None
+        arithmetic = source.single_atom()
+        if arithmetic is not None and arithmetic.operation == "sar":
+            packed, shift = arithmetic.arguments
+            combined, amount = packed.single_atom(), shift.constant_value()
+            if combined is not None and combined.operation == "concat" and len(combined.arguments) == 2 and amount is not None and 0 < amount < width:
+                value, low = combined.arguments
+                if value.width == low.width == width:
+                    logical = Atom("shr", width, (value, Polynomial.constant(width, amount)))
+                    return self.expression(value), self.expression(Polynomial.atom(logical)), width
         return None
 
     def pure_inputs(self, value):

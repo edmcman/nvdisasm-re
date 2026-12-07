@@ -40,8 +40,85 @@ feature columns. Numerical constraints use fresh solver contexts and local
 auxiliary names so earlier queries cannot perturb later proofs under a time limit.
 
 Unknown operations and missing or ambiguous bounds remain unresolved. The analyzer
-does not recognize kernel names, countdown loops, tile sizes, or unroll recipes,
-and does not propose tensor layouts for a separate checker to approve.
+does not recognize kernel names, countdown loops, tile sizes, or unroll recipes.
+Testing proposes arithmetic relationships and separately reported shape
+hypotheses; sampled evidence never establishes a verified coordinate bound.
+
+On 2026-12-07, range evaluation gained access to the SSA definitions behind
+compact `pure` expressions. These references name deterministic calculations
+from kernel inputs, including thread coordinates; they do not imply a constant
+value or a value shared by threads. Following their definitions lets existing
+intervals, congruences, and known bits establish bounds that were previously
+hidden from VSA. Only inputs used by the expression are queried for contextual
+bounds. Guard-dependent evaluations remain local, and cyclic definitions retain
+conservative ranges.
+
+The existing scalar block worklist computes these ranges and verifies its fixed
+point. Bounds and simplifications for word expressions are derived once per
+block from that result. Instruction-local guards refine the scalar context at
+the affected access. This uses the existing range pass rather than adding a
+second scheduler or a cache of expression results for historical input contexts.
+The worklist entry state shares the arithmetic pass's cubin thread-count limit.
+Only the metadata tuple's product bounds each coordinate; its components are
+not treated as exact launch dimensions. This lets a signed `tid <= 63` guard
+combine with the nonnegative thread range.
+
+Contextual normalization folds values with a singleton range and replaces
+disjoint OR/XOR fields with modular addition. Relations enter the existing
+arithmetic basis only when all their features are already represented. Thus an
+upper offset word can disappear under a thread bound without assuming that the
+pointer's upper word is zero. Fixed-point verification and the exact bitvector
+fallback remain enabled.
+
+Before invoking linear optimization, the bounds backend tries interval endpoints
+and previously found satisfying assignments. A candidate upper bound is exact
+when an assignment satisfies every inequality and attains that bound. Those
+checks use rational arithmetic; coupled objectives without such a certificate
+still use Z3 with push/pop. Register merges are sorted to make SSA identities
+independent of Python's hash seed.
+
+Regression comparisons keep all recorded dimension and proof fields strict,
+while treating the convergence iteration count separately. Following an SSA
+definition can expose a constant such as `64` where a word previously had the
+full 32-bit range. NRM2's final/partial counts then change from 124/37 to 143/43
+without changing the recovered dimensions, proof checks, or fixed-point
+verification. Disabling both new range paths restores the recorded counts.
+
+The subsequent testing-assisted simplifier evaluates original integer SSA
+expressions with seed zero, using 256 discovery inputs and 256 separate
+validation inputs. Boundary inputs include powers of two, sign boundaries,
+interval endpoints, and values near divisor multiples. Shared definitions use
+shared concrete values. Loads and unsupported operations remain unknown.
+Arithmetic candidates include constant unsigned division and affine bit
+packing. A reciprocal-division certificate uses exact integer inequalities;
+other candidates use the existing bounded exact checker. Solver counterexamples
+reject rewrites and enter subsequent concrete batches.
+
+Verified rewrites update a working SSA representation and invalidate transitive
+users through def/use links. Original definitions and origins remain available.
+Discovery finishes before arithmetic features are built. More aggressive
+bit-slice normalization is confined to candidate checking: applying it to the
+integer representation changed the widths of signed/unsigned views and broke
+DOT's numerical relation and triangular-solve verification. Keeping the integer
+views intact restores both checks. The numerical adapter also honors explicit
+unsigned word interpretations. Immutable expressions cache their unchanged
+structural representations to avoid repeated recursive formatting during sorting.
+Unsigned division and remainder have explicit operations, so the shared scalar
+worklist propagates their ranges, and normalization retains `n % d` instead of
+repeatedly analyzing `n - d*(n / d)`. Quotient/remainder equalities are introduced
+only when their arithmetic features are already present and the numerator's
+integer bounds justify the interpretation. A control that added an additional
+numerator view enlarged Conv3d's basis by 126 features and 572 templates; that
+version was rejected.
+
+Verified reports keep their existing tensor/proof fields. Additive `discovery`
+statistics record candidates, validation outcomes, evaluation time, and
+normalized expression counts. A separate `hypotheses` collection contains
+sampled decompositions with observed checks, seed, sample counts, assumptions,
+and exact-validation results. These do not contribute to verified completeness.
+Phi values sampled within scalar ranges are not claimed to be reachable states.
+Discovery and sampled recovery are enabled by default and can be disabled
+through `DiscoverySettings(enabled=False)`.
 
 ## Recovering dimensions
 
@@ -75,6 +152,14 @@ have an identified buffer. Unresolved instructions and their reasons remain
 visible even when the recovered buffers all have complete bounds. Older results
 use their raw shape evidence when available; missing access-coverage evidence
 means unknown completeness.
+
+After ordinary decomposition, an unresolved affine outer index may be bounded
+by a sum of launch extents. This retains already recovered inner dimensions.
+For example, after stripping an inner extent of four from Conv3d's output,
+the remaining indices are `thread_x + 8*block_x + 4096*thread_y + k`, with
+`k` in `{0,1024,2048,3072}`. Launch inequalities provide the sufficient outer
+extent `blockDim.x + 8*gridDim.x + 4096*blockDim.y - 1032`. The bound does not
+assume an exact block shape and does not establish the allocation's capacity.
 
 On 2026-12-04, address reconstruction was extended to separately loaded words of
 declared 64-bit arguments, carries, borrows, and joins. Cubin parameter offsets
@@ -147,6 +232,95 @@ and modular operations can lose precision. Boundary tests ensure that short vali
 inputs are admitted, including when intermediate word arithmetic wraps.
 
 ## Validation and limits
+
+The 2026-12-07 SSA/VSA change passed 167 research tests in 296.9 seconds and
+24 evaluation tests. All 12 handwritten reports retain their dimensions and
+proof fields; convergence counts are compared separately as described above.
+Randomized boundary checks compare range containment and rewrite equivalence
+against an independent concrete evaluator. Small-width bit operations and
+disjoint packing also have exhaustive checks. Linear-bound fast paths are
+compared with 200 independent Z3 optimization queries, including coupled
+rational bounds; a retained regression covers unsigned constants with bit 31 set.
+
+Ten challenge binaries were compared with frozen `df5388f` sources using no input
+contexts, `PYTHONHASHSEED=0`, two workers, and a 600-second per-kernel limit.
+Both versions completed all ten. No input type or previously complete buffer
+proof was lost. LayerNorm gains complete conditional `[32,32]` access bounds for
+`cb210` and `cb218`, raising complete buffers from 6 to 8. These are access
+bounds, not inferred source ranks or independently established allocation shapes.
+Softplus retains both `[64]` buffers while its exact queries fall from four to
+zero. Conv3d still recovers no complete buffer shape.
+
+| Challenge | HEAD seconds | SSA/VSA seconds | Complete buffers, HEAD → SSA/VSA |
+|---|---:|---:|---:|
+| Conv3d | 416.0 | 177.8 | 0/3 → 0/3 |
+| ConvTranspose2d | 333.3 | 166.0 | 0/3 → 0/3 |
+| ResNet18 conv2d5 | 199.5 | 66.8 | 0/3 → 0/3 |
+| Matmul | 3.5 | 2.4 | 0/3 → 0/3 |
+| Cumsum | 146.1 | 33.4 | 0/2 → 0/2 |
+| LayerNorm | 13.8 | 3.5 | 0/4 → 2/4 |
+| Clamp | 1.1 | 0.7 | 2/2 → 2/2 |
+| Softplus | 2.6 | 1.7 | 2/2 → 2/2 |
+| Concatenate | 2.9 | 1.8 | 1/1 → 1/1 |
+| DOT | 277.3 | 100.0 | 1/3 → 1/3 |
+
+These wall times are observations from the paired run, not new timing baselines.
+A separate instrumented Conv3d control records 120,058 optimizer checks versus
+30,837 in the final candidate, a 74.3% reduction. Its feature/template counts
+remain 846/3,964. Profiles identify optimization, expression ordering, and repeated
+range evaluation as distinct costs. The exact fallback and its budgets remain
+enabled. Frozen sources, binary hashes, raw results, controls, profiles, and
+`validation.json` are retained locally under `.cache/shape-vsa/` in the
+`research/shape-vsa` worktree; the published HTML and historical manifests were
+not regenerated.
+
+### Testing-assisted follow-up (2026-12-07)
+
+The follow-up passed 187 research tests, including every handwritten corpus
+check, with no skips, and 24 evaluation tests. The ten challenges were rerun
+against the preceding frozen, uncommitted SSA/VSA implementation, using the same
+binaries, no supplied input contexts, seed zero, two workers, and 600-second
+per-kernel limits. All ten complete without errors or timeouts. Input type
+reports are unchanged; no previously complete buffer or positive coordinate
+proof is lost. Verified complete buffers increase from 8 to 12.
+
+| Challenge | Before seconds | Follow-up seconds | Complete buffers |
+|---|---:|---:|---:|
+| Conv3d | 213.7 | 104.1 | 0/3 → 1/3 |
+| ConvTranspose2d | 197.4 | 189.1 | 0/3 → 1/3 |
+| ResNet18 conv2d5 | 86.0 | 59.2 | 0/3 → 1/3 |
+| Matmul | 3.3 | 3.1 | 0/3 → 1/3 |
+| Cumsum | 41.9 | 29.4 | 0/2 → 0/2 |
+| LayerNorm | 4.4 | 10.4 | 2/4 → 2/4 |
+| Clamp | 1.5 | 0.7 | 2/2 → 2/2 |
+| Softplus | 7.2 | 1.9 | 2/2 → 2/2 |
+| Concatenate | 2.3 | 1.9 | 1/1 → 1/1 |
+| DOT | 112.5 | 96.6 | 1/3 → 1/3 |
+
+These are paired-run observations, not replacement timing baselines. Aggregate
+worker time falls from 670.3 to 496.4 seconds. LayerNorm's apparent increase
+includes lifting variation, but its analysis also has a real cost: controlled
+phase measurements show about 2.5 seconds in sampled recovery of unresolved
+buffers, without an accepted hypothesis. Sampling is enabled by default by
+design and can be disabled. Softplus retains both `[64]` buffers with zero exact
+queries.
+
+Conv3d has 27 verified arithmetic rewrites, including its divisions by 3, 9,
+and 27. Unique nodes in its normalized address expressions decrease from 338
+to 156; ConvTranspose2d decreases from 333 to 186. These counts use the same
+integer normalization before and after rewriting. Conv3d's complete output
+access bound is `[4, blockDim.x + 4096*blockDim.y + 8*gridDim.x - 1032]`,
+in physical element-stride order. Both input buffers remain unresolved.
+An intermediate `[4,27]` decomposition of `cb160` is not retained in the
+validated version. None of the ten final results needs a sampled shape
+hypothesis; the separate sampled path is exercised by a retained regression.
+
+Frozen sources, raw results, failed intermediate runs, controls, and profiles
+are under `.cache/shape-vsa/`. `validation-reviewed.json` checks all preserved
+proofs and records four gains. After the full run, a report-only correction made
+the node-count baseline use the integer normalizer; 29 focused checks passed,
+and AST comparison confirms the analysis is unchanged. Corrected node counts
+are in `normalization-metrics.json`. Historical manifests and HTML remain intact.
 
 The 2026-12-04 buffer-identity and completeness change passed 158 research tests
 in 485.6 seconds and 24 evaluation tests. All 12 strict handwritten reports preserve their

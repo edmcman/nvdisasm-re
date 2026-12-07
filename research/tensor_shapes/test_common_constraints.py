@@ -1,5 +1,7 @@
 import unittest
+import random
 from fractions import Fraction
+import z3
 
 from access_relations import Atom, Polynomial
 from common_constraints import CommonConstraints, Comparison, freeze
@@ -40,6 +42,43 @@ def loop(step=1, names=('base', 'M', 'N')):
 
 
 class LinearBoundTests(unittest.TestCase):
+    def test_fast_bounds_match_independent_optimization(self):
+        rng = random.Random(20261207)
+        features = [feature(name) for name in ('x', 'y', 'z')]
+        symbols = {m: z3.Real(f'oracle_{i}') for i, m in enumerate(features)}
+        def expression(row): return z3.Sum([z3.RealVal(0)] + [z3.RealVal(str(c)) * symbols[m] for m, c in row.items()])
+        for _ in range(50):
+            bounds = [({m: sign}, Fraction(rng.randrange(1, 9), 2)) for m in features for sign in (-1, 1)]
+            bounds.extend(({m: c for m in features if (c := rng.randrange(-2, 3))}, Fraction(rng.randrange(8), 2)) for _ in range(5))
+            optimized = LinearBounds([(tuple(row.items()), upper) for row, upper in bounds])
+            self.assertTrue(optimized.feasible())
+            for _ in range(4):
+                objective = {m: c for m in features if (c := rng.randrange(-2, 3))}
+                oracle = z3.Optimize()
+                oracle.add(*(expression(row) <= z3.RealVal(str(upper)) for row, upper in bounds))
+                handle = oracle.maximize(expression(objective))
+                self.assertEqual(oracle.check(), z3.sat)
+                self.assertEqual(optimized.upper(objective), Fraction(str(handle.upper())))
+
+    def test_box_bounds_need_no_solver_and_coupled_bounds_stay_tight(self):
+        x, y = feature('x'), feature('y')
+        bounds = LinearBounds([(((x, 1),), Fraction(4)), (((x, -1),), Fraction(0)),
+                               (((y, 1),), Fraction(5)), (((y, -1),), Fraction(0))])
+        self.assertEqual(bounds.upper({x: 1, y: -1}), 4)
+        self.assertEqual(bounds.upper({x: -1, y: 1}), 5)
+        self.assertEqual(bounds.checks, 0)
+        coupled = LinearBounds([(((x, 1),), Fraction(4)), (((y, 1),), Fraction(5)),
+                                (((x, 1), (y, 1)), Fraction(3, 2))])
+        self.assertEqual(coupled.upper({x: 1, y: 1}), Fraction(3, 2))
+        self.assertEqual(coupled.upper({x: -1}), None)
+
+    def test_fast_bounds_keep_large_integers_exact(self):
+        x = feature('x')
+        upper = (1 << 63) + 1
+        bounds = LinearBounds([(((x, 1),), upper), (((x, -1),), 0)])
+        self.assertEqual(bounds.upper({x: 1}), upper)
+        self.assertEqual(bounds.checks, 0)
+
     def test_long_chain_is_solved_without_search_depth_cutoff(self):
         xs = [feature(str(i)) for i in range(8)]
         bounds = [(tuple({a: 1, b: -1}.items()), Fraction(-1)) for a, b in zip(xs, xs[1:])]

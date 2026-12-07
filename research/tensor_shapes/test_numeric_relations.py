@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import z3
 
-from access_relations import Normal, Polynomial
+from access_relations import Atom, Normal, Polynomial
 from constraint_state import ConstraintState
 from infer_types import Graph
 from numeric_relations import NumericRelations
@@ -34,6 +34,20 @@ def model(graph, context):
 
 
 class NumericRelationTests(unittest.TestCase):
+    def test_word_link_preserves_unsigned_interpretation_above_the_sign_bit(self):
+        g = Graph()
+        x = g.input('x', 8)
+        source = Normal(g)(x)
+        atom = Atom('word', 64, (source,))
+        for unsigned, expected in ((False, -56), (True, 200)):
+            analysis = SimpleNamespace(graph=g, normal=Normal(g), range_context=Ranges({'x:8': [200, 200]}),
+                                       unsigned={atom: 8} if unsigned else {})
+            numeric = NumericRelations(analysis, ConstraintState())
+            value = numeric.row({(atom,): 1})
+            numeric.link(atom)
+            self.assertEqual(numeric.solver.check(), z3.sat)
+            self.assertTrue(numeric.prove(value == expected))
+
     def test_explicit_bit_operations_reuse_the_original_numeric_word(self):
         g = Graph()
         x = g.input('x', 32)

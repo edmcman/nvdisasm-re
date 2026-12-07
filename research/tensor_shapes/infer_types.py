@@ -475,7 +475,7 @@ def build(sems, return_checks=None, parameters=()):
                                         raise InferenceError(f"conditional runtime handles at {origin}")
                                     return graph.node("ite", u.width, predicate, u, v, origin=origin)
                                 values = tuple(join(u, v) for u, v in zip(left, right))
-                                for key in x.keys() | y.keys():
+                                for key in sorted(x.keys() | y.keys()):
                                     old = state.get(key)
                                     if old is None and (key not in x or key not in y): old = read(state, a, *key, 1)
                                     u, v = x.get(key, old), y.get(key, old)

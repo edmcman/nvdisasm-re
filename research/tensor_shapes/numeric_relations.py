@@ -72,6 +72,7 @@ class NumericRelations:
         half = 1 << (source.width-1)
         match source.width:
             case 1: interpreted = word
+            case _ if atom in getattr(self.analysis, 'unsigned', {}): interpreted = word
             case _ if self.prove(word < half): interpreted = word
             case _ if self.prove(word >= half): interpreted = word-(1 << source.width)
             case _: interpreted = z3.If(word >= half, word-(1 << source.width), word)

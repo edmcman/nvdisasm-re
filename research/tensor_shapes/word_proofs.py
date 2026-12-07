@@ -105,6 +105,9 @@ class Words:
             case 'not' | 'neg':
                 value = translate(args[0])
                 return ~value if op == 'not' else -value
+            case 'udiv' | 'urem':
+                a, b = (translate(v) for v in args)
+                return z3.UDiv(a, b) if op == 'udiv' else z3.URem(a, b)
             case 'add' | 'sub' | 'mul' | 'and' | 'or' | 'xor' | 'shl' | 'shr' | 'sar' | 'eq' | 'ne' | 'ult' | 'ule' | 'slt' | 'sle':
                 a, b = (translate(v) for v in args)
                 match op:
@@ -185,6 +188,38 @@ class ExactProofs:
         self.cache, self.models = {}, {}
         self.words = Words(analysis, self.limits.nodes)
         self.counts, self.seconds = Counter(queries=0, proved=0, timeouts=0), 0.
+        self.equivalences, self.counterexamples = {}, {}
+        self.equivalence_solver, self.equivalence_context = None, None
+
+    def equivalent(self, source, replacement):
+        inputs = getattr(getattr(self.analysis, 'range_context', None), 'inputs', {})
+        context = tuple(sorted(inputs.items()))
+        key = context, source, replacement
+        if key in self.equivalences: return self.equivalences[key]
+        try:
+            self.words.nodes.clear()
+            left, right = self.words.word(source), self.words.word(replacement)
+            if self.equivalence_context != context or self.equivalence_solver is None:
+                self.equivalence_solver, self.equivalence_context = z3.Solver(), context
+                for name, interval in context:
+                    name, width = name.rsplit(':', 1)
+                    value = self.words.input(name, int(width))
+                    self.equivalence_solver.add(z3.UGE(value, interval.lower), z3.ULE(value, interval.upper))
+            solver = self.equivalence_solver
+            solver.push()
+            try:
+                solver.add(left != right)
+                result = self.check(solver)
+                outcome = 'proved' if result == 'unsat' else 'disproved' if result == 'sat' else result
+                if result == 'sat':
+                    model = solver.model()
+                    self.counterexamples[source, replacement] = {str(v): model.eval(v, model_completion=True).as_long()
+                                                                for v in z3.z3util.get_vars(z3.And(*solver.assertions()))}
+            finally: solver.pop()
+        except (Unsupported, z3.Z3Exception, RecursionError): outcome = 'unsupported'
+        self.equivalences[key] = outcome
+        self.counts[f'rewrite_{outcome}'] += 1
+        return outcome
 
     def word_state(self, block):
         return getattr(self.analysis, 'numeric_domains', {}).get(block, {})

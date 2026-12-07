@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from functools import cached_property
+from collections import defaultdict, deque
 
 from infer_types import Value, phi_aliases
 from sass.semantics import bitvec
@@ -20,6 +21,11 @@ class Atom:
 
     def __hash__(self): return self._hash
 
+    @cached_property
+    def _repr(self): return f"Atom(operation={self.operation!r}, width={self.width!r}, arguments={self.arguments!r})"
+
+    def __repr__(self): return self._repr
+
 
 @dataclass(frozen=True)
 class Polynomial:
@@ -30,6 +36,11 @@ class Polynomial:
     def _hash(self): return hash((self.width, self.terms))
 
     def __hash__(self): return self._hash
+
+    @cached_property
+    def _repr(self): return f"Polynomial(width={self.width!r}, terms={self.terms!r})"
+
+    def __repr__(self): return self._repr
 
     @staticmethod
     def make(width, terms):
@@ -65,18 +76,41 @@ class Polynomial:
 
 
 class Normal:
-    def __init__(self, graph):
+    def __init__(self, graph, discovery=None, bit_slices=False):
         self.graph, self.aliases, self.memo = graph, phi_aliases(graph.values), {}
         self.projections = {}
         self.sources = {}
+        self.discovery = discovery
+        self.bit_slices = bit_slices
+        self.replacements, self.users = {}, defaultdict(set)
+        for value in graph.values:
+            for arg in value.args:
+                if isinstance(arg, Value): self.users[arg].add(value)
+
+    def replace(self, value, expression):
+        if self.replacements.get(value) == expression: return set()
+        self.replacements[value] = expression
+        pending, affected = deque([value]), set()
+        while pending:
+            current = pending.popleft()
+            if current in affected: continue
+            affected.add(current)
+            self.memo.pop(current, None)
+            pending.extend(self.users[current])
+        self.projections = {k: v for k, v in self.projections.items() if k[0] not in affected}
+        self.sources = {k: v for k, v in self.sources.items() if v not in affected}
+        return affected
 
     def atom(self, operation, width, *arguments):
+        if self.bit_slices and operation == 'concat' and len(arguments) == 2 and arguments[0].constant_value() == 0:
+            return self.extend(arguments[1], width, 'zext')
         if operation in bitvec.OPS and all(isinstance(a, Polynomial) and a.constant_value() is not None for a in arguments):
             value = bitvec.op(operation, *(bitvec.const(a.constant_value(), a.width) for a in arguments), w=width)
             return Polynomial.constant(width, bitvec.value(value))
         return Polynomial.atom(Atom(operation, width, arguments))
 
     def __call__(self, v):
+        if v in self.replacements: return self.replacements[v]
         if v in self.memo: return self.memo[v]
         if v in self.aliases: return self(self.aliases[v])
         args = v.args
@@ -99,7 +133,7 @@ class Normal:
                         result = Polynomial.constant(v.width, inverted) - self(source)
                         break
                 if result is None: result = self.atom("xor", v.width, *(self(a) for a in args))
-            case "and" | "or" | "shr" | "sar": result = self.atom(v.op, v.width, *(self(a) for a in args))
+            case "and" | "or" | "shr" | "sar" | "udiv" | "urem": result = self.atom(v.op, v.width, *(self(a) for a in args))
             case "shl" if args[1].op == "const":
                 result = self(args[0]).scale(1 << args[1].args[0]) if args[1].args[0] < v.width else Polynomial.constant(v.width, 0)
             case "shl": result = self.atom("shl", v.width, *(self(a) for a in args))
@@ -108,9 +142,27 @@ class Normal:
             case "zext" | "sext": result = self.extend(self(args[0]), v.width, v.op)
             case _:
                 result = self.atom("opaque", v.width, v.index)
+        result = self.remainders(result)
+        if self.discovery is not None: result = self.discovery.rewrite(v, result)
         self.memo[v] = result
         if (atom := result.single_atom()) is not None and atom.operation == v.op:
             self.sources.setdefault(atom, v)
+        return result
+
+    @staticmethod
+    def remainders(expression):
+        result = expression
+        for factors, coefficient in expression.terms:
+            if len(factors) != 1: continue
+            atom = factors[0]
+            if atom.operation != 'udiv': continue
+            source, denominator = atom.arguments
+            divisor = denominator.constant_value()
+            coefficient = signed(coefficient, expression.width)
+            if divisor is None or divisor == 0 or coefficient >= 0 or coefficient % divisor: continue
+            multiple = -coefficient // divisor
+            remainder = Polynomial.atom(Atom('urem', expression.width, (source, denominator)))
+            result = result + source.scale(-multiple) + Polynomial.atom(atom).scale(-coefficient) + remainder.scale(multiple)
         return result
 
     def slice(self, value, hi, lo):
@@ -146,6 +198,12 @@ class Normal:
         constant = source.constant_value()
         if constant is not None: return Polynomial.constant(width, constant >> lo)
         atom = source.single_atom()
+        if self.bit_slices and len(source.terms) == 1:
+            (factors, coefficient), = source.terms
+            if len(factors) == 1 and coefficient > 1 and not coefficient & (coefficient - 1):
+                shift = coefficient.bit_length() - 1
+                if lo >= shift:
+                    return self.extract(Polynomial.atom(factors[0]), hi - shift, lo - shift)
         if atom is not None and atom.operation == "concat":
             if (part := bitvec.concat_slice(tuple(a.width for a in atom.arguments), hi, lo)) is not None:
                 index, top, bottom = part
@@ -153,8 +211,19 @@ class Normal:
         if atom is not None and atom.operation == "extract":
             parent, _, offset = atom.arguments
             return self.extract(parent, hi + offset, lo + offset)
-        if atom is not None and atom.operation in ("zext", "sext") and hi < atom.arguments[0].width:
-            return self.extract(atom.arguments[0], hi, lo)
+        if self.bit_slices and atom is not None and atom.operation == "shr":
+            parent, amount = atom.arguments
+            shift = amount.constant_value()
+            if shift is not None:
+                if lo + shift >= parent.width: return Polynomial.constant(width, 0)
+                part = self.extract(parent, min(hi + shift, parent.width - 1), lo + shift)
+                return self.extend(part, width, "zext")
+        if atom is not None and atom.operation in ("zext", "sext"):
+            child = atom.arguments[0]
+            if hi < child.width: return self.extract(child, hi, lo)
+            if self.bit_slices and atom.operation == "zext":
+                if lo >= child.width: return Polynomial.constant(width, 0)
+                return self.extend(self.extract(child, min(hi, child.width - 1), lo), width, "zext")
         if lo == 0 and atom is None:
             result = Polynomial.constant(width, 0)
             for factors, coefficient in source.terms:
@@ -180,6 +249,8 @@ def render(term):
     match term:
         case Atom("pure", _, (index, *_)): return f"%{index}"
         case Atom("iteration", _, (header,)): return f"iteration({header:#x})"
+        case Atom("udiv" | "urem" as op, _, (source, divisor)):
+            return f"({render(source)} {'/' if op == 'udiv' else '%'} {render(divisor)})"
         case Atom("shl" | "shr" | "sar" as op, _, (source, shift)):
             return f"({render(source)} {'<<' if op == 'shl' else '>>s' if op == 'sar' else '>>'} {render(shift)})"
         case Atom("input", width, (name,)): return f"{name}:{width}"
@@ -206,7 +277,7 @@ def invariant(term):
     match term:
         case Atom("input"): return True
         case Atom("pure"): return True
-        case Atom("extract" | "zext" | "sext" | "concat" | "and" | "or" | "xor" | "not" | "shl" | "shr" | "sar"):
+        case Atom("extract" | "zext" | "sext" | "concat" | "and" | "or" | "xor" | "not" | "shl" | "shr" | "sar" | "udiv" | "urem"):
             return all(invariant(a) for a in term.arguments if isinstance(a, (Atom, Polynomial)))
         case Polynomial(): return all(invariant(a) for factors, _ in term.terms for a in factors)
         case _: return False

@@ -14,7 +14,7 @@ sys.path[:0] = [str(ROOT / "src"), str(RESEARCH)]
 from oracle import constant
 
 
-def current(path, entry, ranges, proof_limits=None):
+def current(path, entry, ranges, proof_limits=None, discovery_settings=None):
     from infer_types import kernel
     import memory_types
     from common_shapes import CommonShapes
@@ -27,7 +27,7 @@ def current(path, entry, ranges, proof_limits=None):
         inference, memory = memory_types.infer(graph, ranges)
         typed = time.monotonic()
         report = inference.report()
-        analysis = CommonShapes(inference, ranges, proof_limits=proof_limits)
+        analysis = CommonShapes(inference, ranges, proof_limits=proof_limits, discovery_settings=discovery_settings)
         shapes = analysis.report()
         tensors = []
         for tensor in shapes["tensors"]:
@@ -63,6 +63,7 @@ def current(path, entry, ranges, proof_limits=None):
             "unresolved_accesses": shapes["residuals"],
             "memory": memory.report(),
             "word_proofs": analysis.analysis.exact.report(),
+            "hypotheses": shapes["hypotheses"], "discovery": shapes["discovery"],
             "phases": {"lift": lifted - start, "types": typed - lifted, "bounds": time.monotonic() - typed},
         }
     except InferenceError as error:
@@ -97,7 +98,9 @@ def main():
     try:
         match job["analyzer"]:
             case "current":
-                result = current(Path(job["cubin"]), job["entry"], job.get("ranges"))
+                from discovery import DiscoverySettings
+                result = current(Path(job["cubin"]), job["entry"], job.get("ranges"),
+                                 discovery_settings=DiscoverySettings(**job.get("discovery", {})))
             case "vine":
                 result = vine(Path(job["sass"]), job["entry"], Path(job["vine_analyzer"]),
                               job.get("metadata", True), job.get("grid"))

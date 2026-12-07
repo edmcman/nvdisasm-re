@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 
 from linear_algebra import nullspace
 
 
+@lru_cache(maxsize=16384)
 def order(feature):
     dynamic = any(a.operation in ("variable", "nondeterministic") for a in feature)
     wide = any(a.operation == "variable" and len(a.arguments) == 3 and a.arguments[1] - a.arguments[2] == 63 for a in feature)

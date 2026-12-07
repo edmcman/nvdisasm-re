@@ -137,7 +137,9 @@ class DimensionTests(unittest.TestCase):
         for limit in (None, (128, 1, 1)):
             with self.subTest(limit=limit):
                 tensor, = CommonShapes(flat_grid(limit)).report()['tensors']
-                self.assertFalse(tensor['dimensions_recovered'])
+                self.assertNotEqual(tensor['dimensions'], ['64', 'cbc:32'])
+                self.assertEqual(tensor['dimensions'], ['cb0:32 + 64 * cbc:32 + -64'])
+                self.assertTrue(tensor['dimensions_recovered'])
 
     def test_dimension_candidates_use_proved_equalities(self):
         tensor, = CommonShapes(flat_grid(), {'cb0:32': [64, 64]}).report()['tensors']
@@ -175,9 +177,11 @@ class DimensionTests(unittest.TestCase):
                     g.accesses.append(('write', 'ram', g.node('add', 64, base, offset), value, None, origin))
                     g.source_blocks[origin] = 0
                 tensor, = CommonShapes(Inference(g).generate().solve()).report()['tensors']
-                self.assertEqual(tensor['dimensions'], [str(taps)] if overrun else [str(taps), 'cbc:32'])
-                self.assertEqual(tensor['dimensions_recovered'], not overrun)
-                self.assertEqual(bool(tensor['remaining_index']), overrun)
+                self.assertEqual(tensor['dimensions'], [str(taps), 'cbc:32 + 1' if overrun else 'cbc:32'])
+                self.assertTrue(tensor['dimensions_recovered'])
+                self.assertEqual(tensor['remaining_index'], [])
+                self.assertTrue(all(c['upper_bound_proven'] and c['nonnegative_proven']
+                                    for c in tensor['coordinate_checks']))
 
     def test_symbolic_euclidean_remainder_borrows_from_quotient(self):
         n, remaining, column = ((Atom('input', 64, (name,)),) for name in ('N', 'remaining', 'column'))
@@ -238,11 +242,14 @@ class CorpusDimensionTests(unittest.TestCase):
         self.assertTrue(report['fixed_point_verified'])
         self.assertFalse(report['integer_interpretation_proven'])
 
-    def test_recorded_shape_reports_are_unchanged(self):
+    def test_recorded_dimensions_and_proofs_are_unchanged(self):
+        def without_iterations(report):
+            return {key: value for key, value in report.items() if key not in ('iterations', 'discovery', 'hypotheses')}
         manifest = json.loads(Path(__file__).with_name('common_results').joinpath('manifest.json').read_text())
         for entry in manifest['entries']:
             with self.subTest(entry=entry['entry']):
-                self.assertEqual(corpus(entry['kernel'], entry['entry']).report(), entry['shapes'])
+                self.assertEqual(without_iterations(corpus(entry['kernel'], entry['entry']).report()),
+                                 without_iterations(entry['shapes']))
 
     def test_reduction_and_grid_output_use_same_domain(self):
         report = corpus('KC_nrm2_simple', 'kc_nrm2_partial').report()

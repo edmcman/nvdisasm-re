@@ -1,5 +1,6 @@
 from access_relations import Atom, Polynomial, signed
 from word_ranges import Infeasible, Interval, WordRange
+from collections import deque
 
 
 class ScalarBounds:
@@ -127,11 +128,15 @@ class ScalarBounds:
 
     def solve(self, limit=2048):
         entry = min(self.graph.blocks)
-        partitions = {entry: {(): {}}}
-        self.states[entry] = {}
-        pending = [(entry, ())]
+        initial = {Atom('input', width, (name,)): WordRange(Interval(0, self.loops.thread_limit - 1)).normalize(width)
+                   for name, width in self.graph.inputs
+                   if width == 32 and name in ('SR33', 'SR34', 'SR35')} if self.loops.thread_limit is not None else {}
+        partitions = {entry: {(): initial}}
+        self.states[entry] = initial
+        pending, queued = deque([(entry, ())]), {(entry, ())}
         while pending:
-            source, signature = pending.pop(0)
+            source, signature = pending.popleft()
+            queued.remove((source, signature))
             self.iterations += 1
             if self.iterations > limit: raise RuntimeError("scalar range fixed point exceeded 2048 block visits")
             state = partitions[source][signature]
@@ -157,7 +162,9 @@ class ScalarBounds:
                 if merged != previous:
                     target_partitions[target_signature] = merged
                     item = target, target_signature
-                    if item not in pending: pending.append(item)
+                    if item not in queued:
+                        pending.append(item)
+                        queued.add(item)
         for block, items in partitions.items():
             state = None
             for item in items.values(): state = self.join_states(state, item)

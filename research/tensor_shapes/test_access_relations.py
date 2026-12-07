@@ -24,6 +24,18 @@ def interpret(term, inputs):
             return inputs[f'%{index}'] & mask
         case Atom('and', _, [a, b]):
             return interpret(a, inputs) & interpret(b, inputs)
+        case Atom('or', _, [a, b]):
+            return interpret(a, inputs) | interpret(b, inputs)
+        case Atom('xor', _, [a, b]):
+            return interpret(a, inputs) ^ interpret(b, inputs)
+        case Atom('shl' | 'shr' | 'sar' as op, _, [a, b]):
+            value, shift = interpret(a, inputs), interpret(b, inputs)
+            if op == 'sar' and value >= 1 << (a.width - 1): value -= 1 << a.width
+            return (value << shift if op == 'shl' else value >> shift) & mask
+        case Atom('concat', _, parts):
+            value = 0
+            for part in parts: value = (value << part.width) | interpret(part, inputs)
+            return value
         case Atom('word', _, [source]):
             value = interpret(source, inputs)
             return (value - (1 << source.width) if value >= 1 << source.width - 1 else value) & mask

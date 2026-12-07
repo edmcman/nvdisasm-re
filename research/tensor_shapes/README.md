@@ -42,6 +42,8 @@ PYTHONPATH=src:research/tensor_shapes nice uv run --no-project \
   congruences, and numerical error constraints.
 - `word_proofs.py`: bounded exact bitvector proofs for unresolved word relationships
   and coordinate bounds.
+- `discovery.py`: concrete sampling, arithmetic candidates, exact rewrite
+  validation, and separately reported sampled bounds.
 - `common_shapes.py`: tensor dimensions from bounded element indices.
 - `experiment.py`, `type_suite.py`: reproduction and corpus runners.
 - `render_common_report.py`, `constraint_rules.html`: the HTML report and rules.
@@ -60,6 +62,23 @@ interval, a congruence (such as `value % 4 = 0`), and masks of bits known to be
 zero or one. Joins,
 restrictions, widening, and fixed-point checks retain all three kinds of facts.
 The existing `Ranges.word()` interface still returns an interval.
+
+Input-only expressions can remain compact `pure` references in arithmetic rows.
+Range evaluation follows these references back to their SSA definitions, retaining
+their widths and input dependencies. The existing block worklist computes and
+verifies scalar ranges. Word bounds and simplifications are derived once from
+those block results, with instruction-local guards applied at their accesses.
+The entry state uses the same cubin thread-count limit as arithmetic analysis.
+Guarded evaluations have separate memo tables, so a branch guard cannot narrow
+an unrelated access. Cyclic or unsupported definitions remain conservative.
+Known constants and disjoint OR/XOR fields simplify before arithmetic recovery;
+rewrites cannot discover new conditional cases or enlarge the feature basis.
+
+Linear bounds first try interval endpoints and a satisfying assignment. A bound
+is returned without optimization only when an assignment satisfies every
+inequality and attains a known upper bound. All arithmetic is rational; remaining
+queries use the existing Z3 optimizer with push/pop. This preserves optimal
+bounds rather than replacing optimization with sampled estimates.
 
 `CommonShapes` first attempts ordinary arithmetic recovery. Only unresolved
 buffers get exact relationship and bound queries, using the original word
@@ -100,8 +119,57 @@ solver time per kernel, and 256 nodes per translated expression slice. Pass
 `proof_limits=ProofLimits(queries=0)` to `CommonShapes` to disable exact queries.
 Unsupported expressions, counterexamples, unknown results, infeasible contexts,
 and exhausted budgets cannot establish a proof. The evaluation worker adds
-`word_proofs` counters and elapsed solver time to raw results; the shape-report
-schema is unchanged.
+`word_proofs` counters and elapsed solver time to raw results.
+
+## Testing-assisted simplification (2026-12-07)
+
+Before constructing the arithmetic basis, discovery evaluates integer SSA
+expressions on 256 discovery inputs and 256 separate validation inputs, with
+seed zero. Discovery inputs include interval endpoints, sign boundaries, powers
+of two, and nearby divisor multiples. Shared subexpressions share their concrete
+values. Loads and unsupported operations are not assigned invented values.
+Candidates include constant division, constants, and affine bit packing.
+Range-based rewrites use the same simplifier as scalar propagation.
+
+Reciprocal division candidates have an integer-arithmetic certificate where
+applicable; remaining equivalences use the bounded exact bitvector checker.
+Counterexamples reject candidates and enter subsequent concrete batches.
+Validated rewrites update a working SSA view and invalidate dependent
+definitions. Rewriting finishes before the arithmetic basis is constructed.
+Bit-slice normalization used for candidate checking preserves the separate
+integer representation's word widths and signed views. The original graph,
+identities, instruction origins, and memory
+effects remain available for verification. Explicit unsigned division/remainder
+operations retain their shared numerator, and scalar propagation knows the
+remainder bounds. Arithmetic relationships use existing block features; they
+do not create an additional numerical view of every numerator.
+
+Normal reports retain their verified `tensors`, with additive `discovery`
+statistics and a separate `hypotheses` list. Sampled hypotheses contain observed
+coordinate checks, seed, attempted/valid sample counts, assumptions, and exact
+validation outcomes. They never set the verified completeness or proof flags.
+Phi samples respect scalar ranges and access guards, but are not claimed to be
+reachable executions. No sampled fact enters the verified fixed point.
+
+Pass `discovery_settings=DiscoverySettings(enabled=False)` to `CommonShapes`
+to disable discovery and sampled reporting, importing `DiscoverySettings` from
+`discovery`. `samples`, `validation_samples`, and `seed` are configurable. The
+evaluation worker accepts the same settings in a job's `discovery` object.
+Structural normalization and verified launch-bound completion remain enabled
+when discovery is disabled.
+
+When normal decomposition leaves an affine outer index, launch-coordinate
+bounds can supply a sufficient symbolic outer extent. Existing inner dimensions
+are retained. Crossing an unrolled row boundary enlarges the outer extent;
+neither the original allocation capacity nor original source rank is inferred.
+
+The follow-up passes 187 research tests without skips and 24 evaluation tests.
+Across the same ten challenge kernels, verified complete buffers increase from
+8 to 12, with no lost positive coordinate proofs or changed input types.
+Conv3d recovers its output access bound and takes 104.1 seconds versus 213.7
+in the paired control; its two input buffers remain unresolved. LayerNorm pays
+about 2.5 seconds for sampled recovery without a new accepted hypothesis.
+The full comparison and controls are documented in `docs/shapes.md`.
 
 Normalization reuses `sass.semantics.bitvec`'s constant folding. The shared range
 domain also folds expressions proved constant without input assumptions, so

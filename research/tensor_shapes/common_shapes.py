@@ -6,6 +6,8 @@ from common_constraints import CommonConstraints, freeze, show, thaw
 from constraint_domain import Equalities, add, multiply, order
 from constraint_state import ConstraintState
 from type_system import Printer, Type
+from word_ranges import Infeasible
+from discovery import SampledBounds, Unsupported
 
 
 def uniform(expression):
@@ -76,6 +78,7 @@ class Access:
     unresolved: str | None = None
     proofs: object = None
     retain_whole: bool = False
+    sampling: object = None
 
     def expand(self, expression):
         result = expression
@@ -84,6 +87,7 @@ class Access:
 
     def upper(self, expression, limit=None):
         expanded = self.expand(expression)
+        if self.sampling is not None: return self.sampling.upper(expanded, limit)
         bound = self.state.query(expanded)
         if limit is not None and (bound is None or bound > limit) and self.proofs is not None:
             if self.proofs.entails(self.state, expanded, limit, block=self.record.get('block')): return limit
@@ -121,10 +125,11 @@ def bounded_remainders(accesses, expressions, extent):
 
 
 class CommonShapes:
-    def __init__(self, inference, ranges=None, proof_limits=None):
+    def __init__(self, inference, ranges=None, proof_limits=None, discovery_settings=None):
         self.inference, self.ranges = inference, ranges or {}
         self.access_states = {}
-        self.analysis = CommonConstraints(inference, ranges, proof_limits=proof_limits).solve()
+        self.analysis = CommonConstraints(inference, ranges, proof_limits=proof_limits,
+                                          discovery_settings=discovery_settings).solve()
         if not self.analysis.verify(): raise RuntimeError("common constraint fixed point did not verify")
         self.printer = Printer(inference.solver)
         self.roots = {}
@@ -211,6 +216,13 @@ class CommonShapes:
             for other in guarded[1:]: state = state.join(other, self.analysis.templates[record["block"]])
             state = self.analysis.refine_selects(state, record['block'])
             if state is None: return None
+            if record['guard'] is not None:
+                try:
+                    equalities, inequalities = self.analysis.scalar_constraints(
+                        record['block'], self.inference.graph.values[record['guard']])
+                except Infeasible: return None
+                state = state.assume(self.analysis.lift_equalities(equalities, self.analysis.features[record['block']]), inequalities)
+                if state is None: return None
             state = self.analysis.numeric_reduce(state, record['block'], exact=exact)
             if state is None: return None
             key = lambda m: (not any(a in temporaries for a in m),
@@ -263,7 +275,7 @@ class CommonShapes:
         minimal = preferred or minimal
         return thaw(minimal[0]) if len(minimal) == 1 else None
 
-    def tensor(self, root, group):
+    def tensor(self, root, group, finish=False):
         expressions = [a.index for a in group]
         dimensions, checks = [], []
         for _ in range(4):
@@ -280,11 +292,63 @@ class CommonShapes:
                                "nonnegative_proven": lower is not None and lower <= 0})
             expressions = [value[0] for value in divided]
             if not any(expressions): break
+        if finish and any(expressions):
+            expanded = [a.expand(e) for a, e in zip(group, expressions)]
+            extent = self.launch_extent(expanded)
+            if extent is not None:
+                bounds = [(a.upper({m: -c for m, c in e.items()}, 0), a.upper(add(e, extent, -1), -1))
+                          for a, e in zip(group, expanded)]
+                if all(lo is not None and lo <= 0 and hi is not None and hi <= -1 for lo, hi in bounds):
+                    dimensions.append(extent)
+                    checks.extend({"origin": a.record["origin"], "dimension": len(dimensions) - 1,
+                                   "upper_bound_proven": True, "nonnegative_proven": True} for a in group)
+                    expressions = [{} for _ in group]
         complete = bool(dimensions) and not any(expressions) and all(c["upper_bound_proven"] and c["nonnegative_proven"] for c in checks)
         return {"buffer": root, "dimensions": [show(d) for d in dimensions], "dimensions_recovered": complete,
                 "accesses": len(group), "coordinate_checks": checks,
                 "remaining_index": [show(a.expand(e)) for a, e in zip(group, expressions) if e],
                 "integer_interpretation_proven": False}
+
+    def launch_extent(self, expressions):
+        coordinates = {freeze(thaw(c.left)): thaw(c.right) for c in self.analysis.environment
+                       if c.relation == '<' and not uniform(thaw(c.left))}
+        bounds = []
+        for expression in expressions:
+            bound = {(): expression.get((), 0) + 1}
+            for factors, coefficient in expression.items():
+                if not factors: continue
+                if uniform({factors: coefficient}):
+                    bound = add(bound, {factors: coefficient})
+                    continue
+                moving = tuple(a for a in factors if not uniform({(a,): 1}))
+                fixed = tuple(a for a in factors if uniform({(a,): 1}))
+                extent = coordinates.get(freeze({moving: 1}))
+                if extent is None or coefficient <= 0: return None
+                bound = add(bound, multiply({fixed: coefficient}, add(extent, {(): -1}), self.analysis.degree))
+            bounds.append(bound)
+        if not bounds: return None
+        fixed = [{m: c for m, c in b.items() if m} for b in bounds]
+        if any(b != fixed[0] for b in fixed[1:]): return None
+        return add(fixed[0], {(): max(b.get((), 0) for b in bounds)})
+
+    def sampled_tensor(self, root, group):
+        try:
+            sampled = [replace(a, proofs=None, retain_whole=True, sampling=SampledBounds(self.analysis, a))
+                       for a in group]
+        except Unsupported: return None
+        result = self.tensor(root, sampled, finish=True)
+        if not result['dimensions_recovered']: return None
+        for check in result['coordinate_checks']:
+            check['upper_bound_observed'] = check.pop('upper_bound_proven')
+            check['nonnegative_observed'] = check.pop('nonnegative_proven')
+        settings = self.analysis.discovery.settings
+        return {**result, "dimensions_recovered": False, "decomposition_complete": True, "evidence": "sampled",
+                "seed": settings.seed, "samples": settings.samples, "validation_samples": settings.validation_samples,
+                "valid_samples": [len(a.sampling.valid) for a in sampled],
+                "assumptions": ["independent phi values within scalar ranges; applicable access guards and launch bounds",
+                                "sampled states need not be reachable executions"],
+                "relationships": [r['id'] for r in self.analysis.discovery.records],
+                "validation": [a.sampling.validate() for a in sampled]}
 
     def report(self):
         accesses, residuals = [], []
@@ -298,7 +362,7 @@ class CommonShapes:
                     residuals.append({"origin": record["origin"], "reason": access.unresolved})
                     unresolved.add(key)
             else: accesses.append(access)
-        tensors = []
+        tensors, hypotheses = [], []
         for root in sorted({a.record["buffer"] for a in accesses}):
             group = [a for a in accesses if a.record["buffer"] == root]
             candidates = [self.tensor(root, group)]
@@ -307,9 +371,14 @@ class CommonShapes:
                 if all(access is not None and not access.unresolved and access.record['buffer'] == root for access in refined):
                     candidates.append(self.tensor(root, refined))
             if not any(t['dimensions_recovered'] for t in candidates):
-                candidates.append(self.tensor(root, [replace(a, retain_whole=True) for a in group]))
+                candidates.append(self.tensor(root, [replace(a, retain_whole=True) for a in group], finish=True))
             tensors.append(max(candidates, key=lambda t: (t['dimensions_recovered'], len(t['dimensions']))))
+            if not tensors[-1]['dimensions_recovered'] and self.analysis.discovery.settings.enabled:
+                hypothesis = self.sampled_tensor(root, group)
+                if hypothesis is not None: hypotheses.append(hypothesis)
         return {"analysis": "common equality and inequality fixed point", "fixed_point_verified": True,
                 "tensors": tensors, "residuals": residuals, "iterations": self.analysis.iterations,
                 "numerical_assumptions": ["MUFU.RCP has at most one ulp error for positive normal operands and results"] if self.analysis.numeric_relation_blocks else [],
-                "source_rank_inferred": False, "integer_interpretation_proven": False}
+                "source_rank_inferred": False, "integer_interpretation_proven": False,
+                "hypotheses": hypotheses, "discovery": self.analysis.discovery.report(
+                    [self.analysis.graph.values[a['address']] for a in self.analysis.accesses])}

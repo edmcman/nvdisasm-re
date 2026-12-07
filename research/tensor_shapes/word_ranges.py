@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from math import gcd, lcm
+from collections import deque
 
-from access_relations import Atom, Polynomial, signed
+from access_relations import Atom, Normal, Polynomial, PrecisionLimit, signed
 
 
 @dataclass(frozen=True)
@@ -128,6 +129,8 @@ class WordRange:
         return WordRange((self.interval + other.interval).modulo(width), modulus,
                          (self.residue + other.residue) % (modulus or (1 << width))).normalize(width)
 
+    def disjoint(self, other, width): return self.zero | other.zero == (1 << width) - 1
+
     def multiply(self, other, width):
         modulus = gcd(self.modulus * other.modulus, self.modulus * other.residue,
                       other.modulus * self.residue, 1 << width)
@@ -143,6 +146,14 @@ class WordRange:
 def transfer(term, word):
     width, mask = term.width, (1 << term.width) - 1
     match term:
+        case Atom("udiv" | "urem" as op, _, (source, denominator)):
+            a, b = word(source).interval, word(denominator).interval
+            if b.lower == 0: return WordRange.full(width)
+            if op == "udiv":
+                return WordRange(Interval(a.lower // b.upper, a.upper // b.lower)).normalize(width)
+            if b.lower == b.upper and a.lower // b.lower == a.upper // b.lower:
+                return WordRange(Interval(a.lower % b.lower, a.upper % b.lower)).normalize(width)
+            return WordRange(Interval(0, min(a.upper, b.upper - 1))).normalize(width)
         case Polynomial(_, terms):
             if len(terms) == 1 and len(terms[0][0]) == 1 and terms[0][1] == 1:
                 return word(terms[0][0][0])
@@ -167,6 +178,7 @@ def transfer(term, word):
             return WordRange(interval.modulo(width), result.modulus, result.residue).normalize(width)
         case Atom("and" | "or" | "xor" as op, _, (left, right)):
             a, b = word(left), word(right)
+            if op in ('or', 'xor') and a.disjoint(b, width): return a.add(b, width)
             match op:
                 case "and": zero, one = a.zero | b.zero, a.one & b.one
                 case "or": zero, one = a.zero & b.zero, a.one | b.one
@@ -221,21 +233,22 @@ def transfer(term, word):
 
 
 class Ranges:
-    def __init__(self, inputs=None):
-        self.inputs, self.memo = {}, {}
+    def __init__(self, inputs=None, resolve=None):
+        self.inputs, self.memo, self.resolve = {}, {}, resolve
         for key, (lower, upper) in (inputs or {}).items():
             width = int(key.rsplit(":", 1)[1])
             if not 0 <= lower <= upper < 1 << width: raise ValueError(f"invalid unsigned input range {key}: {[lower, upper]}")
             self.inputs[key] = Interval(lower, upper)
 
-    def abstract(self, term, state=None, projection=None):
-        memo, active = (self.memo if not state else {}), set()
+    def evaluator(self, state=None, projection=None):
+        memo, active = (self.memo if state is None and projection is None else {}), set()
         def word(term):
             if term in memo: return memo[term]
             if term in active: return WordRange.full(term.width)
             active.add(term)
             stored = (state or {}).get(term)
-            result = transfer(term, word)
+            definition = self.resolve(term) if self.resolve is not None else None
+            result = word(definition) if definition is not None and definition != term else transfer(term, word)
             if stored is not None and projection is not None and isinstance(term, Atom) and projection(term) is not None:
                 result = stored
             if stored is not None: result = result.meet(stored)
@@ -246,7 +259,50 @@ class Ranges:
             if result is None: raise Infeasible()
             memo[term] = result
             return result
-        return word(term)
+        return word
+
+    def abstract(self, term, state=None, projection=None):
+        return self.evaluator(state, projection)(term)
+
+    def simplify(self, term, state=None, projection=None):
+        word, memo, active = self.evaluator(state, projection), {}, set()
+        pending = deque([(term, False)])
+        try:
+            while pending:
+                current, ready = pending.pop()
+                if current in memo: continue
+                if ready:
+                    domain = word(current)
+                    if domain.interval.lower == domain.interval.upper:
+                        result = Polynomial.constant(current.width, domain.interval.lower)
+                    elif self.resolve is not None and (definition := self.resolve(current)) is not None and definition != current:
+                        result = memo.get(definition, Polynomial.atom(current) if isinstance(current, Atom) else current)
+                    else:
+                        match current:
+                            case Polynomial(width, terms):
+                                result = Polynomial.constant(width, 0)
+                                for factors, coefficient in terms:
+                                    product = Polynomial.constant(width, coefficient)
+                                    for atom in factors: product = product * memo.get(atom, Polynomial.atom(atom))
+                                    result = result + product
+                                result = Normal.remainders(result)
+                            case Atom('or' | 'xor', _, (left, right)) if word(left).disjoint(word(right), current.width):
+                                result = memo.get(left, left) + memo.get(right, right)
+                            case Atom(op, width, args):
+                                result = Polynomial.atom(Atom(op, width, tuple(memo.get(a, a) for a in args)))
+                    memo[current] = result
+                    active.discard(current)
+                elif current not in active:
+                    active.add(current)
+                    pending.append((current, True))
+                    definition = self.resolve(current) if self.resolve is not None else None
+                    match current:
+                        case Polynomial(_, terms): children = [a for m, _ in terms for a in m]
+                        case Atom(_, _, args): children = [a for a in args if isinstance(a, (Atom, Polynomial))]
+                    if definition is not None and definition != current: children = [definition]
+                    pending.extend((child, False) for child in children if child not in active)
+            return memo[term]
+        except PrecisionLimit: return term
 
     def word(self, term): return self.abstract(term).interval
 

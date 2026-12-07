@@ -36,6 +36,47 @@ def high_word_shift(g, width, shift, offset):
 
 
 class WordConstraintTests(unittest.TestCase):
+    def test_unsigned_rewrite_keeps_a_constant_with_the_sign_bit_set(self):
+        for value in (1 << 31, (1 << 32) - 1):
+            g = Graph()
+            x = g.input('x', 32)
+            index = g.node('shr', 32, x, g.node('const', 32, 0))
+            analysis = CommonConstraints(store_graph((g, index)), {'x:32': [value, value]}).solve()
+            self.assertEqual(analysis.states[0].query(analysis.value(index)), value)
+            self.assertTrue(analysis.verify())
+
+    def test_range_rewriting_does_not_discover_hidden_conditional_cases(self):
+        g = Graph()
+        x = g.input('SR33', 32)
+        condition = g.node('ult', 1, x, g.node('const', 32, 8))
+        selected = g.node('ite', 32, condition, x, g.node('const', 32, 8))
+        index = g.node('or', 32, selected, g.node('const', 32, 0))
+        analysis = CommonConstraints(store_graph((g, index)))
+        self.assertEqual(analysis.selects, {})
+        analysis.solve()
+        self.assertEqual(analysis.selects, {})
+        self.assertTrue(analysis.verify())
+
+    def test_guarded_split_offset_recovers_without_exact_queries(self):
+        g = Graph()
+        g.arch, g.max_threads = 'SM90', (1024, 1, 1)
+        thread = g.input('SR33', 32)
+        extended = g.node('sext', 64, thread)
+        shifted = g.node('shl', 64, extended, g.node('const', 64, 1))
+        high = g.extract(g.node('shr', 64, shifted, g.node('const', 64, 32)), 31, 0)
+        offset = g.node('or', 64,
+                        g.node('shl', 64, g.node('zext', 64, high), g.node('const', 64, 32)),
+                        g.node('zext', 64, thread))
+        guard = g.node('sle', 1, thread, g.node('const', 32, 63))
+        inference = store_graph((g, offset), guard)
+        shapes = CommonShapes(inference, proof_limits=ProofLimits(queries=0))
+        with patch.object(shapes.analysis.exact, 'entails', side_effect=AssertionError('unnecessary fallback')):
+            tensor, = shapes.report()['tensors']
+        self.assertEqual(tensor['dimensions'], ['64'])
+        self.assertTrue(tensor['dimensions_recovered'])
+        source = shapes.analysis.pure_term(shapes.analysis.normal(offset))
+        self.assertEqual(shapes.analysis.word_domain(source, ConstraintState()).interval.upper, (1 << 64) - 1)
+
     def test_constant_bit_operations_do_not_become_parameters(self):
         g = Graph()
         packed = g.node('concat', 64, g.node('const', 32, 1068827891), g.node('const', 32, 0))
