@@ -249,10 +249,10 @@ def unique(xs): return tuple(dict.fromkeys(xs))   # ordered sets keep results de
 
 
 def conj(a, b):
-    """a ∧ b, false when one conjunct contradicts another."""
+    """a ∧ b, false when it holds both a conjunction's conjuncts and the conjunction's negation."""
     terms = unique(x for x in conjuncts(a) + conjuncts(b) if x is not TRUE)
     present = set(terms)
-    if FALSE in present or any(negate(x) in present for x in terms): return FALSE
+    if FALSE in present or any(x.op == "not" and set(conjuncts(x.args[0])) <= present for x in terms): return FALSE
     return all_of(terms)
 
 

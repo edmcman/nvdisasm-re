@@ -50,7 +50,8 @@ Merging rather than forking keeps the work linear in kernel size. For example, C
 predicated loads per iteration would otherwise split into up to 2^27 paths. When a joined `ite`
 reaches an address, `normal.cases` lifts it out into separate guarded addresses at report time,
 at most 16 per access. The split starts from the access's condition and skips an arm as soon as
-its condition contradicts what is already known (a condition and its negation), so impossible
+its condition contradicts what is already known (the conjuncts of a condition together with its
+negation, as the predicated arm's `!(t2 > 6 && t4 > 0)` under the access's `t2 > 6`, `t4 > 0`), so impossible
 combinations of differently predicated halves never count toward the 16.
 
 PLOP3's `lut3` and other one-bit definitions on at most four one-bit inputs are replaced by a sum
@@ -84,10 +85,13 @@ AdaptiveAvgPool's `mean_kernel`) is the copied value at the previous iteration. 
 regions inside the outer loop's pass.
 
 On the SM90 VINE corpus (2026-12-07; 664 of 722 kernels analyze, the rest have local `CALL`s),
-unresolved accesses fell from 374 with per-register summaries to 14 with this approach and
-context-pruned case splitting (below): 12 in the two `Upsample-bilinear` `resize2d_kernel`s, whose
-index comes from a float-to-int conversion in the loop, and one each in resnet18's `conv2d6` and
-`conv2d8`.
+unresolved accesses fell from 374 with per-register summaries to none with this approach and
+context-pruned case splitting (Paths and joins). The last 14, in resnet18's `conv2d6` and
+`conv2d8` and both `Upsample-bilinear` `resize2d_kernel`s, went with one fix to that pruning: their
+address register is written by a predicated `IMAD.WIDE` under a compound predicate (`conv2d8`: `@P3 IMAD.WIDE R14,
+R11, 0x4, R4` then `@P3 LDG [R14.64]`, P3 being `t2 > 6 && t4 > 0`). The register is
+`ite(P3, new, stale)`, and only the stale arm, last iteration's value, has no polynomial step.
+`resize2d_kernel`'s addresses depend on float arithmetic and split into up to nine cases each.
 
 ## Normal forms (`normal.py`)
 

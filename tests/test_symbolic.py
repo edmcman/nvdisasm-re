@@ -265,6 +265,28 @@ EXIT;""")
     assert [r[3] for r in show(data)] == ["arg0 + 128*i.0x70 + 4*tid.x"]
 
 
+def test_predicated_address_register():
+    """resnet18's conv2d8_kernel pattern: @P0 IMAD.WIDE writes the address register only when P0
+    (a conjunction) holds, so it is ite(P0, new, stale); the @P0 load sees only the new arm."""
+    data = kernel("""
+S2R R7, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+ISETP.GT.AND P3, PT, R7, 0x3, PT;
+ISETP.LT.AND P0, PT, R7, 0x40, P3;
+LDC.64 R4, c[0][$data];
+MOV R6, RZ;
+loop:
+@P0 IMAD.WIDE R2, R7, R9, R4;
+@P0 LDG.E R8, [R2.64];
+IADD3 R4, P1, PT, R4, 0x80, RZ;
+IADD3.X R5, RZ, R5, RZ, P1, !PT;
+IADD3 R6, R6, 0x1, RZ;
+ISETP.NE.AND P2, PT, R6, c[0][$count], PT;
+@P2 BRA loop;
+EXIT;""")
+    assert [r[3:] for r in show(data)] == [("arg0 + 128*i.0x70 + 4*tid.x", "tid.x s< 64 && 3 s< tid.x")]
+
+
 def carries():
     a, b, c, h = (bitvec.param(n, 32) for n in "abch")
     x = bitvec.param("x", 64)
