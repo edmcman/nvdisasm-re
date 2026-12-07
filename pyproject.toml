@@ -18,6 +18,7 @@ sass-compare-pydecode = "sass.check.pydecode_disasm:main"
 sass-compare-ghidra = "sass.check.ghidra_disasm:main"
 sass-census = "sass.check.census:main"
 sass-export-k = "sass.formal.k.__main__:main"
+sass-symbolic = "sass.symbolic.__main__:main"
 
 [build-system]
 requires = ["hatchling"]

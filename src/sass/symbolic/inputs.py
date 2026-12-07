@@ -1,0 +1,49 @@
+"""Kernel inputs as free symbols: special registers, kernel arguments and launch constants."""
+from sass import launch
+from sass.decode import ir
+from sass.semantics import bitvec
+
+STABLE = {f"SR_{r}.{a}": f"{s}.{a.lower()}" for r, s in (("TID", "tid"), ("CTAID", "ctaid")) for a in "XYZ"} | {
+    "SR_LANEID": "laneid", "SR_SWINHI": "swinhi", "SR_SWINLO": "swinlo", "SR_SWINSZ": "swinsz",
+    "SR_LWINHI": "lwinhi", "SR_LWINLO": "lwinlo", "SR_LWINSZ": "lwinsz"}
+
+
+class Inputs:
+    """Names the inputs of one kernel image (`cubin.kernel_image`)."""
+
+    def __init__(self, image):
+        self.arch = image["arch"]
+        enums = ir.load(self.arch).enums["SpecialRegister"]
+        self.specials = {index: name for name, index in reversed(enums.items())}
+        base = image["parameter_base"]
+        regions = [(base + p["offset"], p["size"], f"arg{i}") for i, p in enumerate(image["parameters"])]
+        if (layout := launch.LAUNCH_LAYOUT.get(self.arch)) is not None:
+            dims, stack, shared, local = layout
+            regions += [(dims + 4 * k, 4, f"ntid.{a}") for k, a in enumerate("xyz")]
+            regions += [(launch.GRID_LAYOUT[self.arch] + 4 * k, 4, f"nctaid.{a}") for k, a in enumerate("xyz")]
+            regions += [(o, 8, n) for o, n in ((stack, "stack"), (shared, "shared_window"), (local, "local_window")) if o is not None]
+        if (desc := launch.GLOBAL_DESCRIPTOR.get(self.arch)) is not None: regions.append((desc, 8, "desc"))
+        self.regions = sorted(regions)
+
+    def special(self, index, pc):
+        name = self.specials.get(index, f"SR{index}")
+        return bitvec.param(STABLE[name] if name in STABLE else f"{name}@{pc:#x}", 32)
+
+    def cbank(self, address, w):
+        """A w-bit constant-bank read: named argument/launch bytes when the address is constant."""
+        if not bitvec.is_const(address): return bitvec.load("cbank", address, w)
+        bank, offset = divmod(bitvec.value(address), 1 << 32)
+        pieces = self.pieces(offset, w // 8) if bank == 0 else None
+        if pieces is None: return bitvec.param(f"c[{bank:#x}][{offset:#x}]", w)
+        return bitvec.concat(*reversed([bitvec.extract(bitvec.param(name, 8 * size), 8 * hi - 1, 8 * lo)
+                                        for name, size, lo, hi in pieces]))
+
+    def pieces(self, offset, count):
+        """(region, size, first byte, end byte) runs covering bank-0 bytes [offset, offset+count), low first."""
+        out, at, end = [], offset, offset + count
+        for start, size, name in self.regions:
+            if at < end and start <= at < start + size:
+                hi = min(end, start + size)
+                out.append((name, size, at - start, hi - start))
+                at = hi
+        return out if at == end else None

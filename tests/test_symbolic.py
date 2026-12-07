@@ -1,0 +1,219 @@
+"""Symbolic memory addresses (sass.symbolic), checked against kernels' CUDA sources."""
+import json
+from collections import Counter
+from itertools import product
+from pathlib import Path
+import pytest
+from sass.assemble import assemble_cubin
+from sass.semantics import bitvec, evaluate
+from sass.symbolic import execute, normal
+from sass.symbolic.__main__ import main
+
+HERE = Path(__file__).parent
+CONV3D = (HERE / "symbolic/Conv3d-3x3x3.cubin").read_bytes()
+ROOT = Path(__file__).parents[1]
+
+
+def kernel(body, params=".param data, 8, 8\n.param count, 4, 4"):
+    return assemble_cubin(f".target SM89\n.kernel k\n{params}\n.registers 16, 8\nMOV R9, 0x4;{body}\n.endkernel\n")
+
+
+def show(data, name="k"):
+    """[(pc, kind, space, readable address, readable condition)] of each access case."""
+    return [(a.pc, a.kind, a.space, str(normal.readable(address)), normal.condition(normal.conj(a.condition, c)))
+            for a in execute.accesses(data, name) for c, address in normal.cases(a.address)
+            if not bitvec.is_const(normal.conj(a.condition, c), 0)]
+
+
+def value(e, env, memo):
+    leaves = {p.args[0] for p in bitvec.leaves(e)}
+    assert leaves <= env.keys(), f"unbound {leaves - env.keys()}"
+    return evaluate.evaluate(e, evaluate.State(), env, memo)
+
+
+def test_times3():
+    data = assemble_cubin((ROOT / "examples/emulator/times3.sass").read_text())
+    assert show(data, "times3") == [(0x70, "load", "ram", "arg0 + 4*ctaid.x*ntid.x + 4*tid.x", "true"),
+                                    (0xa0, "store", "ram", "arg1 + 4*ctaid.x*ntid.x + 4*tid.x", "true")]
+
+
+# conv3d_kernel (tests/symbolic/Conv3d-3x3x3.cu, TVM for SM90): one ax4 loop of 8 iterations around
+# an unrolled 3x3x3 window over a zero-padded 16x16x16 input; 64 blocks of 1024 threads.
+BASES = dict(arg0=0x1000_0000, arg1=0x2000_0000, arg2=0x3000_0000)
+
+
+def conv3d_reference(bx, tx, ax4):
+    """The global loads of one ax4 iteration, as (base, element index), from the CUDA source."""
+    out = []
+    for ax5, ax6, ax7 in product(range(3), repeat=3):
+        d, h, w = (bx & 3) * 4 + (tx >> 8) + ax5, ((tx & 255) >> 4) + ax6, ax7 + (tx & 15)
+        if 1 <= d < 17 and 1 <= h < 17 and 1 <= w < 17:
+            out.append(("arg2", ax4 * 4096 + (bx & 3) * 1024 + ax5 * 256 + ax6 * 16 + tx + ax7 - 273))
+        out.append(("arg0", (bx >> 2) * 216 + ax4 * 27 + ax5 * 9 + ax6 * 3 + ax7))
+    return Counter(out)
+
+
+def test_conv3d_structure():
+    accesses = execute.accesses(CONV3D, "conv3d_kernel")
+    kinds = Counter((a.kind, a.space) for a in accesses)
+    assert kinds == {("load", "ram"): 54, ("store", "ram"): 2}
+    rows = show(CONV3D, "conv3d_kernel")
+    assert rows[0][3] == rows[-1][3] == "arg1 + 4096*ctaid.x + 4*tid.x"
+    assert rows[0][4] == "true" and rows[-1][4] == "8 <= n.0x190"
+    assert rows[2][3] == "arg0 + 108*i.0x190 + 864*(ctaid.x >> 2)"
+    assert rows[1][3] == "arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x & 3) - 1092"
+    assert not any("loop." in r[3] or "h." in r[3] or "loop." in r[4] for r in rows)
+
+
+@pytest.mark.parametrize("bx", [0, 1, 2, 3, 6, 63])
+def test_conv3d_against_source(bx):
+    """Every thread's loads in each iteration, from the exact expressions, are the source's.
+    Threads cover each padding edge: tx & 15 and (tx >> 4) & 15 in {0, 1, 14, 15}, each tx >> 8."""
+    accesses = execute.accesses(CONV3D, "conv3d_kernel")
+    loads = [a for a in accesses if a.kind == "load"]
+    stores = [a for a in accesses if a.kind == "store"]
+    edges = (0, 1, 14, 15)
+    for tx in (z << 8 | y << 4 | x for z in range(4) for y in edges for x in edges):
+        for ax4 in (0, 1, 7):
+            env = dict(BASES, **{"tid.x": tx, "ctaid.x": bx, "i.0x190": ax4, "n.0x190": 8})
+            memo = {}
+            seen = Counter()
+            for a in loads:
+                if not value(a.condition, env, memo): continue
+                address = value(a.address, env, memo)
+                base = max((n for n, b in BASES.items() if b <= address), key=BASES.get)
+                assert (address - BASES[base]) % 4 == 0 and a.width == 32
+                seen[base, (address - BASES[base]) // 4] += 1
+            assert seen == conv3d_reference(bx, tx, ax4), (tx, ax4)
+            assert [value(a.address, env, memo) for a in stores if value(a.condition, env, memo)] == \
+                   [BASES["arg1"] + 4 * (bx * 1024 + tx)] * 2
+
+
+def test_reshape_kernels():
+    rows = show(CONV3D, "fused_reshape_add_kernel_1")
+    assert [r[3] for r in rows] == ["arg1 + 4*(ctaid.x >> 2)", "arg2 + 4096*ctaid.x + 4*tid.x", "arg0 + 4096*ctaid.x + 4*tid.x"]
+
+
+def test_bounds_check():
+    data = kernel("""
+S2R R0, SR_TID.X;
+ISETP.GE.AND P0, PT, R0, c[0][$count], PT;
+@P0 EXIT;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE R2, R0, R9, c[0][$data];
+STG.E [R2.64], RZ;
+EXIT;""")
+    assert show(data) == [(0x60, "store", "ram", "arg0 + 4*tid.x", "tid.x s< arg1")]
+
+
+def test_grid_stride_loop():
+    data = kernel("""
+S2R R0, SR_TID.X;
+S2R R1, SR_CTAID.X;
+IMAD R0, R1, c[0][0x0], R0;
+ULDC.64 UR4, c[0][0x118];
+MOV R7, c[0][0x0];
+IMAD R7, R7, c[0][0xc], RZ;
+loop:
+IMAD.WIDE R2, R0, R9, c[0][$data];
+LDG.E R5, [R2.64];
+IADD3 R5, R5, 0x1, RZ;
+STG.E [R2.64], R5;
+IADD3 R0, R0, R7, RZ;
+ISETP.GE.AND P0, PT, R0, c[0][$count], PT;
+@!P0 BRA loop;
+EXIT;""")
+    rows = show(data)
+    address = "arg0 + 4*ctaid.x*ntid.x + 4*i.0x70*nctaid.x*ntid.x + 4*tid.x"
+    assert [r[:4] for r in rows] == [(0x80, "load", "ram", address), (0xa0, "store", "ram", address)]
+
+
+def test_predication_and_join():
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+ISETP.GE.AND P0, PT, R0, c[0][$count], PT;
+@P0 BRA other;
+IADD3 R4, R0, 0x10, RZ;
+BRA join;
+other:
+IADD3 R4, R0, 0x20, RZ;
+join:
+IMAD.WIDE R2, R4, R9, c[0][$data];
+@P0 LDG.E R5, [R2.64];
+EXIT;""")
+    assert show(data) == [(0x90, "load", "ram", "arg0 + 4*tid.x + 128", "arg1 s<= tid.x")]
+
+
+def test_join_cases():
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+ISETP.GE.AND P0, PT, R0, c[0][$count], PT;
+@P0 BRA other;
+IADD3 R4, R0, 0x10, RZ;
+BRA join;
+other:
+IADD3 R4, R0, 0x20, RZ;
+join:
+IMAD.WIDE R2, R4, R9, c[0][$data];
+LDG.E R5, [R2.64];
+EXIT;""")
+    assert sorted(show(data)) == [(0x90, "load", "ram", "arg0 + 4*tid.x + 128", "arg1 s<= tid.x"),
+                                  (0x90, "load", "ram", "arg0 + 4*tid.x + 64", "tid.x s< arg1")]
+
+
+def test_shared_tile():
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE R2, R0, R9, c[0][$data];
+LDG.E R5, [R2.64];
+IMAD.SHL.U32 R6, R0, 0x4, RZ;
+STS [R6], R5;
+BAR.SYNC.DEFER_BLOCKING 0x0;
+LDS R7, [R6+0x4];
+STG.E [R2.64], R7;
+EXIT;""")
+    rows = show(data)
+    assert [r[1:4] for r in rows] == [("load", "ram", "arg0 + 4*tid.x"), ("store", "shared", "4*tid.x"),
+                                      ("load", "shared", "4*tid.x + 4"), ("store", "ram", "arg0 + 4*tid.x")]
+
+
+def test_loaded_values():
+    """A load from memory the kernel never stores is the entry value; others are fresh symbols."""
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE R2, R0, R9, c[0][$data];
+LDG.E R5, [R2.64];
+IMAD.WIDE R2, R5, R9, c[0][$data];
+LDG.E R6, [R2.64];
+EXIT;""")
+    assert show(data)[1][3] == "arg0 + 4*ram[arg0 + 4*tid.x]"
+
+
+@pytest.mark.parametrize("e, text", [
+    (bitvec.param("x", 32) << 2, "4*x"),
+    (bitvec.param("x", 32) - bitvec.param("y", 32) + bitvec.param("y", 32) * 3, "x + 2*y"),
+    (bitvec.zext(bitvec.param("x", 32), 64) * 4 + bitvec.const(-8, 64), "4*x - 8"),
+    ((bitvec.param("x", 32) << 4) >> 6, "x >> 2"),
+    ((bitvec.param("x", 32) << 4) & 0x30, "16*(x & 3)"),
+    (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "4294967296*x"),
+])
+def test_readable(e, text):
+    assert str(normal.readable(e)) == text
+
+
+def test_exact_is_modular():
+    x = bitvec.param("x", 32)
+    step = normal.exact(bitvec.extract(bitvec.zext(x, 64) + 1, 31, 0)) - normal.exact(x)
+    assert step.is_constant() and str(step) == "1"
+
+
+def test_cli_json(capsys):
+    main([str(HERE / "symbolic/Conv3d-3x3x3.cubin"), "--kernel", "conv3d_kernel", "--json"])
+    record = json.loads(capsys.readouterr().out)
+    assert record["kernel"] == "conv3d_kernel" and len(record["accesses"]) == 56
+    assert {"exact_address", "exact_condition", "address", "condition"} <= record["accesses"][0].keys()
+
