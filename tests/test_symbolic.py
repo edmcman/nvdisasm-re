@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 from sass.assemble import assemble_cubin
 from sass.semantics import bitvec, evaluate
-from sass.symbolic import execute, normal
+from sass.decode import cubin
+from sass.symbolic import execute, inputs, normal
 from sass.symbolic.__main__ import main
 
 HERE = Path(__file__).parent
@@ -62,6 +63,17 @@ def test_conv3d_structure():
     assert rows[2][3] == "arg0 + 108*i.0x190 + 864*(ctaid.x / 4)"
     assert rows[1][3] == "arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x % 4) - 1092"
     assert not any("loop." in r[3] or "h." in r[3] or "loop." in r[4] for r in rows)
+    guards = {r[0]: r[4] for r in rows if r[3].startswith("arg2")}
+    assert guards[0x6b0] == "true"   # the window's center is never padding
+    assert guards[0xb10] == "(tid.x / 16) % 16 <= 14 && 4*(ctaid.x % 4) + (tid.x / 256) <= 14 && tid.x % 16 <= 14"
+
+
+def test_launch_bound():
+    """EIATTR_MAX_THREADS (__launch_bounds__(1024)) and the hardware limits bound the indices."""
+    assert cubin.kernel_image(CONV3D, "conv3d_kernel")["max_threads"] == (1024, 1, 1)
+    image = cubin.kernel_image(CONV3D, "conv3d_kernel") | dict(max_threads=(64, 2, 1))
+    tid, ctaid = (inputs.Inputs(image).special(i, 0) for i in (33, 37))
+    assert normal.span(tid) == (0, 127) and normal.span(ctaid) == (0, (1 << 31) - 1)   # as a bit width
 
 
 @pytest.mark.parametrize("bx", [0, 1, 2, 3, 6, 63])
@@ -214,7 +226,7 @@ def test_readable(e, text):
 @pytest.mark.parametrize("c, text", [
     (bitvec.op("ult", bitvec.const(15, 32), bitvec.param("x", 32) - 1, w=1), "x < 1 || 17 <= x"),
     (bitvec.op("ult", bitvec.param("x", 32) - 1, bitvec.const(16, 32), w=1), "1 <= x && x < 17"),
-    (bitvec.op("ule", bitvec.param("x", 32) + 5, bitvec.const(9, 32), w=1), "x + 5 <= 9"),   # no offset below x
+    (bitvec.op("ule", bitvec.param("x", 32) + 5, bitvec.const(9, 32), w=1), "x <= 4"),   # no offset below x: a moved constant
     (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), "-(x % 16) == 1"),
 ])
 def test_range_conditions(c, text):
@@ -227,6 +239,10 @@ def test_range_conditions(c, text):
     (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), normal.FALSE),
     (bitvec.op("ne", (bitvec.param("x", 32) & 15) + 2, bitvec.const(0, 32), w=1), normal.TRUE),
     (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(0xfffffff1, 32), w=1), None),   # x & 15 == 15
+    (bitvec.op("ult", bitvec.const(16, 32), (bitvec.param("x", 32) & 15) + 1, w=1), normal.FALSE),   # h + 1 < 17
+    (bitvec.op("ule", bitvec.param("x", 32) & 15, bitvec.const(15, 32), w=1), normal.TRUE),
+    (bitvec.op("slt", bitvec.param("x", 32) & 15, bitvec.const(16, 32), w=1), normal.TRUE),
+    (bitvec.op("ult", bitvec.const(14, 32), bitvec.param("x", 32) & 15, w=1), None),
 ])
 def test_comparisons_decided_by_range(c, decided):
     """Conv3d's dead lower-bound checks of ax7 + (tid.x & 15): tid.x & 15 is never -1 or -2."""

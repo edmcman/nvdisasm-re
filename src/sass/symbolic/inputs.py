@@ -1,4 +1,5 @@
 """Kernel inputs as free symbols: special registers, kernel arguments and launch constants."""
+from math import prod
 from sass import launch
 from sass.decode import ir
 from sass.semantics import bitvec
@@ -7,12 +8,17 @@ STABLE = {f"SR_{r}.{a}": f"{s}.{a.lower()}" for r, s in (("TID", "tid"), ("CTAID
     "SR_LANEID": "laneid", "SR_SWINHI": "swinhi", "SR_SWINLO": "swinlo", "SR_SWINSZ": "swinsz",
     "SR_LWINHI": "lwinhi", "SR_LWINLO": "lwinlo", "SR_LWINSZ": "lwinsz"}
 
+# Exclusive bounds every launch respects: at most 1024 threads per block, grids of at most
+# 2^31 - 1 by 65535 by 65535 blocks, 32 lanes.
+LIMITS = {"tid": 1024, "ctaid.x": (1 << 31) - 1, "ctaid.y": 65535, "ctaid.z": 65535, "laneid": 32}
+
 
 class Inputs:
     """Names the inputs of one kernel image (`cubin.kernel_image`)."""
 
     def __init__(self, image):
         self.arch = image["arch"]
+        self.threads = min(LIMITS["tid"], prod(image.get("max_threads") or (LIMITS["tid"],)))   # EIATTR_MAX_THREADS: only the product is a limit
         enums = ir.load(self.arch).enums["SpecialRegister"]
         self.specials = {index: name for name, index in reversed(enums.items())}
         base = image["parameter_base"]
@@ -27,7 +33,11 @@ class Inputs:
 
     def special(self, index, pc):
         name = self.specials.get(index, f"SR{index}")
-        return bitvec.param(STABLE[name] if name in STABLE else f"{name}@{pc:#x}", 32)
+        if name not in STABLE: return bitvec.param(f"{name}@{pc:#x}", 32)
+        symbol = STABLE[name]
+        bound = self.threads if symbol.startswith("tid.") else LIMITS.get(symbol)
+        if bound is None: return bitvec.param(symbol, 32)
+        return bitvec.zext(bitvec.param(symbol, (bound - 1).bit_length()), 32)   # its value is below bound
 
     def cbank(self, address, w):
         """A w-bit constant-bank read: named argument/launch bytes when the address is constant."""

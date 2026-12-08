@@ -149,8 +149,8 @@ class Kernel:
     def run(self):
         self.accesses, self.stack, self.info, self.owner = [], [], {}, {}
         self.region(set(self.rpo), self.entry, {}, TRUE, None)
-        memo = {}
-        resolved = lambda e, a: memo.setdefault((e, a.loops), self.resolve(e, frozenset(a.loops)))
+        memo, done = {}, {}
+        resolved = lambda e, a: memo.setdefault((e, a.loops), normal.settled(self.resolve(e, frozenset(a.loops)), done))
         return [replace(a, address=resolved(a.address, a), condition=resolved(a.condition, a)) for a in self.accesses]
 
     def resolve(self, e, inside, within=None):

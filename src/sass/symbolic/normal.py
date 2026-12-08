@@ -231,7 +231,7 @@ def atom_bounds(a):
         p, k = FLOORS[a]
         lo, hi = bounds(p)
         return lo >> k, hi >> k
-    return 0, bitvec.mask(a.w)
+    return span(a)
 
 
 def assume(parts, target):
@@ -317,6 +317,7 @@ def span(e):
     match e.op:
         case "const": return a[0], a[0]
         case "zext": return span(a[0])
+        case "sext" if span(a[0])[1] >> (a[0].w - 1) == 0: return span(a[0])
         case "not" | "xor" if (f := complemented(e)) is not None: return f[1] - span(f[0])[1], f[1] - span(f[0])[0]
         case "add": return fit(plus(span(a[0]), span(a[1])))
         case "sub": return fit(plus(span(a[0]), negated(span(a[1]))))
@@ -462,7 +463,8 @@ def condition(c):
             if hi < y.w - 1: field = bitvec.op("and", field, bitvec.const(bitvec.mask(hi - lo + 1), y.w))
             return f"{readable(field)} {SYMBOL[c.op]} {number(v >> lo)}"
         case op if op in ("eq", "ne", "ult", "ule", "slt", "sle"):
-            return f"{readable(c.args[0])} {SYMBOL[op]} {readable(c.args[1])}"
+            x, y = moved(readable(c.args[0]), readable(c.args[1]))
+            return f"{x} {SYMBOL[op]} {y}"
     return str(readable(c))
 
 
@@ -525,6 +527,14 @@ def pruned(terms):
     return all_of(tuple(t for t in terms if not implied(t)))
 
 
+def moved(x, y):
+    """x op y with a constant side's offset moved onto it: x + 2 <= 16 reads x <= 14, exact for ==
+    and != modulo 2^w and, for orderings, under readable's no-overflow assumption."""
+    if y.is_constant() and not x.is_constant(): return x - Poly.constant(x.terms.get((), 0)), y - Poly.constant(x.terms.get((), 0))
+    if x.is_constant() and not y.is_constant(): return x - Poly.constant(y.terms.get((), 0)), y - Poly.constant(y.terms.get((), 0))
+    return x, y
+
+
 def ranged(c):
     """An unsigned test of y = x - s against a constant k, as the range test it is:
     (x - s) mod 2^w <u k ⇔ s <= x < s + k, exact for 0 < s and s + k <= 2^w."""
@@ -536,7 +546,8 @@ def ranged(c):
     s = -bitvec.signed(exact(y).terms.get((), 0) % (1 << w), w)
     if not (0 < s < 1 << (w - 1) and 0 < k and s + k <= 1 << w): return None
     x, lo = y + bitvec.const(s, w), bitvec.const(s, w)
-    below, above = bitvec.op("ult", x, lo, w=1), (bitvec.op("ule", bitvec.const(s + k, w), x, w=1) if s + k < 1 << w else FALSE)
+    reach = min(span(x)[1], bounds(readable(x))[1])   # display only, so readable's assumptions apply
+    below, above = bitvec.op("ult", x, lo, w=1), (bitvec.op("ule", bitvec.const(s + k, w), x, w=1) if s + k <= reach else FALSE)
     return bitvec.op("and", negate(below), negate(above)) if inside else bitvec.op("or", below, above)
 
 
@@ -602,10 +613,20 @@ def simplified(e):
     return decided(boolean(e))
 
 
+def settled(e, memo):
+    """e rebuilt bottom-up through `simplified`: what loop resolution substituted is decided again."""
+    if not isinstance(e, bitvec.Expr) or e.op in ("const", "param", "sel"): return e
+    if e not in memo:
+        args = [settled(a, memo) for a in e.args]
+        memo[e] = simplified(e if all(x is y for x, y in zip(args, e.args)) else bitvec.rebuilt(e, args))
+    return memo[e]
+
+
 def decided(e):
     """x == c (or !=) as a constant when c is outside x's range. Negations, constant offsets and
     low slices move from x to c modulo 2^w: the compiler's lower-bound check of R13 + 2,
     R13 == -2 for R13 = tid.x & 15, is false, since tid.x & 15 is in [0, 15]."""
+    if e.op in ("ult", "ule", "slt", "sle"): return ordered(e)
     if e.op not in ("eq", "ne") or not any(bitvec.is_const(x) for x in e.args): return e
     x, c = (e.args[1], e.args[0]) if bitvec.is_const(e.args[0]) else e.args
     w, c = x.w, bitvec.value(c)
@@ -621,6 +642,17 @@ def decided(e):
     lo, hi = span(x)
     if x.w > w and hi > bitvec.mask(w) or lo <= c % (1 << w) <= hi: return e
     return FALSE if e.op == "eq" else TRUE
+
+
+def ordered(e):
+    """x < y or x <= y as a constant when x's and y's ranges decide it; signed, when both are
+    below 2^(w-1), as unsigned: Conv3d's h + 1 <= 16 for h = (tid.x / 16) % 16."""
+    (a, b), (c, d) = map(span, e.args)
+    if e.op in ("slt", "sle") and max(b, d) >> (e.args[0].w - 1): return e
+    strict = e.op in ("ult", "slt")
+    if b < c or not strict and b <= c: return TRUE
+    if a > d or strict and a >= d: return FALSE
+    return e
 
 
 def boolean(e, limit=4):

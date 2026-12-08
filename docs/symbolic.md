@@ -35,6 +35,13 @@ It runs on the lifter's ordered semantics (`lifter.lift(...).body`). Symbolic va
 
 The cbank address is `bank << 32 | offset`, as the lifter emits it.
 
+Launch limits bound the indices (2026-12-08): every block has at most 1024 threads, grids at most
+2^31 − 1 × 65535 × 65535 blocks, warps 32 lanes, and a kernel's `EIATTR_MAX_THREADS`
+(`__launch_bounds__`, `cubin.kernel_image`'s `max_threads`; only the product of its three values is
+a limit) can lower the thread bound. Each bounded index is a parameter of the bound's bit width,
+zero-extended, so `tid.x` is `zext(tid.x:10)` in Conv3d and every range computation sees it. A
+launch outside the limits fails, so the exact form is still exact for every kernel that runs.
+
 ## Paths and joins
 
 The CFG comes from `Transfer` targets. Only direct `goto` and `return` are supported; indirect
@@ -171,6 +178,16 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
   case splitting apply it as they build conditions, so it is exact and affects the exact form
   too. The compiler keeps unsigned lower-bound checks it cannot rule out, such as Conv3d's
   `R13 == -2` for `R13 = tid.x & 15` (`ax7 + (tid & 15) >= 1` at ax7 = 2); they become false.
+  Orderings (`<`, `<=`, signed when both sides are below the sign bit) are decided the same way
+  from both sides' ranges: Conv3d's `h + 1 < 17` for `h = (tid.x / 16) % 16`, and, with the
+  launch bound, `d + 1 < 17` for the depth `d = 4*(ctaid.x % 4) + tid.x / 256`. `settled` runs
+  every resolved address and condition through `simplified` again, since loop resolution
+  substitutes values into comparisons without it. Conv3d's window center then loads
+  unconditionally.
+- A range test's upper half is left out where its operand cannot reach it (`d < 17` for
+  `d <= 15`), and a comparison with a constant side reads with the other side's offset moved
+  over, `tid.x % 16 + 2 <= 16` as `tid.x % 16 <= 14`.
+- An atom's bounds are its structural range (`span`), not its width: `ctaid.x % 4` is at most 3.
 
 On the SM90 VINE corpus (2026-12-07):
 - readable addresses with a leftover carry predicate fell from 138 to 6;
