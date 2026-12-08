@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from sass.assemble import assemble_cubin
 from sass.decode import cubin
-from sass.semantics import bitvec
 from sass.symbolic import execute, normal
 
 NOTE = ("readable forms assume no signed overflow and no negative values; i.<pc> counts iterations of the loop at <pc> and "
@@ -28,12 +27,6 @@ def loop(t):
                 exact_trips=None if t.n is None else repr(t.n.expr(32)), back=normal.condition(t.back))
 
 
-def solver(trips):
-    """Readable forms' substitution of each solved trip count n.<pc>."""
-    counts = {f"n.{t.header:#x}": t.n.expr(32) for t in trips if t.n is not None}
-    return lambda e: bitvec.substitute(e, lambda x: counts.get(x.args[0]) if x.op == "param" and x.w == 32 else None)
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="a cubin or .sass source")
@@ -44,7 +37,7 @@ def main(argv=None):
     if not args.json: print(f"# {NOTE}")
     for name in args.kernel or execute.kernels(data):
         accesses, trips = execute.analysis(data, name)
-        solve = solver(trips)
+        solve = execute.counted(trips)
         rows = [r for a in accesses for r in records(a, solve)]
         if args.json:
             print(json.dumps(dict(kernel=name, loops=[loop(t) for t in trips], accesses=rows)))

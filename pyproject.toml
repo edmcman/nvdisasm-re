@@ -19,6 +19,9 @@ sass-compare-ghidra = "sass.check.ghidra_disasm:main"
 sass-census = "sass.check.census:main"
 sass-export-k = "sass.formal.k.__main__:main"
 sass-symbolic = "sass.symbolic.__main__:main"
+sass-shapes = "sass.shapes.__main__:main"
+sass-compare-shapes = "sass.check.shapes:main"
+sass-check-symbolic = "sass.check.symbolic:main"
 
 [build-system]
 requires = ["hatchling"]

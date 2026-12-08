@@ -58,8 +58,15 @@ class Poly:
 
     def substitute(self, f):
         """The polynomial with atoms a replaced by f(a) where that is not None."""
-        one = lambda a: f(a) if f(a) is not None else Poly.atom(a)
-        return sum((reduce(lambda p, a: p * one(a), m, Poly.constant(c)) for m, c in self.terms.items()), Poly({}))
+        out = {}
+        for m, c in self.terms.items():
+            found = [f(a) for a in m]
+            if all(r is None for r in found):
+                out[m] = out.get(m, 0) + c
+                continue
+            for n, d in reduce(lambda p, ar: p * (Poly.atom(ar[0]) if ar[1] is None else ar[1]), zip(m, found), Poly.constant(c)).terms.items():
+                out[n] = out.get(n, 0) + d
+        return Poly(out)
 
     def key(self): return frozenset(self.terms.items())
 
@@ -374,9 +381,13 @@ def under(a):
 
 def trunc(p, w, hint=None):
     """p modulo 2^w: p - 2^w ⌊p / 2^w⌋. Without signed overflow the floor is (p - p's signed
-    reading) / 2^w, p's signed reading being p with coefficients signed modulo 2^w."""
+    reading) / 2^w, p's signed reading being p with coefficients read in two's complement at w
+    bits. The floors readable has already assumed are substituted first: an assumed-zero sign bit
+    relates floors whose coefficients are 2^(w-1), which two's complement alone reads as negative
+    though they cancel (`(sext(a - 1) << 31) >> 32`, an arithmetic shift by 1)."""
     parts = floor_parts(p, w, hint)
-    assume(parts, Poly({m: (c - s) >> w for m, c in p.terms.items() if (s := bitvec.signed(c % (1 << w), w)) != c}))
+    settled = settled_floors(p)
+    assume(parts, Poly({m: (c - s) >> w for m, c in settled.terms.items() if (s := bitvec.signed(c % (1 << w), w)) != c}))
     return p - sum(parts, ZERO).scale(1 << w)
 
 
@@ -424,6 +435,7 @@ def value(e):
         case "and" if k is not None and w > 1:
             p = value(a[0])
             return sum((floor(p, lo, sp(0)).scale(1 << lo) - floor(p, hi + 1, sp(0)).scale(1 << (hi + 1)) for lo, hi in runs(k)), ZERO)
+        case "and" if (passed := selected(a[0], a[1])) is not None: return value(passed)
     return Poly.atom(e)
 
 
@@ -492,6 +504,39 @@ def carry(c, s, hint):
     if c != 1 << j: return None
     if hi < 2 << j: return floor(s, j, hint)
     if hi < 3 << j: return floor(s, j, hint) - floor(s, j + 1, hint)
+    return None
+
+
+def low_zeros(e):
+    """Bits of e known zero from bit 0 up (its polynomial's common power of two)."""
+    t = value(e).twos()
+    return e.w if t is None else min(t, e.w)
+
+
+def high_ones(e):
+    """The lowest bit from which every bit of e up to its width is known one, or None."""
+    match e.op:
+        case "or" if bitvec.is_const(e.args[1]) and (c := bitvec.value(e.args[1])) >> (e.w - 1):
+            return (bitvec.mask(e.w) ^ c).bit_length()   # above c's highest zero
+        case "not": return span(e.args[0])[1].bit_length()
+    return None
+
+
+def low_ones(e):
+    """Bits of e known one from bit 0 up."""
+    match e.op:
+        case "not": return low_zeros(e.args[0])
+        case "or" if bitvec.is_const(e.args[1]): return twos(~bitvec.value(e.args[1]))
+    return 0
+
+
+def selected(x, y):
+    """x & y as one operand when the other's known bits pass it through: x when x's set bits all
+    lie where y is known one (`(64*k) & (t | ~63)`), y when y fits in x's known low ones
+    (`~(64*k) & (t % 64)`). The two halves of LOP3's bit select (a & b) | (~a & c)."""
+    for p, q in ((x, y), (y, x)):
+        if (h := high_ones(q)) is not None and low_zeros(p) >= h: return p
+        if span(q)[1] < 1 << low_ones(p): return q
     return None
 
 

@@ -146,6 +146,7 @@ an integer identity, with `⌊P/2^k⌋` written for a floor:
 | msb, sext, `sar` | msb = ⌊x/2^(w−1)⌋; sext(x) = x + (2^W − 2^w)·msb; sar adds the sign's fill |
 | carry `2^j <= S` | ⌊S/2^j⌋ when S < 2^(j+1), ⌊S/2^j⌋ − ⌊S/2^(j+1)⌋ when S < 3·2^j (IADD3's `Pu` beside `Pv`) |
 | `x | y`, no common bits | x + y (one's low zeros cover the other's bound) |
+| `x & y`, one passes through (2026-12-08) | x when x's low zeros cover every bit y might clear (`(x << 4) & ~15`); y when y fits in x's known low ones (`(x & 7) & ~(y << 3)`, half of LOP3's bit select `(a & b) | (~a & c)`) |
 | anything else | an opaque atom |
 
 A floor is kept canonical (`floor`), so floors equal by these identities are one atom and cancel:
@@ -248,6 +249,59 @@ On the SM90 VINE corpus (2026-12-08):
 - the readable forms showed none in 26,128 evaluations at inputs below 256, where their
   assumptions hold;
 - the sweep takes 13.7 to 14.0 s against 13.3 s before.
+
+### Two's complement after assumed floors (2026-12-08)
+
+The readable form of a w-bit value modulo 2^w reads its polynomial's coefficients in two's
+complement, assuming no signed overflow. It used to read them as found. A sign bit that readable
+assumes is 0 relates floors whose coefficients in a shifted value are 2^(w-1). Two's complement
+reads each such coefficient as -2^(w-1), but they cancel, so the assumed overflow count came out
+one too high. nvcc compiles the source's arithmetic shift `(x - 1) >> 1` as
+`(sext64(x + 0xffffffff) << 31) >> 32`, which read `((x + 1) / 2) - 4294967297` instead of
+`((x + 1) / 2) - 1`. In ConvTranspose2d's `conv2d_transpose_kernel` (VINE `sm_90_opt`), four
+loads were 4·2^32 bytes too low for threads inside the launch, on paths where they load.
+
+`trunc` now substitutes the floors already assumed before it reads the signs, and
+`tests/test_symbolic.py` keeps the case.
+
+Results on the corpora:
+- `sm_90_opt` (dlight-scheduled kernels): the exact forms showed no mismatch in 68,968
+  evaluations. The readable forms showed none in 23,840, against 32 before. 8 addresses are
+  shorter and none other changed.
+- `sm_90`: no address changed.
+- That readable check drew every input below 256 and ignored the access's condition and the
+  launch, so most inputs were ones no execution has. The four loads were also wrong under the
+  real launch, on paths where they load.
+
+`sass-check-symbolic DIR` (`src/sass/check/symbolic.py`) now runs both checks over a VINE
+artifact directory. The exact check compares exact addresses and tidied conditions with their
+expressions at random inputs. The readable check uses only inputs an execution can have:
+- the access's condition holds, so the load or store happens;
+- `blockIdx` and `threadIdx` stay within the host's launch (`check/vine.launch`):
+  - TVM passes the sizes after the pointers, in its IR's binding order, which the CUDA source
+    doesn't show; dimensions the source never uses have size 1;
+  - the thread sizes multiply to exactly `__launch_bounds__`;
+  - a launch is read only when one assignment fits. Two thread sizes that differ fit either
+    way: resnet18's matmul passes 100, 16, 10 for blockIdx.x, threadIdx.y, threadIdx.x.
+    The sizes are read for 656 of 664 `sm_90` kernels and 544 of 606 `sm_90_opt` ones; the rest
+    keep 256.
+- loop counters stay below solved constant trip counts, and the forms checked are the ones
+  printed, after substituting the trip counts;
+- every other input stays below 256.
+
+Up to 64 draws per case keep the first 4 where the access happens. Results:
+- `sm_90`: no mismatch in 87,912 exact and 17,882 readable evaluations; 1,551 of 6,532 cases
+  not reached (22 s);
+- `sm_90_opt`: none in 68,968 and 19,249; 777 of 5,960 cases not reached (31 s);
+- with the fix reverted, every mismatch the readable check reported was in ConvTranspose2d's
+  `conv2d_transpose_kernel`.
+
+The cases never reached have guards that random inputs rarely satisfy.
+
+Cost and speed:
+- The substitution cost 2 s of the `sm_90` sweep (13.6 s to 15.5 s, back to back).
+- `Poly.substitute` now rebuilds only the terms it changes. With that, the sweep takes 14.7 s:
+  1.1 s for the correct readable forms.
 
 On the SM90 VINE corpus (2026-12-07):
 - readable addresses with a leftover carry predicate fell from 138 to 6;

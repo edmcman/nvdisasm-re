@@ -218,6 +218,11 @@ EXIT;""")
     (bitvec.zext(bitvec.param("x", 32), 64) ^ bitvec.const(0xffffffff, 64), "-x + 2^32 - 1"),   # the low 32 bits' NOT
     (bitvec.param("y", 32) & (bitvec.param("x", 32) ^ bitvec.const(-1, 32)), "y & ~x"),
     (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "2^32*x"),
+    ((bitvec.param("x", 32) << 4) & bitvec.const(-16, 32), "16*x"),   # known bits: x's low zeros cover the mask's zeros
+    ((bitvec.param("x", 32) & 15) & bitvec.const(255, 32), "x % 16"),   # x fits in the mask's low ones
+    ((bitvec.param("x", 32) & 7) & ~(bitvec.param("y", 32) << 3), "x % 8"),   # a LOP3 bit select's half
+    (bitvec.op("shr", bitvec.op("shl", bitvec.sext(bitvec.extract(bitvec.zext(bitvec.param("x", 32), 64) + bitvec.const(0xffffffff, 64), 31, 0), 64),
+                                bitvec.const(31, 64), w=64), bitvec.const(32, 64), w=64), "((x + 1) / 2) - 1"),   # nvcc's (x - 1) >> 1 (ConvTranspose2d)
 ])
 def test_readable(e, text):
     assert str(normal.readable(e)) == text

@@ -388,6 +388,12 @@ def merged(group):
     return list(out.values())
 
 
+def counted(trips):
+    """Readable forms' substitution of each solved trip count n.<pc>."""
+    counts = {f"n.{t.header:#x}": t.n.expr(32) for t in trips if t.n is not None}
+    return lambda e: bitvec.substitute(e, lambda x: counts.get(x.args[0]) if x.op == "param" and x.w == 32 else None)
+
+
 def analysis(data, name):
     """(accesses, trip counts) of kernel `name` in cubin `data`."""
     k = Kernel(cubin.kernel_image(data, name))
