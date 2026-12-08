@@ -609,8 +609,75 @@ def regrouped(p):
     return p
 
 
-@cache
+# Shared subexpressions (`shared`): while a printing session is open, an atom whose full text is
+# in NAMES prints as its name; COUNTS, when set, counts each atom's printed occurrences.
+SESSION = dict(open=False, names={}, counts=None, atoms={}, full={}, defining=None)
+
+
 def text(e):
+    """Readable text of an expression, with polynomial subterms normalized; inside `shared`, a
+    named subexpression's name."""
+    if not SESSION["open"]: return plain(e)
+    key = full(e)
+    if (counts := SESSION["counts"]) is not None:
+        counts[key] = counts.get(key, 0) + 1
+        SESSION["atoms"].setdefault(key, e)
+    if key in SESSION["names"] and key != SESSION["defining"]: return SESSION["names"][key]
+    return spelled(e)
+
+
+def name(e):
+    """e's name in the open printing session, else None."""
+    if not SESSION["open"] or not SESSION["names"]: return None
+    key = full(e)
+    return SESSION["names"].get(key) if key != SESSION["defining"] else None
+
+
+def full(e):
+    """e's text with no names, once per printing session."""
+    if id(e) not in (memo := SESSION["full"]):
+        SESSION["open"] = False
+        try: memo[id(e)] = (plain(e), e)   # e kept alive: its id stays its own
+        finally: SESSION["open"] = True
+    return memo[id(e)][0]
+
+
+def shared(render, least=20):
+    """render()'s texts with each subexpression printed twice or more, at least `least`
+    characters long, named once: (texts, [(name, definition)]), definitions in order of use, each
+    after the names it uses. A name used once is spelled out again (repeated until none is)."""
+    condition.cache_clear()
+    SESSION.update(open=True, names={}, counts={}, atoms={}, full={}, defining=None)
+    try:
+        first = list(render())
+        repeated = sorted((k for k, n in SESSION["counts"].items() if n > 1 and len(k) >= least), key=len)
+        if not repeated: return first, []
+        SESSION.update(names={k: f"v{i}" for i, k in enumerate(repeated, 1)})
+        while True:
+            texts, definitions = printed(render)
+            uses = {v: sum(len(re.findall(rf"\b{v}\b", t)) for t in texts + [d for _, d in definitions]) for v in SESSION["names"].values()}
+            if all(n > 1 for n in uses.values()): break
+            kept = [k for k, v in SESSION["names"].items() if uses[v] > 1]
+            SESSION.update(names={k: f"v{i}" for i, k in enumerate(kept, 1)})
+        return texts, definitions
+    finally:
+        SESSION.update(open=False, names={}, counts=None, atoms={}, full={}, defining=None)
+        condition.cache_clear()
+
+
+def printed(render):
+    condition.cache_clear()
+    SESSION["counts"] = None
+    texts, definitions = list(render()), []
+    for key, name in SESSION["names"].items():   # shortest first: a definition uses only earlier names
+        SESSION["defining"] = key
+        condition.cache_clear()
+        definitions.append((name, text(SESSION["atoms"][key])))
+    SESSION["defining"] = None
+    return texts, definitions
+
+
+def spelled(e):
     """Readable text of an expression, with polynomial subterms normalized."""
     a = e.args
     match e.op:
@@ -632,6 +699,9 @@ def text(e):
             return f"{label}({', '.join(str(readable(x)) for x in args)})"
 
 
+
+plain = cache(spelled)   # outside sessions: a session prints subterms anew, with its names
+
 def operand(e):
     """e as an operand of an operator the normal forms keep opaque: ~y stays ~y, since nothing
     cancels across the operator, where readable(~y) would be -y - 1."""
@@ -639,11 +709,11 @@ def operand(e):
     p = readable(e)
     s = str(p)
     (m, c), = p.terms.items() if len(p.terms) == 1 else (((None, None),))
-    simple = not p.terms or m == () or (c == 1 and len(m) == 1 and m[0].op not in bitvec.INFIX)
+    simple = not p.terms or m == () or (c == 1 and len(m) == 1 and (m[0].op not in bitvec.INFIX or name(m[0]) is not None))
     return s if simple and not s.startswith("-") else f"({s})"
 
 
-def factor(a): return f"({text(a)})" if a.op in bitvec.INFIX else text(a)
+def factor(a): return f"({text(a)})" if a.op in bitvec.INFIX and name(a) is None else text(a)
 
 
 @cache

@@ -312,6 +312,28 @@ On the SM90 VINE corpus (2026-12-07):
 - the corpus sweep takes 13.8 s against 13.0 s before, the cost spread over polynomial
   arithmetic.
 
+### Shared subexpressions (2026-12-08)
+
+`sass-symbolic`'s text output names each subexpression that one access prints more than once,
+if it is at least 20 characters long. The definitions print as `let v<k> = ...` lines before the
+access, shortest first, each using only earlier names. A name used once is spelled out again.
+`normal.shared` does this: it prints the access once to count its atoms, then again with the
+names. JSON output spells everything out.
+
+The machine computes such a value once into a register, but the readable form is a tree and
+copied it out at each use. In `sm_90_opt`'s Conv3d input load, the 137-character
+`(9*i + … ) / 16` appeared 9 times and its condition repeated each padded coordinate twice. Text
+output for the file shrinks as follows:
+
+| file | characters | `let` lines | time |
+|---|---|---|---|
+| ConvTranspose2d | 200,782 to 70,141 | 417 | 3.4 s to 3.7 s |
+| Conv3d-3x3x3 | 23,098 to 13,744 | 19 | |
+| Conv2d-3x3 | 16,252 to 12,606 | 11 | |
+
+The time goes to printing each access twice and printing the definitions. Output without
+repeats is unchanged and no slower (Linear-64-256).
+
 ## Verification (2026-12-07)
 
 `tests/test_symbolic.py` checks `conv3d_kernel` from TVM's Conv3d-3x3x3 for SM90 (from the

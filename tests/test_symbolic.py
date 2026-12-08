@@ -454,3 +454,15 @@ def test_three_input_carry_cancels():
     pu, pv = three >= bitvec.const(1 << 32, 64), three >= bitvec.const(1 << 33, 64)
     e = bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0))
     assert str(normal.readable(e)) == "a + b + c + 2^32*h"
+
+
+def test_shared_subexpressions():
+    """sass-symbolic's `let`: a subexpression printed more than once is named once; outside a
+    naming session the text spells it out."""
+    x, y, z = (bitvec.param(n, 32) for n in "xyz")
+    f = (x * 3 + y * 5 + z * 7) >> 4
+    address, condition = f * 4 + ((f + x) >> 2), bitvec.op("ult", f, bitvec.const(9, 32), w=1)
+    render = lambda: [str(normal.readable(address)), normal.condition(condition)]
+    assert normal.shared(render) == (["((x + v1) / 4) + 4*v1", "v1 < 9"], [("v1", "(3*x + 5*y + 7*z) / 16")])
+    assert render() == ["4*((3*x + 5*y + 7*z) / 16) + ((x + ((3*x + 5*y + 7*z) / 16)) / 4)", "(3*x + 5*y + 7*z) / 16 < 9"]
+    assert normal.shared(lambda: [str(normal.readable(x + 1))]) == (["x + 1"], [])

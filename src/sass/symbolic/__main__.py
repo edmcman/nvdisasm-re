@@ -7,7 +7,8 @@ from sass.decode import cubin
 from sass.symbolic import execute, normal
 
 NOTE = ("readable forms assume no signed overflow and no negative values; i.<pc> counts iterations of the loop at <pc> and "
-        "n.<pc> is its trip count, substituted where solved; h./loop. symbols are unsummarized loop values")
+        "n.<pc> is its trip count, substituted where solved; h./loop. symbols are unsummarized loop values; "
+        "let v<k> names a subexpression the next access repeats (JSON spells them out)")
 
 
 def load(path):
@@ -38,18 +39,20 @@ def main(argv=None):
     for name in args.kernel or execute.kernels(data):
         accesses, trips = execute.analysis(data, name)
         solve = execute.counted(trips)
-        rows = [r for a in accesses for r in records(a, solve)]
         if args.json:
-            print(json.dumps(dict(kernel=name, loops=[loop(t) for t in trips], accesses=rows)))
+            print(json.dumps(dict(kernel=name, loops=[loop(t) for t in trips], accesses=[r for a in accesses for r in records(a, solve)])))
             continue
         print(f"{name}:")
         for t in trips:
             nest = f" in {t.parent:#x}" if t.parent is not None else ""
             count = f"= {t.n}" if t.n is not None else f"free: back edge while {normal.condition(t.back)}"
             print(f"  loop {t.header:#06x}{nest}  n.{t.header:#x} {count}")
-        for r in rows:
-            guard = "" if r["condition"] == "true" else f"  if {r['condition']}"
-            print(f"  {r['pc']:#06x} {r['kind']:<6} {r['space']:<8} {r['width']:>3}  [{r['address']}]{guard}    // {r['text']}")
+        for a in accesses:
+            for c, x in normal.cases(a.address, a.condition):
+                (address, guard), names = normal.shared(lambda: [str(normal.readable(solve(x))), normal.condition(solve(c))])
+                guard = "" if guard == "true" else f"  if {guard}"
+                for v, d in names: print(f"  let {v} = {d}")
+                print(f"  {a.pc:#06x} {a.kind:<6} {a.space:<8} {a.width:>3}  [{address}]{guard}    // {a.text}")
 
 
 if __name__ == "__main__": main()
