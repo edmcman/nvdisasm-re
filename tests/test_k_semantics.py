@@ -58,7 +58,7 @@ def test_integer_vocabulary():
         values = (0, 1, m // 2, m)
         for a, b in zip(values, reversed(values)):
             a, b = bitvec.const(a, width), bitvec.const(b, width)
-            for op in ("add", "sub", "mul", "and", "or", "xor"):
+            for op in ("add", "sub", "mul", "udiv", "urem", "and", "or", "xor"):
                 expressions.append(raw(op, width, a, b))
             for op in ("eq", "ne", "ult", "ule", "slt", "sle"):
                 expressions.append(raw(op, 1, a, b))

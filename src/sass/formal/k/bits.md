@@ -58,6 +58,7 @@ and constant encodings; expression evaluation supplies normalized values.
 ## Arithmetic and Boolean operations
 
 Addition, subtraction, multiplication, and negation wrap modulo $2^w$.
+Unsigned division by zero gives all ones and its remainder the dividend.
 Boolean operations act directly on the unsigned encodings. Complement uses a
 width-specific mask, so it changes only the low $w$ bits.
 
@@ -69,6 +70,10 @@ width-specific mask, so it changes only the low $w$ bits.
   rule bv("xor", _, ListItem(A:Int) ListItem(B:Int), _) => A xorInt B
   rule bv("not", W, ListItem(A:Int), _) => A xorInt mask(W)
   rule bv("neg", W, ListItem(A:Int), _) => norm(0 -Int A, W)
+  rule bv("udiv", _, ListItem(A:Int) ListItem(B:Int), _) => A /Int B requires B =/=Int 0
+  rule bv("udiv", W, ListItem(_:Int) ListItem(0), _) => mask(W)
+  rule bv("urem", _, ListItem(A:Int) ListItem(B:Int), _) => A %Int B requires B =/=Int 0
+  rule bv("urem", _, ListItem(A:Int) ListItem(0), _) => A
   rule bv("shl", W, ListItem(A:Int) ListItem(N:Int), _) => norm(A <<Int N, W) requires N <Int W
 ```
 
