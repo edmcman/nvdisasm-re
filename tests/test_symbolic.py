@@ -20,7 +20,7 @@ def kernel(body, params=".param data, 8, 8\n.param count, 4, 4"):
 
 def show(data, name="k"):
     """[(pc, kind, space, readable address, readable condition)] of each access case."""
-    return [(a.pc, a.kind, a.space, str(normal.readable(address, a.width // 8)), normal.condition(c))
+    return [(a.pc, a.kind, a.space, str(normal.readable(address)), normal.condition(c))
             for a in execute.accesses(data, name) for c, address in normal.cases(a.address, a.condition)]
 
 
@@ -59,8 +59,8 @@ def test_conv3d_structure():
     rows = show(CONV3D, "conv3d_kernel")
     assert rows[0][3] == rows[-1][3] == "arg1 + 4096*ctaid.x + 4*tid.x"
     assert rows[0][4] == "true" and rows[-1][4] == "8 <= n.0x190"
-    assert rows[2][3] == "arg0 + 108*i.0x190 + 864*(ctaid.x >> 2)"
-    assert rows[1][3] == "arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x & 3) - 1092"
+    assert rows[2][3] == "arg0 + 108*i.0x190 + 864*(ctaid.x / 4)"
+    assert rows[1][3] == "arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x % 4) - 1092"
     assert not any("loop." in r[3] or "h." in r[3] or "loop." in r[4] for r in rows)
 
 
@@ -90,7 +90,7 @@ def test_conv3d_against_source(bx):
 
 def test_reshape_kernels():
     rows = show(CONV3D, "fused_reshape_add_kernel_1")
-    assert [r[3] for r in rows] == ["arg1 + 4*(ctaid.x >> 2)", "arg2 + 4096*ctaid.x + 4*tid.x", "arg0 + 4096*ctaid.x + 4*tid.x"]
+    assert [r[3] for r in rows] == ["arg1 + 4*(ctaid.x / 4)", "arg2 + 4096*ctaid.x + 4*tid.x", "arg0 + 4096*ctaid.x + 4*tid.x"]
 
 
 def test_bounds_check():
@@ -196,13 +196,16 @@ EXIT;""")
     (bitvec.param("x", 32) << 2, "4*x"),
     (bitvec.param("x", 32) - bitvec.param("y", 32) + bitvec.param("y", 32) * 3, "x + 2*y"),
     (bitvec.zext(bitvec.param("x", 32), 64) * 4 + bitvec.const(-8, 64), "4*x - 8"),
-    ((bitvec.param("x", 32) << 4) >> 6, "x >> 2"),
-    ((bitvec.param("x", 32) << 4) & 0x30, "16*(x & 3)"),
-    ((bitvec.param("x", 32) & 255) >> 4, "(x >> 4) & 15"),
-    ((((bitvec.param("x", 32) & 31) + 1) >> 1) * 4, "4*(((x & 31) + 1) >> 1)"),
+    ((bitvec.param("x", 32) << 4) >> 6, "x / 4"),
+    ((bitvec.param("x", 32) << 4) & 0x30, "16*(x % 4)"),
+    ((bitvec.param("x", 32) & 255) >> 4, "(x / 16) % 16"),
+    ((((bitvec.param("x", 32) & 31) + 1) >> 1) * 4, "4*(((x % 32) + 1) / 2)"),
     (bitvec.param("y", 32) & ~(bitvec.param("x", 32) << 4), "y & ~(16*x)"),
-    ((bitvec.param("x", 32) >> 6) << 6, "x & ~63"),
-    (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "4294967296*x"),
+    ((bitvec.param("x", 32) >> 6) << 6, "64*(x / 64)"),
+    ((bitvec.param("x", 32) ^ bitvec.const(-1, 32)) + 1, "-x"),   # an XOR with all ones is a NOT
+    (bitvec.zext(bitvec.param("x", 32), 64) ^ bitvec.const(0xffffffff, 64), "-x + 2^32 - 1"),   # the low 32 bits' NOT
+    (bitvec.param("y", 32) & (bitvec.param("x", 32) ^ bitvec.const(-1, 32)), "y & ~x"),
+    (bitvec.concat(bitvec.param("x", 32), bitvec.const(0, 32)), "2^32*x"),
 ])
 def test_readable(e, text):
     assert str(normal.readable(e)) == text
@@ -212,7 +215,7 @@ def test_readable(e, text):
     (bitvec.op("ult", bitvec.const(15, 32), bitvec.param("x", 32) - 1, w=1), "x < 1 || 17 <= x"),
     (bitvec.op("ult", bitvec.param("x", 32) - 1, bitvec.const(16, 32), w=1), "1 <= x && x < 17"),
     (bitvec.op("ule", bitvec.param("x", 32) + 5, bitvec.const(9, 32), w=1), "x + 5 <= 9"),   # no offset below x
-    (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), "-(x & 15) == 1"),
+    (bitvec.op("eq", -(bitvec.param("x", 32) & 15), bitvec.const(1, 32), w=1), "-(x % 16) == 1"),
 ])
 def test_range_conditions(c, text):
     """Conv3d's padding check: the compiler's unsigned test of x - 1 is the range 1 <= x < 17."""
@@ -228,6 +231,23 @@ def test_range_conditions(c, text):
 def test_comparisons_decided_by_range(c, decided):
     """Conv3d's dead lower-bound checks of ax7 + (tid.x & 15): tid.x & 15 is never -1 or -2."""
     assert normal.decided(c) is (c if decided is None else decided)
+
+
+def test_condition_reads_as_source():
+    """ConvTranspose2d's guard: row <= 30, col != 0, and both parities in one compare, tid.x & 0x21 == 1."""
+    x = bitvec.param("x", 32)
+    skip = bitvec.any_of(bitvec.op("ne", x & 0x21, bitvec.const(1, 32), w=1),
+                         bitvec.op("ult", bitvec.const(30, 32), x >> 5, w=1),
+                         bitvec.op("eq", x & 31, bitvec.const(0, 32), w=1))
+    assert normal.condition(normal.negate(skip)) == "x % 2 == 1 && (x / 32) % 2 == 0 && x / 32 <= 30"
+
+
+def test_join_of_joins_collapses():
+    """argmax_kernel's unrolled data-dependent branches: a join whose incoming condition is an
+    earlier join's disjunction still merges back to the dominating condition."""
+    a, p, n, g = (bitvec.param(s, 1) for s in "apng")
+    first = normal.disj([normal.all_of((a, p, normal.negate(n), normal.negate(g))), normal.all_of((a, normal.negate(p)))])
+    assert normal.disj([normal.all_of((a, p, n)), normal.all_of((a, p, normal.negate(n), g)), first]) is a
 
 
 def test_exact_is_modular():
@@ -340,7 +360,7 @@ def lea_sext():
 
 
 def test_sign_extended_index_reads_as_sum():
-    assert str(normal.readable(lea_sext())) == "4*a + 4294967296*c + h"
+    assert str(normal.readable(lea_sext())) == "4*a + 2^32*c + h"
 
 
 @pytest.mark.parametrize("e", carries(), ids=range(9))
@@ -360,4 +380,4 @@ def test_three_input_carry_cancels():
     three = z(a) + z(b) + z(c)
     pu, pv = three >= bitvec.const(1 << 32, 64), three >= bitvec.const(1 << 33, 64)
     e = bitvec.concat(bitvec.extract(z(h) + z(pu) + z(pv), 31, 0), bitvec.extract(three, 31, 0))
-    assert str(normal.readable(e)) == "a + b + c + 4294967296*h"
+    assert str(normal.readable(e)) == "a + b + c + 2^32*h"

@@ -9,8 +9,8 @@ kernel's inputs. FILE is a cubin or `.sass` source. The library entry point is
 ```
 $ uv run sass-symbolic tests/symbolic/Conv3d-3x3x3.cubin --kernel conv3d_kernel
   0x0110 store  ram       32  [arg1 + 4096*ctaid.x + 4*tid.x]
-  0x01f0 load   ram       32  [arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x & 3) - 1092]  if !((tid.x & 15) == 0 || ...)
-  0x0200 load   ram       32  [arg0 + 108*i.0x190 + 864*(ctaid.x >> 2)]
+  0x01f0 load   ram       32  [arg2 + 16384*i.0x190 + 4*tid.x + 4096*(ctaid.x % 4) - 1092]  if tid.x % 16 != 0 && ...
+  0x0200 load   ram       32  [arg0 + 108*i.0x190 + 864*(ctaid.x / 4)]
   ...
   0x0b90 store  ram       32  [arg1 + 4096*ctaid.x + 4*tid.x]  if 8 <= n.0x190
 ```
@@ -42,7 +42,11 @@ branches and calls raise `Unsupported`. Blocks run once each, in reverse postord
 carries an absolute path condition. A join's register is an `ite` chain over the incoming edges'
 conditions, which are mutually exclusive in an acyclic region. The join's condition is their
 disjunction, which `normal.disj` simplifies: `a∧x ∨ a∧¬x = a`, absorption, and
-`a∧x ∨ a∧¬x∧y = a∧x ∨ a∧y`. Inside an instruction, a predicated or conditional body runs both
+`a∧x ∨ a∧¬x∧y = a∧x ∨ a∧y`. An incoming condition that is an earlier join's disjunction is split
+into its disjuncts first. Without that (before 2026-12-08), `Argmax-dim1`'s `argmax_kernel`, a
+32-step loop unrolled with data-dependent branches in each step, never merged back to
+`tid.x < 2`: each join kept the previous ones whole, and its last conditions, about 800 shared
+nodes, would print as about 10^22. Inside an instruction, a predicated or conditional body runs both
 arms, then joins them the same way. Each access's condition is the block's condition combined
 with the instruction's guard.
 
@@ -104,6 +108,7 @@ an integer identity, with `⌊P/2^k⌋` written for a floor:
 | w-bit add, sub, neg, mul, shl by k | P − 2^w·⌊P/2^w⌋, P the operands' polynomial (the truncation spelled out) |
 | `x[n-1:0]` of a computed x | the same truncation to n bits |
 | zext, not | P, (2^w − 1) − P |
+| `y ⊕ (2^n − 1)`, y < 2^n | (2^n − 1) − P: a NOT, at full width or of a zero-extended value's low n bits |
 | `concat(h, l)` | 2^k·h + l |
 | `x[hi:lo]`, `x >> k` | ⌊x/2^lo⌋ − 2^(hi−lo+1)·⌊x/2^(hi+1)⌋, ⌊x/2^k⌋ |
 | `x & m` | per run of ones `lo..hi` in m: 2^lo·⌊x/2^lo⌋ − 2^(hi+1)·⌊x/2^(hi+1)⌋ |
@@ -136,21 +141,31 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
   consistently. It records the first value seen per atom (`ASSUMED`). The result is read with
   signed coefficients, and `c·a + d·⌊a/2^k⌋` is written back as `c·(a & (2^k − 1))` where that
   shrinks d, so masks read as written; `b` may itself be a shift of a, so `(x & 255) >> 4` reads
-  `(x >> 4) & 15`.
+  `(x / 16) % 16`.
+- The readable form prints a shift by k as `/ 2^k` and a mask of the low k bits as `% 2^k`
+  (2026-12-08), floor division being exact under its no-negative-values assumption. Other
+  masks stay `&` and `|`, and XOR prints `⊕`. Powers of two from 2^16 print as `2^n`, one less
+  as `2^n - 1`: a magic-number
+  division's shift by 32 reads `/ 2^32`, a pointer's high half `2^32*h`.
 - Two more display rules shorten the readable form without touching the exact one. A mask under a
   shift is regrouped, the reverse of the floor split: `c·⌊(a + r)/2^j⌋ − c·2^(k−j)·⌊a/2^k⌋` is
-  `c·⌊((a & (2^k − 1)) + r)/2^j⌋`, so ConvTranspose2d's `4*((tid.x + 1) >> 1) - 64*(tid.x >> 5)`
-  reads `4*(((tid.x & 31) + 1) >> 1)`. And `~y` stays `~y` as the operand of an operator kept
+  `c·⌊((a & (2^k − 1)) + r)/2^j⌋`, so ConvTranspose2d's `4*((tid.x + 1) / 2) - 64*(tid.x / 32)`
+  reads `4*(((tid.x % 32) + 1) / 2)`. And `~y` stays `~y` as the operand of an operator kept
   opaque (an `&` that is not a mask), where nothing could cancel its `-y - 1` (Tile-2x).
-- `2^k*(x >> k)` reads `x & ~(2^k - 1)`, the multiplication undoing the shift, when 2^k is more
-  than the access's element size (`readable(e, unit)`): ConvTranspose2d's `64*(tid.x >> 6)`
-  reads `tid.x & ~63`, while a 4-byte load of `T[ctaid.x >> 2]` keeps `4*(ctaid.x >> 2)`.
-  Constant masks with high bits set print as complements (`tid.x | ~15`).
+- Constant masks with high bits set print as complements (`tid.x | ~15`).
 - `condition(c)` prints an unsigned comparison of `x - s` against a constant k as the range test
   it is: `(x - s) mod 2^w <u k` is `s <= x && x < s + k`, exactly, for 0 < s and s + k ≤ 2^w,
   with s read from the exact form. Conv3d's padding check `1 <= d && d < 17`, compiled to
   `15 <u d - 1`, prints `d < 1 || 17 <= d` rather than `15 < d - 1`, which under the readable
   assumptions would hide the `d = 0` case.
+- `condition(c)` also moves negations inward, splits a compare of masked bits with a constant
+  into one compare per run of the mask, and drops a `!=` that another conjunct's fixed bits
+  decide. ConvTranspose2d's `!((tid.x & 0x21) != 1 || 30 <u row || col == 0)` prints
+  `tid.x % 2 == 1 && (tid.x / 32) % 2 == 0 && tid.x / 32 <= 30`: col odd, row even (the source's two
+  `% 2 == 0` tests, which the compiler merged), and row ≤ 30, col odd implying col ≠ 0.
+- `readable` keeps float conversions (`cvt.*` to or from a float type) as calls,
+  `cvt.rn.f32.u32(tid.x % 16)`: their integer expansions repeat at every use, and
+  `Upsample-bilinear`'s `resize2d_kernel` conditions printed as 13 MB each.
 - `decided(c)` makes `x == k` false (and `x != k` true) when k is outside x's range, after
   moving negations, constant offsets and low slices from x onto k modulo 2^w. The executor and
   case splitting apply it as they build conditions, so it is exact and affects the exact form

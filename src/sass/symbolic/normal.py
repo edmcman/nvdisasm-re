@@ -11,6 +11,7 @@ no w-bit operation overflows its signed range, and no value's sign bit is set. E
 floor is then the one that turns its operands' sum into their signed sum, each sign bit 0
 (`ASSUMED`, first recorded value per atom). It writes a + d ⌊a / 2^k⌋ back as masks (`sugared`).
 """
+import re
 from functools import cache, reduce
 from itertools import product
 from sass.semantics import bitvec
@@ -82,12 +83,40 @@ class Poly:
         for m in order:
             c = self.terms[m]
             body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or c != 1 or len(self.terms) > 1 else text(m[0])
-            magnitude = str(abs(c)) if not body else body if abs(c) == 1 else f"{abs(c)}*{body}"
+            magnitude = number(abs(c), c < 0) if not body else body if abs(c) == 1 else f"{number(abs(c), True)}*{body}"
             out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
         return out
 
 
 ZERO = Poly({})
+
+
+SYMBOL = bitvec.INFIX | {"xor": "⊕"}   # ^ is a power in the readable form (number)
+
+
+def number(v, factor=False):
+    """v as printed: powers of two from 2^16 as 2^n, and one less than them as 2^n - 1
+    (parenthesized as a factor)."""
+    if v >= 1 << 16 and not v & (v - 1): return f"2^{v.bit_length() - 1}"
+    if v >= (1 << 16) - 1 and not v & (v + 1): return f"(2^{v.bit_length()} - 1)" if factor else f"2^{v.bit_length()} - 1"
+    return str(v)
+
+
+def inverted(e):
+    """y when e is ~y, written not(y) or y ⊕ (2^w - 1)."""
+    if e.op == "not": return e.args[0]
+    if e.op == "xor" and bitvec.is_const(e.args[1], -1): return e.args[0]
+    if e.op == "xor" and bitvec.is_const(e.args[0], -1): return e.args[1]
+    return None
+
+
+def complemented(e):
+    """(y, m) when e is y ⊕ m with m = 2^n - 1 and y < 2^n, which is m - y: ~y of y's low n bits
+    (a zero-extended NOT, x ⊕ 0xffffffff at 64 bits)."""
+    if (y := inverted(e)) is not None: return y, bitvec.mask(e.w)
+    if e.op != "xor" or not (c := [x for x in e.args if bitvec.is_const(x)]): return None
+    m, y = bitvec.value(c[0]), next(x for x in e.args if x is not c[0])
+    return (y, m) if not m & (m + 1) and span(y)[1] <= m else None
 
 
 def twos(c): return (c & -c).bit_length() - 1
@@ -103,16 +132,26 @@ def exact(e):
 
 
 @cache
-def readable(e, unit=1):
-    """e as an integer polynomial under the reader's assumptions (module docstring); an address of
-    `unit`-byte elements keeps unit ⌊a / unit⌋, an index scaled to bytes, as written (`cleared`)."""
-    return cleared(sugared(assumed(value(lowered(e))).signed(e.w)), unit)
+def readable(e):
+    """e as an integer polynomial under the reader's assumptions (module docstring)."""
+    return sugared(assumed(value(bitvec.lowered(e, SHOWN, preserve=kept()))).signed(e.w))
 
 
 LOWERED = {}
 
 
 def lowered(e): return bitvec.lowered(e, LOWERED)   # one memo: loop resolution lowers overlapping expressions
+
+
+SHOWN, KEPT = {}, [None, frozenset()]
+
+
+def kept():
+    """The float conversions readable keeps as calls: their integer expansions (cvt.rn.f32.u32's
+    leading-zero count, rounding and exponent bias) are unreadable and repeat at every use."""
+    if KEPT[0] != len(bitvec.DEFINED):
+        KEPT[:] = len(bitvec.DEFINED), frozenset(n for n in bitvec.DEFINED if n.startswith("cvt.") and re.search(r"\.b?f\d+\b", n))
+    return KEPT[1]
 
 
 # Floors. FLOORS maps each floor atom, the WIDE-bit expression P >> k, to (P, k); ASSUMED maps a
@@ -238,7 +277,7 @@ def value(e):
         case "sub": return trunc(v(0) - v(1), w, plus(sp(0), negated(sp(1))))
         case "neg": return trunc(-v(0), w, negated(sp(0)))
         case "mul": return trunc(v(0) * v(1), w, product_bounds(sp(0), sp(1)))
-        case "not": return Poly.constant(bitvec.mask(w)) - v(0)
+        case "not" | "xor" if (f := complemented(e)) is not None: return Poly.constant(f[1]) - value(f[0])
         case "shl" if k is not None: return trunc(v(0).scale(1 << k), w, (sp(0)[0] << k, sp(0)[1] << k)) if k < w else ZERO
         case "shr" if k is not None: return floor(v(0), k, sp(0))
         case "sar" if k is not None:
@@ -278,6 +317,7 @@ def span(e):
     match e.op:
         case "const": return a[0], a[0]
         case "zext": return span(a[0])
+        case "not" | "xor" if (f := complemented(e)) is not None: return f[1] - span(f[0])[1], f[1] - span(f[0])[0]
         case "add": return fit(plus(span(a[0]), span(a[1])))
         case "sub": return fit(plus(span(a[0]), negated(span(a[1]))))
         case "mul": return fit(product_bounds(span(a[0]), span(a[1])))
@@ -368,15 +408,6 @@ def regrouped(p):
     return p
 
 
-def cleared(p, unit):
-    """p with ±2^k ⌊a / 2^k⌋ written ±(a & ~(2^k - 1)), where the multiplication undoes the shift
-    and 2^k is more than the element size."""
-    def term(m, c):
-        if len(m) != 1 or m[0] not in FLOORS or abs(c) != 1 << (k := FLOORS[m[0]][1]) or abs(c) <= unit: return Poly({m: c})
-        return Poly.atom(bitvec.op("and", FLOORS[m[0]][0].expr(WIDE), bitvec.const(-(1 << k), WIDE))).scale(c >> k)
-    return sum((term(m, c) for m, c in p.terms.items()), ZERO)
-
-
 @cache
 def text(e):
     """Readable text of an expression, with polynomial subterms normalized."""
@@ -388,10 +419,12 @@ def text(e):
         case "ite": return f"({condition(a[0])} ? {readable(a[1])} : {readable(a[2])})"
         case "extract": return f"{operand(a[0])}[{a[1]}:{a[2]}]"
         case "concat": return "{" + ", ".join(str(readable(x)) for x in a) + "}"
-        case "not": return f"~{operand(a[0])}"
+        case "not" | "xor" if (y := inverted(e)) is not None: return f"~{operand(y)}"
+        case "shr" if bitvec.is_const(a[1]): return f"{operand(a[0])} / {number(1 << bitvec.value(a[1]))}"
+        case "and" if bitvec.is_const(a[1]) and (m := bitvec.value(a[1])) and not m & (m + 1): return f"{operand(a[0])} % {number(m + 1)}"
         case "and" | "or" if bitvec.is_const(a[1]) and (v := bitvec.signed(bitvec.value(a[1]), e.w)) < 0:
-            return f"{operand(a[0])} {bitvec.INFIX[e.op]} ~{~v}"
-        case op if op in bitvec.INFIX: return f"{operand(a[0])} {bitvec.INFIX[op]} {operand(a[1])}"
+            return f"{operand(a[0])} {SYMBOL[e.op]} ~{~v}"
+        case op if op in bitvec.INFIX: return f"{operand(a[0])} {SYMBOL[op]} {operand(a[1])}"
         case op:
             label = a[0] if op == "primitive" else op
             args = [x for x in (a[1:] if op == "primitive" else a) if isinstance(x, bitvec.Expr)]
@@ -401,7 +434,7 @@ def text(e):
 def operand(e):
     """e as an operand of an operator the normal forms keep opaque: ~y stays ~y, since nothing
     cancels across the operator, where readable(~y) would be -y - 1."""
-    if e.op == "not" and e.w > 1: return f"~{operand(e.args[0])}"
+    if e.w > 1 and (y := inverted(e)) is not None: return f"~{operand(y)}"
     p = readable(e)
     s = str(p)
     (m, c), = p.terms.items() if len(p.terms) == 1 else (((None, None),))
@@ -415,20 +448,81 @@ def factor(a): return f"({text(a)})" if a.op in bitvec.INFIX else text(a)
 @cache
 def condition(c):
     """Readable text of a 1-bit condition."""
+    if (t := tidy(c)) is not c: return condition(t)
     match c.op:
         case "const": return "true" if c.args[0] else "false"
         case "and" if c.w == 1: return " && ".join(map(conjunct, conjuncts(c)))
         case "or" if c.w == 1: return " || ".join(map(conjunct, disjuncts(c)))
-        case "not" if c.w == 1 and c.args[0].op in COMPLEMENT:
-            return condition(bitvec.op(COMPLEMENT[c.args[0].op], *c.args[0].args, w=1))
-        case "not" if c.w == 1 and c.args[0].op in FLIPPED:
-            x, y = c.args[0].args
-            return condition(bitvec.op(FLIPPED[c.args[0].op], y, x, w=1))
         case "not" if c.w == 1: return f"!{conjunct(c.args[0])}"
         case "ult" | "ule" if (r := ranged(c)) is not None: return condition(r)
+        case "eq" | "ne" if (f := masked(c)) and len(runs(f[1])) == 1 and runs(f[1])[0][0]:
+            y, m, v = f
+            (lo, hi), = runs(m)
+            field = bitvec.op("shr", y, bitvec.const(lo, y.w))
+            if hi < y.w - 1: field = bitvec.op("and", field, bitvec.const(bitvec.mask(hi - lo + 1), y.w))
+            return f"{readable(field)} {SYMBOL[c.op]} {number(v >> lo)}"
         case op if op in ("eq", "ne", "ult", "ule", "slt", "sle"):
-            return f"{readable(c.args[0])} {bitvec.INFIX[op]} {readable(c.args[1])}"
+            return f"{readable(c.args[0])} {SYMBOL[op]} {readable(c.args[1])}"
     return str(readable(c))
+
+
+def tidy(c):
+    """c as printed: negations moved inward, a comparison of masked bits with a constant split into
+    one per run of the mask, and a conjunct that other conjuncts' fixed bits imply dropped."""
+    if c.w != 1: return c
+    match c.op, c.args[0] if c.args else None:
+        case "not", x if x.op == "not": return tidy(x.args[0])
+        case "not", x if x.op == "and": return tidy(bitvec.any_of(*map(negate, conjuncts(x))))
+        case "not", x if x.op == "or": return tidy(bitvec.all_of(*map(negate, disjuncts(x))))
+        case "not", x if x.op in COMPLEMENT: return tidy(bitvec.op(COMPLEMENT[x.op], *x.args, w=1))
+        case "not", x if x.op in FLIPPED: return tidy(bitvec.op(FLIPPED[x.op], x.args[1], x.args[0], w=1))
+        case "and", _: return pruned(unique(y for x in conjuncts(c) for y in conjuncts(tidy(x))))
+        case "or", _: return bitvec.any_of(*unique(y for x in disjuncts(c) for y in disjuncts(tidy(x))))
+        case "eq" | "ne", _: return split(c)
+    return c
+
+
+def masked(c):
+    """(y, m, v) when c compares y & m (m, v constants) with v, else None."""
+    a, b = c.args
+    x, v = (b, a) if bitvec.is_const(a) else (a, b)
+    if not bitvec.is_const(v) or (x := lowered(x)).op != "and" or not bitvec.is_const(x.args[1]): return None
+    return x.args[0], bitvec.value(x.args[1]), bitvec.value(v)
+
+
+def split(c):
+    """y & m == v as one comparison per run of m, y & run == v & run, exact
+    since the runs share no bits (!= is the disjunction of the runs' !=)."""
+    if (f := masked(c)) is None: return c
+    y, m, v = f
+    if v & ~m: return FALSE if c.op == "eq" else TRUE
+    rs = runs(m)
+    if len(rs) == 1 and rs[0][0] == 0: return c
+    run = lambda lo, hi: bitvec.mask(hi - lo + 1) << lo
+    parts = [bitvec.op(c.op, bitvec.op("and", y, bitvec.const(run(lo, hi), y.w)), bitvec.const(v & run(lo, hi), y.w), w=1) for lo, hi in rs]
+    return (bitvec.all_of if c.op == "eq" else bitvec.any_of)(*parts)
+
+
+def fixed(c):
+    """(y, bits, values) of y's bits that c, y & m == v or (y >> s) & m == v, fixes."""
+    if c.op not in ("eq", "ne") or (f := masked(c)) is None: return None
+    y, m, v = f
+    if y.op == "shr" and bitvec.is_const(y.args[1]): return y.args[0], m << bitvec.value(y.args[1]), v << bitvec.value(y.args[1])
+    return y, m, v
+
+
+def pruned(terms):
+    """The conjunction of terms without a != that the == terms' fixed bits already decide."""
+    known = {}
+    for t in terms:
+        if t.op == "eq" and (f := fixed(t)):
+            m, v = known.get(id(f[0]), (0, 0))
+            known[id(f[0])] = m | f[1], v | f[2]
+    def implied(t):
+        if t.op != "ne" or not (f := fixed(t)): return False
+        m, v = known.get(id(f[0]), (0, 0))
+        return bool((v ^ f[2]) & m & f[1])
+    return all_of(tuple(t for t in terms if not implied(t)))
 
 
 def ranged(c):
@@ -480,7 +574,7 @@ def negate(c): return bitvec.op("not", c)
 
 def disj(conds):
     """The disjunction of conjunctions, merging a∧x with a∧¬x into a and dropping absorbed terms."""
-    terms = unique(unique(x for x in conjuncts(c) if x is not TRUE) for c in conds if not bitvec.is_const(c, 0))
+    terms = unique(unique(x for x in conjuncts(d) if x is not TRUE) for c in conds for d in disjuncts(c) if not bitvec.is_const(d, 0))
     changed = True
     while changed:
         changed = False
