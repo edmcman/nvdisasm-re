@@ -49,7 +49,7 @@ def main(argv=None):
             print(f"  loop {t.header:#06x}{nest}  n.{t.header:#x} {count}")
         for a in accesses:
             for c, x in normal.cases(a.address, a.condition):
-                (address, guard), names = normal.shared(lambda: [str(normal.readable(solve(x))), normal.condition(solve(c))])
+                (address, guard), names = normal.shared(lambda p: [p.poly(normal.readable(solve(x))), p.condition(solve(c))])
                 guard = "" if guard == "true" else f"  if {guard}"
                 for v, d in names: print(f"  let {v} = {d}")
                 print(f"  {a.pc:#06x} {a.kind:<6} {a.space:<8} {a.width:>3}  [{address}]{guard}    // {a.text}")

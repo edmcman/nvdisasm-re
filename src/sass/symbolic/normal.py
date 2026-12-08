@@ -84,16 +84,7 @@ class Poly:
         order = sorted(self.terms.items(), key=lambda t: [atom_key(a) for a in t[0]])
         return reduce(lambda x, y: x + y, (term(m, c) for m, c in order), bitvec.const(0, w))
 
-    def __str__(self):
-        if not self.terms: return "0"
-        order = sorted(self.terms, key=lambda m: (not m, [atom_key(a) for a in m]))
-        out = ""
-        for m in order:
-            c = self.terms[m]
-            body = "" if not m else "*".join(map(factor, m)) if len(m) > 1 or c != 1 or len(self.terms) > 1 else text(m[0])
-            magnitude = number(abs(c), c < 0) if not body else body if abs(c) == 1 else f"{number(abs(c), True)}*{body}"
-            out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
-        return out
+    def __str__(self): return PLAIN.poly(self)
 
 
 ZERO = Poly({})
@@ -130,7 +121,7 @@ def complemented(e):
 def twos(c): return (c & -c).bit_length() - 1
 
 
-def atom_key(e): return (e.op != "param", text(e))
+def atom_key(e): return (e.op != "param", PLAIN.text(e))
 
 
 @cache
@@ -609,133 +600,138 @@ def regrouped(p):
     return p
 
 
-# Shared subexpressions (`shared`): while a printing session is open, an atom whose full text is
-# in NAMES prints as its name; COUNTS, when set, counts each atom's printed occurrences.
-SESSION = dict(open=False, names={}, counts=None, atoms={}, full={}, defining=None)
+class Printer:
+    """Readable text of expressions, with polynomial subterms normalized."""
+    def __init__(self): self.texts, self.conditions = {}, {}
+
+    def text(self, e):
+        if e not in self.texts: self.texts[e] = self.spelled(e)
+        return self.texts[e]
+
+    def group(self, s):
+        """s, the text of an infix atom, as a factor or operand."""
+        return f"({s})"
+
+    def poly(self, p):
+        if not p.terms: return "0"
+        out = ""
+        for m in sorted(p.terms, key=lambda m: (not m, [atom_key(a) for a in m])):
+            c = p.terms[m]
+            body = "" if not m else "*".join(map(self.factor, m)) if len(m) > 1 or c != 1 or len(p.terms) > 1 else self.text(m[0])
+            magnitude = number(abs(c), c < 0) if not body else body if abs(c) == 1 else f"{number(abs(c), True)}*{body}"
+            out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
+        return out
+
+    def spelled(self, e):
+        a, show = e.args, lambda x: self.poly(readable(x))
+        match e.op:
+            case "param": return a[0]
+            case "const": return str(a[0]) if a[0] < 10 else hex(a[0])
+            case "load": return f"{a[0]}[{show(a[1])}]"
+            case "ite": return f"({self.condition(a[0])} ? {show(a[1])} : {show(a[2])})"
+            case "extract": return f"{self.operand(a[0])}[{a[1]}:{a[2]}]"
+            case "concat": return "{" + ", ".join(map(show, a)) + "}"
+            case "not" | "xor" if (y := inverted(e)) is not None: return f"~{self.operand(y)}"
+            case "shr" if bitvec.is_const(a[1]): return f"{self.operand(a[0])} / {number(1 << bitvec.value(a[1]))}"
+            case "and" if bitvec.is_const(a[1]) and (m := bitvec.value(a[1])) and not m & (m + 1): return f"{self.operand(a[0])} % {number(m + 1)}"
+            case "and" | "or" if bitvec.is_const(a[1]) and (v := bitvec.signed(bitvec.value(a[1]), e.w)) < 0:
+                return f"{self.operand(a[0])} {SYMBOL[e.op]} ~{~v}"
+            case op if op in bitvec.INFIX: return f"{self.operand(a[0])} {SYMBOL[op]} {self.operand(a[1])}"
+            case op:
+                label = a[0] if op == "primitive" else op
+                args = [x for x in (a[1:] if op == "primitive" else a) if isinstance(x, bitvec.Expr)]
+                return f"{label}({', '.join(map(show, args))})"
+
+    def operand(self, e):
+        """e as an operand of an operator the normal forms keep opaque: ~y stays ~y, since nothing
+        cancels across the operator, where readable(~y) would be -y - 1."""
+        if e.w > 1 and (y := inverted(e)) is not None: return f"~{self.operand(y)}"
+        p = readable(e)
+        s = self.poly(p)
+        (m, c), = p.terms.items() if len(p.terms) == 1 else (((None, None),))
+        if c == 1 and len(m) == 1 and m[0].op in bitvec.INFIX: return self.group(s)
+        return s if (not p.terms or m == () or c == 1 and len(m) == 1) and not s.startswith("-") else f"({s})"
+
+    def factor(self, a): return self.group(self.text(a)) if a.op in bitvec.INFIX else self.text(a)
+
+    def condition(self, c):
+        """Readable text of a 1-bit condition."""
+        if c not in self.conditions: self.conditions[c] = self.spelled_condition(c)
+        return self.conditions[c]
+
+    def spelled_condition(self, c):
+        if (t := tidy(c)) is not c: return self.condition(t)
+        match c.op:
+            case "const": return "true" if c.args[0] else "false"
+            case "and" if c.w == 1: return " && ".join(map(self.conjunct, conjuncts(c)))
+            case "or" if c.w == 1: return " || ".join(map(self.conjunct, disjuncts(c)))
+            case "not" if c.w == 1: return f"!{self.conjunct(c.args[0])}"
+            case "ult" | "ule" if (r := ranged(c)) is not None: return self.condition(r)
+            case "eq" | "ne" if (f := masked(c)) and len(runs(f[1])) == 1 and runs(f[1])[0][0]:
+                y, m, v = f
+                (lo, hi), = runs(m)
+                field = bitvec.op("shr", y, bitvec.const(lo, y.w))
+                if hi < y.w - 1: field = bitvec.op("and", field, bitvec.const(bitvec.mask(hi - lo + 1), y.w))
+                return f"{self.poly(readable(field))} {SYMBOL[c.op]} {number(v >> lo)}"
+            case op if op in ("eq", "ne", "ult", "ule", "slt", "sle"):
+                x, y = moved(readable(c.args[0]), readable(c.args[1]))
+                return f"{self.poly(x)} {SYMBOL[op]} {self.poly(y)}"
+        return self.poly(readable(c))
+
+    def conjunct(self, c): return f"({self.condition(c)})" if c.op == "or" else self.condition(c)
 
 
-def text(e):
-    """Readable text of an expression, with polynomial subterms normalized; inside `shared`, a
-    named subexpression's name."""
-    if not SESSION["open"]: return plain(e)
-    key = full(e)
-    if (counts := SESSION["counts"]) is not None:
-        counts[key] = counts.get(key, 0) + 1
-        SESSION["atoms"].setdefault(key, e)
-    if key in SESSION["names"] and key != SESSION["defining"]: return SESSION["names"][key]
-    return spelled(e)
+PLAIN = Printer()
+condition = PLAIN.condition
 
 
-def name(e):
-    """e's name in the open printing session, else None."""
-    if not SESSION["open"] or not SESSION["names"]: return None
-    key = full(e)
-    return SESSION["names"].get(key) if key != SESSION["defining"] else None
+class Tokens(Printer):
+    """A printer for `shared`: an atom prints as a token "\\x00k\\x01" for node k, one node per
+    distinct full text, whose body is the atom's text with its own atoms as tokens; `group` marks
+    an infix atom "\\x02...\\x03", parenthesized when spelled out and bare when named. A node's
+    atoms are numbered before it."""
+    TOKEN = re.compile("(\x02)?\x00(\\d+)\x01\x03?")
 
+    def __init__(self):
+        super().__init__()
+        self.token, self.body, self.size = {}, [], []
 
-def full(e):
-    """e's text with no names, once per printing session."""
-    if id(e) not in (memo := SESSION["full"]):
-        SESSION["open"] = False
-        try: memo[id(e)] = (plain(e), e)   # e kept alive: its id stays its own
-        finally: SESSION["open"] = True
-    return memo[id(e)][0]
+    def text(self, e):
+        if (key := PLAIN.text(e)) not in self.token:
+            body = self.spelled(e)
+            self.token[key] = f"\x00{len(self.body)}\x01"
+            self.body.append(body)
+            self.size.append(len(key))
+        return self.token[key]
+
+    def group(self, s): return f"\x02{s}\x03"
+
+    def uses(self, roots, named):
+        """How often each node prints: in the roots, in spelled-out nodes and once in each used
+        name's definition."""
+        weight = [0] * len(self.body)
+        for t in roots:
+            for _, k in self.TOKEN.findall(t): weight[int(k)] += 1
+        for k in reversed(range(len(self.body))):
+            times = min(weight[k], 1) if k in named else weight[k]
+            for _, c in self.TOKEN.findall(self.body[k]) if times else (): weight[int(c)] += times
+        return weight
+
+    def spell(self, t, names):
+        return self.TOKEN.sub(lambda m: names[k] if (k := int(m[2])) in names else
+                              f"({self.spell(self.body[k], names)})" if m[1] else self.spell(self.body[k], names), t)
 
 
 def shared(render, least=20):
-    """render()'s texts with each subexpression printed twice or more, at least `least`
+    """render(printer)'s texts with each subexpression printed twice or more, at least `least`
     characters long, named once: (texts, [(name, definition)]), definitions in order of use, each
     after the names it uses. A name used once is spelled out again (repeated until none is)."""
-    condition.cache_clear()
-    SESSION.update(open=True, names={}, counts={}, atoms={}, full={}, defining=None)
-    try:
-        first = list(render())
-        repeated = sorted((k for k, n in SESSION["counts"].items() if n > 1 and len(k) >= least), key=len)
-        if not repeated: return first, []
-        SESSION.update(names={k: f"v{i}" for i, k in enumerate(repeated, 1)})
-        while True:
-            texts, definitions = printed(render)
-            uses = {v: sum(len(re.findall(rf"\b{v}\b", t)) for t in texts + [d for _, d in definitions]) for v in SESSION["names"].values()}
-            if all(n > 1 for n in uses.values()): break
-            kept = [k for k, v in SESSION["names"].items() if uses[v] > 1]
-            SESSION.update(names={k: f"v{i}" for i, k in enumerate(kept, 1)})
-        return texts, definitions
-    finally:
-        SESSION.update(open=False, names={}, counts=None, atoms={}, full={}, defining=None)
-        condition.cache_clear()
-
-
-def printed(render):
-    condition.cache_clear()
-    SESSION["counts"] = None
-    texts, definitions = list(render()), []
-    for key, name in SESSION["names"].items():   # shortest first: a definition uses only earlier names
-        SESSION["defining"] = key
-        condition.cache_clear()
-        definitions.append((name, text(SESSION["atoms"][key])))
-    SESSION["defining"] = None
-    return texts, definitions
-
-
-def spelled(e):
-    """Readable text of an expression, with polynomial subterms normalized."""
-    a = e.args
-    match e.op:
-        case "param": return a[0]
-        case "const": return str(a[0]) if a[0] < 10 else hex(a[0])
-        case "load": return f"{a[0]}[{readable(a[1])}]"
-        case "ite": return f"({condition(a[0])} ? {readable(a[1])} : {readable(a[2])})"
-        case "extract": return f"{operand(a[0])}[{a[1]}:{a[2]}]"
-        case "concat": return "{" + ", ".join(str(readable(x)) for x in a) + "}"
-        case "not" | "xor" if (y := inverted(e)) is not None: return f"~{operand(y)}"
-        case "shr" if bitvec.is_const(a[1]): return f"{operand(a[0])} / {number(1 << bitvec.value(a[1]))}"
-        case "and" if bitvec.is_const(a[1]) and (m := bitvec.value(a[1])) and not m & (m + 1): return f"{operand(a[0])} % {number(m + 1)}"
-        case "and" | "or" if bitvec.is_const(a[1]) and (v := bitvec.signed(bitvec.value(a[1]), e.w)) < 0:
-            return f"{operand(a[0])} {SYMBOL[e.op]} ~{~v}"
-        case op if op in bitvec.INFIX: return f"{operand(a[0])} {SYMBOL[op]} {operand(a[1])}"
-        case op:
-            label = a[0] if op == "primitive" else op
-            args = [x for x in (a[1:] if op == "primitive" else a) if isinstance(x, bitvec.Expr)]
-            return f"{label}({', '.join(str(readable(x)) for x in args)})"
-
-
-
-plain = cache(spelled)   # outside sessions: a session prints subterms anew, with its names
-
-def operand(e):
-    """e as an operand of an operator the normal forms keep opaque: ~y stays ~y, since nothing
-    cancels across the operator, where readable(~y) would be -y - 1."""
-    if e.w > 1 and (y := inverted(e)) is not None: return f"~{operand(y)}"
-    p = readable(e)
-    s = str(p)
-    (m, c), = p.terms.items() if len(p.terms) == 1 else (((None, None),))
-    simple = not p.terms or m == () or (c == 1 and len(m) == 1 and (m[0].op not in bitvec.INFIX or name(m[0]) is not None))
-    return s if simple and not s.startswith("-") else f"({s})"
-
-
-def factor(a): return f"({text(a)})" if a.op in bitvec.INFIX and name(a) is None else text(a)
-
-
-@cache
-def condition(c):
-    """Readable text of a 1-bit condition."""
-    if (t := tidy(c)) is not c: return condition(t)
-    match c.op:
-        case "const": return "true" if c.args[0] else "false"
-        case "and" if c.w == 1: return " && ".join(map(conjunct, conjuncts(c)))
-        case "or" if c.w == 1: return " || ".join(map(conjunct, disjuncts(c)))
-        case "not" if c.w == 1: return f"!{conjunct(c.args[0])}"
-        case "ult" | "ule" if (r := ranged(c)) is not None: return condition(r)
-        case "eq" | "ne" if (f := masked(c)) and len(runs(f[1])) == 1 and runs(f[1])[0][0]:
-            y, m, v = f
-            (lo, hi), = runs(m)
-            field = bitvec.op("shr", y, bitvec.const(lo, y.w))
-            if hi < y.w - 1: field = bitvec.op("and", field, bitvec.const(bitvec.mask(hi - lo + 1), y.w))
-            return f"{readable(field)} {SYMBOL[c.op]} {number(v >> lo)}"
-        case op if op in ("eq", "ne", "ult", "ule", "slt", "sle"):
-            x, y = moved(readable(c.args[0]), readable(c.args[1]))
-            return f"{x} {SYMBOL[op]} {y}"
-    return str(readable(c))
+    printer = Tokens()
+    roots = list(render(printer))
+    named = {k for k, n in enumerate(printer.uses(roots, set())) if n > 1 and printer.size[k] >= least}
+    while (kept := {k for k in named if printer.uses(roots, named)[k] > 1}) != named: named = kept
+    names = {k: f"v{i}" for i, k in enumerate(sorted(named, key=lambda k: (printer.size[k], k)), 1)}
+    return [printer.spell(t, names) for t in roots], [(v, printer.spell(printer.body[k], names)) for k, v in names.items()]
 
 
 def tidy(c):
@@ -819,9 +815,6 @@ def ranged(c):
     reach = min(span(x)[1], bounds(readable(x))[1])   # display only, so readable's assumptions apply
     below, above = bitvec.op("ult", x, lo, w=1), (bitvec.op("ule", bitvec.const(s + k, w), x, w=1) if s + k <= reach else FALSE)
     return bitvec.op("and", negate(below), negate(above)) if inside else bitvec.op("or", below, above)
-
-
-def conjunct(c): return f"({condition(c)})" if c.op == "or" else condition(c)
 
 
 def conjuncts(c): return [x for y in c.args for x in conjuncts(y)] if c.op == "and" and c.w == 1 else [c]

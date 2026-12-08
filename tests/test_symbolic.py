@@ -457,12 +457,12 @@ def test_three_input_carry_cancels():
 
 
 def test_shared_subexpressions():
-    """sass-symbolic's `let`: a subexpression printed more than once is named once; outside a
-    naming session the text spells it out."""
+    """sass-symbolic's `let`: a subexpression printed more than once is named once; the plain
+    printer spells it out."""
     x, y, z = (bitvec.param(n, 32) for n in "xyz")
     f = (x * 3 + y * 5 + z * 7) >> 4
     address, condition = f * 4 + ((f + x) >> 2), bitvec.op("ult", f, bitvec.const(9, 32), w=1)
-    render = lambda: [str(normal.readable(address)), normal.condition(condition)]
-    assert normal.shared(render) == (["((x + v1) / 4) + 4*v1", "v1 < 9"], [("v1", "(3*x + 5*y + 7*z) / 16")])
-    assert render() == ["4*((3*x + 5*y + 7*z) / 16) + ((x + ((3*x + 5*y + 7*z) / 16)) / 4)", "(3*x + 5*y + 7*z) / 16 < 9"]
-    assert normal.shared(lambda: [str(normal.readable(x + 1))]) == (["x + 1"], [])
+    render = lambda p: [p.poly(normal.readable(address)), p.condition(condition)]
+    assert normal.shared(render) == (["4*v1 + ((x + v1) / 4)", "v1 < 9"], [("v1", "(3*x + 5*y + 7*z) / 16")])
+    assert render(normal.PLAIN) == ["4*((3*x + 5*y + 7*z) / 16) + ((x + ((3*x + 5*y + 7*z) / 16)) / 4)", "(3*x + 5*y + 7*z) / 16 < 9"]
+    assert normal.shared(lambda p: [p.poly(normal.readable(x + 1))]) == (["x + 1"], [])
