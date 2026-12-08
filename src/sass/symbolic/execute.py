@@ -31,6 +31,9 @@ class Access:
     address: bitvec.Expr
     condition: bitvec.Expr
     loops: tuple = ()  # the headers of the loops it is in, outermost first
+    # The stored value, or the loaded value's symbol, as the loop pass built it (h.<header>
+    # symbols unresolved), so a load's value is the same expression where another value uses it.
+    value: bitvec.Expr | None = None
 
 
 @dataclass
@@ -41,6 +44,37 @@ class Loop:
     init: dict
     next: dict
     nested: frozenset
+    back: bitvec.Expr = TRUE   # the condition, over header symbols, that an iteration takes a back edge
+    outer: tuple = ()          # the enclosing loops' headers, outermost first
+
+
+@dataclass(frozen=True)
+class Trips:
+    """A loop's trip count n: solved (a polynomial, under readable's assumptions) or None, with the
+    back-edge condition at iteration i it was solved from."""
+    header: int
+    parent: int | None
+    n: normal.Poly | None
+    back: bitvec.Expr
+
+
+def solved(c, i):
+    """n for a loop whose iteration i takes the back edge while c(i): c's one conjunct over i is
+    L < R, L <= R or L != R with R - L = d0 - s·i, s a constant step. The back edge is taken for
+    i = 0 .. n - 2, so n = ⌈d0 / s⌉ + 1 (for !=, d0 / s + 1, s dividing d0)."""
+    over = [x for x in normal.conjuncts(normal.tidy(c)) if any(y is i for y in bitvec.leaves(x))]
+    if len(over) != 1 or (x := over[0]).op not in ("ult", "ule", "slt", "sle", "ne"): return None
+    d = normal.readable(x.args[1]) - normal.readable(x.args[0]) + normal.Poly.constant(x.op in ("ule", "sle"))
+    s = -d.terms.get((i,), 0)
+    if not s or any(any(a is i for a in m) for m in d.terms if not (len(m) == 1 and m[0] is i)): return None
+    d0 = d + normal.Poly({(i,): s})
+    if x.op == "ne" and s < 0: d0, s = -d0, -s
+    if s < 0: return None
+    if s == 1: return d0 + normal.Poly.constant(1)
+    if not d0.is_constant(): return None
+    k = d0.terms.get((), 0)
+    if x.op == "ne": return normal.Poly.constant(k // s + 1) if k % s == 0 else None
+    return normal.Poly.constant(max(0, -(-k // s)) + 1)
 
 
 def joined(parts):
@@ -149,9 +183,13 @@ class Kernel:
     def run(self):
         self.accesses, self.stack, self.info, self.owner = [], [], {}, {}
         self.region(set(self.rpo), self.entry, {}, TRUE, None)
-        memo, done = {}, {}
-        resolved = lambda e, a: memo.setdefault((e, a.loops), normal.settled(self.resolve(e, frozenset(a.loops)), done))
-        return [replace(a, address=resolved(a.address, a), condition=resolved(a.condition, a)) for a in self.accesses]
+        done = {}
+        resolved = memoized(lambda e, loops: normal.settled(self.resolve(e, frozenset(loops)), done))
+        self.trips = []
+        for h, info in sorted(self.info.items(), key=lambda x: (len(x[1].outer), x[0])):
+            back = resolved(info.back, info.outer + (h,))
+            self.trips.append(Trips(h, info.outer[-1] if info.outer else None, solved(back, info.i), back))
+        return [replace(a, address=resolved(a.address, a.loops), condition=resolved(a.condition, a.loops)) for a in self.accesses]
 
     def resolve(self, e, inside, within=None):
         """e free of header symbols, innermost and latest loop first (`within`: only loops nested in
@@ -216,7 +254,8 @@ class Kernel:
         i, n = bitvec.param(f"i.{h:#x}", 32), bitvec.param(f"n.{h:#x}", 32)
         init = {v: self.value(state, k) for k, v in fresh.items()}
         next_ = {v: after.get(k, v) for k, v in fresh.items()}
-        self.info[h] = Loop(i, n, init, next_, frozenset(self.loops[h] & self.loops.keys()) - {h})
+        self.info[h] = Loop(i, n, init, next_, frozenset(self.loops[h] & self.loops.keys()) - {h},
+                            self.join(back)[0], tuple(self.stack))
         return exits
 
     def value(self, state, key):
@@ -255,7 +294,7 @@ class Instruction:
 
     def run(self):
         self.transfers = []
-        self.execute(self.sem.body, {}, TRUE, False)
+        self.execute(self.sem.body, {}, TRUE)
         return self.transfers, self.state
 
     def read(self, file, index, count):
@@ -280,11 +319,11 @@ class Instruction:
     def value(self, v, temps):
         return temps[v.index] if isinstance(v, ordered.Handle) else self.resolve(v, temps)
 
-    def access(self, kind, space, w, address, guard, atomic):
+    def access(self, kind, space, w, address, guard, value):
         if space != "cbank":
-            self.k.accesses.append(Access(self.pc, self.sem.text, kind, space, w, address, conj(self.cond, guard), tuple(self.k.stack)))
+            self.k.accesses.append(Access(self.pc, self.sem.text, kind, space, w, address, conj(self.cond, guard), tuple(self.k.stack), value))
 
-    def execute(self, body, temps, guard, atomic):
+    def execute(self, body, temps, guard):
         for st in body.statements:
             match st:
                 case ordered.Move(target, v): temps[ordered.temp_index(target)] = self.value(v, temps)
@@ -297,22 +336,22 @@ class Instruction:
                         self.loads += 1
                     else: v = bitvec.load(space, a, target.w)
                     temps[ordered.temp_index(target)] = v
-                    self.access("load", space, target.w, a, guard, atomic)
+                    self.access("load", space, target.w, a, guard, v)
                 case ordered.WriteRegister((file, index, count), v):
                     v, w = self.resolve(v, temps), width(file)
                     for k in range(count): self.state[file, index + k] = bitvec.extract(v, (k + 1) * w - 1, k * w)
                 case ordered.WriteMemory(space, address, v):
                     v = self.resolve(v, temps)
-                    self.access("store", space, v.w, self.resolve(address, temps), guard, atomic)
+                    self.access("store", space, v.w, self.resolve(address, temps), guard, v)
                 case ordered.If(condition, yes, no, results):
                     p = self.resolve(condition, temps)
                     if bitvec.is_const(p):
-                        values = self.execute(yes if bitvec.value(p) else no, temps, guard, atomic)
+                        values = self.execute(yes if bitvec.value(p) else no, temps, guard)
                     else:
                         before = dict(self.state)
-                        values_yes = self.execute(yes, dict(temps), conj(guard, p), atomic)
+                        values_yes = self.execute(yes, dict(temps), conj(guard, p))
                         after_yes, self.state = self.state, dict(before)
-                        values_no = self.execute(no, dict(temps), conj(guard, negate(p)), atomic)
+                        values_no = self.execute(no, dict(temps), conj(guard, negate(p)))
                         after_no = self.state
                         self.state = before
                         for k in after_yes.keys() | after_no.keys():
@@ -322,7 +361,7 @@ class Instruction:
                     temps.update((ordered.temp_index(t), v) for t, v in zip(results, values))
                 case ordered.Atomic(inner):
                     start = len(self.k.accesses)
-                    self.execute(inner, temps, guard, True)
+                    self.execute(inner, temps, guard)
                     self.k.accesses[start:] = merged(self.k.accesses[start:])
                 case ordered.Special(spec, arguments, results):
                     for k, t in enumerate(results):
@@ -334,8 +373,14 @@ class Instruction:
         return [self.value(v, temps) for v in body.results]
 
 
+def memoized(f):
+    table = {}
+    return lambda *key: table[key] if key in table else table.setdefault(key, f(*key))
+
+
 def merged(group):
-    """An atomic body's accesses, a read and a write of one location becoming one atomic access."""
+    """An atomic body's accesses, a read and a write of one location becoming one atomic access
+    whose value is the one written."""
     out = {}
     for a in group:
         key = a.space, a.address, a.condition
@@ -343,9 +388,15 @@ def merged(group):
     return list(out.values())
 
 
+def analysis(data, name):
+    """(accesses, trip counts) of kernel `name` in cubin `data`."""
+    k = Kernel(cubin.kernel_image(data, name))
+    return k.run(), k.trips
+
+
 def accesses(data, name):
     """The memory accesses of kernel `name` in cubin `data`."""
-    return Kernel(cubin.kernel_image(data, name)).run()
+    return analysis(data, name)[0]
 
 
 def kernels(data): return [s.removeprefix(".text.") for s in cubin.text_sections(data)]

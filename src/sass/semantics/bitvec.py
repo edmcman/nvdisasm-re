@@ -144,6 +144,9 @@ OPS = {
     "shl": lambda v, ws, w: (v[0] << v[1]) & mask(w) if v[1] < w else 0,
     "shr": lambda v, ws, w: v[0] >> v[1] if v[1] < w else 0,
     "sar": lambda v, ws, w: (signed(v[0], w) >> min(v[1], w - 1)) & mask(w),
+    # Unsigned division and remainder (a zero divisor gives all ones and the dividend).
+    "udiv": lambda v, ws, w: v[0] // v[1] if v[1] else mask(w),
+    "urem": lambda v, ws, w: v[0] % v[1] if v[1] else v[0],
     "eq": lambda v, ws, w: int(v[0] == v[1]),
     "ne": lambda v, ws, w: int(v[0] != v[1]),
     "ult": lambda v, ws, w: int(v[0] < v[1]),
@@ -557,7 +560,7 @@ def leaves(e, kind="param"):
 
 # ---- readable printing ------------------------------------------------------------------------
 
-INFIX = {"add": "+", "sub": "-", "mul": "*", "and": "&", "or": "|", "xor": "^", "shl": "<<", "shr": ">>",
+INFIX = {"add": "+", "sub": "-", "mul": "*", "and": "&", "or": "|", "xor": "^", "shl": "<<", "shr": ">>", "udiv": "/", "urem": "%",
          "sar": "s>>", "eq": "==", "ne": "!=", "ult": "<", "ule": "<=", "slt": "s<", "sle": "s<="}
 
 

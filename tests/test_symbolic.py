@@ -266,6 +266,58 @@ def test_join_of_joins_collapses():
     assert normal.disj([normal.all_of((a, p, n)), normal.all_of((a, p, normal.negate(n), g)), first]) is a
 
 
+def multiply_high(x, m, k):
+    """The compiler's division by a constant: (x·m) >> 32 in 64 bits, its low word, then >> k."""
+    product = bitvec.op("shr", x * bitvec.const(m, 64), bitvec.const(32, 64))
+    return bitvec.op("shr", bitvec.extract(product, 31, 0), bitvec.const(k, 32))
+
+
+def test_magic_division():
+    """⌊x·M / 2^34⌋ is x / 7 where Granlund and Montgomery's condition holds (x < 2^10), and the
+    remainder x - 7 (x / 7) reads x % 7; over all of 32 bits the same multiply is not x / 7."""
+    x = bitvec.zext(bitvec.param("x", 10), 64)
+    q = multiply_high(x, 0x92492493, 2)
+    assert str(normal.readable(q)) == "x / 7" and str(normal.exact(q)) == "x / 7"
+    assert str(normal.readable(bitvec.extract(x, 31, 0) - q * bitvec.const(7, 32))) == "x % 7"
+    assert "/ 7" not in str(normal.readable(multiply_high(bitvec.zext(bitvec.param("x", 32), 64), 0x92492493, 2)))
+    for v in range(1 << 10):
+        assert value(q, {"x": v}, {}) == v // 7
+
+
+def test_division_under_readable_ranges():
+    """resnet18's conv2d: a sign-extended 32-bit dividend divides by 784 only without signed
+    overflow (64 c + t < 2^31), so the exact form keeps the multiply and the readable one divides."""
+    c, t = bitvec.zext(bitvec.param("c", 31), 32), bitvec.zext(bitvec.param("t", 6), 32)
+    q = multiply_high(bitvec.sext(c * bitvec.const(64, 32) + t, 64), 0x5397829d, 8)
+    assert str(normal.readable(q)) == "(64*c + t) / 784" and "784" not in str(normal.exact(q))
+
+
+def test_trip_counts():
+    """Conv3d's ax4 loop runs 8 times; the pointer loop runs until its counter reaches `count`."""
+    trips = lambda data, name: {t.header: str(t.n) for t in execute.analysis(data, name)[1]}
+    assert trips(CONV3D, "conv3d_kernel") == {0x190: "8"}
+    assert trips(kernel(POINTER_LOOP), "k") == {0x50: "arg1"}
+
+
+def test_access_values():
+    """A vector add: each load's value is its symbol, and the store's value is their fadd."""
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+IMAD.WIDE.U32 R2, R0, R9, c[0][$a];
+IMAD.WIDE.U32 R4, R0, R9, c[0][$b];
+LDG.E R6, [R2.64];
+LDG.E R7, [R4.64];
+IMAD.WIDE.U32 R2, R0, R9, c[0][$c];
+FADD R6, R6, R7;
+STG.E [R2.64], R6;
+EXIT;""", ".param a, 8, 8\n.param b, 8, 8\n.param c, 8, 8")
+    x, y, out = execute.accesses(data, "k")
+    assert (x.value.op, y.value.op) == ("param", "param")
+    assert out.kind == "store" and out.value.op == "nanresult" and out.value.args[0].op == "fadd"
+    assert [a for a in out.value.args[0].args if isinstance(a, bitvec.Expr)] == [x.value, y.value]
+
+
 def test_exact_is_modular():
     x = bitvec.param("x", 32)
     step = normal.exact(bitvec.extract(bitvec.zext(x, 64) + 1, 31, 0)) - normal.exact(x)

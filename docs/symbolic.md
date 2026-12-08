@@ -104,6 +104,30 @@ R11, 0x4, R4` then `@P3 LDG [R14.64]`, P3 being `t2 > 6 && t4 > 0`). The registe
 `ite(P3, new, stale)`, and only the stale arm, last iteration's value, has no polynomial step.
 `resize2d_kernel`'s addresses depend on float arithmetic and split into up to nine cases each.
 
+### Accessed values (2026-12-08)
+
+Each `Access` also carries its `value`. For a store it is the value written, and for a load the
+loaded value's symbol: `ld@<pc>.<k>` in a space the kernel also stores to, otherwise
+`load(space, address)`. An atomic access carries the value it writes. A vector add's store is
+`nanresult(fadd(ld@0x50.0, ld@0x60.0, 'RN'), ...)`. Values stay as the loop pass built them,
+with header symbols unresolved, so a loaded value is the same expression wherever another value
+uses it. That identity is what element types are inferred from. Resolving the values through the
+loops as well cost 13% of the corpus analysis. `--json` reports the value as `value`.
+
+### Trip counts (2026-12-08)
+
+After the pass, each loop's back-edge condition is resolved at iteration `i` (`Loop.back`,
+`Kernel.trips`, `execute.analysis`). `solved` reads the one conjunct that depends on `i`, a
+comparison `L < R`, `L <= R` or `L != R`, as the difference `d = R - L = d0 - s·i` of readable
+polynomials. The loop continues while that holds after iteration i, so it runs
+`n = ⌈d0 / s⌉ + 1` times (`d0 / s + 1` for `!=`, only when s divides d0). A symbolic d0 needs a
+step of 1; otherwise d0 must be a constant. Anything else leaves `n.<header>` free.
+`sass-symbolic` prints one line per loop before the accesses (`loop 0x0190  n.0x190 = 8`, or
+`free:` and the condition), substitutes solved counts into the readable forms and adds `loops`
+to `--json`. The exact forms keep `n.<header>` free, because the count assumes no overflow. On the
+corpus, all 80 loops solve: Conv3d's runs 8 times, Linear's matmul loop 8, resnet18's 7 to 512, and
+a loop counting up to a parameter runs `arg1` times.
+
 ## Normal forms (`normal.py`)
 
 Both forms come from one integer form, `value(e)`: e's unsigned value as a polynomial with
@@ -188,6 +212,42 @@ the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w 
   `d <= 15`), and a comparison with a constant side reads with the other side's offset moved
   over, `tid.x % 16 + 2 <= 16` as `tid.x % 16 <= 14`.
 - An atom's bounds are its structural range (`span`), not its width: `ctaid.x % 4` is at most 3.
+
+### Divisions by constants (2026-12-08)
+
+The compiler divides by a constant d as a multiply by M ≈ 2^k / d and a shift: `IMAD.HI` (the
+product's high word, ⌊M·x / 2^32⌋), then a shift, which `value` merges into one floor ⌊M·x / 2^k⌋
+(a shift of a shift, of a zero extension, or of a low slice that keeps the value). `magic`
+rewrites ⌊(M·Q + c) / 2^k⌋ as the division atom ⌊Q / d⌋, d = ⌈2^k / M⌉, when
+Granlund and Montgomery's condition proves it over Q's bounds [0, X]: with e = M·d − 2^k ≥ 0,
+e·X + c·d < 2^k. A division atom is a 128-bit `udiv` expression (`DIVISIONS` maps it back). It
+nests like a floor (⌊⌊Q / a⌋ / b⌋ = ⌊Q / ab⌋), bounds a remainder `Q − d·⌊Q / d⌋` to [0, d), and
+reads `Q % d` as a `urem`. Two forms hide the multiplier from a coefficient gcd:
+
+- a floor already split, `⌊(a + ⌊b / 2^j⌋) / 2^k⌋`, which is ⌊(2^j·a + b) / 2^(j+k)⌋ (`folded`);
+- coefficients kept only modulo 2^k, as a 32-bit product or a split leaves them. ⌊P / 2^k⌋ =
+  ⌊(P − 2^k·A) / 2^k⌋ + A for an integer polynomial A, so `multiplier` takes each coefficient's
+  quotient q_m = c_m·M⁻¹ modulo 2^k as signed, tries M among the coefficients and their gcd, and
+  keeps the A terms as they are.
+
+The exact form divides only where the proof holds for all inputs. Most dividends are 32-bit values that
+readable assumes below 2^31 (a sign-extended `IMAD` result in resnet18's `conv2d_kernel`), so
+`readable` rebuilds every floor and division from its operands after substituting its
+assumptions (`assumed`, `under`). It uses the ranges those assumptions give atoms: an assumed
+⌊a / 2^k⌋ = t puts a in [t·2^k, (t+1)·2^k). Only the ranges of the expression's own subterms
+apply (`ranges`), and the exact form never sees them. resnet18's conv2d load
+then reads `arg2 + 896*i.0x2e0 + 1792*(((64*ctaid.x + (tid.x / 16)) % 784) / 7) +
+8*((1024*ctaid.x + tid.x) % 112) - 2700`, a 28×28 feature map's row and column, where it printed
+as multipliers like `1402438301*(tid.x / 16)`.
+
+On the SM90 VINE corpus (2026-12-08):
+- 974 readable addresses and 238 conditions are shorter, and none longer;
+- no multiplier of 8 or more digits is left;
+- the divisors are 7, 49, 784, 324, 18, 31, 10, 5 and their multiples;
+- the exact forms showed no mismatch in 87,912 random evaluations;
+- the readable forms showed none in 26,128 evaluations at inputs below 256, where their
+  assumptions hold;
+- the sweep takes 13.7 to 14.0 s against 13.3 s before.
 
 On the SM90 VINE corpus (2026-12-07):
 - readable addresses with a leftover carry predicate fell from 138 to 6;
