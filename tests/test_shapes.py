@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from sass.semantics import bitvec
 from sass.check import vine
-from sass.shapes import fields, index, layout, types
+from sass.shapes import digits, index, layout, types
 from sass.symbolic import normal
 
 HERE = Path(__file__).parent
@@ -50,19 +50,36 @@ shr4 = Poly.atom(bitvec.op("shr", bitvec.param("tid.x", 32), bitvec.const(4, 32)
 
 
 @pytest.mark.parametrize("found, expected", [
-    (fields.modulo(x, 16), (x, 1, 16)),
-    (fields.cut(x, 256), (x, 256, None)),
-    (fields.modulo(shr4, 16), (x, 16, 256)),
-    (fields.cut(g.scale(64) + shr4, 7), (g.scale(1024) + x, 112, None)),   # ⌊(64 g + ⌊x / 16⌋) / 7⌋ = ⌊(1024 g + x) / 112⌋
+    (digits.remainder(x, 16), (x, 1, 16)),
+    (digits.quotient(x, 256), (x, 256, None)),
+    (digits.remainder(shr4, 16), (x, 16, 256)),
+    (digits.quotient(g.scale(64) + shr4, 7), (g.scale(1024) + x, 112, None)),   # ⌊(64 g + ⌊x / 16⌋) / 7⌋ = ⌊(1024 g + x) / 112⌋
 ])
-def test_fields(found, expected):
-    assert found.key == fields.Field(*expected).key
+def test_digit_forms(found, expected):
+    assert found.key == digits.Digit(*expected).key
 
 
 def test_digits():
     """tid.x % 16 and tid.x / 256 refine tid.x into digits at 1, 16 and 256."""
-    d = fields.Digits([Poly.atom(bitvec.param("tid.x", 32) & 15) + Poly.atom(bitvec.param("tid.x", 32) >> 8)])
+    d = digits.Digits([Poly.atom(bitvec.param("tid.x", 32) & 15) + Poly.atom(bitvec.param("tid.x", 32) >> 8)])
     assert [(str(s), f.lo, f.hi) for s, f in d.terms(x).digits] == [("1", 1, 16), ("16", 16, 256), ("256", 256, None)]
+
+
+def conv1d_load(c):
+    """Conv1d-s1's input load c of 4 unrolled ones: 4 (64 (f / 3) + f % 3) bytes, f = 16 i + 4 (tid.x % 4) + c,
+    as the readable form writes it, 244 (f / 3) + 4 f."""
+    f = Poly.atom(bitvec.param("i.0x230", 32)).scale(16) + Poly.atom(bitvec.param("tid.x", 32) & 3).scale(4)
+    third = bitvec.op("udiv", (f + Poly.constant(c)).expr(normal.WIDE), bitvec.const(3, normal.WIDE))
+    return Poly.atom(third).scale(244) + f.scale(4) + Poly.constant(4 * c)
+
+
+def test_lanes():
+    """The 4 loads are one over a lane u < 4, whose flattened index f splits into channel f / 3 (stride
+    256 bytes) and tap f % 3 (4 bytes); lanes 0 and 2 alone are not a lane."""
+    polys, lanes = digits.laned([("input0", conv1d_load(c)) for c in (0, 1, 3, 2)])
+    assert lanes == {"lane.0": 4} and len({p.key() for p in polys}) == 1
+    assert sorted((str(s), d.lo, d.hi) for s, d in digits.Digits(polys).terms(polys[0]).digits) == [("256", 3, None), ("4", 1, 3)]
+    assert digits.laned([("input0", conv1d_load(c)) for c in (0, 2)])[1] == {}
 
 
 @pytest.mark.parametrize("values, expected", [

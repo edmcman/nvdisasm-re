@@ -423,8 +423,6 @@ def division(q, d, ranges=()):
     whichever rule built them (⌊(128 c + x) / 125⌋ is c + ⌊(3 c + x) / 125⌋)."""
     if (g := reduce(gcd, q.terms.values(), d)) > 1: return division(q.map(lambda c: c // g), d // g, ranges=ranges)
     if not d & (d - 1): return floor(q, d.bit_length() - 1, ranges=ranges)
-    whole = q.map(lambda c: -(-c // d) if c < 0 else c // d)   # toward zero: signs kept
-    if whole.terms and bounds(q - whole.scale(d), ranges=ranges)[0] >= 0: return whole + division(q - whole.scale(d), d, ranges=ranges)
     lo, hi = bounds(q, ranges=ranges)
     if lo // d == hi // d: return Poly.constant(lo // d)
     (m, c), = q.terms.items() if len(q.terms) == 1 else ((((), 0),))

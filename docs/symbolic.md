@@ -307,9 +307,17 @@ On `sm_90_opt`: the exact and readable checks show no mismatch; ConvTranspose2d'
 have 16 multipliers of 2^30 or more left, from 107, and its `0x800` load reads the source's
 `(x / 9)*256` and `(x % 9) / 3` parts. `sass-check-symbolic` takes 27.9 s (33.9 s before) and
 `sass-compare-shapes --all` 22.6 s (27.6 s), as overflow counts no longer seek divisions. Shapes
-score as before (378 exact, 256 coarser, 146 wrong). An intermediate version scored
+on `sm_90_opt` scored 378 exact, 256 coarser, 146 wrong. An intermediate version scored
 ReflectionPad2d's input coarser only because its carry, folded into a division by 18·2^32, put
 2^38 multiples into wrong addresses.
+
+That commit claimed shapes scored as before, but only `sm_90_opt` was checked: on `sm_90` it
+lost 4 exact arguments (503 to 499 exact, 32 to 36 wrong; resnet18's `conv2d_kernel` input0,
+`conv2d5_kernel` lv23, `conv2d7_kernel` B). The cause was a dividend reduction it had added to
+`division` (`(1024*c + t) / 112` written `9*c + (16*c + t) / 112`), an early remainder choice that
+hid the kernel's place values. Removing it gives `sm_90` 505 exact and 32 wrong, with no mismatch
+in the exact or readable checks on either corpus (2026-12-09). Neither corpus is checked
+automatically yet, which is how the loss went unnoticed.
 
 Results on the corpora:
 - `sm_90_opt` (dlight-scheduled kernels): the exact forms showed no mismatch in 68,968

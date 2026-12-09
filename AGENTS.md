@@ -14,7 +14,7 @@ Target: `nvdisasm` from CUDA 13.4 (V13.4.92, built 2026-09-01), stripped x86-64 
 - `src/sass/ghidra_bridge/`: programs run under Ghidra's pyghidra venv (`ghidra_decode`, `ghidra_emulate`, `BlockEmulator.java`, `ExactPrototypes.java`) whose package module is the only path to them.
 - `src/sass/assemble/`: assembler (`sass-assemble`; cubin writer `elf`) and the one encoder (`encoding`: strict, or `permissive=True` for the test harness); `docs/assembling.md`, `examples/assembler/`.
 - `src/sass/symbolic/`: whole-kernel symbolic execution (`sass-symbolic`): kernel inputs as symbols (`inputs`), the executor merging paths at joins and summarizing loops (`execute`), polynomial and readable forms (`normal`); `docs/symbolic.md`, tests `tests/test_symbolic.py` with `tests/symbolic/`.
-- `src/sass/shapes/`: tensor shape types from symbolic addresses (`sass-shapes`): access indices (`index`), mixed-radix digits (`fields`), unroll lattices and dims (`layout`), unification and signatures (`types`), element types from use (`dtype`); `docs/shapes.md`, tests `tests/test_shapes.py` with `tests/shapes/` (`dynamic.cu` and its committed nvcc cubin, Linear-64-256).
+- `src/sass/shapes/`: tensor shape types from symbolic addresses (`sass-shapes`): access indices (`index`), mixed-radix digits (`digits`), unroll lattices and dims (`layout`), unification and signatures (`types`), element types from use (`dtype`); `docs/shapes.md`, tests `tests/test_shapes.py` with `tests/shapes/` (`dynamic.cu` and its committed nvcc cubin, Linear-64-256).
 - `src/sass/provenance.py`: which committed evidence (`evidence.json`; not in the wheel, `$SASS_EVIDENCE` outside a checkout) ran a word's class and form.
 - `src/sass/oracle.py`: the nvdisasm oracle (sqlite in `sass.paths.CACHE`: `$SASS_CACHE`, else `.cache/` in a checkout, else `~/.cache/sass`); `corpus.py`, `synth.py`: word corpora.
 - `src/sass/check/`: comparison/report CLIs (`pydecode_disasm`, `ghidra_disasm`, `census`, `shapes`: `sass-shapes` against TVM signatures in VINE artifacts, `symbolic`: `sass-check-symbolic`, exact and readable addresses against their expressions over VINE artifacts, `vine`: VINE artifact helpers such as the host's launch sizes).
@@ -41,7 +41,7 @@ Coverage: `processor/SASS/semantics/` commits `coverage.json`, `evidence.json` (
 - `docs/hardware-facts.md`: GPU oracle and hardware-established behavior (SM89, and SM90 since 2026-10-22).
 - `docs/testing.md`: test-harness history and decisions (how-to is `tests/README.md`).
 - `docs/symbolic.md`: symbolic memory addresses: input naming, joins, loop summaries, readable-form assumptions, limits.
-- `docs/shapes.md`: tensor shape types: fields, unroll lattices, dims, unification, dtypes, nvcc's loop splitting of dynamic bounds, VINE evaluation.
+- `docs/shapes.md`: tensor shape types: digits, unroll lattices, dims, unification, dtypes, nvcc's loop splitting of dynamic bounds, VINE evaluation.
 - `docs/open.md`: open questions and roadmap.
 - `docs/coverage-2026-10-20.md`: a dated coverage-change report (10 opcodes' modifier-form evidence).
 

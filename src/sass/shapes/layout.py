@@ -1,6 +1,6 @@
 """Digits to dimensions: each pointer argument's accesses as a row-major tensor.
 
-Each access index is Σ stride · digit + constant in elements (`fields`). Unrolled copies of a
+Each access index is Σ stride · digit + constant in elements (`digits`). Unrolled copies of a
 loop are one loop (same known trip count and parent), and the offsets of accesses that differ
 only in their offset (constants or sizes, less loop starts `n.*`) are a lattice of unroll digits
 (matmul's 8 copies of `k`, nvcc's `0, N, 2N, 3N`, conv's 3x7 window), identified across tensors
@@ -18,7 +18,7 @@ from dataclasses import dataclass, field as dataclass_field
 from functools import reduce
 from math import gcd
 from sass.semantics import bitvec
-from sass.shapes import fields, index
+from sass.shapes import digits, index
 from sass.symbolic import normal
 
 Poly = normal.Poly
@@ -61,7 +61,7 @@ def comparisons(c):
             for t in normal.conjuncts(normal.tidy(c)) if t.op in ("ult", "ule", "slt", "sle")]
 
 
-def sizes(m): return all(fields.sized(a) for a in m)
+def sizes(m): return all(digits.sized(a) for a in m)
 
 
 def roles(trips):
@@ -133,11 +133,13 @@ def build(k):
     """{arg: Tensor} for kernel k (an `index.Kernel`)."""
     role = roles(k.trips)
     trips = {f"i.{t.header:#x}": t.n for t in k.trips}
-    offsets = [(i, renamed(i.offset, role)) for i in k.indices]
+    polys, lanes = digits.laned([((i.arg, i.kind, i.loops), renamed(i.offset, role)) for i in k.indices])
+    offsets = list(zip(k.indices, polys))
+    trips |= {n: Poly.constant(e) for n, e in lanes.items()}
     conditions = {i: [(renamed(d, role), strict) for d, strict in comparisons(i.condition)] for i in k.indices}
-    guarded_sources = [fields.Field(f.source, 1, None) for c in conditions.values() for d, _ in c if (w := -(d - Poly.constant(d.terms.get((), 0)))).terms
-                       and (f := fields.cut(w, 1)) is not None and len(f.source.terms) > 1]
-    digits = fields.Digits([p for _, p in offsets], [d for c in conditions.values() for d, _ in c], guarded_sources)
+    guarded_indices = [digits.Digit(f.index, 1, None) for c in conditions.values() for d, _ in c if (w := -(d - Poly.constant(d.terms.get((), 0)))).terms
+                       and (f := digits.quotient(w, 1)) is not None and len(f.index.terms) > 1]
+    split = digits.Digits([p for _, p in offsets], [d for c in conditions.values() for d, _ in c], guarded_indices)
     tensors = {}
     for i, _ in offsets: tensors.setdefault(i.arg, Tensor(i.arg, 0)).widths.add(i.width)
     for t in tensors.values(): t.element = element(t.widths)
@@ -146,19 +148,19 @@ def build(k):
         t = tensors[i.arg]
         t.kinds.add(i.kind)
         t.values.append((i.kind, i.value))
-        terms = digits.terms(p)
-        bounds, sources = {}, {}
+        terms = split.terms(p)
+        bounds, indices_bound = {}, {}
         for d, strict in conditions[i]:
-            g = digits.terms(d)
+            g = split.terms(d)
             t.guards.append((g, strict))
             whole = -(d - Poly.constant(d.terms.get((), 0)))   # k - S >= strict: S < k - strict + 1
-            f = fields.cut(whole, 1) if whole.terms else None
-            if f is not None and f.hi is None: sources[f.source.key()] = (d.terms.get((), 0) - strict + 1) * f.lo   # ⌊S / lo⌋ < m: S < m lo
+            f = digits.quotient(whole, 1) if whole.terms else None
+            if f is not None and f.hi is None: indices_bound[f.index.key()] = (d.terms.get((), 0) - strict + 1) * f.lo   # ⌊S / lo⌋ < m: S < m lo
             if len(g.digits) == 1 and g.digits[0][0].key() == Poly.constant(-1).key() and all(map(sizes, g.rest.terms)):
                 bounds[g.digits[0][1].key] = g.rest + Poly.constant(g.constant - strict + 1)   # k - x >= strict: x < k - strict + 1
         for _, d in terms.digits:
-            if d.hi is None and d.source.key() in sources and d.key not in bounds:   # the top digit of a guarded source
-                bounds[d.key] = Poly.constant(-(-sources[d.source.key()] // d.lo))
+            if d.hi is None and d.index.key() in indices_bound and d.key not in bounds:   # the top digit of a guarded index
+                bounds[d.key] = Poly.constant(-(-indices_bound[d.index.key()] // d.lo))
         for _, d in terms.digits: t.bounds.setdefault(d.key, set()).add(None if (b := bounds.get(d.key)) is None else b.key())
         for _, d in terms.digits: t.extents[d.key] = bounds.get(d.key) if len(t.bounds[d.key]) == 1 else None
         started = lambda m: any(a.args[0].startswith("n.") for a in m)   # where an earlier loop left the counter: a start, not a stride
@@ -214,24 +216,29 @@ def refined(unrolled, ga, gb, matched):
 
 
 def name(d):
-    return str(d.source) if d.lo == 1 and d.hi is None else f"[{d.source}]{d.lo}..{d.hi or ''}"
+    return str(d.index) if d.lo == 1 and d.hi is None else f"[{d.index}]{d.lo}..{d.hi or ''}"
 
 
 def extent(d, trips, threads):
-    """A digit's extent: its cuts, else its source's bound (threads, a trip count), else None."""
+    """A digit's extent: its place values, else its index's bound (threads, a trip count, a
+    flattened index's terms' bounds), else None."""
     if d.hi is not None: return Poly.constant(d.hi // d.lo)
-    if len(d.source.terms) != 1: return None
-    (m, c), = d.source.terms.items()
-    a = m[0]
-    if c != 1: return None
+    tops = [(c, top(m[0], trips)) for m, c in d.index.terms.items()]
+    if any(t is None for _, t in tops): return None
+    if len(tops) == 1 and tops[0][0] == 1 and not tops[0][1].is_constant(): return tops[0][1] if d.lo == 1 else None
+    if not all(t.is_constant() for _, t in tops): return None
+    return Poly.constant(-(-(1 + sum(c * (t.terms.get((), 0) - 1) for c, t in tops)) // d.lo))
+
+
+def top(a, trips):
+    """An exclusive bound of atom a, a coordinate or a bounded digit, or None."""
+    if (g := digits.digit(a)) is not None and g.hi is not None and not digits.is_coordinate(a): return Poly.constant(g.hi // g.lo)
+    if a.op != "param": return None
     match a.args[0]:
-        case n if n.startswith("tid."): top = None   # the block size, ntid, which the launch bound only caps
-        case n if n.startswith("i."): top = trips.get(n)
-        case "laneid": top = Poly.constant(32)
-        case _: top = None
-    if top is None: return None
-    if top.is_constant(): return Poly.constant(-(-top.terms.get((), 0) // d.lo))
-    return top if d.lo == 1 else None
+        case n if n.startswith("tid."): return None   # the block size, ntid, which the launch bound only caps
+        case n if n.startswith(("i.", "lane.")): return trips.get(n)
+        case "laneid": return Poly.constant(32)
+    return None
 
 
 def constant(p): return p.terms.get((), 0) if p is not None and p.is_constant() else None
