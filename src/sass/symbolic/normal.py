@@ -8,16 +8,20 @@ kept canonical (`floor`), so values equal by these identities share atoms and ca
 
 `exact(e)` is that polynomial modulo 2^e.w. `readable(e)` makes the assumptions a reader makes:
 no w-bit operation overflows its signed range, and no value's sign bit is set. Each truncation's
-floor is then the one that turns its operands' sum into their signed sum, each sign bit 0
-(`ASSUMED`, first recorded value per atom). It writes a + d ⌊a / 2^k⌋ back as masks (`sugared`).
+floor is then the one that turns its operands' sum into their signed sum, each sign bit 0: an
+equation per operation of the expression, solved by substitution (`Reading`). It writes
+a + d ⌊a / 2^k⌋ back as masks (`sugared`).
 """
 import re
+from hashlib import blake2b
 from functools import cache, reduce
-from math import gcd
+from fractions import Fraction
+from math import ceil, gcd
 from itertools import product
 from sass.semantics import bitvec
 
 WIDE = 128   # floor atoms are built at this width: exact modulo 2^w for w + k <= WIDE
+WORDS = (8, 16, 32, 64)   # machine value widths; an input of another width is a range (`inputs`: tid.x is 10 bits)
 
 
 class Poly:
@@ -46,7 +50,7 @@ class Poly:
     def __mul__(self, o):
         terms = {}
         for (m, c), (n, d) in product(self.terms.items(), o.terms.items()):
-            k = tuple(sorted(m + n, key=atom_key))
+            k = tuple(sorted(m + n, key=order_key))
             terms[k] = terms.get(k, 0) + c * d
         return Poly(terms)
 
@@ -63,6 +67,9 @@ class Poly:
             found = [f(a) for a in m]
             if all(r is None for r in found):
                 out[m] = out.get(m, 0) + c
+                continue
+            if len(m) == 1:   # scaling, not a product: a product orders atoms by their text, which may need this very substitution
+                for n, d in found[0].terms.items(): out[n] = out.get(n, 0) + c * d
                 continue
             for n, d in reduce(lambda p, ar: p * (Poly.atom(ar[0]) if ar[1] is None else ar[1]), zip(m, found), Poly.constant(c)).terms.items():
                 out[n] = out.get(n, 0) + d
@@ -81,7 +88,7 @@ class Poly:
     def expr(self, w):
         """The polynomial as a w-bit bitvec expression, exact modulo 2^w."""
         term = lambda m, c: reduce(lambda x, a: x * bitvec.resize(a, w), m, bitvec.const(c % (1 << w), w))
-        order = sorted(self.terms.items(), key=lambda t: [atom_key(a) for a in t[0]])
+        order = sorted(self.terms.items(), key=lambda t: [order_key(a) for a in t[0]])
         return reduce(lambda x, y: x + y, (term(m, c) for m, c in order), bitvec.const(0, w))
 
     def __str__(self): return PLAIN.poly(self)
@@ -121,7 +128,22 @@ def complemented(e):
 def twos(c): return (c & -c).bit_length() - 1
 
 
-def atom_key(e): return (e.op != "param", PLAIN.text(e))
+def atom_key(e):
+    """Atoms' display order: inputs first, then by text."""
+    return (e.op != "param", PLAIN.text(e))
+
+
+def order_key(e):
+    """Atoms' internal order, for canonical monomials and expressions: inputs first, then by a
+    hash of the expression's structure, which needs no text (a floor's spells its whole dividend)."""
+    return (e.op != "param", e.args[0] if e.op == "param" else structure(e))
+
+
+@cache
+def structure(e):
+    h = blake2b(f"{e.op}|{e.w}".encode(), digest_size=16)
+    for a in e.args: h.update(structure(a) if isinstance(a, bitvec.Expr) else repr(a).encode())
+    return h.digest()
 
 
 @cache
@@ -134,7 +156,7 @@ def exact(e):
 def readable(e):
     """e as an integer polynomial under the reader's assumptions (module docstring)."""
     low = bitvec.lowered(e, SHOWN, preserve=kept())
-    return sugared(assumed(value(low), ranges(low)).signed(e.w))
+    return sugared(Reading(low).read(value(low)).signed(e.w))
 
 
 LOWERED = {}
@@ -154,70 +176,88 @@ def kept():
     return KEPT[1]
 
 
-# Floors. FLOORS maps each floor atom, the WIDE-bit expression P >> k, to (P, k); ASSUMED maps a
-# floor atom to its value under readable's assumptions.
-FLOORS, ASSUMED, MEMO = {}, {}, {}
-# Readable's ranges: while `assumed` rebuilds a polynomial's floors, MODE holds the ranges its
-# assumed floors give atoms (⌊a / 2^k⌋ = t puts a in [t 2^k, (t+1) 2^k)), which bounds then use;
-# MODE is None for the exact form.
-MODE, REBUILT = [None], {}
-# Divisions: DIVISIONS maps each atom ⌊Q / d⌋, d not a power of two, the WIDE-bit `udiv`
-# expression, to (Q, d).
-DIVISIONS = {}
+MEMO = {}
+# Ranges: `ranges`, (atom, (lo, hi)) pairs, are what a `Reading`'s assumed floors give atoms
+# (⌊a / 2^k⌋ = t puts a in [t 2^k, (t+1) 2^k)); bounds and the floors built from them use them.
+# The exact form has none.
+
+
+@cache
+def polynomial(x):
+    """The polynomial whose WIDE-bit expression x is (`Poly.expr`, after bitvec's rewrites)."""
+    match x.op, x.args:
+        case "add", (y, z): return polynomial(y) + polynomial(z)
+        case "mul", (y, z): return polynomial(y) * polynomial(z)
+        case "neg", (y,): return -polynomial(y)
+        case "const", (c,): return Poly.constant(bitvec.signed(c, x.w))
+        case "zext", (y,): return Poly.atom(y)
+        case _: return Poly.atom(x)
+
+
+def floor_of(a):
+    """(P, k) when atom a is the floor ⌊P / 2^k⌋, the WIDE-bit expression P >> k, else None."""
+    if a.op == "sar" and a.w == WIDE and bitvec.is_const(a.args[1]): return polynomial(a.args[0]), bitvec.value(a.args[1])
+    return None
+
+
+def division_of(a):
+    """(Q, d) when atom a is the division ⌊Q / d⌋, d not a power of two, the WIDE-bit `udiv`, else None."""
+    if a.op == "udiv" and a.w == WIDE and bitvec.is_const(a.args[1]): return polynomial(a.args[0]), bitvec.value(a.args[1])
+    return None
 
 
 def divisor(a):
     """(P, D) when atom a is ⌊P / D⌋, a floor (D = 2^k) or a division, else None."""
-    if a in FLOORS: return FLOORS[a][0], 1 << FLOORS[a][1]
-    return DIVISIONS.get(a)
+    if (f := floor_of(a)) is not None: return f[0], 1 << f[1]
+    return division_of(a)
 
 
-def floor(p, k, hint=None):
+def floor(p, k, hint=None, ranges=(), count=False):
     """⌊p / 2^k⌋ as a polynomial (hint: bounds on p known from its expression, `span`)."""
-    return sum(floor_parts(p, k, hint), ZERO)
+    return sum(whole_multiples(p, k, hint, ranges=ranges, count=count), ZERO)
 
 
-def floor_parts(p, k, hint=None):
-    """(q, r) with ⌊p / 2^k⌋ = q + r: q = Σ ⌊c / 2^k⌋ m, and r the floor of what is left, whose
-    coefficients are below 2^k: 0, a constant, or one canonical floor atom."""
+def whole_multiples(p, k, hint=None, ranges=(), count=False):
+    """(q, r) with ⌊p / 2^k⌋ = q + r: q the terms whose coefficients are multiples of 2^k, divided,
+    and r the floor of the others as written: 0, a constant, or one floor atom. No remainder is
+    chosen for the others (17 is not rewritten 32 - 15): a step that needs one picks it. A
+    `count` (an overflow count, a carry) is never a division by a constant, so none is sought."""
     if k == 0: return p, ZERO
-    lo, hi = bounds(p)
+    lo, hi = bounds(p, ranges=ranges)
     if hint: lo, hi = max(lo, hint[0]), min(hi, hint[1])
     if lo >> k == hi >> k: return Poly.constant(lo >> k), ZERO
-    for f in (p, 0), folded(p) or (None, 0):   # before the split, which hides the multiplier
-        if f[0] is not None and (d := magic(f[0], k + f[1])) is not None: return d, ZERO
-    q = Poly({m: c >> k for m, c in p.terms.items()})
-    return q, rest(p.map(lambda c: c & ((1 << k) - 1)), k)
+    whole = Poly({m: c for m, c in p.terms.items() if not c % (1 << k)})
+    return whole.map(lambda c: c >> k), rest(p - whole, k, ranges=ranges, count=count)
 
 
-def rest(r, k):
-    """⌊r / 2^k⌋, r's coefficients below 2^k."""
+def rest(r, k, ranges=(), count=False):
+    """⌊r / 2^k⌋, no coefficient of r a multiple of 2^k."""
     if not r.terms: return ZERO
-    key = r.key(), k, MODE[0]
+    key = r.key(), k, ranges, count
     if key in MEMO: return MEMO[key]
-    lo, hi = bounds(r)
+    lo, hi = bounds(r, ranges=ranges)
     out = None
     if lo >> k == hi >> k: out = Poly.constant(lo >> k)
     else:
         for j in sorted({twos(c) for c in r.terms.values()} - {0}, reverse=True):   # r = 2^j a + b, 0 <= b < 2^j
             b = Poly({m: c for m, c in r.terms.items() if c % (1 << j)})
-            blo, bhi = bounds(b)
+            blo, bhi = bounds(b, ranges=ranges)
             if 0 <= blo and bhi < 1 << j:
-                out = floor(Poly({m: c >> j for m, c in r.terms.items() if not c % (1 << j)}), k - j)
+                out = floor(Poly({m: c >> j for m, c in r.terms.items() if not c % (1 << j)}), k - j, ranges=ranges, count=count)
                 break
         else:
             (m, c), = r.terms.items() if len(r.terms) == 1 else ((((), 0),))
-            if c == 1 and len(m) == 1 and m[0] in FLOORS:   # ⌊⌊a / 2^j⌋ / 2^k⌋ = ⌊a / 2^(j+k)⌋
-                a, j = FLOORS[m[0]]
-                out = floor(a, j + k)
-            elif c == 1 and len(m) == 1 and m[0] in DIVISIONS:
-                q, d = DIVISIONS[m[0]]
-                out = division(q, d << k)
-            elif (q := magic(r, k)) is not None: out = q
-            elif (f := folded(r)) is not None and (q := magic(*f[0:1], k + f[1])) is not None: out = q
+            if c == 1 and len(m) == 1 and floor_of(m[0]) is not None:   # ⌊⌊a / 2^j⌋ / 2^k⌋ = ⌊a / 2^(j+k)⌋
+                a, j = floor_of(m[0])
+                out = floor(a, j + k, ranges=ranges, count=count)
+            elif c == 1 and len(m) == 1 and division_of(m[0]) is not None:
+                q, d = division_of(m[0])
+                out = division(q, d << k, ranges=ranges)
+            elif not count and (q := divided(r, k, ranges=ranges)) is not None: out = q
+            elif not count and (f := divided_folded(r, k, ranges=ranges)) is not None: out = division(f[0], f[1] << k, ranges=ranges)
+            elif not count and (q := divided(r, k, reciprocal, ranges=ranges)) is not None: out = q   # last: its roundings may hold only on r's ranges
             else:
-                atom = bitvec.op("shr", r.expr(WIDE), bitvec.const(k, WIDE))
-                FLOORS.setdefault(atom, (r, k))
+                atom = bitvec.op("sar", r.expr(WIDE), bitvec.const(k, WIDE))   # r may be negative
                 out = Poly.atom(atom)
     MEMO[key] = out
     return out
@@ -227,28 +267,43 @@ def folded(r):
     """(2^j a + P, j) when r = a + ⌊P / 2^j⌋, one floor atom with coefficient 1: then
     ⌊r / 2^k⌋ = ⌊(2^j a + P) / 2^(j+k)⌋, the form a division's multiply-high and shift take."""
     for m, c in r.terms.items():
-        if c == 1 and len(m) == 1 and m[0] in FLOORS:
-            p, j = FLOORS[m[0]]
+        if c == 1 and len(m) == 1 and floor_of(m[0]) is not None:
+            p, j = floor_of(m[0])
             return (r - Poly.atom(m[0])).scale(1 << j) + p, j
     return None
 
 
-def magic(r, k):
+def divided_folded(r, k, ranges=()):
+    """(D a + P, D) when ⌊r / 2^k⌋ = ⌊(D a + P) / (D 2^k)⌋, r = a + ⌊P / D⌋ with one division atom
+    of coefficient 1 and D a + P >= 0, as `folded` is for a floor (Conv-BN-ReLU's
+    ⌊(i + ⌊(5 i + 8 tid.x + …) / 9⌋) / 2⌋)."""
+    for m, c in r.terms.items():
+        if c == 1 and len(m) == 1 and division_of(m[0]) is not None:
+            p, d = division_of(m[0])
+            if linear(q := (r - Poly.atom(m[0])).scale(d) + p, ranges=ranges)[0] >= 0: return q, d
+    return None
+
+
+def magic(r, k, ranges=()):
     """⌊(M·Q + c) / 2^k + A⌋ = ⌊Q / d⌋ + A, d = ⌈2^k / M⌉, when that is exact over Q's range [0, X]:
     with e = M·d - 2^k, (M·q + c) / 2^k = q / d + (e·q / d + c) / 2^k, which stays below the next
     multiple of 1/d while e·X + c·d < 2^k (Granlund and Montgomery's condition). The compiler's
     division by a constant d, x·M >> k. r's coefficients need only be M·Q's modulo 2^k, the
-    integer polynomial A taking the rest: a split floor or a 32-bit product keeps them only
-    modulo a power of two. M is r's coefficients' gcd or one of them."""
+    integer polynomial A taking the rest: whole multiples pulled out of a floor or a 32-bit product keep them only
+    modulo a power of two. M is their gcd, one of them or the
+    constant, or the odd part of one, and the constant is tried as part of M·Q too: ConvTranspose2d's
+    ⌊M (16 i + … - 9 v + 1) / 2^33⌋ is ⌊Q / 3⌋ only with the 1 in Q, Q - 1 reaching -1."""
     c = r.terms.get((), 0)
     body = r - Poly.constant(c)
     if not body.terms or not 0 <= c < 1 << k: return None
-    for m in unique([reduce(gcd, body.terms.values())] + sorted(set(body.terms.values()))):
-        if (found := multiplier(body, c, m, k)) is not None: return found
+    guesses = [reduce(gcd, body.terms.values())] + sorted(set(body.terms.values())) + [c] * bool(c)
+    for m in unique(guesses + [m >> twos(m) for m in guesses if m]):
+        for b, c0 in ((body, c), (r, 0)):   # the constant a rounding offset, or a multiple of M in Q
+            if (found := multiplier(b, c0, m, k, ranges=ranges)) is not None: return found
     return None
 
 
-def multiplier(body, c, m, k):
+def multiplier(body, c, m, k, ranges=()):
     """magic with multiplier m: ⌊Q / d⌋ + A, or None."""
     s = twos(m)
     m, k2 = m >> s, k - s
@@ -256,29 +311,136 @@ def multiplier(body, c, m, k):
     inverse, full = pow(m, -1, 1 << k2), 1 << k2
     q = body.map(lambda v: bitvec.signed(((v >> s) * inverse) % full, k2))
     a = (body.map(lambda v: v >> s) - q.scale(m)).map(lambda v: v >> k2)
-    lo, x = bounds(q)
+    lo, x = bounds(q, ranges=ranges)
     d = -(-full // m)
     e = m * d - full
     if lo < 0 or e < 0 or e * x + (c >> s) * d >= full: return None
-    return division(q, d) + a
+    return division(q, d, ranges=ranges) + a
 
 
-def division(q, d):
+def divided(r, k, rule=None, ranges=()):
+    """⌊r / 2^k⌋ as a division by a constant the compiler wrote as a multiply-high, else None:
+    `rule` (`magic`) on r and on r with a floor folded in (`folded`)."""
+    forms = [(r, k)] + ([(f[0], k + f[1])] if (f := folded(r)) is not None else [])
+    return next((q for x, j in forms if (q := (rule or magic)(x, j, ranges=ranges)) is not None), None)
+
+
+def memo(f):
+    """f of a polynomial and more arguments, memoized in MEMO under the polynomial's key and the ranges."""
+    def g(p, *args, ranges=()):
+        key = f.__name__, p.key(), args, ranges
+        if key not in MEMO: MEMO[key] = f(p, *args, ranges=ranges)
+        return MEMO[key]
+    return g
+
+
+@memo
+def reciprocal(r, k, ranges=()):
+    """⌊r / 2^k⌋ = ⌊Q / d⌋ + A when r's coefficients are Q's, each multiplied by 2^k / d and
+    rounded on its own: the compiler's multiply-high of a sum whose terms it scaled separately,
+    which `magic`'s one multiplier misses. sm_90_opt's convolutions have
+    ⌊(1193046472 i + 1908874354 tid.x + 954437176 ⌊tid.x / 4⌋ + 954437177) / 2^31⌋
+    = ⌊(5 i + 8 tid.x + 4 ⌊tid.x / 4⌋ + 4) / 9⌋. A takes the multiples of 2^k, a coefficient
+    c >= 2^(k-1) reading c - 2^k inside when the plain coefficients fail (a remainder's
+    x - d·⌊x / d⌋). Exact when E = d·r - 2^k·Q has 0 <= E < 2^k (`linear`): then r / 2^k lies in
+    [Q / d, (Q + 1) / d). Coefficients are tried as written, then modulo 2^k, then signed. d is tried at 2^k·j / c for r's large coefficients c and j <= 16,
+    smallest first; a power of two that passes is a plain floor, left to `whole_multiples`."""
+    full = 1 << k
+    for body in unique([r, r.map(lambda c: c % full), r.map(lambda c: bitvec.signed(c % full, k))]):   # as written first, as `magic` keeps them
+        a, c0 = (r - body).map(lambda c: c >> k), body.terms.get((), 0)
+        body -= Poly.constant(c0)
+        large = [abs(c) for c in body.terms.values() if abs(c) >> (k // 2)]
+        sizes = {m: max(map(abs, reduce(lambda x, a: product_bounds(x, atom_bounds(a, ranges=ranges)), m, (1, 1)))) for m in body.terms}
+        for d in sorted({(full * j + c // 2) // c for c in large for j in range(1, 17)} - {0, 1, 2}):
+            rounded = {m: (c * d + full // 2) >> k for m, c in body.terms.items()}
+            if not all(rounded.values()): continue   # a term outside Q: a sign test of wrapped coefficients, not a scaled sum
+            if any(abs(c * d - rounded[m] * full) << 6 >= full for m, c in body.terms.items()): continue   # a reciprocal's rounding, not a fit to small ranges
+            if sum(abs(c * d - rounded[m] * full) * sizes[m] for m, c in body.terms.items()) >= full << 4: continue   # cheap: the box bound, before `linear`
+            q = Poly(rounded)
+            error = body.scale(d) - q.scale(full)
+            lo, hi = linear(error, ranges=ranges)
+            if hi - lo < full and (c0 * d + lo) >> k != (c0 * d + hi) >> k and (b := enumerated(error, ranges=ranges)): lo, hi = b
+            q0 = (c0 * d + lo) >> k
+            if c0 * d - q0 * full + hi < full and bounds(q := q + Poly.constant(q0), ranges=ranges)[0] >= 0:
+                return None if not d & (d - 1) else division(q, d, ranges=ranges) + a
+    return None
+
+
+@memo
+def linear(p, ranges=()):
+    """Bounds on p with each floor or division ⌊P / D⌋ in it written (P - ρ) / D, 0 <= ρ < D,
+    down to atoms of neither kind, then `bounds`' where tighter: p's floors share atoms with p."""
+    lo = hi = Fraction(0)
+    terms = {}
+    def add(p, scale):
+        nonlocal lo, hi
+        for m, c in p.terms.items():
+            c *= scale
+            if len(m) == 1 and (f := divisor(m[0])) is not None:
+                add(f[0], c / f[1])
+                slack = -c * (f[1] - 1) / f[1]
+                lo, hi = lo + min(0, slack), hi + max(0, slack)
+            else: terms[m] = terms.get(m, 0) + c
+    add(p, Fraction(1))
+    for m, c in terms.items():
+        l, h = reduce(lambda x, a: product_bounds(x, atom_bounds(a, ranges=ranges)), m, (1, 1))
+        lo, hi = lo + min(c * l, c * h), hi + max(c * l, c * h)
+    b = bounds(p, ranges=ranges)
+    return max(ceil(lo), b[0]), min(int(hi // 1), b[1])
+
+
+@memo
+def enumerated(p, limit=1 << 14, ranges=()):
+    """p's exact bounds over every value of its base atoms (those under its floors and divisions),
+    each over its own range, when there are at most `limit` combinations, else None."""
+    base = {}
+    def collect(p):
+        for m in p.terms:
+            for a in m:
+                if (f := divisor(a)) is not None: collect(f[0])
+                else: base.setdefault(a, atom_bounds(a, ranges=ranges))
+    collect(p)
+    if reduce(lambda n, b: n * (b[1] - b[0] + 1), base.values(), 1) > limit: return None
+    points = list(product(*(range(lo, hi + 1) for lo, hi in base.values())))
+    env = {a: [x[i] for x in points] for i, a in enumerate(base)}   # each atom's value at every point
+    def value(p):
+        total = [0] * len(points)
+        for m, c in p.terms.items():
+            total = list(map(int.__add__, total, reduce(lambda x, a: list(map(int.__mul__, x, atom(a))), m, [c] * len(points))))
+        return total
+    def atom(a):
+        if a not in env: env[a] = [v // divisor(a)[1] for v in value(divisor(a)[0])]
+        return env[a]
+    v = value(p)
+    return min(v), max(v)
+
+
+def division(q, d, ranges=()):
     """⌊q / d⌋ as a polynomial, q >= 0: a floor when d is a power of two, nested divisions and
-    floors merged (⌊⌊P / D⌋ / d⌋ = ⌊P / (D·d)⌋), a constant when q's bounds decide it."""
-    if not d & (d - 1): return floor(q, d.bit_length() - 1)
-    lo, hi = bounds(q)
+    floors merged (⌊⌊P / D⌋ / d⌋ = ⌊P / (D·d)⌋), a constant when q's bounds decide it. Otherwise
+    one division atom of a reduced dividend, each coefficient in [0, d), the whole multiples
+    outside: ⌊(Σ (d w + r) m) / d⌋ = Σ w m + ⌊(Σ r m) / d⌋, so equal divisions read alike
+    whichever rule built them (⌊(128 c + x) / 125⌋ is c + ⌊(3 c + x) / 125⌋)."""
+    if (g := reduce(gcd, q.terms.values(), d)) > 1: return division(q.map(lambda c: c // g), d // g, ranges=ranges)
+    if not d & (d - 1): return floor(q, d.bit_length() - 1, ranges=ranges)
+    whole = q.map(lambda c: -(-c // d) if c < 0 else c // d)   # toward zero: signs kept
+    if whole.terms and bounds(q - whole.scale(d), ranges=ranges)[0] >= 0: return whole + division(q - whole.scale(d), d, ranges=ranges)
+    lo, hi = bounds(q, ranges=ranges)
     if lo // d == hi // d: return Poly.constant(lo // d)
     (m, c), = q.terms.items() if len(q.terms) == 1 else ((((), 0),))
-    if c == 1 and len(m) == 1 and (f := divisor(m[0])) is not None: return division(f[0], f[1] * d)
+    if c == 1 and len(m) == 1 and (f := divisor(m[0])) is not None: return division(f[0], f[1] * d, ranges=ranges)
+    return quotient(q, d)
+
+
+def quotient(q, d):
+    """The division atom ⌊q / d⌋ as a polynomial, q as given (`division` reduces it first)."""
     atom = bitvec.op("udiv", q.expr(WIDE), bitvec.const(d, WIDE))
-    DIVISIONS.setdefault(atom, (q, d))
     return Poly.atom(atom)
 
 
-def bounds(p):
+def bounds(p, ranges=()):
     """(lo, hi) with lo <= p <= hi. A truncation c (a - 2^k ⌊a / 2^k⌋) lies in c [0, 2^k)."""
-    key = p.key(), MODE[0]
+    key = p.key(), ranges
     if key in MEMO: return MEMO[key]
     terms, lo, hi = dict(p.terms), 0, 0
     for m, d in p.terms.items():
@@ -288,7 +450,7 @@ def bounds(p):
         for n in list(a.terms) + [m]: del terms[n]
         lo, hi = lo + min(0, c * (k - 1)), hi + max(0, c * (k - 1))
     for m, c in terms.items():
-        l, h = reduce(lambda x, a: product_bounds(x, atom_bounds(a)), m, (1, 1))
+        l, h = reduce(lambda x, a: product_bounds(x, atom_bounds(a, ranges=ranges)), m, (1, 1))
         lo, hi = lo + min(c * l, c * h), hi + max(c * l, c * h)
     MEMO[key] = lo, hi
     return lo, hi
@@ -299,135 +461,194 @@ def product_bounds(x, y):
     return min(ends), max(ends)
 
 
-def atom_bounds(a):
+def atom_bounds(a, ranges=()):
     if (f := divisor(a)) is not None:
-        lo, hi = bounds(f[0])
+        lo, hi = bounds(f[0], ranges=ranges)
         lo, hi = lo // f[1], hi // f[1]
     else: lo, hi = span(a)
-    if MODE[0] is not None and (r := dict(MODE[0]).get(a)): lo, hi = max(lo, r[0]), min(hi, r[1])
+    if ranges and (r := dict(ranges).get(a)): lo, hi = max(lo, r[0]), min(hi, r[1])
     return lo, hi
 
 
-def assume(parts, target):
-    """Record that the floor (q, r) equals `target` under readable's assumptions."""
-    q, r = parts
-    if len(r.terms) == 1 and (m := next(iter(r.terms))) and len(m) == 1 and r.terms[m] == 1 and m[0] in FLOORS:
-        ASSUMED.setdefault(m[0], target - q)
+class Reading:
+    """The reader's assumptions about one expression (module docstring), as equations on the
+    overflow counts of its casts (`overflow_count`), innermost first, each with the earlier
+    solutions substituted: one that bounds fix is that value (known, not assumed); one that can be
+    0 is assumed 0, the source's arithmetic not overflowing; one that cannot stays. The signed
+    cast of a machine-width input x, ⌊(x + 2^(w-1)) / 2^w⌋ = 0, also where loop resolution has
+    rebuilt x from a polynomial. Each is solved for its own floor atom (`whole_multiples`' rest), so
+    casts sharing it agree (a low add's and its carry out's). A solved floor ⌊b / 2^k⌋ = t bounds
+    each input in b, given the bounds of b's other terms (`ranges`)."""
 
-
-def assumed(p, scope=()):
-    """p under readable's assumptions: ASSUMED floor atoms replaced by their values, and floors
-    and divisions rebuilt from their assumed operands with readable's ranges, so a division
-    whose dividend is only bounded by the no-overflow assumption reads as one."""
-    outer = MODE[0]
-    if outer is None: MODE[0] = scope
-    try: return p.substitute(under)
-    finally: MODE[0] = outer
-
-
-def ranges(e):
-    """The ranges the assumed floors of single atoms in e's subterms' values give those atoms
-    (readable assumes no subterm overflows), as a hashable memo key."""
-    out, seen, todo = {}, set(), [a for x in subterms(e) for a in value(x).atoms()]
-    while todo:
-        if (a := todo.pop()) in seen or (f := divisor(a)) is None: continue
-        seen.add(a)
-        todo += f[0].atoms()
-        b, k = FLOORS.get(a, (None, 0))
-        if a in ASSUMED and len(b.terms) == 1 and len(x := next(iter(b.terms))) == 1 and b.terms[x] == 1 and (t := settled_floors(ASSUMED[a])).is_constant():
+    def __init__(self, e):
+        self.solved, self.rebuilt, self.keyed, ranges = {}, {}, {}, {}
+        for a in floor_atoms(value(e)):
+            b, k = floor_of(a)
+            x = [m[0] for m in b.terms if m]
+            if len(x) == 1 and b.terms[(x[0],)] == 1 and b.terms.get((), 0) == 1 << (k - 1) and x[0].w == k and k in WORDS and divisor(x[0]) is None:
+                self.solve((ZERO, Poly.atom(a)), ZERO)
+        for x in postorder(e):
+            for d, w, parts in casts(x):
+                lo, hi = linear(self.settled(d))
+                if lo >> w == hi >> w: self.solve(parts, Poly.constant(lo >> w))   # known, not assumed
+                elif lo < 1 << w and 0 <= hi: self.solve(parts, ZERO)
+        for a, t in self.solved.items():   # D t <= b < D (t + 1) narrows each input y in b = c y + R
+            b, d = divisor(a)
+            if not t.is_constant(): continue
             t = t.terms.get((), 0)
-            lo, hi = out.get(x[0], (t << k, ((t + 1) << k) - 1))
-            out[x[0]] = max(lo, t << k), min(hi, ((t + 1) << k) - 1)
-    return tuple(sorted(out.items(), key=lambda kv: atom_key(kv[0])))
+            for m, c in b.terms.items():
+                if len(m) != 1 or divisor(y := m[0]) is not None: continue
+                lo, hi = bounds(b - Poly({m: c}))
+                top, bottom = (t + 1) * d - 1 - lo, t * d - hi
+                if c < 0: top, bottom = -bottom, -top
+                old = ranges.get(y, span(y))
+                ranges[y] = max(old[0], -(-bottom // abs(c))), min(old[1], top // abs(c))
+        self.ranges = tuple(sorted(ranges.items(), key=lambda kv: order_key(kv[0])))   # for its rebuilt floors
+
+    def known(self, a):
+        """a's solution, also when a floor of the same value spelled otherwise was solved:
+        ⌊(s + 2^k j) / 2^k⌋ = ⌊s / 2^k⌋ + j."""
+        if a in self.solved: return self.solved[a]
+        if floor_of(a) is not None and (b := self.keyed.get(same(a))) is not None and floor_of(b) is not None:
+            return self.solved[b] + (floor_of(a)[0] - floor_of(b)[0]).map(lambda c: c >> floor_of(a)[1])
+        return None
+
+    def settled(self, p): return p.substitute(self.known) if self.solved and any(self.known(a) is not None for a in p.atoms()) else p
+
+    def solve(self, parts, target):
+        """Solve q + r = target for the floor or division atom r, the operation's own (`whole_multiples`)."""
+        q, r = parts
+        if not is_atom(r) or divisor(a := next(iter(r.atoms()))) is None or self.known(a) is not None: return
+        d = target - self.settled(q + r)   # c a + R = 0: a = -c R
+        if abs(c := d.terms.get((a,), 0)) == 1:
+            t = (Poly.atom(a).scale(c) - d).scale(c)
+            self.solved = {b: s.substitute({a: t}.get) for b, s in self.solved.items()} | {a: t}
+            if floor_of(a) is not None: self.keyed.setdefault(same(a), a)
+
+    def read(self, p):
+        """p under the assumptions: solved atoms replaced, and floors and divisions rebuilt from
+        their assumed operands with the ranges the solutions give, so a division whose dividend
+        is only bounded by the no-overflow assumption reads as one."""
+        return p.substitute(self.under)
+
+    def under(self, a):
+        if a not in self.rebuilt:
+            self.rebuilt[a] = None
+            if (t := self.known(a)) is not None: out = self.read(t)
+            elif (f := floor_of(a)) is not None: out = floor(self.read(f[0]), f[1], ranges=self.ranges)
+            elif (f := division_of(a)) is not None: out = division(self.read(f[0]), f[1], ranges=self.ranges)
+            else: out = None
+            self.rebuilt[a] = None if out is not None and out.key() == Poly.atom(a).key() else out
+        return self.rebuilt[a]
 
 
-def settled_floors(p):
-    """p with ASSUMED atoms substituted until none is left (an assumed floor's value may name others)."""
-    for _ in range(64):
-        if not any(a in ASSUMED for a in p.atoms()): break
-        p = p.substitute(ASSUMED.get)
-    return p
+def same(a):
+    """Floor atom a's identity: its divisor and its dividend's coefficients modulo it, equal for
+    the floors of one value however their dividends were written."""
+    r, k = floor_of(a)
+    return r.map(lambda c: c % (1 << k)).key(), k
 
 
-def subterms(e):
-    seen, stack = set(), [e]
+def floor_atoms(p):
+    """The floor atoms in p and in the dividends under them."""
+    seen, todo = {}, list(p.atoms())
+    while todo:
+        if (a := todo.pop()) not in seen and (f := divisor(a)) is not None:
+            seen[a] = None
+            todo += f[0].atoms()
+    return [a for a in seen if floor_of(a) is not None]
+
+
+def postorder(e):
+    """e's operations, each after its operands."""
+    out, seen, stack = [], set(), [(e, False)]
     while stack:
-        if not isinstance(x := stack.pop(), bitvec.Expr) or x in seen or x.op in ("const", "param"): continue
-        seen.add(x)
-        yield x
-        stack += x.args
+        x, done = stack.pop()
+        if done: out.append(x)
+        elif isinstance(x, bitvec.Expr) and x not in seen and x.op not in ("const", "param"):
+            seen.add(x)
+            stack += [(x, True)] + [(y, False) for y in reversed(x.args)]
+    return out
 
 
-def under(a):
-    key = a, MODE[0]
-    if key not in REBUILT:
-        REBUILT[key] = None
-        if a in ASSUMED: out = assumed(ASSUMED[a])
-        elif a in FLOORS: out = floor(assumed(FLOORS[a][0]), FLOORS[a][1])
-        elif a in DIVISIONS: out = division(assumed(DIVISIONS[a][0]), DIVISIONS[a][1])
-        else: out = None
-        REBUILT[key] = None if out is not None and out.key() == Poly.atom(a).key() else out
-    return REBUILT[key]
+def overflow_count(p, w, signed, ranges=()):
+    """(p - low, w, `whole_multiples` of q = ⌊(p - low) / 2^w⌋), low 0, or -2^(w-1) signed: the w-bit
+    register holding p, cast to an integer in [low, low + 2^w), is p - 2^w q, q the number of
+    times p overflowed. The only floors values get from their width."""
+    d = p + Poly.constant(1 << (w - 1) if signed else 0)
+    return d, w, whole_multiples(d, w, ranges=ranges, count=True)
 
 
-def trunc(p, w, hint=None):
-    """p modulo 2^w: p - 2^w ⌊p / 2^w⌋. Without signed overflow the floor is (p - p's signed
-    reading) / 2^w, p's signed reading being p with coefficients read in two's complement at w
-    bits. The floors readable has already assumed are substituted first: an assumed-zero sign bit
-    relates floors whose coefficients are 2^(w-1), which two's complement alone reads as negative
-    though they cancel (`(sext(a - 1) << 31) >> 32`, an arithmetic shift by 1)."""
-    parts = floor_parts(p, w, hint)
-    settled = settled_floors(p)
-    assume(parts, Poly({m: (c - s) >> w for m, c in settled.terms.items() if (s := bitvec.signed(c % (1 << w), w)) != c}))
-    return p - sum(parts, ZERO).scale(1 << w)
-
-
-def msb(p, w, hint=None):
-    """The sign bit of p, a w-bit value: 0 under readable's assumptions."""
-    parts = floor_parts(p, w - 1, hint)
-    assume(parts, ZERO)
-    return sum(parts, ZERO)
+def sliced(p, w, counts):
+    """p's low w bits as the source wrote them, equal modulo 2^w: without the terms 2^w·c·q of
+    the casts' overflow counts q in `counts` (zext64(a)'s), each operand at its own w bits, and
+    the constant, which folding may have widened (zext64(-1) is 2^32 - 1), read as a signed w-bit
+    number. Other multiples of 2^w stay: x - 2^32 ⌊x / 2^32⌋ is x's low word, not x."""
+    m = 1 << w
+    return Poly({t: bitvec.signed(c % m, w) if not t else c for t, c in p.terms.items() if not (len(t) == 1 and t[0] in counts and c % m == 0)})
 
 
 @cache
+def counted(e, w):
+    """The overflow-count atoms of the casts of width >= w in e, through its operands."""
+    own = {next(iter(r.atoms())) for _, n, (_, r) in casts(e) if n >= w and is_atom(r)}
+    return frozenset(own.union(*(counted(x, w) for x in e.args if isinstance(x, bitvec.Expr))))
+
+
 def value(e):
-    """e's unsigned value as an integer polynomial (module docstring)."""
-    w, a = e.w, e.args
+    """e's value modulo 2^e.w as a polynomial over atoms (module docstring)."""
+    return valued(e)[0]
+
+
+def casts(e):
+    """The casts of its operands e's own operation makes, as `overflow_count`s: what Reading decides."""
+    return valued(e)[1]
+
+
+@cache
+def valued(e):
+    """(e's value, its operation's casts). Arithmetic is exact on the source's integers; an
+    operation that needs its operand as an integer (an extension, shift right, high slice, mask,
+    comparison) casts it (`overflow_count`)."""
+    w, a, casts = e.w, e.args, []
     v = lambda i: value(a[i])
     sp = lambda i: span(a[i])
+    def u(x, signed=False, n=None, p=None):
+        n, p = n or x.w, value(x) if p is None else p
+        casts.append(c := overflow_count(p, n, signed))
+        return p - sum(c[2], ZERO).scale(1 << n)
+    def index(x):   # a signed operand: the reader takes it as a non-negative index, its sign bit 0
+        p = u(x, True)
+        casts.append((p, x.w - 1, whole_multiples(p, x.w - 1, count=True)))
+        return p
     k = bitvec.value(a[1]) if len(a) > 1 and isinstance(a[1], bitvec.Expr) and bitvec.is_const(a[1]) else None
     match e.op:
-        case "const": return Poly.constant(a[0])
-        case "add": return trunc(v(0) + v(1), w, plus(sp(0), sp(1)))
-        case "sub": return trunc(v(0) - v(1), w, plus(sp(0), negated(sp(1))))
-        case "neg": return trunc(-v(0), w, negated(sp(0)))
-        case "mul": return trunc(v(0) * v(1), w, product_bounds(sp(0), sp(1)))
-        case "not" | "xor" if (f := complemented(e)) is not None: return Poly.constant(f[1]) - value(f[0])
-        case "shl" if k is not None: return trunc(v(0).scale(1 << k), w, (sp(0)[0] << k, sp(0)[1] << k)) if k < w else ZERO
+        case "const": out = Poly.constant(bitvec.signed(a[0], w))
+        case "add": out = v(0) + v(1)
+        case "sub": out = v(0) - v(1)
+        case "neg": out = -v(0)
+        case "mul": out = v(0) * v(1)
+        case "shl" if k is not None: out = v(0).scale(1 << k) if k < w else ZERO
+        case "not" | "xor" if (f := complemented(e)) is not None: out = Poly.constant(f[1]) - u(f[0])
         case "shr" if k is not None:
             base, j = shifted(a[0])
-            return floor(value(base), k + j, span(base)) if j else floor(v(0), k, sp(0))
-        case "sar" if k is not None:
-            k = min(k, w - 1)
-            return floor(v(0), k, sp(0)) + msb(v(0), w, sp(0)).scale((1 << w) - (1 << (w - k)))
-        case "zext": return v(0)
-        case "sext": return v(0) + msb(v(0), a[0].w, sp(0)).scale((1 << w) - (1 << a[0].w))
-        case "extract" if a[2] == 0 and a[1] + 1 < a[0].w and not is_atom(value(a[0])):
-            return trunc(value(a[0]), a[1] + 1, sp(0))   # a low slice of a result truncates it
-        case "extract":
-            x, hi, lo = a
-            return floor(value(x), lo, sp(0)) - floor(value(x), hi + 1, sp(0)).scale(1 << (hi - lo + 1))
+            out = floor(u(base), k + j, span(base)) if j else floor(u(a[0]), k, sp(0))
+        case "sar" if k is not None: out = floor(index(a[0]), min(k, w - 1))
+        case "zext": out = u(a[0])
+        case "sext": out = index(a[0])
+        case "extract" if a[2] == 0: out = u(a[0], True, w, sliced(v(0), w, counted(a[0], w)))   # as C casts to a signed int
+        case "extract": out = floor(u(a[0]), a[2], sp(0))
         case "concat":
-            p, offset = ZERO, 0
-            for part in reversed(a): p, offset = p + value(part).scale(1 << offset), offset + part.w
-            return p
-        case "ule" if bitvec.is_const(a[0]) and (p := carry(bitvec.value(a[0]), v(1), sp(1))) is not None: return p
-        case "or" if disjoint(v(0), v(1), sp(0), sp(1)): return v(0) + v(1)
+            out, offset = ZERO, 0
+            for part in reversed(a): out, offset = out + u(part).scale(1 << offset), offset + part.w
+        case "ule" if bitvec.is_const(a[0]) and (p := carry(bitvec.value(a[0]), u(a[1]), sp(1))) is not None: out = p
+        case "or" if disjoint(x := u(a[0]), y := u(a[1]), sp(0), sp(1)): out = x + y
         case "and" if k is not None and w > 1:
-            p = value(a[0])
-            return sum((floor(p, lo, sp(0)).scale(1 << lo) - floor(p, hi + 1, sp(0)).scale(1 << (hi + 1)) for lo, hi in runs(k)), ZERO)
-        case "and" if (passed := selected(a[0], a[1])) is not None: return value(passed)
-    return Poly.atom(e)
+            p = u(a[0])
+            out = sum((floor(p, lo, sp(0)).scale(1 << lo) - floor(p, hi + 1, sp(0)).scale(1 << (hi + 1)) for lo, hi in runs(k)), ZERO)
+        case "and" if (passed := selected(a[0], a[1])) is not None: out = value(passed)
+        case _: return Poly.atom(e), ()
+    return out, tuple(casts)
 
 
 def shifted(e):
@@ -484,21 +705,21 @@ def span(e):
 def is_atom(p): return len(p.terms) == 1 and p.terms.get(m := next(iter(p.terms))) == 1 and len(m) == 1
 
 
-def carry(c, s, hint):
+def carry(c, s, hint, ranges=()):
     """[c <= s] as a polynomial when s's bounds decide it: a carry out of bit j is ⌊s / 2^j⌋ when
     s < 2^(j+1), and ⌊s / 2^j⌋ - ⌊s / 2^(j+1)⌋ when s < 3 * 2^j (IADD3's Pu beside Pv)."""
-    lo, hi = bounds(s)
+    lo, hi = bounds(s, ranges=ranges)
     lo, hi = max(lo, hint[0]), min(hi, hint[1])
     if hi < c: return ZERO
     if lo >= c: return Poly.constant(1)
     j = c.bit_length() - 1
     if c != 1 << j: return None
-    if hi < 2 << j: return floor(s, j, hint)
-    if hi < 3 << j: return floor(s, j, hint) - floor(s, j + 1, hint)
+    if hi < 2 << j: return floor(s, j, hint, ranges=ranges, count=True)
+    if hi < 3 << j: return floor(s, j, hint, ranges=ranges, count=True) - floor(s, j + 1, hint, ranges=ranges, count=True)
     return None
 
 
-def low_zeros(e):
+def low_zeros(e, ranges=()):
     """Bits of e known zero from bit 0 up (its polynomial's common power of two)."""
     t = value(e).twos()
     return e.w if t is None else min(t, e.w)
@@ -513,27 +734,27 @@ def high_ones(e):
     return None
 
 
-def low_ones(e):
+def low_ones(e, ranges=()):
     """Bits of e known one from bit 0 up."""
     match e.op:
-        case "not": return low_zeros(e.args[0])
+        case "not": return low_zeros(e.args[0], ranges=ranges)
         case "or" if bitvec.is_const(e.args[1]): return twos(~bitvec.value(e.args[1]))
     return 0
 
 
-def selected(x, y):
+def selected(x, y, ranges=()):
     """x & y as one operand when the other's known bits pass it through: x when x's set bits all
     lie where y is known one (`(64*k) & (t | ~63)`), y when y fits in x's known low ones
     (`~(64*k) & (t % 64)`). The two halves of LOP3's bit select (a & b) | (~a & c)."""
     for p, q in ((x, y), (y, x)):
-        if (h := high_ones(q)) is not None and low_zeros(p) >= h: return p
-        if span(q)[1] < 1 << low_ones(p): return q
+        if (h := high_ones(q)) is not None and low_zeros(p, ranges=ranges) >= h: return p
+        if span(q)[1] < 1 << low_ones(p, ranges=ranges): return q
     return None
 
 
-def disjoint(x, y, sx, sy):
+def disjoint(x, y, sx, sy, ranges=()):
     """Whether x and y share no set bit, x | y being x + y: one's low zeros cover the other."""
-    covers = lambda p, q, sq: (t := p.twos()) is None or min(bounds(q)[1], sq[1]) < 1 << t
+    covers = lambda p, q, sq: (t := p.twos()) is None or min(bounds(q, ranges=ranges)[1], sq[1]) < 1 << t
     return covers(x, y, sy) or covers(y, x, sx)
 
 
@@ -555,10 +776,10 @@ def sugared(p):
     (d + c 2^n) ⌊a / 2^k⌋ where that shrinks the floor's coefficient, n = k - j, so masks and
     extracts read as written: b = (b & (2^n - 1)) + 2^n ⌊b / 2^n⌋ and ⌊b / 2^n⌋ = ⌊a / 2^k⌋."""
     for m, d in p.terms.items():
-        if len(m) != 1 or m[0] not in FLOORS: continue
-        a, k = FLOORS[m[0]]
-        bases = [(a, 0)] + [(Poly.atom(g), FLOORS[g][1]) for g in p.atoms()
-                            if g in FLOORS and FLOORS[g][1] < k and FLOORS[g][0].key() == a.key()]
+        if len(m) != 1 or floor_of(m[0]) is None: continue
+        a, k = floor_of(m[0])
+        bases = [(a, 0)] + [(Poly.atom(g), floor_of(g)[1]) for g in p.atoms()
+                            if floor_of(g) is not None and floor_of(g)[1] < k and floor_of(g)[0].key() == a.key()]
         for base, j in bases:
             n, x = k - j, next((x for x in base.terms if x), None)
             if x is None or p.terms.get(x, 0) % base.terms[x]: continue
@@ -571,14 +792,19 @@ def sugared(p):
 
 def remainders(p):
     """p with c Q + d ⌊Q / D⌋, D not a power of two, written c (Q % D) + (d + c D) ⌊Q / D⌋ where
-    that shrinks d, as sugared does for masks: Q = (Q % D) + D ⌊Q / D⌋."""
+    that shrinks d, as sugared does for masks: Q = (Q % D) + D ⌊Q / D⌋. With d = -c D, p's
+    terms of Q need only shrink, the rest staying outside: 2048 tid.x + 49156 ctaid.x -
+    2048000 ⌊(24 ctaid.x + tid.x) / 1000⌋ is 2048 ((24 ctaid.x + tid.x) % 1000) + 4 ctaid.x."""
     for m, d in p.terms.items():
-        if len(m) != 1 or m[0] not in DIVISIONS: continue
-        q, k = DIVISIONS[m[0]]
+        if len(m) != 1 or division_of(m[0]) is None: continue
+        q, k = division_of(m[0])
         x = next((x for x in q.terms if x), None)
-        if x is None or p.terms.get(x, 0) % q.terms[x]: continue
-        c = p.terms.get(x, 0) // q.terms[x]
-        if not c or any(p.terms.get(y, 0) != c * e for y, e in q.terms.items() if y) or abs(d + c * k) >= abs(d): continue
+        if x is None: continue
+        exact = p.terms.get(x, 0) // q.terms[x] if not p.terms.get(x, 0) % q.terms[x] else 0
+        whole = -d // k if not d % k else 0   # c Q - c D ⌊Q / D⌋ with leftovers outside, as a reduced dividend leaves
+        if exact and not any(p.terms.get(y, 0) != exact * e for y, e in q.terms.items() if y) and abs(d + exact * k) < abs(d): c = exact
+        elif whole and all(abs(p.terms.get(y, 0) - whole * e) < abs(p.terms.get(y, 0)) for y, e in q.terms.items() if y): c = whole
+        else: continue
         rem = bitvec.op("urem", q.expr(WIDE), bitvec.const(k, WIDE))
         return sugared(p - q.scale(c) + Poly.atom(rem).scale(c) + Poly({m: c * k}))
     return regrouped(p)
@@ -586,16 +812,16 @@ def remainders(p):
 
 def regrouped(p):
     """p with c ⌊(a + r) / 2^j⌋ + d ⌊a / 2^k⌋ (j <= k) written c ⌊((a & (2^k - 1)) + r) / 2^j⌋ +
-    (d + c 2^(k-j)) ⌊a / 2^k⌋ where that shrinks d: the mask that floor splitting moved out of a
+    (d + c 2^(k-j)) ⌊a / 2^k⌋ where that shrinks d: the mask that pulling out whole multiples moved out of a
     shift, put back, since a = (a & (2^k - 1)) + 2^k ⌊a / 2^k⌋."""
-    floors = [(m[0], p.terms[m]) for m in p.terms if len(m) == 1 and m[0] in FLOORS]
+    floors = [(m[0], p.terms[m]) for m in p.terms if len(m) == 1 and floor_of(m[0]) is not None]
     for (g, c), (f, d) in product(floors, floors):
-        (big, j), (a, k) = FLOORS[g], FLOORS[f]
+        (big, j), (a, k) = floor_of(g), floor_of(f)
         if g is f or j > k or abs(d + (c << (k - j))) >= abs(d): continue
         if any(big.terms.get(n) != e for n, e in a.terms.items() if n): continue
         r = big - a
         inner = bitvec.op("and", a.expr(WIDE), bitvec.const(bitvec.mask(k), WIDE)) + r.expr(WIDE)
-        shifted = bitvec.op("shr", inner, bitvec.const(j, WIDE))
+        shifted = bitvec.op("sar", inner, bitvec.const(j, WIDE))
         return sugared(p - Poly({(g,): c, (f,): d}) + Poly({(shifted,): c, (f,): d + (c << (k - j))}))
     return p
 
@@ -617,7 +843,7 @@ class Printer:
         out = ""
         for m in sorted(p.terms, key=lambda m: (not m, [atom_key(a) for a in m])):
             c = p.terms[m]
-            body = "" if not m else "*".join(map(self.factor, m)) if len(m) > 1 or c != 1 or len(p.terms) > 1 else self.text(m[0])
+            body = "" if not m else "*".join(map(self.factor, sorted(m, key=atom_key))) if len(m) > 1 or c != 1 or len(p.terms) > 1 else self.text(m[0])
             magnitude = number(abs(c), c < 0) if not body else body if abs(c) == 1 else f"{number(abs(c), True)}*{body}"
             out += (" - " if c < 0 else " + ") + magnitude if out else ("-" if c < 0 else "") + magnitude
         return out
@@ -632,7 +858,7 @@ class Printer:
             case "extract": return f"{self.operand(a[0])}[{a[1]}:{a[2]}]"
             case "concat": return "{" + ", ".join(map(show, a)) + "}"
             case "not" | "xor" if (y := inverted(e)) is not None: return f"~{self.operand(y)}"
-            case "shr" if bitvec.is_const(a[1]): return f"{self.operand(a[0])} / {number(1 << bitvec.value(a[1]))}"
+            case "shr" | "sar" if bitvec.is_const(a[1]): return f"{self.operand(a[0])} / {number(1 << bitvec.value(a[1]))}"
             case "and" if bitvec.is_const(a[1]) and (m := bitvec.value(a[1])) and not m & (m + 1): return f"{self.operand(a[0])} % {number(m + 1)}"
             case "and" | "or" if bitvec.is_const(a[1]) and (v := bitvec.signed(bitvec.value(a[1]), e.w)) < 0:
                 return f"{self.operand(a[0])} {SYMBOL[e.op]} ~{~v}"
@@ -801,7 +1027,7 @@ def moved(x, y):
     return x, y
 
 
-def ranged(c):
+def ranged(c, ranges=()):
     """An unsigned test of y = x - s against a constant k, as the range test it is:
     (x - s) mod 2^w <u k ⇔ s <= x < s + k, exact for 0 < s and s + k <= 2^w."""
     a, b = c.args
@@ -812,7 +1038,7 @@ def ranged(c):
     s = -bitvec.signed(exact(y).terms.get((), 0) % (1 << w), w)
     if not (0 < s < 1 << (w - 1) and 0 < k and s + k <= 1 << w): return None
     x, lo = y + bitvec.const(s, w), bitvec.const(s, w)
-    reach = min(span(x)[1], bounds(readable(x))[1])   # display only, so readable's assumptions apply
+    reach = min(span(x)[1], bounds(readable(x), ranges=ranges)[1])   # display only, so readable's assumptions apply
     below, above = bitvec.op("ult", x, lo, w=1), (bitvec.op("ule", bitvec.const(s + k, w), x, w=1) if s + k <= reach else FALSE)
     return bitvec.op("and", negate(below), negate(above)) if inside else bitvec.op("or", below, above)
 

@@ -389,8 +389,13 @@ def merged(group):
 
 
 def counted(trips):
-    """Readable forms' substitution of each solved trip count n.<pc>."""
+    """Readable forms' substitution of each solved trip count n.<pc>, and each constant one's
+    counter i.<pc> as a symbol of the bits n - 1 needs (its range, as `inputs` gives tid.x's), so
+    divisions of it can be proved exact."""
     counts = {f"n.{t.header:#x}": t.n.expr(32) for t in trips if t.n is not None}
+    for t in trips:
+        if t.n is not None and t.n.is_constant() and (n := t.n.terms.get((), 0)) > 0:
+            counts[f"i.{t.header:#x}"] = bitvec.zext(bitvec.param(f"i.{t.header:#x}", b), 32) if (b := (n - 1).bit_length()) else bitvec.const(0, 32)
     return lambda e: bitvec.substitute(e, lambda x: counts.get(x.args[0]) if x.op == "param" and x.w == 32 else None)
 
 

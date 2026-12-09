@@ -130,57 +130,75 @@ a loop counting up to a parameter runs `arg1` times.
 
 ## Normal forms (`normal.py`)
 
-Both forms come from one integer form, `value(e)`: e's unsigned value as a polynomial with
-integer coefficients (no modulus) over atoms. Defined operators are lowered first. Every rule is
-an integer identity, with `⌊P/2^k⌋` written for a floor:
+Both forms come from one integer form, `value(e)`: the source's integer for e, a polynomial
+with integer coefficients over atoms, equal to e modulo 2^w. Defined operators are lowered first.
+Arithmetic is exact on integers, so add, sub, neg, mul and shl build no floors; a constant reads
+as a signed w-bit number (`0xfffffff7` is −9). An operation that needs its operand as an integer
+casts it, and a cast is the only place a value's width makes a floor. Casting a w-bit value P to
+an integer in [low, low + 2^w) (low 0, or −2^(w−1) signed) gives P − 2^w·q, where
+q = ⌊(P − low)/2^w⌋ is the **overflow count**: how many times P wrapped (`overflow_count`).
 
 | expression | value |
 |---|---|
-| w-bit add, sub, neg, mul, shl by k | P − 2^w·⌊P/2^w⌋, P the operands' polynomial (the truncation spelled out) |
-| `x[n-1:0]` of a computed x | the same truncation to n bits |
-| zext, not | P, (2^w − 1) − P |
-| `y ⊕ (2^n − 1)`, y < 2^n | (2^n − 1) − P: a NOT, at full width or of a zero-extended value's low n bits |
-| `concat(h, l)` | 2^k·h + l |
-| `x[hi:lo]`, `x >> k` | ⌊x/2^lo⌋ − 2^(hi−lo+1)·⌊x/2^(hi+1)⌋, ⌊x/2^k⌋ |
-| `x & m` | per run of ones `lo..hi` in m: 2^lo·⌊x/2^lo⌋ − 2^(hi+1)·⌊x/2^(hi+1)⌋ |
-| msb, sext, `sar` | msb = ⌊x/2^(w−1)⌋; sext(x) = x + (2^W − 2^w)·msb; sar adds the sign's fill |
+| w-bit add, sub, neg, mul, shl by k | the operands' polynomials combined, no floor |
+| zext, `x >> k`, `x[hi:lo]` with lo > 0, `x & m`, `concat`, carries, `x | y` | of the operand cast unsigned: x, ⌊x/2^k⌋, ⌊x/2^lo⌋, per run of ones `lo..hi` in m 2^lo·⌊x/2^lo⌋ − 2^(hi+1)·⌊x/2^(hi+1)⌋, 2^k·h + l |
+| sext, `sar` | of the operand cast signed, `index`: the reader also takes it as non-negative (sign bit 0) |
+| `x[n-1:0]` | x cast signed to n bits, after `sliced` (below) |
+| not, `y ⊕ (2^n − 1)` with y < 2^n | (2^n − 1) − P of the cast operand |
 | carry `2^j <= S` | ⌊S/2^j⌋ when S < 2^(j+1), ⌊S/2^j⌋ − ⌊S/2^(j+1)⌋ when S < 3·2^j (IADD3's `Pu` beside `Pv`) |
-| `x | y`, no common bits | x + y (one's low zeros cover the other's bound) |
 | `x & y`, one passes through (2026-12-08) | x when x's low zeros cover every bit y might clear (`(x << 4) & ~15`); y when y fits in x's known low ones (`(x & 7) & ~(y << 3)`, half of LOP3's bit select `(a & b) | (~a & c)`) |
 | anything else | an opaque atom |
 
-A floor is kept canonical (`floor`), so floors equal by these identities are one atom and cancel:
+A low slice reads its operand's low n bits as the source wrote them (`sliced`): it drops the
+2^n·q terms of the overflow counts of casts inside the operand (`counted`), so each operand
+enters at its own n bits, and reads the constant as a signed n-bit number. IADD3 adds zero-extended
+operands at 64 bits, so `(zext64(x) + zext64(-1))[31:0]` reads `x - 1`: −1's cast added 2^32, and
+folding left `0xffffffff`. Other multiples of 2^n stay, since in `x − 2^32·⌊x/2^32⌋`, x's low
+word, the multiple of 2^32 is the truncation itself.
 
-- ⌊(R + 2^k·Q)/2^k⌋ = ⌊R/2^k⌋ + Q, splitting each coefficient into its low k bits (R) and the rest (Q);
+A floor ⌊P/2^k⌋ keeps its dividend as written (`whole_multiples`): only terms whose coefficients
+are multiples of 2^k come out (⌊(2^k·Q + R)/2^k⌋ = Q + ⌊R/2^k⌋, the floor's integer translation),
+and no other coefficient is rewritten with a chosen remainder (17·x is not 32·x − 15·x). A step
+that needs a remainder picks it: `divided_folded` tries both readings, and the reader identifies
+floors by their dividends' remainders (`same`). Further identities:
+
 - ⌊(2^j·A + B)/2^k⌋ = ⌊A/2^(k−j)⌋ when 0 ≤ B < 2^j;
 - ⌊⌊A/2^j⌋/2^k⌋ = ⌊A/2^(j+k)⌋;
-- a floor whose bounds decide it is that constant.
+- a floor whose bounds decide it is that constant;
+- an overflow count or a carry (`count`) is never a division by a constant, which compilers
+  write as a high slice: ReflectionPad2d's carry ⌊(⌊y/18⌋ + 2^32 − 1)/2^32⌋ folded into a
+  division by 18·2^32 hid that it is the low word's overflow.
 
 Bounds come from the polynomial (an atom of w bits is in [0, 2^w), a truncation
 `a − 2^k·⌊a/2^k⌋` in [0, 2^k)) and from the expression it was built from (`span`: widths,
-extensions, sums, masks, shifts, extracts, concat, ite). The expression's bound is the robust
-one: a polynomial forgets its operands' widths once its coefficients are split. A floor atom is
-the 128-bit expression `P >> k` (`FLOORS` maps it back), exact modulo 2^w for w + k ≤ 128.
+extensions, sums, masks, shifts, extracts, concat, ite). A floor atom is the 128-bit expression
+`P >> k` (arithmetic, as P may be negative) and a division the 128-bit `udiv`; `floor_of`,
+`division_of` and `divisor` read P and the divisor back from the atom itself (`polynomial`), so no
+table maps them. Floors are exact modulo 2^w for w + k ≤ 128.
 
 - `exact(e)` is `value(e)` modulo 2^w. It decides loop steps and is what JSON output reports
   (`exact_address`, `exact_condition`). An `IADD3` / `IADD3.X` pair, `IMAD.X`, and
   `LEA` / `LEA.HI.X` of a sign-extended index (`SHF.R.S32.HI` as the sign) all cancel to one
   64-bit addition.
-- `readable(e)` assumes no w-bit operation overflows its signed range and no value is negative.
-  Each truncation's floor is then the value that turns its operands' sum into their signed sum
-  (so `x + 0xfffffffc` reads `x - 4`), and each sign bit is 0. A floor that is both a truncation
-  and the carry into a pointer's high half is the same atom, so the assumption holds for it
-  consistently. It records the first value seen per atom (`ASSUMED`). The result is read with
-  signed coefficients, and `c·a + d·⌊a/2^k⌋` is written back as `c·(a & (2^k − 1))` where that
-  shrinks d, so masks read as written; `b` may itself be a shift of a, so `(x & 255) >> 4` reads
-  `(x / 16) % 16`.
+- `readable(e)` decides each overflow count of e's casts, innermost first (`Reading`): one that
+  bounds (`linear`) fix is that value, known rather than assumed; one that can be 0 is assumed 0,
+  C's rule that signed overflow does not happen; one that cannot stays. A cast to signed for sext
+  or sar also assumes the sign bit 0 (indices are non-negative), and so does a machine-width
+  input's signed cast, also where loop resolution rebuilt it from a polynomial. Each equation is
+  solved for its own floor or division atom, so a low add's overflow and its carry agree. A solved
+  floor ⌊b/D⌋ = t bounds every input in b given b's other terms (`ranges`), which the floors
+  rebuilt from the solutions use: `16·i + …` not overflowing puts i below 2^28. Ranges are an
+  argument of the functions that build floors, never module state, so the exact form cannot see
+  them. The result is read with signed coefficients, and `c·a + d·⌊a/2^k⌋` is written back as
+  `c·(a & (2^k − 1))` where that shrinks d, so masks read as written; `b` may itself be a shift of
+  a, so `(x & 255) >> 4` reads `(x / 16) % 16`.
 - The readable form prints a shift by k as `/ 2^k` and a mask of the low k bits as `% 2^k`
   (2026-12-08), floor division being exact under its no-negative-values assumption. Other
   masks stay `&` and `|`, and XOR prints `⊕`. Powers of two from 2^16 print as `2^n`, one less
   as `2^n - 1`: a magic-number
   division's shift by 32 reads `/ 2^32`, a pointer's high half `2^32*h`.
 - Two more display rules shorten the readable form without touching the exact one. A mask under a
-  shift is regrouped, the reverse of the floor split: `c·⌊(a + r)/2^j⌋ − c·2^(k−j)·⌊a/2^k⌋` is
+  shift is regrouped, the reverse of pulling whole multiples out of a floor: `c·⌊(a + r)/2^j⌋ − c·2^(k−j)·⌊a/2^k⌋` is
   `c·⌊((a & (2^k − 1)) + r)/2^j⌋`, so ConvTranspose2d's `4*((tid.x + 1) / 2) - 64*(tid.x / 32)`
   reads `4*(((tid.x % 32) + 1) / 2)`. And `~y` stays `~y` as the operand of an operator kept
   opaque (an `&` that is not a mask), where nothing could cancel its `-y - 1` (Tile-2x).
@@ -221,20 +239,23 @@ product's high word, ⌊M·x / 2^32⌋), then a shift, which `value` merges into
 (a shift of a shift, of a zero extension, or of a low slice that keeps the value). `magic`
 rewrites ⌊(M·Q + c) / 2^k⌋ as the division atom ⌊Q / d⌋, d = ⌈2^k / M⌉, when
 Granlund and Montgomery's condition proves it over Q's bounds [0, X]: with e = M·d − 2^k ≥ 0,
-e·X + c·d < 2^k. A division atom is a 128-bit `udiv` expression (`DIVISIONS` maps it back). It
+e·X + c·d < 2^k. A division atom is a 128-bit `udiv` expression (`division_of` reads it back). It
 nests like a floor (⌊⌊Q / a⌋ / b⌋ = ⌊Q / ab⌋), bounds a remainder `Q − d·⌊Q / d⌋` to [0, d), and
 reads `Q % d` as a `urem`. Two forms hide the multiplier from a coefficient gcd:
 
 - a floor already split, `⌊(a + ⌊b / 2^j⌋) / 2^k⌋`, which is ⌊(2^j·a + b) / 2^(j+k)⌋ (`folded`);
-- coefficients kept only modulo 2^k, as a 32-bit product or a split leaves them. ⌊P / 2^k⌋ =
+- coefficients kept only modulo 2^k, as a 32-bit product leaves them. ⌊P / 2^k⌋ =
   ⌊(P − 2^k·A) / 2^k⌋ + A for an integer polynomial A, so `multiplier` takes each coefficient's
-  quotient q_m = c_m·M⁻¹ modulo 2^k as signed, tries M among the coefficients and their gcd, and
-  keeps the A terms as they are.
+  quotient q_m = c_m·M⁻¹ modulo 2^k as signed and keeps the A terms as they are. M is tried among
+  the coefficients, their gcd, the constant and each one's odd part, and the constant is tried
+  both as a rounding offset and as M times Q's constant (2026-12-09): ConvTranspose2d's
+  `x % 9 / 3` is ⌊M·(16·i + … − 9·v + 1)/2^33⌋ with M = 0xaaaaaaab, no coefficient M itself, and
+  Q − 1 reaching −1.
 
 The exact form divides only where the proof holds for all inputs. Most dividends are 32-bit values that
 readable assumes below 2^31 (a sign-extended `IMAD` result in resnet18's `conv2d_kernel`), so
 `readable` rebuilds every floor and division from its operands after substituting its
-assumptions (`assumed`, `under`). It uses the ranges those assumptions give atoms: an assumed
+assumptions (`Reading.read`, `under`). It uses the ranges those assumptions give atoms: an assumed
 ⌊a / 2^k⌋ = t puts a in [t·2^k, (t+1)·2^k). Only the ranges of the expression's own subterms
 apply (`ranges`), and the exact form never sees them. resnet18's conv2d load
 then reads `arg2 + 896*i.0x2e0 + 1792*(((64*ctaid.x + (tid.x / 16)) % 784) / 7) +
@@ -261,8 +282,34 @@ one too high. nvcc compiles the source's arithmetic shift `(x - 1) >> 1` as
 `((x + 1) / 2) - 1`. In ConvTranspose2d's `conv2d_transpose_kernel` (VINE `sm_90_opt`), four
 loads were 4·2^32 bytes too low for threads inside the launch, on paths where they load.
 
-`trunc` now substitutes the floors already assumed before it reads the signs, and
-`tests/test_symbolic.py` keeps the case.
+`trunc` then substituted the floors already assumed before it read the signs, and
+`tests/test_symbolic.py` keeps the case. Since 2026-12-09 (below) the value is an integer
+polynomial whose constants are read signed, so no coefficient is read modulo 2^w and the case
+reads `(x - 1) / 2`.
+
+### Overflow counts instead of eager remainders (2026-12-09)
+
+The normal form used to reduce coefficients modulo 2^w at every node and split each floor's
+dividend into a quotient and a chosen remainder (least non-negative or balanced), recorded in
+module tables (`FLOORS`, `DIVISIONS`) and a module-level mode for readable ranges. Each choice
+made early broke some other kernel: ConvTranspose2d read `t % 9` with a wrong overflow
+assumption, and reversing the remainder's sign broke ReflectionPad2d. Now the value is the
+source's integer, only casts make floors, a floor's dividend stays as written, and the step that
+needs a remainder chooses it (above). Atoms carry their own dividend and divisor, so nothing is
+global except caches, and results no longer depend on the order kernels are read (a test that
+passed alone failed in the suite).
+
+Atoms are ordered by a structural hash of the expression (`order_key`) inside the polynomial
+arithmetic and by their printed text (`atom_key`) only for display: sorting by text cost about
+6 s of the corpus check.
+
+On `sm_90_opt`: the exact and readable checks show no mismatch; ConvTranspose2d's addresses
+have 16 multipliers of 2^30 or more left, from 107, and its `0x800` load reads the source's
+`(x / 9)*256` and `(x % 9) / 3` parts. `sass-check-symbolic` takes 27.9 s (33.9 s before) and
+`sass-compare-shapes --all` 22.6 s (27.6 s), as overflow counts no longer seek divisions. Shapes
+score as before (378 exact, 256 coarser, 146 wrong). An intermediate version scored
+ReflectionPad2d's input coarser only because its carry, folded into a division by 18·2^32, put
+2^38 multiples into wrong addresses.
 
 Results on the corpora:
 - `sm_90_opt` (dlight-scheduled kernels): the exact forms showed no mismatch in 68,968

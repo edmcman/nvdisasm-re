@@ -222,7 +222,7 @@ EXIT;""")
     ((bitvec.param("x", 32) & 15) & bitvec.const(255, 32), "x % 16"),   # x fits in the mask's low ones
     ((bitvec.param("x", 32) & 7) & ~(bitvec.param("y", 32) << 3), "x % 8"),   # a LOP3 bit select's half
     (bitvec.op("shr", bitvec.op("shl", bitvec.sext(bitvec.extract(bitvec.zext(bitvec.param("x", 32), 64) + bitvec.const(0xffffffff, 64), 31, 0), 64),
-                                bitvec.const(31, 64), w=64), bitvec.const(32, 64), w=64), "((x + 1) / 2) - 1"),   # nvcc's (x - 1) >> 1 (ConvTranspose2d)
+                                bitvec.const(31, 64), w=64), bitvec.const(32, 64), w=64), "(x - 1) / 2"),   # nvcc's (x - 1) >> 1 (ConvTranspose2d)
 ])
 def test_readable(e, text):
     assert str(normal.readable(e)) == text
@@ -466,3 +466,46 @@ def test_shared_subexpressions():
     assert normal.shared(render) == (["4*v1 + ((x + v1) / 4)", "v1 < 9"], [("v1", "(3*x + 5*y + 7*z) / 16")])
     assert render(normal.PLAIN) == ["4*((3*x + 5*y + 7*z) / 16) + ((x + ((3*x + 5*y + 7*z) / 16)) / 4)", "(3*x + 5*y + 7*z) / 16 < 9"]
     assert normal.shared(lambda p: [p.poly(normal.readable(x + 1))]) == (["x + 1"], [])
+
+
+def test_slice_drops_only_operand_overflow():
+    """IADD3 adds zero-extended operands at 64 bits; the 32-bit slice of zext64(x) + zext64(-y) is
+    x - y, the 2^32 of -y's cast dropped. A low word x - 2^32 ⌊x / 2^32⌋ keeps its floor: that
+    multiple of 2^32 is the truncation itself, not an operand's overflow count."""
+    x, y = bitvec.param("x", 32), bitvec.param("y", 32)
+    assert str(normal.readable(bitvec.extract(bitvec.zext(x, 64) + bitvec.zext(-y, 64), 31, 0))) == "x - y"
+    big = normal.Poly.atom(bitvec.param("z", 64))
+    low = big - normal.floor(big, 32).scale(1 << 32)
+    assert normal.sliced(low, 32, frozenset()).key() == low.key()
+
+
+def test_floor_atoms_read_back():
+    """A floor atom is the WIDE-bit expression of its dividend shifted, and reading that expression
+    back (`polynomial`) gives the dividend, negative coefficients and products included."""
+    x, y = (normal.Poly.atom(bitvec.param(n, 32)) for n in "xy")
+    p = x.scale(-3) + x * y + normal.Poly.constant(-5)
+    (a,), = normal.floor(p, 4).terms
+    dividend, k = normal.floor_of(a)
+    assert k == 4 and dividend.key() == p.key()
+
+
+def test_floor_identity_is_by_remainder():
+    """⌊(x + 2^32 + 1) / 2^32⌋ and ⌊(x + 1) / 2^32⌋ are spelled apart, as written, but are one value
+    plus 1: they share `same`, which the reader uses to carry one's solution to the other."""
+    x = normal.Poly.atom(bitvec.param("x", 64))
+    a, b = (next(iter(normal.floor(x + normal.Poly.constant(c), 32).atoms())) for c in ((1 << 32) + 1, 1))
+    assert a is not b and normal.same(a) == normal.same(b)
+
+
+def test_magic_with_constant_in_quotient():
+    """⌊M (x + 1) / 2^33⌋, M = 0xaaaaaaab, is (x + 1) / 3 for x < 8: the constant is M times Q's 1,
+    not a rounding offset (as one it breaks Granlund and Montgomery's bound)."""
+    x = normal.Poly.atom(bitvec.zext(bitvec.param("x", 3), 64))
+    assert str(normal.magic(x.scale(0xaaaaaaab) + normal.Poly.constant(0xaaaaaaab), 33)) == "(x + 1) / 3"
+
+
+def test_counts_are_not_divisions():
+    """The same multiply-high read as an overflow count or carry stays a floor: compilers write a
+    division by a constant as a high slice, never as a cast's overflow."""
+    x = normal.Poly.atom(bitvec.zext(bitvec.param("x", 10), 64)).scale(0x92492493)
+    assert str(normal.floor(x, 34)) == "x / 7" and "/ 7" not in str(normal.floor(x, 34, count=True))

@@ -79,6 +79,40 @@ def modulo(s, n):
     return Field(s, 1, n) if source(s) else None
 
 
+def flattened(p):
+    """p with each division's and remainder's source at the mixed-radix coefficients the kernel
+    computed, which `normal.division`'s reduced dividends hide: resnet18's
+    4 ctaid.x + 4 ⌊(24 ctaid.x + tid.x) / 1000⌋ is 4 ⌊(1024 ctaid.x + tid.x) / 1000⌋, tid.x < 1024.
+    k ⌊S / D⌋ = k ⌊(S + D Δ) / D⌋ - k Δ, and S % D = (S + D Δ) % D."""
+    out = p
+    for m, k in p.terms.items():
+        if len(m) != 1: continue
+        a = m[0]
+        if (f := normal.division_of(a)) is not None:
+            s, d = f
+            if (t := radix(s, d)) is not None:
+                out += (normal.quotient(t, d) - normal.Poly.atom(a) - (t - s).map(lambda c: c // d)).scale(k)
+        elif a.op == "urem" and bitvec.is_const(a.args[1]):
+            d = bitvec.value(a.args[1])
+            if (t := radix(s := poly(a.args[0]), d)) is not None:
+                out += (normal.Poly.atom(bitvec.op("urem", t.expr(normal.WIDE), a.args[1])) - normal.Poly.atom(a)).scale(k)
+    return out
+
+
+def radix(s, d):
+    """s with its terms, from the lowest coefficient up, at their mixed-radix coefficients R (each
+    the one below times its range) where R ≡ the coefficient (mod d), until one is not; None
+    when nothing changes."""
+    if any(len(m) != 1 for m in s.terms if m): return None
+    out, r = dict(s.terms), None
+    for m, c in sorted(((m, c) for m, c in s.terms.items() if m), key=lambda t: t[1]):
+        if r is not None and r != c:
+            if r < c or (r - c) % d: break
+            out[m] = r
+        r = out[m] * (normal.atom_bounds(m[0])[1] + 1)
+    return normal.Poly(out) if out != s.terms else None
+
+
 def source(s):
     """Whether s can be a source: a polynomial of coordinates with nonnegative integer coefficients."""
     return all(c > 0 and len(m) == 1 and is_coordinate(m[0]) for m, c in s.terms.items() if m) and not s.terms.get((), 0)
@@ -100,6 +134,7 @@ class Digits:
         """The field atoms of `polys` (indices) and `guards`, and the `extra` fields (sources a guard
         bounds). A guard's cut refines its source only where the cuts still divide one another
         (a bound ⌊g / 512⌋ < 49 must not undo g's cuts at 28 and 784)."""
+        polys, guards = [flattened(p) for p in polys], [flattened(p) for p in guards]
         self.fields = {f.key: f for p in polys for f in self.found(p)} | {f.key: f for f in extra}
         cuts = {}
         for f in self.fields.values(): cuts.setdefault(f.source.key(), (f.source, {1}))[1].update({f.lo, f.hi} - {None})
@@ -121,7 +156,7 @@ class Digits:
         return [(a // f.lo, Field(f.source, a, b)) for a, b in zip(inside, inside[1:])]
 
     def terms(self, p):
-        p, found = self.fused(p)
+        p, found = self.fused(flattened(p))
         digits, rest = {}, normal.Poly({})
         def add(stride, f):
             for k, d in self.expand(f): digits[d.key] = (digits.get(d.key, (normal.Poly({}), d))[0] + stride.scale(k), d)
