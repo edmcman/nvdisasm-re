@@ -1,0 +1,415 @@
+[
+  {
+    "corpus": "sm_90",
+    "model": "ReplicationPad2d",
+    "kernel": "replicate_pad_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "66ecba3623d3d7857eb6cf52205b34fb972f309bdd6114812a249c94478072bf",
+      ".cu": "4164411361afe61dc79a18f59a93b46867431dd4fdcd884ec8ce9b5dd2cb47a1",
+      ".host.c": "8b100a5f4300dea61ca11f85720c66e995768fe9b791d50c6f1a63e5dfbb0b7e"
+    },
+    "analysis_seconds": 0.8701220630027819,
+    "reports": [
+      {
+        "launch": {
+          "tid.x": 1024
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              3,
+              18,
+              18
+            ],
+            "text": [
+              "3",
+              "18",
+              "18"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              18,
+              18
+            ],
+            "score": "exact"
+          },
+          "1": {
+            "dims": [
+              1282
+            ],
+            "text": [
+              "1282"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              16,
+              16
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0028668980085058138,
+        "experiment": {
+          "arguments": {
+            "1": {
+              "dims": [
+                3,
+                16,
+                16
+              ],
+              "strides": [
+                256,
+                16,
+                1
+              ],
+              "distinct_elements": 768,
+              "dense": true,
+              "oracle": [
+                1,
+                3,
+                16,
+                16
+              ],
+              "score": "exact"
+            },
+            "0": {
+              "dims": [
+                3,
+                18,
+                18
+              ],
+              "strides": [
+                324,
+                18,
+                1
+              ],
+              "distinct_elements": 972,
+              "dense": true,
+              "oracle": [
+                1,
+                3,
+                18,
+                18
+              ],
+              "score": "exact"
+            }
+          },
+          "active_cases": 1944,
+          "validation": {
+            "threads": 1024,
+            "exact_accesses_checked": 1944,
+            "readable_accesses_checked": 1944
+          }
+        },
+        "experiment_seconds": 0.2649036469956627,
+        "controls": {
+          "no_unroll_lattice": {
+            "0": {
+              "dims": [
+                3,
+                18,
+                18
+              ],
+              "text": [
+                "3",
+                "18",
+                "18"
+              ],
+              "dtype": "b32"
+            },
+            "1": {
+              "dims": [
+                802
+              ],
+              "text": [
+                "802"
+              ],
+              "dtype": "b32"
+            }
+          },
+          "enumeration_without_conditions": {
+            "refused": "negative or unaligned access"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90",
+    "model": "ReflectionPad2d",
+    "kernel": "mirror_pad_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "7be52a8861e8bea924dca0bf53bdc57291e1b8ae45dc286dd15800b86d3200b5",
+      ".cu": "f5c1194a1ef8f208bac221587d1592b6fc9cb5abdac459a1d7c95b82f7537eb6",
+      ".host.c": "8cb7c9edc23b30720c1b5c8e12e777c80fb1f5f10dbbd33896b77782cc3b7e15"
+    },
+    "analysis_seconds": 0.05203993800387252,
+    "reports": [
+      {
+        "launch": {
+          "tid.x": 1024
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              3,
+              18,
+              18
+            ],
+            "text": [
+              "3",
+              "18",
+              "18"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              18,
+              18
+            ],
+            "score": "exact"
+          },
+          "1": {
+            "dims": [
+              802
+            ],
+            "text": [
+              "802"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              16,
+              16
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.002760789997410029,
+        "experiment": {
+          "refused": "index has non-digit terms",
+          "validation": {
+            "threads": 1024,
+            "exact_accesses_checked": 1944,
+            "readable_accesses_checked": 1944
+          }
+        },
+        "experiment_seconds": 0.0007407599914586172,
+        "controls": {
+          "no_unroll_lattice": {
+            "0": {
+              "dims": [
+                3,
+                18,
+                18
+              ],
+              "text": [
+                "3",
+                "18",
+                "18"
+              ],
+              "dtype": "b32"
+            },
+            "1": {
+              "dims": [
+                802
+              ],
+              "text": [
+                "802"
+              ],
+              "dtype": "b32"
+            }
+          },
+          "enumeration_without_conditions": {
+            "refused": "index has non-digit terms"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90",
+    "model": "ZeroPad2d",
+    "kernel": "pad_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "9bd760fc8c8c4eeaf911911e72fb56321703b05f72759d099f4f5e5794dfb01c",
+      ".cu": "4f4ed45826497cf7f9cdaf390886f43b54a203324e666763ec9d99a0fd17ebda",
+      ".host.c": "7213dfd36c410d261fb5ed0581a439caf25e5ebb1c8ed0fba8d53781fc83a171"
+    },
+    "analysis_seconds": 0.03836720800609328,
+    "reports": [
+      {
+        "launch": {
+          "ctaid.x": 2,
+          "tid.x": 1024
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              3,
+              20,
+              20
+            ],
+            "text": [
+              "3",
+              "20",
+              "20"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              20,
+              20
+            ],
+            "score": "exact"
+          },
+          "1": {
+            "dims": [
+              836
+            ],
+            "text": [
+              "836"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              3,
+              16,
+              16
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.01166416599880904,
+        "experiment": {
+          "arguments": {
+            "1": {
+              "dims": [
+                3,
+                16,
+                16
+              ],
+              "strides": [
+                256,
+                16,
+                1
+              ],
+              "distinct_elements": 768,
+              "dense": true,
+              "oracle": [
+                1,
+                3,
+                16,
+                16
+              ],
+              "score": "exact"
+            },
+            "0": {
+              "dims": [
+                3,
+                20,
+                20
+              ],
+              "strides": [
+                400,
+                20,
+                1
+              ],
+              "distinct_elements": 1200,
+              "dense": true,
+              "oracle": [
+                1,
+                3,
+                20,
+                20
+              ],
+              "score": "exact"
+            }
+          },
+          "active_cases": 1968,
+          "validation": {
+            "threads": 2048,
+            "exact_accesses_checked": 1968,
+            "readable_accesses_checked": 1968
+          }
+        },
+        "experiment_seconds": 0.1539504329994088,
+        "controls": {
+          "no_unroll_lattice": {
+            "0": {
+              "dims": [
+                3,
+                20,
+                20
+              ],
+              "text": [
+                "3",
+                "20",
+                "20"
+              ],
+              "dtype": "b32"
+            },
+            "1": {
+              "dims": [
+                836
+              ],
+              "text": [
+                "836"
+              ],
+              "dtype": "b32"
+            }
+          },
+          "enumeration_without_conditions": {
+            "refused": "negative or unaligned access"
+          }
+        }
+      }
+    ]
+  }
+]

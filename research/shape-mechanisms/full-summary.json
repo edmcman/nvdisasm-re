@@ -1,0 +1,175 @@
+{
+  "scored_arguments": 1724,
+  "baseline_verified_argument_by_argument": true,
+  "errors": 0,
+  "wall_seconds_total": 541.995285912999,
+  "retried_kernels": 18,
+  "remaining_timeouts": 0,
+  "corpora": {
+    "sm_90": {
+      "scored_arguments": 868,
+      "modes": {
+        "baseline": {
+          "coarser": 279,
+          "exact": 505,
+          "numel": 2,
+          "wrong": 32,
+          "variable": 46,
+          "finer": 4
+        },
+        "launch_only": {
+          "coarser": 279,
+          "exact": 505,
+          "numel": 2,
+          "wrong": 32,
+          "variable": 46,
+          "finer": 4
+        },
+        "guarded": {
+          "coarser": 225,
+          "exact": 487,
+          "numel": 62,
+          "wrong": 36,
+          "variable": 26,
+          "finer": 32
+        },
+        "shared": {
+          "coarser": 279,
+          "exact": 505,
+          "numel": 2,
+          "wrong": 32,
+          "variable": 46,
+          "finer": 4
+        },
+        "combined": {
+          "coarser": 225,
+          "exact": 487,
+          "numel": 62,
+          "wrong": 36,
+          "variable": 26,
+          "finer": 32
+        }
+      }
+    },
+    "sm_90_opt": {
+      "scored_arguments": 856,
+      "modes": {
+        "baseline": {
+          "coarser": 258,
+          "exact": 384,
+          "numel": 18,
+          "wrong": 124,
+          "finer": 22,
+          "variable": 50
+        },
+        "launch_only": {
+          "coarser": 258,
+          "exact": 384,
+          "numel": 18,
+          "wrong": 124,
+          "finer": 22,
+          "variable": 50
+        },
+        "guarded": {
+          "coarser": 216,
+          "exact": 350,
+          "numel": 76,
+          "wrong": 128,
+          "finer": 58,
+          "variable": 28
+        },
+        "shared": {
+          "coarser": 260,
+          "exact": 397,
+          "numel": 17,
+          "wrong": 115,
+          "finer": 17,
+          "variable": 50
+        },
+        "combined": {
+          "coarser": 218,
+          "exact": 363,
+          "numel": 75,
+          "wrong": 119,
+          "finer": 53,
+          "variable": 28
+        }
+      }
+    }
+  },
+  "overall": {
+    "baseline": {
+      "counts": {
+        "coarser": 537,
+        "exact": 889,
+        "numel": 20,
+        "wrong": 156,
+        "variable": 96,
+        "finer": 26
+      },
+      "exact_percent": 51.5661252900232,
+      "new_exact": 0,
+      "lost_exact": 0,
+      "net_exact": 0
+    },
+    "launch_only": {
+      "counts": {
+        "coarser": 537,
+        "exact": 889,
+        "numel": 20,
+        "wrong": 156,
+        "variable": 96,
+        "finer": 26
+      },
+      "exact_percent": 51.5661252900232,
+      "new_exact": 0,
+      "lost_exact": 0,
+      "net_exact": 0
+    },
+    "guarded": {
+      "counts": {
+        "coarser": 441,
+        "exact": 837,
+        "numel": 138,
+        "wrong": 164,
+        "variable": 54,
+        "finer": 90
+      },
+      "exact_percent": 48.54988399071926,
+      "new_exact": 16,
+      "lost_exact": 68,
+      "net_exact": -52
+    },
+    "shared": {
+      "counts": {
+        "coarser": 539,
+        "exact": 902,
+        "numel": 19,
+        "wrong": 147,
+        "variable": 96,
+        "finer": 21
+      },
+      "exact_percent": 52.32018561484919,
+      "new_exact": 13,
+      "lost_exact": 0,
+      "net_exact": 13
+    },
+    "combined": {
+      "counts": {
+        "coarser": 443,
+        "exact": 850,
+        "numel": 137,
+        "wrong": 155,
+        "variable": 54,
+        "finer": 85
+      },
+      "exact_percent": 49.303944315545245,
+      "new_exact": 29,
+      "lost_exact": 68,
+      "net_exact": -39
+    }
+  },
+  "policy": "Use a consensus prediction across compatible launches; discard a shared launch only for overlapping shared writers. Combined prefers accepted shared inference, then accepted enumeration, then baseline. Oracle used only for scoring.",
+  "report_sha256": "62795698432ad96c0ef8031f340a4aa4f9c0f74e48cef2f863799522082e9422",
+  "tests": "37 passed in 1.91s"
+}

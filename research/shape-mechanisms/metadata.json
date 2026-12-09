@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-09",
+  "revision": "f172aaf40ab68aca4eebe8488e4e0e87e2a89348",
+  "python": "3.13.3",
+  "experiment_sha256": "baade0091f5c62cf9b933e6e90ed3a6970498819f98f78536598aeb8bfb90c57",
+  "tests_sha256": "6534af131dc026bf638dd40fcd9917dc105af2957842ede890e000a54c2770f1",
+  "validation": {
+    "pytest": "33 passed in 1.86s",
+    "command": "nice uv run pytest tests/test_shape_mechanisms.py tests/test_shapes.py -q",
+    "shared_successful_kernels": 4,
+    "shared_exact_argument_views": 12,
+    "multiplication_terms_checked": 196608,
+    "outputs_checked": 1664,
+    "exact_address_checks": 445952
+  },
+  "scope": "Research prototypes; production recovery unchanged. Padding uses exhaustive guarded enumeration. Matrix recovery combines synchronized shared provenance, contraction inference, and exhaustive traversal."
+}

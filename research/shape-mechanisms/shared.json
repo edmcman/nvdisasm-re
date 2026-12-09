@@ -1,0 +1,1209 @@
+[
+  {
+    "corpus": "sm_90_opt",
+    "model": "Linear-nobias",
+    "kernel": "matmul_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "2fd640971cf3240968310f38f8a254be6c769c0cda127b4f8509e9a465430198",
+      ".cu": "0215544fdf48ecd8c70fabc1765908f4ca2c8bf8f7f0729950dc5ed42faec19c",
+      ".host.c": "0380e898b08e000c1bc7b2679167e7ec5cfb5b01fa880cc810c7c58aa54c08bb"
+    },
+    "analysis_seconds": 0.9202265500061912,
+    "reports": [
+      {
+        "launch": {
+          "ctaid.y": 2,
+          "tid.x": 8,
+          "tid.y": 16
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              2,
+              2,
+              8,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "2",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              4,
+              128
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              8,
+              2,
+              8,
+              2,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              128,
+              128
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              4,
+              2,
+              16,
+              2
+            ],
+            "text": [
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              4,
+              128
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.004990243993233889,
+        "experiment": {
+          "arguments": {
+            "0": {
+              "dims": [
+                4,
+                128
+              ],
+              "strides": [
+                128,
+                1
+              ],
+              "distinct_elements": 512,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                4,
+                128
+              ],
+              "score": "exact"
+            },
+            "1": {
+              "dims": [
+                128,
+                128
+              ],
+              "strides": [
+                128,
+                1
+              ],
+              "distinct_elements": 16384,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                128,
+                128
+              ],
+              "score": "exact"
+            },
+            "2": {
+              "dims": [
+                4,
+                128
+              ],
+              "strides": [
+                128,
+                1
+              ],
+              "distinct_elements": 512,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                4,
+                128
+              ],
+              "score": "exact"
+            }
+          },
+          "contraction": {
+            "rows": 4,
+            "columns": 128,
+            "reduction": 128
+          },
+          "products": 65536,
+          "forwarded_scalars": 147456,
+          "zero_scalars": 114688,
+          "barriers": [
+            976,
+            1088
+          ],
+          "loop_iterations": 8,
+          "exact_address_checks": 104960,
+          "direct_global_operand_pairs": 0,
+          "validation": {
+            "outputs_checked": 512,
+            "multiplication_terms_checked": 65536
+          }
+        },
+        "experiment_seconds": 1.355806807987392,
+        "controls": {
+          "without_producer_consumer_barrier": {
+            "refused": "shared load has no synchronized producer"
+          }
+        }
+      },
+      {
+        "launch": {
+          "ctaid.y": 2,
+          "tid.x": 16,
+          "tid.y": 8
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              2,
+              2,
+              8,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "2",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              4,
+              128
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              8,
+              2,
+              8,
+              2,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              128,
+              128
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              4,
+              2,
+              16,
+              2
+            ],
+            "text": [
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              4,
+              128
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.004473672990570776,
+        "experiment": {
+          "refused": "overlapping shared writers"
+        },
+        "experiment_seconds": 0.011015358992153779,
+        "controls": {}
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90_opt",
+    "model": "Linear-Norm-GELU",
+    "kernel": "matmul_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "def1a6aa94514af8f8b9103e7bfd82313f511b0c1241d0492197f71fe025087b",
+      ".cu": "5d94529ebc294f5532a639afc69f62b272421408a9426eeba9b70defbd3cd0c3",
+      ".host.c": "a7febe024016b316c26fdde5ff79ccba80553aa3bc548b03664d8f51d0451d02"
+    },
+    "analysis_seconds": 0.06365509700844996,
+    "reports": [
+      {
+        "launch": {
+          "ctaid.y": 4,
+          "tid.x": 8,
+          "tid.y": 16
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              8,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              128
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              8,
+              2,
+              8,
+              4,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              128,
+              256
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'f",
+              "'b",
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0037273860070854425,
+        "experiment": {
+          "arguments": {
+            "0": {
+              "dims": [
+                2,
+                128
+              ],
+              "strides": [
+                128,
+                1
+              ],
+              "distinct_elements": 256,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                128
+              ],
+              "score": "exact"
+            },
+            "1": {
+              "dims": [
+                128,
+                256
+              ],
+              "strides": [
+                256,
+                1
+              ],
+              "distinct_elements": 32768,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                128,
+                256
+              ],
+              "score": "exact"
+            },
+            "2": {
+              "dims": [
+                2,
+                256
+              ],
+              "strides": [
+                256,
+                1
+              ],
+              "distinct_elements": 512,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                256
+              ],
+              "score": "exact"
+            }
+          },
+          "contraction": {
+            "rows": 2,
+            "columns": 256,
+            "reduction": 128
+          },
+          "products": 65536,
+          "forwarded_scalars": 278528,
+          "zero_scalars": 114688,
+          "barriers": [
+            912,
+            1024
+          ],
+          "loop_iterations": 8,
+          "exact_address_checks": 170496,
+          "direct_global_operand_pairs": 0,
+          "validation": {
+            "outputs_checked": 512,
+            "multiplication_terms_checked": 65536
+          }
+        },
+        "experiment_seconds": 2.0200126839918084,
+        "controls": {
+          "without_producer_consumer_barrier": {
+            "refused": "shared load has no synchronized producer"
+          }
+        }
+      },
+      {
+        "launch": {
+          "ctaid.y": 4,
+          "tid.x": 16,
+          "tid.y": 8
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              8,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              128
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              8,
+              2,
+              8,
+              4,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              128,
+              256
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'f",
+              "'b",
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0038793259882368147,
+        "experiment": {
+          "refused": "overlapping shared writers"
+        },
+        "experiment_seconds": 0.011494857986690477,
+        "controls": {}
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90_opt",
+    "model": "MLP-Block",
+    "kernel": "matmul_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "55629d35a1da6fda47126b2a97ca51773a61b5124f8eb316b62e2765e229dffd",
+      ".cu": "2f1c6e27d0cf4cb561b92e44bc4bc1fc8ab0f733b635729e2374b889e5a09214",
+      ".host.c": "f78d7898b0c6e23ba46d985a54149b946c0e591a49b1348f0c5a997eef5fbb19"
+    },
+    "analysis_seconds": 0.061076537996996194,
+    "reports": [
+      {
+        "launch": {
+          "ctaid.y": 4,
+          "tid.x": 8,
+          "tid.y": 16
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              4,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              64
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              4,
+              2,
+              8,
+              4,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              64,
+              256
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'f",
+              "'b",
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.004153528992901556,
+        "experiment": {
+          "arguments": {
+            "0": {
+              "dims": [
+                2,
+                64
+              ],
+              "strides": [
+                64,
+                1
+              ],
+              "distinct_elements": 128,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                64
+              ],
+              "score": "exact"
+            },
+            "1": {
+              "dims": [
+                64,
+                256
+              ],
+              "strides": [
+                256,
+                1
+              ],
+              "distinct_elements": 16384,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                64,
+                256
+              ],
+              "score": "exact"
+            },
+            "2": {
+              "dims": [
+                2,
+                256
+              ],
+              "strides": [
+                256,
+                1
+              ],
+              "distinct_elements": 512,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                256
+              ],
+              "score": "exact"
+            }
+          },
+          "contraction": {
+            "rows": 2,
+            "columns": 256,
+            "reduction": 64
+          },
+          "products": 32768,
+          "forwarded_scalars": 139264,
+          "zero_scalars": 57344,
+          "barriers": [
+            912,
+            1024
+          ],
+          "loop_iterations": 4,
+          "exact_address_checks": 85248,
+          "direct_global_operand_pairs": 0,
+          "validation": {
+            "outputs_checked": 512,
+            "multiplication_terms_checked": 32768
+          }
+        },
+        "experiment_seconds": 0.8627837600070052,
+        "controls": {
+          "without_producer_consumer_barrier": {
+            "refused": "shared load has no synchronized producer"
+          }
+        }
+      },
+      {
+        "launch": {
+          "ctaid.y": 4,
+          "tid.x": 16,
+          "tid.y": 8
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              4,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'a",
+              "'f",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              64
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              4,
+              2,
+              8,
+              4,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e",
+              "'f"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              64,
+              256
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'f",
+              "'b",
+              "4",
+              "'c",
+              "'d",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0039689450059086084,
+        "experiment": {
+          "refused": "overlapping shared writers"
+        },
+        "experiment_seconds": 0.009278939993237145,
+        "controls": {}
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90_opt",
+    "model": "MLP-Block",
+    "kernel": "matmul1_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "55629d35a1da6fda47126b2a97ca51773a61b5124f8eb316b62e2765e229dffd",
+      ".cu": "2f1c6e27d0cf4cb561b92e44bc4bc1fc8ab0f733b635729e2374b889e5a09214",
+      ".host.c": "f78d7898b0c6e23ba46d985a54149b946c0e591a49b1348f0c5a997eef5fbb19"
+    },
+    "analysis_seconds": 0.063405753011466,
+    "reports": [
+      {
+        "launch": {
+          "tid.x": 8,
+          "tid.y": 16
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              16,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'d",
+              "'a",
+              "'e",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              16,
+              2,
+              8,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              256,
+              64
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'b",
+              "4",
+              "'c",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              64
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0035678319982253015,
+        "experiment": {
+          "arguments": {
+            "0": {
+              "dims": [
+                2,
+                256
+              ],
+              "strides": [
+                256,
+                1
+              ],
+              "distinct_elements": 512,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                256
+              ],
+              "score": "exact"
+            },
+            "1": {
+              "dims": [
+                256,
+                64
+              ],
+              "strides": [
+                64,
+                1
+              ],
+              "distinct_elements": 16384,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                256,
+                64
+              ],
+              "score": "exact"
+            },
+            "2": {
+              "dims": [
+                2,
+                64
+              ],
+              "strides": [
+                64,
+                1
+              ],
+              "distinct_elements": 128,
+              "dense": true,
+              "dtype": "f32",
+              "oracle": [
+                2,
+                64
+              ],
+              "score": "exact"
+            }
+          },
+          "contraction": {
+            "rows": 2,
+            "columns": 64,
+            "reduction": 256
+          },
+          "products": 32768,
+          "forwarded_scalars": 139264,
+          "zero_scalars": 57344,
+          "barriers": [
+            880,
+            992
+          ],
+          "loop_iterations": 16,
+          "exact_address_checks": 85248,
+          "direct_global_operand_pairs": 0,
+          "validation": {
+            "outputs_checked": 128,
+            "multiplication_terms_checked": 32768
+          }
+        },
+        "experiment_seconds": 1.0077940250048414,
+        "controls": {
+          "without_producer_consumer_barrier": {
+            "refused": "shared load has no synchronized producer"
+          }
+        }
+      },
+      {
+        "launch": {
+          "tid.x": 16,
+          "tid.y": 8
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              1,
+              2,
+              16,
+              2,
+              2,
+              2
+            ],
+            "text": [
+              "1",
+              "'d",
+              "'a",
+              "'e",
+              "'b",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              256
+            ],
+            "score": "wrong"
+          },
+          "1": {
+            "dims": [
+              16,
+              2,
+              8,
+              16,
+              2,
+              2
+            ],
+            "text": [
+              "'a",
+              "'b",
+              "8",
+              "'c",
+              "'d",
+              "'e"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              256,
+              64
+            ],
+            "score": "finer"
+          },
+          "2": {
+            "dims": [
+              1,
+              2,
+              2,
+              4,
+              16,
+              2
+            ],
+            "text": [
+              "1",
+              "'e",
+              "'b",
+              "4",
+              "'c",
+              "2"
+            ],
+            "dtype": "b64",
+            "oracle": [
+              2,
+              64
+            ],
+            "score": "wrong"
+          }
+        },
+        "baseline_seconds": 0.0038674940005876124,
+        "experiment": {
+          "refused": "overlapping shared writers"
+        },
+        "experiment_seconds": 0.008885963994544,
+        "controls": {}
+      }
+    ]
+  },
+  {
+    "corpus": "sm_90_opt",
+    "model": "Linear-64-256",
+    "kernel": "matmul_kernel",
+    "source_sha256": {
+      "src/sass/check/shapes.py": "0cbbdec58e4bbb29e634ed6377a9634555e339824b4ec1b3bf156c141477fe8e",
+      "src/sass/check/vine.py": "ee34ebe231113f21b5e806743858c2822231eca092190f9d613c93533e0da03b",
+      "src/sass/decode/cubin.py": "e9d76a072f8f8b612befb8142844e19fd7521d8e5c54e52bd1a6a2a2d052955f",
+      "src/sass/semantics/bitvec.py": "b623725106daaeeb729cd263a6d697c93de39cba64522fce1c59c3152d1f8c8e",
+      "src/sass/semantics/evaluate.py": "0b7439186563d0739d9e156e6be1a5d56abcc1ac6480aec2e6ad1106226b3bbe",
+      "src/sass/shapes/digits.py": "81b83448b81aa12af46c5500fc166356754c1d672053b271169af2920aa788da",
+      "src/sass/shapes/index.py": "8c4797e187c1e6b90b5e6ea3f9c9142b69224271c61339c7105d789a884956dc",
+      "src/sass/shapes/layout.py": "26d65d870d271580add9bfd883bb1cf629355e55f18459a03d3c91b0d78ab569",
+      "src/sass/shapes/types.py": "3d88b3bd4432b25c1a4200bfb06c5e8906434aed62f1084e969708fd1a7ccd02",
+      "src/sass/symbolic/execute.py": "e4c40866a3fe92ba2c31ffa0605de0b4f577c8e66a97adddcca558ed64719f8b",
+      "src/sass/symbolic/normal.py": "8976536785dabe4d215b9f3a5cba4647a49034c963d5de4bbf4b2114c28bc5b7"
+    },
+    "input_sha256": {
+      ".cubin": "7c43edc2e88c97870c8b657e0a00895be1284efc686f307a3991512751563ffb",
+      ".cu": "26745cf58df52a22f848f615ebcd559dc9184ea5e3d007a8d3bd02a3ea959442",
+      ".host.c": "6029df877204c6324a8178b99ba332d607b836b1d15990314674aebf25ef9437"
+    },
+    "analysis_seconds": 0.0207009139994625,
+    "reports": [
+      {
+        "launch": {
+          "ctaid.x": 16,
+          "tid.x": 16,
+          "tid.y": 16
+        },
+        "baseline": {
+          "0": {
+            "dims": [
+              64
+            ],
+            "text": [
+              "'a"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              64
+            ],
+            "score": "exact"
+          },
+          "1": {
+            "dims": [
+              64,
+              256
+            ],
+            "text": [
+              "'a",
+              "'b"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              64,
+              256
+            ],
+            "score": "exact"
+          },
+          "2": {
+            "dims": [
+              256
+            ],
+            "text": [
+              "'b"
+            ],
+            "dtype": "b32",
+            "oracle": [
+              1,
+              256
+            ],
+            "score": "exact"
+          }
+        },
+        "baseline_seconds": 0.0012757369986502454,
+        "experiment": {
+          "refused": "experiment requires one counted loop"
+        },
+        "experiment_seconds": 3.921988536603749e-06,
+        "controls": {}
+      }
+    ]
+  }
+]
