@@ -13,7 +13,7 @@ IMAGE = "nvdisasm-re-k:7.1.337"
 
 # Keep this explicit: a new executable IR operator requires a K rule, not an opaque fallback.
 OPERATORS = frozenset("""
-add sub mul and or xor not neg lzcount shl shr sar eq ne ult ule slt sle
+add sub mul udiv urem and or xor not neg lzcount shl shr sar eq ne ult ule slt sle
 zext sext extract concat fadd fmul ffma nanresult flt fle feq fnan fconv
 const param reg ite mufu
 """.split())
@@ -102,7 +102,7 @@ class Encoder:
         if expr.op in bitvec.DEFINED: return
         op, args, width = expr.op, expr.args, expr.w
         unary = {"not", "neg", "lzcount", "zext", "sext", "fnan"}
-        binary = {"add", "sub", "mul", "and", "or", "xor", "eq", "ne", "ult", "ule", "slt", "sle",
+        binary = {"add", "sub", "mul", "udiv", "urem", "and", "or", "xor", "eq", "ne", "ult", "ule", "slt", "sle",
                   "shl", "shr", "sar", "nanresult", "flt", "fle", "feq"}
         arity = {**dict.fromkeys(unary, 1), **dict.fromkeys(binary, 2),
                  "const": 1, "param": 1, "reg": 3, "ite": 3, "extract": 3,
@@ -128,7 +128,7 @@ class Encoder:
             raise ExportError(f"{op}: operand width mismatch")
         if op in {"eq", "ne", "ult", "ule", "slt", "sle", "flt", "fle", "feq", "fnan"} and width != 1:
             raise ExportError(f"{op}: result must be one bit")
-        if op in {"add", "sub", "mul", "and", "or", "xor", "not", "neg", "shl", "shr", "sar", "nanresult"} and args[0].w != width:
+        if op in {"add", "sub", "mul", "udiv", "urem", "and", "or", "xor", "not", "neg", "shl", "shr", "sar", "nanresult"} and args[0].w != width:
             raise ExportError(f"{op}: result width mismatch")
         if op in {"zext", "sext"} and args[0].w > width:
             raise ExportError(f"{op}: cannot narrow")

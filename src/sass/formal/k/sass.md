@@ -137,7 +137,7 @@ with zero for missing entries. Writes update these maps immediately.
     OP ==String "fadd" orBool OP ==String "fmul" orBool OP ==String "ffma" orBool OP ==String "nanresult" orBool
     OP ==String "flt" orBool OP ==String "fle" orBool OP ==String "feq" orBool OP ==String "fnan" orBool OP ==String "fconv"
   rule isOrdinaryOp(OP) =>
-    OP ==String "add" orBool OP ==String "sub" orBool OP ==String "mul" orBool OP ==String "and" orBool
+    OP ==String "add" orBool OP ==String "sub" orBool OP ==String "mul" orBool OP ==String "udiv" orBool OP ==String "urem" orBool OP ==String "and" orBool
     OP ==String "or" orBool OP ==String "xor" orBool OP ==String "not" orBool OP ==String "neg" orBool OP ==String "lzcount" orBool
     OP ==String "shl" orBool OP ==String "shr" orBool OP ==String "sar" orBool OP ==String "eq" orBool
     OP ==String "ne" orBool OP ==String "ult" orBool OP ==String "ule" orBool OP ==String "slt" orBool
