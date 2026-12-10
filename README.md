@@ -92,6 +92,11 @@ Whole kernels run on the native emulator, which compiles each kernel's lifted se
 prints the C++ the emulator compiles for a kernel (all three run the kernels of
 its `times3.sass`, assembled without CUDA tools).
 
+`sass-symbolic FILE --buffers` reports symbolic global buffer requirements per pointer, combining
+loads, stores and atomics. Launch dimensions and scalar sizes stay symbolic; `--block X,Y,Z` and
+`--grid X,Y,Z` specialize a launch. Results distinguish exact extents, conservative bounds and
+unknowns, with their assumptions. See [symbolic buffer requirements](docs/symbolic.md#buffer-requirements-2026-12-10).
+
 ## Assembler (`src/sass/assemble/`)
 
 Assemble nvdisasm-style SASS into raw code or native CUDA cubins, with labels,

@@ -13,6 +13,21 @@ STABLE = {f"SR_{r}.{a}": f"{s}.{a.lower()}" for r, s in (("TID", "tid"), ("CTAID
 LIMITS = {"tid": 1024, "ctaid.x": (1 << 31) - 1, "ctaid.y": 65535, "ctaid.z": 65535, "laneid": 32}
 
 
+def input_bits(x):
+    match x.op, x.args:
+        case "param", (n,): return n, 0, x.w - 1, x.w
+        case "extract", (y, hi, lo) if y.op == "param": return y.args[0], lo, hi, y.w
+    return None
+
+
+def pointer_fields(accesses):
+    from sass.symbolic import normal
+    return {f[:2] for a in accesses if a.space == "ram"
+            for _, address in normal.cases(a.address, a.condition)
+            for m, c in normal.readable(address).terms.items()
+            if c == 1 and len(m) == 1 and (f := input_bits(m[0])) and f[0].startswith("arg") and f[2] - f[1] == 63}
+
+
 class Inputs:
     """Names the inputs of one kernel image (`cubin.kernel_image`)."""
 

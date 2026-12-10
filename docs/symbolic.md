@@ -6,6 +6,104 @@ kernel's inputs. FILE is a cubin or `.sass` source. The library entry point is
 `sass.symbolic.execute.accesses(cubin_bytes, kernel_name)`, which returns `Access` records with exact
 `bitvec` expressions. `sass.symbolic.normal` renders those expressions.
 
+## Buffer requirements (2026-12-10)
+
+`sass-symbolic FILE --buffers [--kernel NAME] [--block X,Y,Z] [--grid X,Y,Z] [--json]`
+computes a byte range relative to each recognized global pointer argument, including pointer
+fields of structs passed by value. It combines loads, stores, and atomics; shared and local
+accesses do not contribute. This is the extent a launch may access, not the size the host
+allocated. A pointer may point into an allocation, and the allocation may be larger.
+
+```sh
+uv run sass-symbolic examples/emulator/times3.sass --buffers
+uv run sass-symbolic tests/symbolic/Conv3d-3x3x3.cubin --kernel conv3d_kernel \
+    --buffers --json
+uv run sass-symbolic tests/symbolic/tiles.cubin --kernel tiled_gemm \
+    --buffers --block 16,16,1
+```
+
+The library returns integer formula objects, which can be printed or evaluated without
+wrapping at a machine word's width:
+
+```python
+from pathlib import Path
+from sass.symbolic import buffers
+
+result = buffers.analyze(Path("times3.cubin").read_bytes(), "times3")
+for b in result.buffers:
+    print(b.pointer, b.bytes, b.status)  # arg0 / arg1: 4*nctaid.x*ntid.x, exact
+    print(b.bytes.evaluate({"ntid.x": 32, "nctaid.x": 3}))  # 384
+```
+
+`analyze(data, name, *, block=None, grid=None)` returns an `Analysis` with `buffers`,
+`assumptions`, `unresolved` accesses, and loop counts and back-edge conditions. `json()` renders
+the result as JSON-compatible data. Each `Buffer` has:
+
+- `pointer`: `arg0`, or a struct field such as `arg0[127:64]`.
+- `min_offset` and `end_offset`: inclusive lower bound and exclusive upper end, in bytes.
+- `bytes`: `max(0, end_offset)`, the extent following the supplied pointer, including gaps;
+  `preceding_bytes`: `max(0, -min_offset)`, the extent preceding it. Neither is a count of the
+  distinct bytes touched. An empty domain has zero extents.
+- `status`: `exact` when the extrema are established as attainable, `upper_bound` for a
+  conservative enclosing range, or `unknown` when a complete range cannot be computed.
+- `sites` and `reasons`: contributing instruction addresses and explanations for lost precision.
+  Unknown results have null complete bounds; `partial` retains bounds from the understood accesses.
+
+Unspecified block and grid dimensions stay as `ntid.*` and `nctaid.*`; scalar arguments remain
+`argN` or their actual struct slices. Required block metadata is substituted as a fact.
+Explicit dimensions must satisfy the metadata and hardware limits. `__launch_bounds__` is a
+thread-count limit, not a selected block shape. Launch prediction's race/hole assumptions are
+not used. The unchanged access-reporting mode does not accept `--block` or `--grid`.
+
+The calculation uses readable integer arithmetic's no-overflow and nonnegative input/index
+assumptions, stated in every report. Offsets themselves may be negative. Bounds cover all
+threads and blocks of the launch and every loop iteration. Solved trip counts are substituted;
+an unsolved count remains `n.<header>`, with its back-edge condition reported. Such a result is
+conditional on that count, not a guessed loop length. Formulas can contain `min`, `max`,
+`floor`, and `condition ? yes : no` for empty or guarded domains.
+
+Guarded composite indices retain useful relationships: a tiled GEMM's `row + column*M` is
+bounded using the guards on `row` and `column`. For the 16-by-16 fixture, a covering grid and
+positive dimensions give A/B/output extents `4*M*K`, `4*K*N`, and `4*M*N`; partial grids can give
+smaller extents. Correlated or sparse ranges are conservatively marked `upper_bound`, even
+where evaluating a formula gives the exact extent. Guards reading loaded data may be ignored
+to obtain a conservative bound, with a reason. Loaded indices, unsupported address operations,
+and ambiguous pointer bases produce unknown results. Unattributed global accesses prevent a
+complete size claim for every recognized pointer they might reference. Unused pointer arguments
+cannot be distinguished from unused scalar arguments using parameter metadata alone.
+
+Masks and power-of-two shifts in guards define coordinates used to rewrite flattened indices.
+For example, `t = (t % 16) + 16*((t / 16) % 16) + 256*(t / 256)`. Bounding these coordinates
+with their guards removes the Conv3d input's former 1,092-byte margin at each end. These tile
+widths come from the instruction expressions; they do not fix the block or grid dimensions.
+Partial tiles may correlate the coordinate ranges, so the status remains conservative.
+
+With no launch supplied, Conv3d's weights formula is `864*(floor((G-1)/4)+1)` and its output
+formula is `4096*(G-1)+4*B`, where `G=nctaid.x` and `B=ntid.x`. Its input formula also retains
+these symbols, with guarded minima/maxima. Evaluating those formulas at `B=1024`, `G=64` gives
+ranges `[0,13824)`, `[0,262144)`, and `[0,131072)`. This launch is a validation point, not an
+input to deriving the symbolic formulas. A conservative lower bound below zero in other
+kernels means that preceding bytes have not been ruled out, not that they are necessarily read.
+
+`tests/test_buffers.py` checks formulas against independently enumerated source indices for
+Conv3d (formulas derived with no launch supplied, then checked at several block/grid sizes),
+guarded flattened coordinates across partial tiles, a shared-memory tiled GEMM, a guarded
+8-by-8 copy, and interleaved rows. The handwritten
+`tests/symbolic/tiles.cu` contains textbook GEMM and tile-copy patterns, also present in
+CuLifter's `KC_sgemm_tiled_smem` and `SH13_2d_tile_8x8`; its committed cubin makes tests independent
+of that submodule and the compiler. Rebuild with CUDA 13.0.88 (the dev dependency):
+
+```sh
+nice uv run python - <<'PY'
+import subprocess
+from sass import paths
+subprocess.run([paths.NVCC, "--allow-unsupported-compiler", "-arch=sm_90", "-cubin",
+                "tests/symbolic/tiles.cu", "-o", "tests/symbolic/tiles.cubin"], check=True)
+PY
+```
+
+## Access report
+
 ```
 $ uv run sass-symbolic tests/symbolic/Conv3d-3x3x3.cubin --kernel conv3d_kernel
   0x0110 store  ram       32  [arg1 + 4096*ctaid.x + 4*tid.x]

@@ -12,6 +12,7 @@ from math import prod
 from sass.semantics import bitvec
 from sass.semantics.evaluate import expanded
 from sass.symbolic import execute
+from sass.symbolic.inputs import input_bits, pointer_fields
 
 AXES = "xyz"
 LIMIT = 1024          # threads per block on every architecture
@@ -65,14 +66,6 @@ class Site:
 
 
 def leaves(*es): return {p.args[0] for e in es for p in bitvec.leaves(e) if p.op == "param"}
-
-
-def input_bits(x):
-    """(input, lo, hi, width) when x is an input, whole or a slice of it (a struct argument's field)."""
-    match x.op, x.args:
-        case "param", (n,): return n, 0, x.w - 1, x.w
-        case "extract", (y, hi, lo) if isinstance(y, bitvec.Expr) and y.op == "param": return y.args[0], lo, hi, y.w
-    return None
 
 
 def fields(*es):
@@ -130,11 +123,7 @@ def pointer_arguments(accesses):
     """({argK: value}, {(argK, bit)}): the 64-bit pointers some access adds to its address
     (coefficient 1), an argument or a struct argument's field argK[bit+63:bit], each set to its own
     base at its bit, every other bit 0."""
-    from sass.symbolic import normal
-    found = set()
-    for a in accesses:
-        for m, c in normal.readable(a.address).terms.items():
-            if c == 1 and len(m) == 1 and (f := input_bits(m[0])) and f[0].startswith("arg") and f[2] - f[1] == 63: found.add(f[:2])
+    found = pointer_fields(accesses)
     values = {}
     for k, (n, bit) in enumerate(sorted(found)): values[n] = values.get(n, 0) | (k + 1) << BASE << bit
     return values, found
