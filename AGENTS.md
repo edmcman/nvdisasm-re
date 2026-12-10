@@ -13,6 +13,8 @@ Target: `nvdisasm` from CUDA 13.4 (V13.4.92, built 2026-09-01), stripped x86-64 
 - `src/sass/emulate/`: whole-kernel emulation: the scheduler every engine shares (`schedule`: seeding, warp turns, BAR/WARPSYNC, collectives' warp context, limits, errors, response; importable from pyghidra, so no generator imports), the lifted-semantics engine (`reference`, the Python counterpart of `ghidra_emulate`), and the C++ runtime: header-only `include/sass/` (`softfloat`, `mufu`, warp-wide `primitives`, the one implementation of the runtime primitives), `primitives.cpp` (its C entry points), `build` (compiles C++ on first use into `CACHE/emulate` with `paths.CXX`, `$CXX` overriding), `native` (ctypes, used by `semantics.runtime`), and the native engine: `cxx` (an instruction's C++), `codegen` (fragment and kernel translation units), `machine` (the C++ machine from Python) and `kernel` (whole kernels, model 1 in `include/sass/single.hpp`).
 - `src/sass/ghidra_bridge/`: programs run under Ghidra's pyghidra venv (`ghidra_decode`, `ghidra_emulate`, `BlockEmulator.java`, `ExactPrototypes.java`) whose package module is the only path to them.
 - `src/sass/assemble/`: assembler (`sass-assemble`; cubin writer `elf`) and the one encoder (`encoding`: strict, or `permissive=True` for the test harness); `docs/assembling.md`, `examples/assembler/`.
+- `src/sass/symbolic/`: whole-kernel symbolic execution (`sass-symbolic`): kernel inputs as symbols (`inputs`), the executor merging paths at joins and summarizing loops (`execute`), polynomial and readable forms (`normal`); `docs/symbolic.md`, tests `tests/test_symbolic.py` with `tests/symbolic/`.
+- `src/sass/launch_config/`: launch configurations from cubins (`sass-launch-config`): the launches whose global stores neither race nor leave a hole (`check`), chosen with the metadata and named assumptions (`infer`); `docs/launch-config.md`, tests `tests/test_launch_config.py` with `tests/launch_config/` (`bounds.cu` and its committed nvcc cubin). Its VINE scoring stays out of the repository.
 - `src/sass/provenance.py`: which committed evidence (`evidence.json`; not in the wheel, `$SASS_EVIDENCE` outside a checkout) ran a word's class and form.
 - `src/sass/oracle.py`: the nvdisasm oracle (sqlite in `sass.paths.CACHE`: `$SASS_CACHE`, else `.cache/` in a checkout, else `~/.cache/sass`); `corpus.py`, `synth.py`: word corpora.
 - `src/sass/check/`: comparison/report CLIs (`pydecode_disasm`, `ghidra_disasm`, `census`).
@@ -24,7 +26,7 @@ Target: `nvdisasm` from CUDA 13.4 (V13.4.92, built 2026-09-01), stripped x86-64 
 
 Modules are imported by their own names, never aliased (`from sass.md import parse`).
 
-Console scripts: `sass-extract-md`, `sass-layout-md`, `sass-decode`, `sass-assemble`, `sass-gen-sleigh`, `sass-build-languages`, `sass-coverage`, `sass-refresh-coverage`, `sass-compare-pydecode`, `sass-compare-ghidra`, `sass-census`. Tests: `uv run pytest` runs the Python tests; `tests/README.md` describes them and the Ghidra (`-m ghidra`) and GPU (`-m gpu`) tests.
+Console scripts: `sass-extract-md`, `sass-layout-md`, `sass-decode`, `sass-assemble`, `sass-gen-sleigh`, `sass-build-languages`, `sass-coverage`, `sass-refresh-coverage`, `sass-compare-pydecode`, `sass-compare-ghidra`, `sass-census`, `sass-symbolic`, `sass-launch-config`. Tests: `uv run pytest` runs the Python tests; `tests/README.md` describes them and the Ghidra (`-m ghidra`) and GPU (`-m gpu`) tests.
 
 Coverage: `processor/SASS/semantics/` commits `coverage.json`, `evidence.json` (per-class verification evidence, `tests/evidence.py`), `badge.json` (the README's opcode-coverage badge), `gpu_verdicts.json` (per-family verdicts of the recorded GPU observations, `tests/baseline/gpu_observations/`) and `coverage.html` (the visual report it links to, grouping opcodes by `src/sass/sleigh/categories.json`, parsed from NVIDIA's SASS instruction set reference on 2026-10-15). CI (`.github/workflows/ci.yml`) fails when they differ from what the generator produces. Refresh and commit them (CI only checks them) after any semantics, case, fixture or PTX probe change with `nice uv run sass-refresh-coverage` in the background; it needs neither Ghidra nor a GPU and regenerates the manifests, the evidence, then the committed files. It takes about 19 minutes on 32 cores, 15 of them evidence, CPU-bound in sharded case generation, since fp32 reached about 680,000 cases per language (over an hour before evidence was sharded on 2026-10-20).
 
@@ -38,6 +40,8 @@ Coverage: `processor/SASS/semantics/` commits `coverage.json`, `evidence.json` (
 - `docs/emulation.md`: the three emulation engines, the shared kernel scheduler, the native machine, models and performance.
 - `docs/hardware-facts.md`: GPU oracle and hardware-established behavior (SM89, and SM90 since 2026-10-22).
 - `docs/testing.md`: test-harness history and decisions (how-to is `tests/README.md`).
+- `docs/symbolic.md`: symbolic memory addresses: input naming, joins, loop summaries, readable-form assumptions, limits.
+- `docs/launch-config.md`: launch configurations: metadata attributes, block tiling rules, grid guards, VINE corpus scores.
 - `docs/open.md`: open questions and roadmap.
 - `docs/coverage-2026-10-20.md`: a dated coverage-change report (10 opcodes' modifier-form evidence).
 

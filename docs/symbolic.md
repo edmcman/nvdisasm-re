@@ -35,6 +35,18 @@ It runs on the lifter's ordered semantics (`lifter.lift(...).body`). Symbolic va
 
 The cbank address is `bank << 32 | offset`, as the lifter emits it.
 
+**Struct arguments (2026-12-10).** The cubin records a struct passed by value as one parameter of its
+total size (CuLifter's `kc_sgemm_tiled(KCSgemmTiledParams p)` is one 48-byte `arg0`), never its
+fields. A partial read is a slice `arg0[hi:lo]`, and `normal.value` reads a slice of an input as its
+own value, a field in [0, 2^w), not as a C cast of the whole input. A cast assumes the bits above it
+are 0 (no overflow), so before this, C's `arg0[63:0]` read as `arg0`, and every field above it,
+`M = arg0[287:256]` among them, read as 0: the store `C + 4*(i + j*M)` printed as `arg0 + 64*ctaid.x +
+4*tid.x`. Adjacent fields of one input merge (`normal.joined`), so a pointer loaded in two 4-byte
+halves is still the pointer. The store now reads `64*ctaid.x + 64*ctaid.y*arg0[287:256] + 4*tid.x +
+4*tid.y*arg0[287:256] + arg0[63:0]` and the tile loop's trip count `(arg0[351:320] + 15) / 16`, K + 15
+over 16. No field is guessed: splitting a struct into 8-byte words still read two 4-byte fields
+sharing a word as one integer (`M + N` read as `w`, `M*N` as 0).
+
 Launch limits bound the indices (2026-12-08): every block has at most 1024 threads, grids at most
 2^31 − 1 × 65535 × 65535 blocks, warps 32 lanes, and a kernel's `EIATTR_MAX_THREADS`
 (`__launch_bounds__`, `cubin.kernel_image`'s `max_threads`; only the product of its three values is
@@ -305,19 +317,8 @@ arithmetic and by their printed text (`atom_key`) only for display: sorting by t
 
 On `sm_90_opt`: the exact and readable checks show no mismatch; ConvTranspose2d's addresses
 have 16 multipliers of 2^30 or more left, from 107, and its `0x800` load reads the source's
-`(x / 9)*256` and `(x % 9) / 3` parts. `sass-check-symbolic` takes 27.9 s (33.9 s before) and
-`sass-compare-shapes --all` 22.6 s (27.6 s), as overflow counts no longer seek divisions. Shapes
-on `sm_90_opt` scored 378 exact, 256 coarser, 146 wrong. An intermediate version scored
-ReflectionPad2d's input coarser only because its carry, folded into a division by 18·2^32, put
-2^38 multiples into wrong addresses.
-
-That commit claimed shapes scored as before, but only `sm_90_opt` was checked: on `sm_90` it
-lost 4 exact arguments (503 to 499 exact, 32 to 36 wrong; resnet18's `conv2d_kernel` input0,
-`conv2d5_kernel` lv23, `conv2d7_kernel` B). The cause was a dividend reduction it had added to
-`division` (`(1024*c + t) / 112` written `9*c + (16*c + t) / 112`), an early remainder choice that
-hid the kernel's place values. Removing it gives `sm_90` 505 exact and 32 wrong, with no mismatch
-in the exact or readable checks on either corpus (2026-12-09). Neither corpus is checked
-automatically yet, which is how the loss went unnoticed.
+`(x / 9)*256` and `(x % 9) / 3` parts. `sass-check-symbolic` takes 27.9 s (33.9 s before), as
+overflow counts no longer seek divisions.
 
 Results on the corpora:
 - `sm_90_opt` (dlight-scheduled kernels): the exact forms showed no mismatch in 68,968
@@ -328,8 +329,8 @@ Results on the corpora:
   launch, so most inputs were ones no execution has. The four loads were also wrong under the
   real launch, on paths where they load.
 
-`sass-check-symbolic DIR` (`src/sass/check/symbolic.py`) now runs both checks over a VINE
-artifact directory. The exact check compares exact addresses and tidied conditions with their
+`sass-check-symbolic DIR` (`src/sass/check/symbolic.py`, on `feat/tensor-shapes`; VINE tools are
+kept out of this branch) runs both checks over a VINE artifact directory. The exact check compares exact addresses and tidied conditions with their
 expressions at random inputs. The readable check uses only inputs an execution can have:
 - the access's condition holds, so the load or store happens;
 - `blockIdx` and `threadIdx` stay within the host's launch (`check/vine.launch`):

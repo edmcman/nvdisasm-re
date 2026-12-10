@@ -12,6 +12,7 @@ floor is then the one that turns its operands' sum into their signed sum, each s
 equation per operation of the expression, solved by substitution (`Reading`). It writes
 a + d ⌊a / 2^k⌋ back as masks (`sugared`).
 """
+import operator
 import re
 from hashlib import blake2b
 from functools import cache, reduce
@@ -482,8 +483,8 @@ class Reading:
         self.solved, self.rebuilt, self.keyed, ranges = {}, {}, {}, {}
         for a in floor_atoms(value(e)):
             b, k = floor_of(a)
-            x = [m[0] for m in b.terms if m]
-            if len(x) == 1 and b.terms[(x[0],)] == 1 and b.terms.get((), 0) == 1 << (k - 1) and x[0].w == k and k in WORDS and divisor(x[0]) is None:
+            x = next((m[0] for m in b.terms if len(m) == 1), None)   # b = x + 2^(k-1), x a k-bit input
+            if x is not None and b.key() == (Poly.atom(x) + Poly.constant(1 << (k - 1))).key() and x.w == k and k in WORDS and divisor(x) is None:
                 self.solve((ZERO, Poly.atom(a)), ZERO)
         for x in postorder(e):
             for d, w, parts in casts(x):
@@ -634,6 +635,7 @@ def valued(e):
         case "sar" if k is not None: out = floor(index(a[0]), min(k, w - 1))
         case "zext": out = u(a[0])
         case "sext": out = index(a[0])
+        case "extract" if a[0].op == "param": return Poly.atom(e), ()   # a field of an input (a struct's): its own value, not a cast
         case "extract" if a[2] == 0: out = u(a[0], True, w, sliced(v(0), w, counted(a[0], w)))   # as C casts to a signed int
         case "extract": out = floor(u(a[0]), a[2], sp(0))
         case "concat":
@@ -646,8 +648,22 @@ def valued(e):
             out = sum((floor(p, lo, sp(0)).scale(1 << lo) - floor(p, hi + 1, sp(0)).scale(1 << (hi + 1)) for lo, hi in runs(k)), ZERO)
         case "and" if (passed := selected(a[0], a[1])) is not None: out = value(passed)
         case _: return Poly.atom(e), ()
-    return out, tuple(casts)
+    return joined(out), tuple(casts)
 
+
+def joined(p):
+    """p with adjacent fields of one input merged, c x[a:b] + c 2^(a-b+1) x[d:a+1] = c x[d:b], and
+    a whole one read as the input: a pointer loaded in halves is the pointer."""
+    def field(a): return (a.args[0], a.args[2], a.args[1]) if a.op == "extract" and a.args[0].op == "param" else None
+    def without(m, i): return m[:i] + m[i + 1:]
+    def identical(m, n): return len(m) == len(n) and all(map(operator.is_, m, n))   # `==` on atoms builds IR
+    if sum(1 for m in p.terms for a in m if field(a)) < 2: return p
+    for (m, c), (n, d) in product(p.terms.items(), repeat=2):
+        for i, j in product(range(len(m)), range(len(n))):
+            low, high = field(m[i]), field(n[j])
+            if low and high and high[0] is low[0] and high[1] == low[2] + 1 and d == c << (low[2] + 1 - low[1]) and identical(without(m, i), without(n, j)):
+                return joined(p - Poly({m: c, n: d}) + Poly({without(m, i): c}) * Poly.atom(bitvec.extract(low[0], high[2], low[1])))
+    return p
 
 def shifted(e):
     """(x, j) with e = ⌊x / 2^j⌋ through shifts, zero extensions and low extracts that keep the

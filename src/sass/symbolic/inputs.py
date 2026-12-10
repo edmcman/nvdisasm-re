@@ -19,6 +19,8 @@ class Inputs:
     def __init__(self, image):
         self.arch = image["arch"]
         self.threads = min(LIMITS["tid"], prod(image.get("max_threads") or (LIMITS["tid"],)))   # EIATTR_MAX_THREADS: only the product is a limit
+        self.required = dict(zip(("tid.x", "tid.y", "tid.z"), image.get("required_threads") or ()))   # EIATTR_REQNTID: exact per axis
+        self.used = set()   # the special registers and launch constants the kernel reads
         enums = ir.load(self.arch).enums["SpecialRegister"]
         self.specials = {index: name for name, index in reversed(enums.items())}
         base = image["parameter_base"]
@@ -33,10 +35,12 @@ class Inputs:
 
     def special(self, index, pc):
         name = self.specials.get(index, f"SR{index}")
+        self.used.add(STABLE.get(name, name))
         if name not in STABLE: return bitvec.param(f"{name}@{pc:#x}", 32)
         symbol = STABLE[name]
-        bound = self.threads if symbol.startswith("tid.") else LIMITS.get(symbol)
+        bound = self.required.get(symbol, self.threads) if symbol.startswith("tid.") else LIMITS.get(symbol)
         if bound is None: return bitvec.param(symbol, 32)
+        if bound == 1: return bitvec.const(0, 32)
         return bitvec.zext(bitvec.param(symbol, (bound - 1).bit_length()), 32)   # its value is below bound
 
     def cbank(self, address, w):
@@ -45,6 +49,7 @@ class Inputs:
         bank, offset = divmod(bitvec.value(address), 1 << 32)
         pieces = self.pieces(offset, w // 8) if bank == 0 else None
         if pieces is None: return bitvec.param(f"c[{bank:#x}][{offset:#x}]", w)
+        self.used.update(name for name, *_ in pieces)
         return bitvec.concat(*reversed([bitvec.extract(bitvec.param(name, 8 * size), 8 * hi - 1, 8 * lo)
                                         for name, size, lo, hi in pieces]))
 

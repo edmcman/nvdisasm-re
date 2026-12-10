@@ -1,7 +1,10 @@
 """CUDA parameter metadata and whole-kernel launch setup regressions."""
 import struct
+from pathlib import Path
 import pytest
 from sass.decode import cubin
+
+BOUNDS = (Path(__file__).parent / "launch_config/bounds.cubin").read_bytes()
 
 
 def record(attribute,payload):
@@ -17,6 +20,7 @@ def image(monkeypatch,metadata):
         '.text.kernel':b'code', '.nv.info.kernel':metadata,
         '.nv.constant0.kernel':bytes(0x180), '.nv.constant2':b'global',
         '.nv.constant0.other':b'wrong kernel'})
+    monkeypatch.setattr(cubin,'headers',lambda _: [])
     monkeypatch.setattr(cubin,'elf_arch',lambda _:'SM89')
     return cubin.kernel_image(b'', 'kernel')
 
@@ -29,6 +33,20 @@ def test_parameter_metadata(monkeypatch):
     assert result['parameter_base']==0x160
     assert result['parameters']==[dict(offset=0,size=8),dict(offset=16,size=8)]
     assert result['constants']=={0:bytes(0x180),2:b'global'}
+
+
+@pytest.mark.parametrize('kernel,field,value',[
+    ('bounded','max_threads',(256,1,1)),('required','required_threads',(32,4,2)),
+    ('clustered','cluster_blocks',(2,1,1)),('shared','shared_size',0x600),('deep','shared_size',0),
+    ('deep','max_threads',None),('deep','required_threads',None)])
+def test_launch_metadata(kernel,field,value):
+    assert cubin.kernel_image(BOUNDS,kernel)[field]==value
+
+
+@pytest.mark.parametrize('dims',[(0,1,1),(1,1)])
+def test_bad_dimension_metadata(monkeypatch,dims):
+    metadata=record(0x0a,struct.pack('<IHH',7,0x160,0))+record(0x10,struct.pack(f'<{len(dims)}I',*dims))
+    with pytest.raises(ValueError,match='required_threads'):image(monkeypatch,metadata)
 
 
 @pytest.mark.parametrize('body',[b'\x04',b'\x04\x17\x0c\x00\x00',b'\x05\x00\x00\x00'])

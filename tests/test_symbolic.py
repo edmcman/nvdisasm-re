@@ -223,6 +223,15 @@ EXIT;""")
     ((bitvec.param("x", 32) & 7) & ~(bitvec.param("y", 32) << 3), "x % 8"),   # a LOP3 bit select's half
     (bitvec.op("shr", bitvec.op("shl", bitvec.sext(bitvec.extract(bitvec.zext(bitvec.param("x", 32), 64) + bitvec.const(0xffffffff, 64), 31, 0), 64),
                                 bitvec.const(31, 64), w=64), bitvec.const(32, 64), w=64), "(x - 1) / 2"),   # nvcc's (x - 1) >> 1 (ConvTranspose2d)
+    (bitvec.shift("shr", bitvec.binary("mul", bitvec.zext(bitvec.param("y", 32), 64), bitvec.param("p", 64)), bitvec.const(32, 64)),
+     "(p*y) / 2^32"),   # a floor of a product: no lone input to cast
+    (bitvec.zext(bitvec.binary("mul", bitvec.param("y", 32), bitvec.extract(bitvec.param("p", 64), 63, 32)), 64) + bitvec.param("p", 64),
+     "p + y*p[63:32]"),
+    (bitvec.extract(bitvec.param("s", 384), 287, 256), "s[287:256]"),   # a field of a struct argument
+    (bitvec.extract(bitvec.param("s", 384), 287, 256) + bitvec.extract(bitvec.param("s", 384), 319, 288), "s[287:256] + s[319:288]"),
+    (bitvec.zext(bitvec.extract(bitvec.param("w", 64), 31, 0), 64) + bitvec.zext(bitvec.extract(bitvec.param("w", 64), 63, 32), 64),
+     "w[31:0] + w[63:32]"),   # two fields of one input word: neither assumed 0
+    (bitvec.concat(bitvec.extract(bitvec.param("p", 64), 63, 32), bitvec.extract(bitvec.param("p", 64), 31, 0)), "p"),   # a pointer read in halves
 ])
 def test_readable(e, text):
     assert str(normal.readable(e)) == text
@@ -295,6 +304,15 @@ def test_division_under_readable_ranges():
     c, t = bitvec.zext(bitvec.param("c", 31), 32), bitvec.zext(bitvec.param("t", 6), 32)
     q = multiply_high(bitvec.sext(c * bitvec.const(64, 32) + t, 64), 0x5397829d, 8)
     assert str(normal.readable(q)) == "(64*c + t) / 784" and "784" not in str(normal.exact(q))
+
+
+def test_struct_argument_fields():
+    """A struct argument is one input whose fields are its bit slices, each read as exactly its
+    bits: a low slice read as a C cast would assume the fields above it 0. Here C + 4*tid.x*M, C at
+    byte 0 and M at byte 32."""
+    k = kernel("\nS2R R0, SR_TID.X;\nIMAD R0, R0, c[0][$s+0x20], RZ;\nULDC.64 UR4, c[0][0x118];\nIMAD.WIDE R2, R0, R9, c[0][$s];\nSTG.E [R2.64], RZ;\nEXIT;",
+               ".param s, 48, 8")
+    assert show(k) == [(0x50, "store", "ram", "4*tid.x*arg0[287:256] + arg0[63:0]", "true")]
 
 
 def test_trip_counts():
