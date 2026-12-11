@@ -36,8 +36,10 @@ class Kernel:
     shared: int = 0
     frame_size: int = 0
     constants: dict = field(default_factory=dict)
+    functions: list = field(default_factory=list)   # device-function labels, in source order
     code: bytes = b''
     instructions: list = field(default_factory=list)
+    labels: dict = field(default_factory=dict)
 
     @property
     def parameter_size(self):
@@ -154,6 +156,12 @@ def module(source, arch=None, filename='<string>'):
                     raise ValueError('expected one .registers GPR_COUNT[, UNIFORM_COUNT] declaration')
                 current.registers = integer(args[0], 1, 255)
                 current.uniform_registers = integer(args[1], 0, 63) if len(args) == 2 else 0
+            elif text.startswith('.function '):
+                name = text.split(None, 1)[1].strip()
+                if not re.fullmatch(r'[A-Za-z_]\w*', name):
+                    raise ValueError('invalid function name')
+                current.functions.append(name)
+                current.statements.append(Statement(name + ':', statement.line, statement.column))
             elif text.startswith('.shared '):
                 current.shared = integer(text.split(None, 1)[1], 0, 0xffffff)
             elif text.startswith('.constant '):
@@ -231,7 +239,7 @@ def sequence(arch, items, base=0, symbols=None, filename='<string>'):
             output.extend(data)
         except ValueError as exc:
             raise error(exc, statement, filename) from None
-    return bytes(output), records
+    return bytes(output), records, labels
 
 
 def raw(arch, source, base=0, filename='<string>'):

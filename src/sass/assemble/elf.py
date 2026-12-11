@@ -3,6 +3,7 @@
 ABI v8 profiles are established from CUDA 13.0 ptxas probes, not guessed from the
 instruction architecture. SM107 remains raw-only until its executable ABI is established.
 """
+import re
 import struct
 from dataclasses import dataclass
 
@@ -78,6 +79,8 @@ def metadata(kernel, profile, constant_symbol):
     offsets = [i * 16 for i, (k, _, _, _) in enumerate(kernel.instructions) if k.mnemonic == 'EXIT']
     if offsets:
         out += record(0x1c, struct.pack('<' + 'I' * len(offsets), *offsets))
+    if any(k.mnemonic == 'CALL' for k, _, _, _ in kernel.instructions):
+        out += record(0x1e, struct.pack('<I', 0))  # EIATTR_CRS_STACK_SIZE
     # These offsets let the driver patch cooperative/block barrier operations when needed.
     ctaid, ctaidz = [], False
     for i, (k, env, _, _) in enumerate(kernel.instructions):
@@ -97,19 +100,31 @@ def metadata(kernel, profile, constant_symbol):
     return out
 
 
+def established_call(k, statement, labels):
+    """CUDA 13 ptxas's device-function ABI (docs/assembling.md): the caller puts the return address
+    in a 64-bit register pair and calls a label of its own .text; the callee returns through it."""
+    mnemonic, _, operands = re.sub(r'^@!?U?P\w+\s+', '', statement.text).partition(' ')
+    modifiers = set(mnemonic.split('.')[1:])
+    match k.name:
+        case 'call_rel__RIR': return modifiers == {'REL', 'NOINC'} and operands.strip().removeprefix('`(').removesuffix(')').removeprefix('$') in labels
+        case 'ret__REL': return modifiers == {'REL', 'NODEC'}
+    return False
+
+
 def build(module, filename='<string>'):
     if module.arch not in PROFILES:
         raise AssemblyError(f'{module.arch}: cubin ABI is not established; use --format raw', filename)
     profile = PROFILES[module.arch]
     for kernel in module.kernels:
-        kernel.code, kernel.instructions = source.sequence(
-            module.arch, kernel.statements, symbols=source.symbol_values(kernel, profile.parameter_base), filename=filename)
+        symbols = source.symbol_values(kernel, profile.parameter_base) | {kernel.name: 0}
+        kernel.code, kernel.instructions, kernel.labels = source.sequence(module.arch, kernel.statements, symbols=symbols, filename=filename)
         if not kernel.code:
             raise AssemblyError(f'{kernel.name}: kernel has no instructions', filename)
         for k, _, _, statement in kernel.instructions:
             props = parse.arch_classes(module.arch)[k.name]['props']
-            if props.get('BRANCH_TYPE') in ('BRT_CALL', 'BRT_RETURN') or k.mnemonic in ('CALL', 'JCAL', 'RET'):
-                raise source.error(ValueError('device calls and returns require an unsupported device-function ABI; use raw output'), statement, filename)
+            if (props.get('BRANCH_TYPE') in ('BRT_CALL', 'BRT_RETURN') or k.mnemonic in ('CALL', 'JCAL', 'RET')) and not established_call(k, statement, kernel.labels):
+                raise source.error(ValueError('only CALL.REL.NOINC to a label in the kernel and RET.REL.NODEC have an '
+                                              'established device-function ABI; use raw output'), statement, filename)
         source.validate_resources(module.arch, kernel, filename)
         # Instruction fetch reads complete aligned blocks; padding never alters label addresses.
         nop = instruction.assemble(module.arch, 'NOP')[0]
@@ -194,6 +209,12 @@ def link(module):
         if i >= 4:
             section_symbols[i] = len(symbols)
             symbols.append(struct.pack('<IBBHQQ', string(section.name), 3, 0, i, 0, 0))
+    functions = {}
+    for kernel, text, _, _ in groups:
+        starts = [kernel.labels[f] for f in kernel.functions] + [len(kernel.code)]
+        for name, start, end in zip(kernel.functions, starts, starts[1:]):
+            functions.setdefault(kernel.name, []).append(len(symbols))
+            symbols.append(struct.pack('<IBBHQQ', string(name), 0x02, 0, text, start, end - start))   # LOCAL FUNC
     sections[3].info = len(symbols)  # first non-local symbol
     global_info = b''
     for kernel, text, const, info in groups:
@@ -201,8 +222,11 @@ def link(module):
         symbols.append(struct.pack('<IBBHQQ', string(kernel.name), 0x12, 0x10, text, 0, len(kernel.code)))
         sections[text].info = kernel.registers << 24 | sym
         sections[info].body = metadata(kernel, profile, section_symbols[const])
-        for attribute, value in ((0x2f, kernel.registers), (0x11, kernel.frame_size), (0x12, kernel.frame_size)):
-            global_info += record(attribute, struct.pack('<II', sym, value))
+        global_info += record(0x2f, struct.pack('<II', sym, kernel.registers))
+        for function in functions.get(kernel.name, []):
+            global_info += record(0x11, struct.pack('<II', function, 0))
+        for attribute in (0x11, 0x12):
+            global_info += record(attribute, struct.pack('<II', sym, kernel.frame_size))
     sections[4].body = global_info
     sections[3].body = b''.join(symbols)
     sections[2].body = bytes(strings)

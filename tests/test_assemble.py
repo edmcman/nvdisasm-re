@@ -235,6 +235,43 @@ EXIT;
     assert 'write_value' in result.stdout and 'LDC' in result.stdout
 
 
+CALLS = SIMPLE.replace('MOV R5, c[0][$value];', '''MOV R5, c[0][$value];
+MOV R6, $back;
+MOV R7, RZ;
+CALL.REL.NOINC `(triple);
+back:''').replace('EXIT;\n.endkernel', '''EXIT;
+.function triple
+IMAD R5, R5, 3, RZ;
+RET.REL.NODEC R6 `(write_value);
+.endkernel''')
+
+
+def test_device_function_metadata(tmp_path):
+    """CUDA 13 ptxas's layout (docs/assembling.md): a LOCAL FUNC symbol inside the caller's .text,
+    its global EIATTR_FRAME_SIZE, and the caller's EIATTR_CRS_STACK_SIZE."""
+    data = assemble_cubin(CALLS)
+    sections = cubin.sections(data)
+    symtab, strtab = sections['.symtab'], sections['.strtab']
+    symbols = {strtab[n:strtab.index(0, n)].decode(): (i, info, value, size)
+               for i, (n, info, _, _, value, size) in enumerate(struct.iter_unpack('<IBBHQQ', symtab))}
+    index, info, value, size = symbols['triple']
+    assert (info, value, size) == (0x02, 0xa0, 256 - 0xa0)
+    assert (0x11, struct.pack('<II', index, 0)) in cubin.info_records(sections['.nv.info'])
+    assert dict(cubin.info_records(sections['.nv.info.write_value']))[0x1e] == bytes(4)
+    if reason := missing(NVDISASM): pytest.skip(reason)
+    path = tmp_path / 'calls.cubin'; path.write_bytes(data)
+    text = subprocess.run([NVDISASM, '-c', str(path)], capture_output=True, text=True, check=True).stdout
+    assert '.type           triple,@function' in text and 'CALL.REL.NOINC `(triple)' in text
+    assert 'RET.REL.NODEC R6 `(write_value)' in text
+
+
+@pytest.mark.parametrize('call', ['CALL.ABS.NOINC 0xa0', 'CALL.REL.NOINC 0x40', 'CALL.REL.NOINC R8 0x0',
+                                  'RET.ABS.NODEC R6 0x0'])
+def test_unestablished_calls(call):
+    with pytest.raises(AssemblyError, match='established device-function ABI'):
+        assemble_cubin(CALLS.replace('CALL.REL.NOINC `(triple)', call))
+
+
 def test_parameter_padding_and_multiple_kernels():
     text = '''.target SM89
 .kernel first
@@ -339,9 +376,18 @@ STG.E [R2.64], R6;''')
 S2R R5, SR_CTAID.Z @sched(dst_wr_sb=0);
 IMAD.WIDE.U32 R2, R5, 4, R2;''')
     empty = '.kernel empty\n.registers 4\nEXIT;\n.endkernel\n'
+    call = CALLS.replace('write_value', 'call_value')
+    predicated = call.replace('call_value', 'predicated_call').replace('CALL.REL', 'ISETP.EQ.U32.AND P0, PT, R5, 19, PT;\n@P0 CALL.REL')
+    skipped = predicated.replace('predicated_call', 'skipped_call').replace('ISETP.EQ', 'ISETP.NE')
+    no_return = SIMPLE.replace('write_value', 'no_return_call').replace('STG.E [R2.64], R5;', '''CALL.REL.NOINC `(epilogue);
+STG.E [R2.64], RZ;
+EXIT;
+epilogue:
+IADD3 R5, R5, 1, RZ;
+STG.E [R2.64], R5;''')
     module_constant = constant.replace('constant_value', 'module_constant_value').replace('.constant 2,', '.constant 3,').replace('c[2][0]', 'c[3][0]')
     from sass import launch
-    text = (SIMPLE + loop + constant + module_constant + shared + dynamic + cta + empty).replace('0x118', hex(launch.GLOBAL_DESCRIPTOR[driver.arch]))
+    text = (SIMPLE + loop + constant + module_constant + shared + dynamic + cta + empty + call + predicated + skipped + no_return).replace('0x118', hex(launch.GLOBAL_DESCRIPTOR[driver.arch]))
     if driver.arch == "SM90": text = text.replace(".64]", "]")
     data = assemble_cubin(text.replace(".target SM89", ".target " + driver.arch))
     module = ctypes.c_void_p(); pointer = ctypes.c_uint64()
@@ -350,7 +396,8 @@ IMAD.WIDE.U32 R2, R5, 4, R2;''')
         driver.call('cuMemAlloc_v2', ctypes.byref(pointer), ctypes.c_size_t(12))
         for name, expected, dynamic_bytes in [('write_value', 19, 0), ('loop_value', 22, 0),
                                                ('constant_value', 0x12345678, 0), ('module_constant_value', 0x12345678, 0), ('shared_value', 19, 0),
-                                               ('dynamic_value', 19, 4)]:
+                                               ('dynamic_value', 19, 4), ('call_value', 57, 0), ('predicated_call', 57, 0),
+                                               ('skipped_call', 19, 0), ('no_return_call', 20, 0)]:
             fn = ctypes.c_void_p(); value = ctypes.c_uint32(19)
             driver.call('cuModuleGetFunction', ctypes.byref(fn), module, name.encode())
             args = (ctypes.c_void_p * 2)(ctypes.addressof(pointer), ctypes.addressof(value))

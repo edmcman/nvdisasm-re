@@ -102,6 +102,7 @@ assembler adds no kernel prologue or epilogue.
 | `.registers count[, uniform_count]` | Required GPR count and optional uniform-register count |
 | `.shared bytes` | Static shared-memory allocation |
 | `.constant bank, "hex bytes"` | Initialize a kernel-local constant bank, 1–17 |
+| `.function name` | Start a device function: a label with a function symbol, up to the next `.function` or `.endkernel` |
 
 Parameters pack in declaration order with the requested alignment. `$name` gives
 their address in constant bank zero, including the target's ABI parameter base.
@@ -130,8 +131,31 @@ native cubins have hardware execution verification. Other targets have structura
 and disassembly validation, which does not establish every instruction or
 specialized kernel feature on those GPUs.
 
-Device functions, calls/returns, external symbols, linking/relocations, local-stack
-declarations, specialized tensor/cluster launch metadata, and CuAssembler's ELF
+Calls follow ptxas's convention for a function in the caller's own `.text`.
+The caller puts the return address in a 64-bit register pair and calls a label.
+The callee returns through that pair, relative to the kernel's start, which is the
+kernel's name as a symbol:
+
+```sass
+MOV R6, $back;
+MOV R7, RZ;
+CALL.REL.NOINC `(triple);
+back:
+STG.E [R2.64], R5;
+EXIT;
+.function triple
+IMAD R5, R5, 3, RZ;
+RET.REL.NODEC R6 `(write_value);
+```
+
+The high register of the pair must be zero, as ptxas sets it: a nonzero high half
+faulted on SM89 (CUDA status 700). A `CALL` to a plain label emits no function symbol;
+ptxas uses this for a call that never returns. Only `CALL.REL.NOINC` to a label in the
+kernel and `RET.REL.NODEC` are accepted. Absolute, register and constant-bank targets
+and the call-stack (non-`NOINC`/`NODEC`) forms fail.
+
+External symbols, linking/relocations, local-stack declarations, device functions
+using a stack frame, specialized tensor/cluster launch metadata, and CuAssembler's ELF
 directives are outside this interface. Raw assembly remains available for code
 intended for another executable writer.
 
@@ -162,11 +186,12 @@ uv run pytest tests/test_assemble.py -m gpu --require-gpu
 
 Tests round-trip sampled legal forms and explicit controls on every machine
 description, compare independent nvdisasm output, check ELF and parameter metadata,
-and execute native SM89 cubins without compiled templates, including three-dimensional
-grid launches. CTAID.Z reads set the corresponding CUDA launch metadata flag.
+and execute native SM89 cubins without compiled templates, including device-function
+calls and three-dimensional grid launches. CTAID.Z reads set the corresponding CUDA launch metadata flag.
 
 ## Design notes
 
 - Assembly (2026-10-15): `sass.assemble` inverts the FORMAT renderer and validates the selected class directly. ALTERNATE syntax may encode into canonical non-ALTERNATE forms, so requiring the decoder to select the input class would reject valid syntax. Inverse tables must match exactly, and overlapping fields must agree. Starred numeric fields such as `src_rel_sb=*7` are ignored for decoding but need their stated initialization during assembly. Controls/defaults come from the `$(...)$` groups, including scheduling/reuse tables.
 - Native cubin probes (2026-10-15, CUDA 13.0.88): parameter bases are `0x160` on SM75/80/86/89, `0x210` on SM90, and `0x380` on SM100/103/110/120 (SM110 uses the SM101 md). The SM89 loader rejected an ELF readable by nvdisasm/cuobjdump until paired `.note.nv.tkinfo` and linked `.note.nv.cuinfo` were emitted. The writer identifies its tool as `sass-assemble`. SM107's cubin ABI remains unestablished, although its raw encoding is supported.
+- Device functions (2026-12-11, CUDA 13.0.88 ptxas, SM75 through SM120 alike): a `__noinline__` function and the fp32 division slowpath sit inside the caller's `.text` as `FUNC` symbols. The function is LOCAL and the internal slowpath WEAK; both have `st_other` 0 and a size reaching the next function or the end of the padded section. They add one global `EIATTR_FRAME_SIZE` (0x11) record for the function symbol, with no `REGCOUNT` or `MIN_STACK_SIZE`, and an `EIATTR_CRS_STACK_SIZE` (0x1e) record of 0 to each calling kernel. `.nv.callgraph` keeps only its four sentinels. `sass-assemble` emits LOCAL symbols. Its `CALL.REL.NOINC` and `RET.REL.NODEC` words match ptxas's, and its calls (taken, predicated, skipped, and never returning) ran correctly on SM89.
 - SM90+ compatibility (2026-10-15): nvdisasm 13.4 requires `.nv.compat` for these ABI-v8 profiles, even with native `.text` and no `.nv.merc.*` intermediate sections. Its section type is `0x70000086`; the attribute stream describes the ISA class and Mercury major/minor version separately from per-kernel `.nv.info`. The native writer emits these records with opportunistic/fastpath finalization disabled.
