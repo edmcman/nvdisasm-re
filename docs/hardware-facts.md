@@ -503,9 +503,12 @@ software support inferred from their descriptions, without new hardware verifica
   general-register contribution from a relocated pointer used only the low word and
   lost borrows (and ignored the high word for `.64`). The wrapper now subtracts the
   full contribution; independent construction tests cover low-word underflow and
-  nonzero high words before hardware execution. Changed wrappers have new probe fingerprints:
-  SM89 memory/atomic/async selections were rerun, while the changed SM90 uniform-memory
-  probes await a hardware rerun and retain only their reference evidence in the report.
+  nonzero high words before hardware execution. Changed wrappers have new probe fingerprints;
+  the SM89 memory/atomic/async selections were rerun. The same PR sources were then tested on
+  Bayer's H100 NVL (SM90, CUDA driver API 13.3) on 2026-12-11: all 5,127 hardware-valid
+  shared memory/atomic/async scenarios passed (103 tests, 19 skips). Fresh observations restore
+  the changed SM90 uniform-memory forms' hardware evidence. This also establishes the `.U32`
+  register-plus-uniform behavior above on SM90; SM75 and SM121 remain untested on hardware.
 - Generic addressing (2026-10-15, one-off S2R/cvta probes and the `generic` fixture in
   `tests/cases/memory.py`): the shared window is `[SR_SWINHI:SR_SWINLO, + SR_SWINSZ)` and the local
   window `[SR_LWINHI:SR_LWINLO, + SR_LWINSZ)`, each 16 MiB (`SR_*WINSZ = 0x1000000`; one run had
