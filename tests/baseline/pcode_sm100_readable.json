@@ -7835,7 +7835,7 @@
 "INT_OR": 2,
 "INT_SEXT": 3,
 "INT_SUB": 2,
-"INT_ZEXT": 7,
+"INT_ZEXT": 10,
 "LOAD": 3
 },
 "ldc__RaNonRZ": {
@@ -7974,6 +7974,7 @@
 "INT_AND": 1,
 "INT_EQUAL": 1,
 "INT_SEXT": 1,
+"INT_ZEXT": 1,
 "LOAD": 1
 },
 "ldgdepbar_": {
@@ -8025,7 +8026,7 @@
 "INT_ADD": 3,
 "INT_EQUAL": 1,
 "INT_SEXT": 1,
-"INT_ZEXT": 2,
+"INT_ZEXT": 3,
 "LOAD": 1
 },
 "ldgsts__RR64U": {
@@ -9249,7 +9250,8 @@
 "INT_ADD": 2,
 "INT_AND": 1,
 "INT_NOTEQUAL": 2,
-"INT_SEXT": 1
+"INT_SEXT": 1,
+"INT_ZEXT": 1
 },
 "qspc_urb_PuOnly__Ra64": {
 "CALLOTHER": 3,
@@ -9298,7 +9300,8 @@
 "INT_ADD": 2,
 "INT_AND": 1,
 "INT_NOTEQUAL": 2,
-"INT_SEXT": 1
+"INT_SEXT": 1,
+"INT_ZEXT": 1
 },
 "qspc_urb__Ra32": {
 "CALLOTHER": 3,
@@ -9451,7 +9454,7 @@
 "CALLOTHER": 1,
 "CBRANCH": 1,
 "INT_EQUAL": 1,
-"INT_ZEXT": 2
+"INT_ZEXT": 1
 },
 "redg_int_uniform__Ra64": {
 "CALLOTHER": 1,
@@ -9462,7 +9465,7 @@
 "CALLOTHER": 1,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 2
+"INT_ZEXT": 1
 },
 "redg_int_uniform__memdesc": {
 "CALLOTHER": 1,
@@ -9867,7 +9870,7 @@
 "INT_OR": 2,
 "INT_SEXT": 1,
 "INT_SUB": 2,
-"INT_ZEXT": 6,
+"INT_ZEXT": 7,
 "STORE": 3
 },
 "st_uniform__Ra64": {
@@ -9898,7 +9901,7 @@
 "INT_OR": 2,
 "INT_SEXT": 1,
 "INT_SUB": 2,
-"INT_ZEXT": 6,
+"INT_ZEXT": 7,
 "STORE": 3
 },
 "stas_64__Ra64": {
@@ -9976,6 +9979,7 @@
 "INT_ADD": 2,
 "INT_NOTEQUAL": 1,
 "INT_SEXT": 1,
+"INT_ZEXT": 1,
 "STORE": 1
 },
 "stl__sImmOffset": {

@@ -1235,6 +1235,10 @@ Family `families/memory.py` (Phase 6b).
   `md.parse.load_roles` supplies corrected spans to lifting, SLEIGH generation, assembler
   resource checks and the GPU harness without changing the shipped md. The rule also applies
   to sibling memory and atomic forms with the same explicit size selectors.
+  The operation-count snapshots were reviewed across all twenty languages: only zero-extension
+  counts change, and every changed sample decodes through a `.U32` address class. On newer
+  architectures this includes samples labelled as RZ aliases, whose words decode through Ra32.
+  Register-dataflow checks pass in every language; all other operation counts remain unchanged.
 - SM100+'s LDCU joins LDC: `URd = c[bank][URa + offset]` for `ldcu_const_RCR_`; CX, `ur_offs`, 256-bit
   and `.TEXUNPACK` forms stay opaque.
 - Generic LD/ST (2026-10-15) route a 64-bit address inside the shared window (`SR_SWINHI:SR_SWINLO`,
