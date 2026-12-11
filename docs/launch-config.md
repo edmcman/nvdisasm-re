@@ -140,6 +140,131 @@ its slowest kernel takes 3 s, so resnet18's slow `conv2d_kernel` is presumably a
   `conv2d1` 24 s. Vectorizing the evaluation with numpy gained nothing (55 s against 51 s) and was
   dropped.
 
+### Full VINE evaluation, including IREE (2026-12-10)
+
+Evaluated all 1,456 cubins in the ten artifact directories at source revision
+`4b87bd5d3e2b1996d39eef3545c5ffa194c7fabf`: 4,674 kernel instances, including both original and
+CUDA 13.4 TVM builds. Unlike the earlier table, these totals retain unsupported kernels.
+TVM truth uses every fitting host assignment, including kernels without `__launch_bounds__`.
+The 48 dynamic Cumsum launches (eight per TVM directory) have no complete literal launch truth;
+they were evaluated but are excluded from accuracy denominators. All 516 IREE kernels have truth:
+block sizes from `workgroup_size` in the ZIP's configured MLIR, grid sizes from the VM metadata's
+`hal.command_buffer.dispatch` arguments, matched through `hal.executable.lookup.function`.
+All 340 IREE VM metadata files embed the exact PTX shipped beside their cubins. Host artifacts
+are used only for scoring; prediction reads only cubins.
+
+The table counts **whole shapes**, including unused axes. Correct includes a complete shape
+consistent with an ambiguous TVM host assignment. Wrong counts any incompatible known dimension,
+even if another dimension is unknown. Unknown predictions remain in the scored denominator.
+
+| corpus | kernels | scored | block correct | grid correct | whole launch correct | wrong block | unsupported |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `sm_75` | 722 | 714 | 660 | 490 | 490 | 0 | 58 |
+| `sm_80` | 722 | 714 | 660 | 490 | 490 | 0 | 58 |
+| `sm_90` | 722 | 714 | 660 | 490 | 490 | 0 | 58 |
+| `sm_75_opt` | 664 | 656 | 600 | 404 | 404 | 0 | 58 |
+| `sm_80_opt` | 664 | 656 | 555 | 384 | 384 | 0 | 104 |
+| `sm_90_opt` | 664 | 656 | 600 | 404 | 404 | 0 | 58 |
+| `sm_75_iree` | 129 | 129 | 71 | 10 | 6 | 5 | 28 |
+| `sm_80_iree` | 129 | 129 | 75 | 10 | 6 | 5 | 24 |
+| `sm_89_iree` | 129 | 129 | 75 | 10 | 6 | 5 | 24 |
+| `sm_121_iree` | 129 | 129 | 56 | 7 | 3 | 4 | 51 |
+| **total** | **4,674** | **4,626** | **4,012** | **2,699** | **2,683** | **19** | **521** |
+
+The unsupported column counts kernel instances whose symbolic execution fails. These remain in
+the kernel totals and, where host truth is available, in the scored denominator.
+For example, `sm_90_opt`'s 656 scored kernels comprise 600 correct blocks, 54 unsupported kernels,
+and two with unresolved loop counts. Its eight unscored Cumsum kernels include four more
+unsupported kernels, giving 58 unsupported overall. The columns therefore do not form a partition.
+
+Whole-launch recovery is 58.0% of scored instances (57.4% of all instances): 2,625 uniquely exact,
+58 consistent with ambiguous truth, 1,924 unknown, and 19 wrong. There are no wrong grid dimensions
+and no evaluation crashes. Of complete block predictions, 4,012 are correct and 19 wrong (99.5%
+precision); 595 scored block shapes remain unknown. Counting only axes the source reads avoids
+credit for trivial axes: block dimensions are 3,888 exact, 224 consistent, 653 unknown, 19 wrong;
+grid dimensions are 195 exact, 40 consistent, 1,705 unknown, none wrong. In particular, the high
+whole-grid score includes many kernels that read no grid index; only 12.1% of read grid axes are
+recovered.
+
+IREE's 516 instances partition by outcome or the first applicable blocker into 21 correct complete
+launches, 19 wrong blocks, 127 unsupported kernels, 84 with no passing block shape, eight with
+unresolved store inputs or loop values, one with ambiguous block shapes, and 256 with a known
+block but no inferred grid bound. IREE block recovery alone is 277/516 (53.7%); whole-launch
+recovery is 21/516 (4.1%). The grid comparison also reflects different workloads: 2,706/4,110
+scoreable TVM kernels (65.8%) never read a grid index, against 40/516 (7.8%) for IREE. Unread axes
+are predicted as 1, giving TVM many complete launches without recovering an actual grid bound.
+For example, IREE Abs launches two blocks of 32 threads, but its stores use
+`32 * blockIdx.x + threadIdx.x` without a bound of 64. Those stores alone do not determine the
+host's two blocks. The 84 no-passing-shape cases and 19 wrong blocks additionally expose the
+contiguous-output and local-tiling assumptions; fixing instruction support alone cannot resolve
+these cases or supply grid extents absent from the executable instructions.
+
+The instruction-form gaps are SM121 `IADD.64` rejected by the integer family's width guard,
+register-indexed `ULDC`, SM121 256-bit `LDG`/`STG` with two register operands, SM121 `RPCMOV.32`
+without a semantics family, and SM75 `LDG.E.U.128` with an unsupported size selector.
+
+480 of the unsupported instances stop at `CALL.REL.NOINC`. It already has lifted transfer
+semantics, but `Kernel.cfg` accepts only `goto` and `return`, so every call stops symbolic execution.
+The other 41 fail earlier: `Kernel.__init__`
+lifts every instruction and rejects the whole kernel if any lacks semantics. Neither check is
+restricted to instructions contributing to a store address or guard; a numerical helper can
+therefore block launch inference even when its result affects only the stored value.
+
+The IREE errors expose two limitations of the race/hole inference:
+
+- **ReflectionPad2d: 16 instances.** Dispatches 0, 1, 3 and 4 on all four architectures launch
+  `(64, 1, 1)` but predict `(1, 1, 1)`. Only threads 0 through 2 store, with a 1,296-byte output
+  stride. These are intentionally sparse subview copies. The no-hole assumption rejects the
+  host block and accepts one thread's isolated element; the most-stores preference then has no
+  valid larger block to select.
+- **Conv2d-dilated: three instances.** SM75, SM80 and SM89 launch `(32, 1, 1)` but predict
+  `(16, 1, 1)`. The local block-span check rejects the host shape before the complete tiling is
+  visible. Evaluating the actual 784-block host grid establishes that 32 threads write 100,352
+  contiguous bytes without races, whereas 16 write 50,176 bytes over a 97,216-byte span, leaving
+  holes. Thus the selected block fails the inference's own criterion over the complete grid.
+
+The run used 24 nice-priority workers and took 118.6 s. Each job processes a cubin's kernels in
+sequence, so this is not directly comparable to the earlier per-directory timings.
+The slowest `conv2d_kernel` instances took 55–58 s and `conv2d1_kernel` 22–25 s, close to their
+earlier 51/24 s measurements under the concurrent corpus workload. As new IREE host artifacts
+arrived, 48 cubins changed; a frozen 80.9 MB snapshot and SHA-256 checks caught this, and those
+48 were rerun in 4.7 s before scoring. The local evaluator, snapshot, manifest, per-kernel
+`scored.jsonl`, and `summary-scored.json` are under `.cache/launch-eval-2026-12-10/`; scoring
+tooling remains outside the tracked repository. No inference code was changed by this evaluation.
+
+### After symbolic execution through calls (2026-12-11)
+
+The same corpus, rescored after `sass.symbolic` began inlining calls (`docs/symbolic.md`,
+Calls). Columns and rules are as in the table above.
+
+| corpus | kernels | scored | block correct | grid correct | whole launch correct | wrong block | unsupported |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `sm_75` | 722 | 714 | 714 | 532 | 532 | 0 | 0 |
+| `sm_80` | 722 | 714 | 714 | 532 | 532 | 0 | 0 |
+| `sm_90` | 722 | 714 | 714 | 532 | 532 | 0 | 0 |
+| `sm_75_opt` | 664 | 656 | 654 | 440 | 440 | 0 | 0 |
+| `sm_80_opt` | 664 | 656 | 653 | 440 | 440 | 0 | 0 |
+| `sm_90_opt` | 664 | 656 | 654 | 440 | 440 | 0 | 0 |
+| `sm_75_iree` | 129 | 129 | 91 | 10 | 6 | 5 | 7 |
+| `sm_80_iree` | 129 | 129 | 95 | 10 | 6 | 5 | 1 |
+| `sm_89_iree` | 129 | 129 | 95 | 10 | 6 | 5 | 1 |
+| `sm_121_iree` | 129 | 129 | 75 | 7 | 3 | 4 | 32 |
+| **total** | **4,674** | **4,626** | **4,459** | **2,953** | **2,937** | **19** | **41** |
+
+Block recovery rose from 4,012 to 4,459 of the scored kernels (86.7% to 96.4%), and whole
+launches from 2,683 to 2,937 (58.0% to 63.5%). 447 kernels moved from unknown to correct.
+None moved the other way, the 19 wrong blocks are the same ones, and nothing crashed. All 480
+call failures are gone, the 48 `sm_80_opt` loop exits through a call included, so `sm_80_opt`
+now matches the other TVM directories. The 41 kernels still unsupported are the
+instruction-form gaps (`IADD.64` 21, 256-bit `LDG`/`STG` 8, register-indexed `ULDC` 8, `RPCMOV.32`
+3, `LDG.E.U.128` 1). IREE block recovery is 356/516 (69.0%). Of the nine scored call kernels
+that still lack a block, most now stop at the race/hole check, as the other IREE kernels do.
+
+The run took 134.5 s with 24 workers, against 118.6 s. Kernels analyzed before take the same
+time (1,027 against 1,023 kernel-seconds). The additional 416 kernel-seconds belong to the newly
+analyzed kernels. The wall time follows the slowest: `sm_80_opt` resnet18's two `conv2d_kernel`s
+used to stop at a call after 0.3 s and now take 61 s, like the other directories' copies.
+
 ## Not supported
 
 - Kernels reading `ntid` or `nctaid` (grid-stride loops, `times3`, clustered kernels): their stores
