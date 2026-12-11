@@ -1,4 +1,5 @@
 """Parsers for nvdisasm machine descriptions: classes, enums (REGISTERS) and TABLES."""
+import json
 import re
 from functools import cache
 from pathlib import Path
@@ -48,6 +49,21 @@ def load_classes(archdir):
     from sass.md import fixes
     files = [p for p in sorted((archdir / "md").glob("*.txt")) if not re.match(r"_\d\d_", p.name)]
     return fixes.fix(archdir.name, [c for p in files for c in parse_md(p.read_text())])
+
+
+@cache
+def load_roles(arch):
+    """Operand roles and register spans, with explicit address widths overriding latency widths."""
+    classes = arch_classes(arch)
+    records = {r["cls"]: r for p in sorted((MD / arch / "semantics").glob("*.json")) for r in json.loads(p.read_text())}
+    for name, record in records.items():
+        selector = re.search(r":input_reg_sz_(32|64)_dist\b", classes[name]["sections"].get("FORMAT", ""))
+        bits = int(selector[1]) if selector else None
+        if bits is not None:
+            # The md reuses the .E-dependent uniform width for Ra, despite its explicit .U32/.64.
+            for operand in record["operands"]:
+                if operand["name"] == "Ra": operand["span"] = bits // 32
+    return records
 
 # ---------- REGISTERS: enums ----------
 

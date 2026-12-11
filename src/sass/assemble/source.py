@@ -1,5 +1,4 @@
 """Source directives, kernel declarations, symbols, and two-pass label resolution."""
-import json
 import re
 from dataclasses import dataclass, field
 from functools import cache
@@ -7,7 +6,7 @@ from functools import cache
 from sass.assemble import encoding, instruction
 from sass.assemble.instruction import AssemblyError
 from sass.decode import ir
-from sass.md import expression
+from sass.md import expression, parse
 from sass.paths import MD
 
 
@@ -258,8 +257,7 @@ def raw(arch, source, base=0, filename='<string>'):
 
 @cache
 def roles(arch):
-    return {c['cls']: c for p in sorted((MD / arch / 'semantics').glob('*.json'))
-            for c in json.loads(p.read_text())}
+    return parse.load_roles(arch)
 
 
 def validate_resources(arch, kernel, filename='<string>'):

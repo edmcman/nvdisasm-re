@@ -1228,6 +1228,13 @@ Family `families/memory.py` (Phase 6b).
   `i.special_register(name)` reads a named one (`SR_SWINLO`) whatever the encoding.
 - Families: LDG/STG/LDS/STS/LDL/STL/LDC/LDCU, ULDC c[][] and S2R/CS2R/S2UR (plain copies of named
   special registers; SRZ reads 0). Uniform address parts `Ra_URb`/`Ra_URc` add to the address.
+- Explicit `.U32`/`.64` address-register widths override the md latency span for `Ra`
+  (2026-12-11). In `[Rn.U32 + URx + imm]`, `.E` makes the uniform component a pair;
+  `Rn` remains one zero-extended register. The shipped latency metadata gives both
+  components the `.E`-dependent span, which previously introduced `Rn+1` into the address.
+  `md.parse.load_roles` supplies corrected spans to lifting, SLEIGH generation, assembler
+  resource checks and the GPU harness without changing the shipped md. The rule also applies
+  to sibling memory and atomic forms with the same explicit size selectors.
 - SM100+'s LDCU joins LDC: `URd = c[bank][URa + offset]` for `ldcu_const_RCR_`; CX, `ur_offs`, 256-bit
   and `.TEXUNPACK` forms stay opaque.
 - Generic LD/ST (2026-10-15) route a 64-bit address inside the shared window (`SR_SWINHI:SR_SWINLO`,

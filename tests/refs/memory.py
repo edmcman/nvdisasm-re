@@ -78,3 +78,7 @@ def query(address, ranges, space):
     if len(found) != 1 and set(found) != {'shared', 'shared_cluster'}:
         raise ValueError('query fixture has ambiguous provenance')
     return int(space in found), sum(tags[name] for name in found)
+
+
+def uniform_address(base, bits, uniform, offset=0, stride=1):
+    return ((base % (1 << bits)) * stride + uniform + offset) % (1 << 64)

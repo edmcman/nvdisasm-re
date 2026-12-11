@@ -303,7 +303,7 @@ class Gen:
         self.coverage = {}
         self.temporaries = {}
         self._span_fields = {}
-        self.roles = {r["cls"]: r for p in (parse.MD / archname / "semantics").glob("*.json") for r in json.loads(p.read_text())}
+        self.roles = parse.load_roles(archname)
 
     def write_manifests(self, directory):
         """The detailed coverage manifest, when collected."""
