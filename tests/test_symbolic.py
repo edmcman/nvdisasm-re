@@ -139,6 +139,134 @@ EXIT;""")
     assert [r[:4] for r in rows] == [(0x80, "load", "ram", address), (0xa0, "store", "ram", address)]
 
 
+# A function in the kernel's .text, returning through R10:R11 (docs/assembling.md).
+CALL = """
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+ISETP.GE.AND P0, PT, R0, c[0][$count], PT;
+@P0 EXIT;
+{before}
+MOV R10, $back;
+MOV R11, RZ;
+{guard} CALL.REL.NOINC `(index);
+back:
+IMAD.WIDE R2, R4, R9, c[0][$data];
+STG.E [R2.64], RZ;
+EXIT;
+.function index
+ISETP.GE.AND P1, PT, R0, 0x10, PT;
+@P1 BRA big;
+IADD3 R4, R0, 0x1, RZ;
+RET.REL.NODEC R10 `(k);
+big:
+IADD3 R4, R0, 0x2, RZ;
+RET.REL.NODEC R10 `(k);"""
+
+# A loop whose every iteration calls `step`, which alone advances R7.
+CALL_IN_LOOP = """
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+MOV R5, RZ;
+MOV R7, R0;
+loop:
+MOV R10, $back;
+MOV R11, RZ;
+CALL.REL.NOINC `(step);
+back:
+IMAD.WIDE R2, R7, R9, c[0][$data];
+STG.E [R2.64], RZ;
+IADD3 R5, R5, 0x1, RZ;
+ISETP.LT.AND P0, PT, R5, 0x4, PT;
+@P0 BRA loop;
+EXIT;
+.function step
+IADD3 R7, R7, 0x20, RZ;
+RET.REL.NODEC R10 `(k);"""
+
+
+def test_call():
+    """The function runs inline; its two returns join at the return address, under the call's guard."""
+    assert [r[3:] for r in show(kernel(CALL.format(before="", guard="")))] == [
+        ("arg0 + 4*tid.x + 8", "tid.x s< arg1 && 16 s<= tid.x"),
+        ("arg0 + 4*tid.x + 4", "tid.x s< arg1 && (arg1 s<= tid.x || tid.x s< 16)")]
+
+
+EXIT_32 = "ISETP.GE.AND P2, PT, R0, 0x20, PT;\n@P2 EXIT;\n"
+
+
+@pytest.mark.parametrize("function", [
+    EXIT_32,
+    "MOV R12, $inner_back;\nMOV R13, RZ;\nCALL.REL.NOINC `(inner);\ninner_back:\n",   # in a nested call
+])
+def test_exit_in_call(function):
+    """After the call: the call's condition, less the paths that ended inside the function."""
+    body = CALL.format(before="", guard="").replace(".function index\n", ".function index\n" + function)
+    data = kernel(body + "\n.function inner\n" + EXIT_32 + "RET.REL.NODEC R12 `(k);")
+    assert [r[3:] for r in show(data)] == [
+        ("arg0 + 4*tid.x + 8", "tid.x s< arg1 && tid.x s< 32 && 16 s<= tid.x"),
+        ("arg0 + 4*tid.x + 4", "tid.x s< arg1 && tid.x s< 32 && (arg1 s<= tid.x || 32 s<= tid.x || tid.x s< 16)")]
+
+
+def test_exit_in_function_loop():
+    """A path ended in the function's loop has a per-iteration condition: the returns' own
+    conditions, resolved after the loop, are kept. Threads below 4 exit at iteration tid.x."""
+    data = kernel(CALL.format(before="", guard="").replace(".function index\n", """.function index
+MOV R12, RZ;
+again:
+ISETP.GE.AND P2, PT, R12, R0, PT;
+@P2 EXIT;
+IADD3 R12, R12, 0x1, RZ;
+ISETP.LT.AND P3, PT, R12, 0x4, PT;
+@P3 BRA again;
+"""))
+    assert [r[4] for r in show(data)][0] == "tid.x s< arg1 && n.0xc0 - 1 s< tid.x && 4 s<= n.0xc0 && 16 s<= tid.x"
+
+
+def test_predicated_call():
+    data = kernel(CALL.format(before="MOV R4, R0;\nISETP.LT.AND P2, PT, R0, 0x8, PT;", guard="@P2"))
+    assert [r[3] for r in show(data)] == ["arg0 + 4*tid.x + 8", "arg0 + 4*tid.x + 4", "arg0 + 4*tid.x"]
+
+
+def test_call_that_never_returns():
+    """ptxas's loop exit through a call (sm_80 conv2d_kernel): a branch, so the store follows the loop."""
+    data = kernel("""
+S2R R0, SR_TID.X;
+ULDC.64 UR4, c[0][0x118];
+MOV R5, RZ;
+loop:
+IADD3 R5, R5, 0x1, RZ;
+ISETP.GE.AND P0, PT, R5, 0x8, PT;
+@P0 CALL.REL.NOINC `(done);
+BRA loop;
+done:
+IADD3 R6, R0, R5, RZ;
+IMAD.WIDE R2, R6, R9, c[0][$data];
+STG.E [R2.64], RZ;
+EXIT;""")
+    accesses, trips = execute.analysis(data, "k")
+    assert [(t.n.expr(32), accesses[0].loops) for t in trips] == [(bitvec.const(8, 32), ())]
+    assert [r[3:] for r in show(data)] == [("arg0 + 4*n.0x40 + 4*tid.x", "8 s<= n.0x40")]
+
+
+def test_call_in_loop():
+    """Registers only the function writes are loop-carried."""
+    assert [r[3:] for r in show(kernel(CALL_IN_LOOP))] == [("arg0 + 128*i.0x50 + 4*tid.x + 128", "true")]
+
+
+@pytest.mark.parametrize("body,reason", [
+    (CALL_IN_LOOP.replace("IADD3 R7, R7, 0x20, RZ;", "IADD3 R7, R7, 0x20, RZ;\nCALL.REL.NOINC `(step);"), "recursive call"),
+    (CALL.format(before="", guard="").replace("MOV R10, $back;", "MOV R10, 0x10;"), "return to 0x10 from call"),
+    (CALL_IN_LOOP.replace("IADD3 R7, R7, 0x20, RZ;", "MOV R12, 0x3;\nagain:\nIADD3 R12, R12, -0x1, RZ;\n"
+                          "ISETP.NE.AND P3, PT, R12, RZ, PT;\n@P3 BRA again;"), "inside a loop to a function with a loop"),
+    (CALL_IN_LOOP.replace("@P0 BRA loop;", "MOV R10, $twice;\nCALL.REL.NOINC `(step);\ntwice:").replace(
+        "IADD3 R7, R7, 0x20, RZ;", "MOV R12, 0x3;\nagain:\nIADD3 R12, R12, -0x1, RZ;\nISETP.NE.AND P3, PT, R12, RZ, PT;\n@P3 BRA again;").replace(
+        "MOV R5, RZ;\nMOV R7, R0;\nloop:", "MOV R5, RZ;\nMOV R7, R0;"), "runs in more than one call"),
+])
+def test_unsupported_calls(body, reason):
+    with pytest.raises(execute.Unsupported, match=reason):
+        execute.accesses(kernel(body), "k")
+
+
 def test_predication_and_join():
     data = kernel("""
 S2R R0, SR_TID.X;

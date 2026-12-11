@@ -10,6 +10,7 @@ from sass.symbolic import execute
 
 HERE = Path(__file__).parent
 BOUNDS = (HERE / "launch_config/bounds.cubin").read_bytes()
+CALLS = (HERE / "launch_config/calls.cubin").read_bytes()   # ptxas slowpath helper calls
 CONV3D = (HERE / "symbolic/Conv3d-3x3x3.cubin").read_bytes()
 TIMES3 = assemble_cubin((HERE.parent / "examples/emulator/times3.sass").read_text())
 REPEAT = "race (a repeat along an unread axis)"
@@ -56,6 +57,9 @@ def sizes(launch): return tuple(d.size for d in launch.block), tuple(d.size for 
     (ARGUMENT, "k", (None,) * 3, (None,) * 3),
     (IDLE, "k", (None,) * 3, (None, 1, 1)),
     (TILES, "k", (16, 1, 1), (4, 1, 1)),
+    (CALLS, "divide", (256, 1, 1), (4, 1, 1)),
+    (CALLS, "root", (128, 1, 1), (4, 1, 1)),
+    (CALLS, "quotient", (64, 1, 1), (5, 1, 1)),
 ])
 def test_sizes(data, name, block, grid):
     assert sizes(infer.infer(data, name)) == (block, grid)

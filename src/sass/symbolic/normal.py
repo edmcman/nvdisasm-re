@@ -1077,6 +1077,12 @@ def conj(a, b):
     return all_of(terms)
 
 
+def given(c, context):
+    """c where `context` holds: without the conjuncts it shares with the context, which hold there."""
+    known = set(conjuncts(context))
+    return all_of(unique(x for x in conjuncts(c) if x not in known))
+
+
 COMPLEMENT = {"eq": "ne", "ne": "eq"}
 
 

@@ -154,8 +154,10 @@ launch outside the limits fails, so the exact form is still exact for every kern
 
 ## Paths and joins
 
-The CFG comes from `Transfer` targets. Only direct `goto` and `return` are supported; indirect
-branches and calls raise `Unsupported`. Blocks run once each, in reverse postorder. Each edge
+The CFG comes from `Transfer` targets. Direct `goto`, `call` and `return` are supported
+(Calls); indirect branches and calls raise `Unsupported`. An unconditional `EXIT`, `RET`
+or `BRA` has no fall-through edge; any other transfer falls through statically, and
+execution decides whether that edge is taken. Blocks run once each, in reverse postorder. Each edge
 carries an absolute path condition. A join's register is an `ite` chain over the incoming edges'
 conditions, which are mutually exclusive in an acyclic region. The join's condition is their
 disjunction, which `normal.disj` simplifies: `a∧x ∨ a∧¬x = a`, absorption, and
@@ -177,6 +179,42 @@ combinations of differently predicated halves never count toward the 16.
 
 PLOP3's `lut3` and other one-bit definitions on at most four one-bit inputs are replaced by a sum
 of products. It is computed from the definition's own expansion, so it stays exact.
+
+### Calls (2026-12-11)
+
+ptxas calls functions in the kernel's own `.text` with `CALL.REL.NOINC`. The caller puts the
+return address in a register pair, and the function returns through it with `RET.REL.NODEC`
+(`docs/assembling.md`). Neither touches a stack, so a call is inlined at its site.
+`Kernel.call` runs the function's blocks as a region from the target, in the caller's state and
+under the call's condition `c`. Each `RET` must resolve to `pc + 16`, and the returns' states
+join there. Their joined condition is not the disjunction of the returns' conditions. In the fp32
+division slowpath those depend on the loaded operands, and their disjunction does not simplify,
+so `Softmax`'s store guard read "3 loaded values" instead of `tid.x < 64`.
+
+Instead, the paths through a function split `c`, and each one either returns or ends. While a
+call runs, every path that ends (an `EXIT`, the one transfer that ends a path) records its
+condition in each active call. The condition after the call is `c ∧ ¬E`, `E` being the
+disjunction of those conditions, each taken where `c` holds (`normal.given` drops their
+conjuncts shared with `c`). It is exactly `c` without an `EXIT`, and a function with
+`@P2 EXIT` leaves `c ∧ ¬P2`. A path stuck in an infinite loop inside the function counts as
+returning: such a thread never finishes. A path that ended inside one of the function's loops
+has a per-iteration condition, so the returns' own conditions are then kept.
+
+A function is a call target from which a `RET` is reachable, with the calls it makes falling
+through to their return addresses. `Kernel.cfg` classifies each call once. A call to a function
+that returns falls through to its return address, and `Kernel.call` inlines it. Any other call is
+a branch, with no fall-through when unconditional, exactly like `BRA`. A function calling one
+that never returns may be judged returning by this rule; inlined, it then returns on no path,
+which is the truth. ptxas uses one as a loop exit in `sm_80_opt` `conv2d_kernel`
+(`@P0 CALL.REL.NOINC .L_x_10; BRA loop`, the epilogue ending in `EXIT`). Its stores are
+therefore after the loop, at `n - 1`, rather than at an iteration. Reverse postorder, dominators
+and loops are computed for the kernel and for each function separately. A loop that contains a
+call treats every register the function writes, transitively, as written in the loop.
+
+The remaining limits raise `Unsupported`: recursion, a return elsewhere, code shared by the
+kernel and a function or by two functions, a loop in a function that runs more than once (its
+`h.<pc>` symbols and summary are keyed by the header), and a call to a function with a loop from
+inside a loop.
 
 ## Loops
 
@@ -205,7 +243,7 @@ once its halves are rejoined, and a pointer copied each iteration (`MOV R4, R0` 
 AdaptiveAvgPool's `mean_kernel`) is the copied value at the previous iteration. Nested loops are
 regions inside the outer loop's pass.
 
-On the SM90 VINE corpus (2026-12-07; 664 of 722 kernels analyze, the rest have local `CALL`s),
+On the SM90 VINE corpus (2026-12-07; 664 of 722 kernels analyzed then, the rest having local `CALL`s),
 unresolved accesses fell from 374 with per-register summaries to none with this approach and
 context-pruned case splitting (Paths and joins). The last 14, in resnet18's `conv2d6` and
 `conv2d8` and both `Upsample-bilinear` `resize2d_kernel`s, went with one fix to that pruning: their

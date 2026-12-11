@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from sass.decode import cubin
 from sass.semantics import bitvec, lifter, ordered
 from sass.symbolic import normal
-from sass.symbolic.normal import TRUE, FALSE, conj, disj, negate
+from sass.symbolic.normal import TRUE, FALSE, conj, disj, given, negate
 from sass.symbolic.inputs import Inputs
 
 ELEMENT = {"P": 1, "UP": 1}
@@ -128,44 +128,69 @@ class Kernel:
     def cfg(self):
         pcs = sorted(self.sems)
         transfers = {pc: [st for st in ordered.linearize(self.sems[pc].body) if isinstance(st, ordered.Transfer)] for pc in pcs}
-        leaders = {pcs[0]}
+        leaders, self.rets, calls = {pcs[0]}, set(), {}
         for pc, ts in transfers.items():
             for t in ts:
-                if t.kind not in ("goto", "return"): raise Unsupported(f"{t.kind} at {pc:#x} {self.sems[pc].text}")
-                if t.kind == "goto":
-                    if not bitvec.is_const(t.target): raise Unsupported(f"indirect branch at {pc:#x} {self.sems[pc].text}")
-                    leaders.add(bitvec.value(t.target))
+                match t.kind:
+                    case "goto" | "call" if not bitvec.is_const(t.target): raise Unsupported(f"indirect {t.kind} at {pc:#x} {self.sems[pc].text}")
+                    case "goto": leaders.add(bitvec.value(t.target))
+                    case "call": leaders.add(calls.setdefault(pc, bitvec.value(t.target)))
+                    case "return" if not bitvec.is_const(t.target): self.rets.add(pc)
+                    case "return": pass
+                    case kind: raise Unsupported(f"{kind} at {pc:#x} {self.sems[pc].text}")
             if ts: leaders.add(pc + 16)
         starts = sorted(leaders & self.sems.keys())
         self.blocks = {a: [pc for pc in pcs if a <= pc < b] for a, b in zip(starts, starts[1:] + [pcs[-1] + 16])}
-        succ = {}
-        for a, block in self.blocks.items():
-            last = block[-1]
-            ts = transfers[last]
-            targets = {bitvec.value(t.target) for t in ts if t.kind == "goto"}
+
+        def successors(a, returning):
+            """A call to a function that returns falls through to its return address; any other
+            call is a branch, like BRA."""
+            last = self.blocks[a][-1]
+            targets = {bitvec.value(t.target) for t in transfers[last] if t.kind == "goto"}
+            if last in calls and calls[last] not in returning: targets.add(calls[last])
             # The static fall-through is conservative: execution decides whether it is taken.
-            succ[a] = sorted((targets | {last + 16}) & self.blocks.keys())
-        self.succ = succ
-        order, seen = [], set()
-        def visit(a):
-            seen.add(a)
-            for b in succ[a]:
-                if b not in seen: visit(b)
-            order.append(a)
-        visit(starts[0])
-        self.entry, self.rpo = starts[0], order[::-1]
+            through = {last + 16} if not unconditional(self.sems[last].body) or calls.get(last) in returning else set()
+            return sorted((targets | through) & self.blocks.keys())
+
+        def postorder(root, succ):
+            order, seen = [], set()
+            def visit(a):
+                seen.add(a)
+                for b in succ[a]:
+                    if b not in seen: visit(b)
+                order.append(a)
+            visit(root)
+            return order
+
+        # A function returns if it reaches a RET, the calls it makes falling through. A call it
+        # makes to one that never returns may make it look returning: inlined, it returns nothing.
+        everything = set(calls.values())
+        succ = {a: successors(a, everything) for a in self.blocks}
+        returning = {t for t in everything if any(self.blocks[b][-1] in self.rets for b in postorder(t, succ))}
+        self.succ = succ = {a: successors(a, returning) for a in self.blocks}
+        reach = {t: postorder(t, succ) for t in returning}
+        self.calls = {pc: t for pc, t in calls.items() if t in returning}
+        self.functions = {t: set(order) for t, order in reach.items()}
+        self.entry = starts[0]
+        orders = [postorder(self.entry, succ)[::-1]] + [reach[t][::-1] for t in sorted(returning)]
+        if len(blocks := [a for order in orders for a in order]) != len(set(blocks)):
+            raise Unsupported("code shared by the kernel and a function it calls, or by two functions")
+        self.rpo = blocks
         index = {a: i for i, a in enumerate(self.rpo)}
         preds = defaultdict(list)
         for a in self.rpo:
             for b in succ[a]: preds[b].append(a)
-        dom = {a: set(self.rpo) for a in self.rpo}
-        dom[self.entry] = {self.entry}
-        changed = True
-        while changed:
-            changed = False
-            for a in self.rpo[1:]:
-                new = {a} | set.intersection(*(dom[p] for p in preds[a] if p in dom))
-                if new != dom[a]: dom[a], changed = new, True
+        dom = {}
+        for order in orders:
+            d = {a: set(order) for a in order}
+            d[order[0]] = {order[0]}
+            changed = True
+            while changed:
+                changed = False
+                for a in order[1:]:
+                    new = {a} | set.intersection(*(d[p] for p in preds[a] if p in d))
+                    if new != d[a]: d[a], changed = new, True
+            dom |= d
         self.loops = defaultdict(set)
         for a in self.rpo:
             for h in succ[a]:
@@ -180,8 +205,18 @@ class Kernel:
         self.order = index
         self.depth = {h: sum(h in body for body in self.loops.values()) for h in self.loops}
 
+    def closure(self, blocks):
+        """`blocks` and the blocks of the functions they call, transitively."""
+        out, todo = set(blocks), list(blocks)
+        while todo:
+            if (t := self.calls.get(self.blocks[todo.pop()][-1])) is not None:
+                todo.extend(self.functions[t] - out)
+                out |= self.functions[t]
+        return out
+
     def run(self):
         self.accesses, self.stack, self.info, self.owner = [], [], {}, {}
+        self.calling = []   # (target, conditions of the paths that ended inside it) of each active call
         self.region(set(self.rpo), self.entry, {}, TRUE, None)
         done = {}
         resolved = memoized(lambda e, loops: normal.settled(self.resolve(e, frozenset(loops)), done))
@@ -243,8 +278,9 @@ class Kernel:
         return back, exits
 
     def loop(self, h, state, cond):
+        if h in self.info: raise Unsupported(f"loop at {h:#x} runs in more than one call")
         body = self.loops[h]
-        written = {(f, i + k) for b in body for pc in self.blocks[b] for f, i, n in self.sems[pc].written_locations() for k in range(n)}
+        written = {(f, i + k) for b in self.closure(body) for pc in self.blocks[b] for f, i, n in self.sems[pc].written_locations() for k in range(n)}
         fresh = {k: bitvec.param(f"h.{h:#x}.{name(k)}", width(k[0])) for k in written}
         self.owner |= dict.fromkeys(fresh.values(), h)
         self.stack.append(h)
@@ -278,10 +314,48 @@ class Kernel:
         for pc in self.blocks[b]:
             transfers, state = Instruction(self, pc, state, cond).run()
             if transfers:
-                outs = [(bitvec.value(t), conj(cond, g), state) for kind, t, g in transfers if kind == "goto"]
+                outs = []
+                for kind, t, g in transfers:
+                    c = conj(cond, g)
+                    match kind:
+                        case "goto" | "call" if pc not in self.calls: outs.append((bitvec.value(t), c, state))
+                        case "call": outs += self.call(pc, bitvec.value(t), state, c)
+                        case "return" if pc in self.rets:
+                            if not bitvec.is_const(t): raise Unsupported(f"return to a computed address at {pc:#x} {self.sems[pc].text}")
+                            outs.append((bitvec.value(t), c, state))
+                        case "return":   # the thread ends (EXIT), inside every active call
+                            for _, ended in self.calling: ended.append((c, len(self.stack)))
                 rest = conj(cond, negate(disj([g for _, _, g in transfers])))
                 return outs + ([] if bitvec.is_const(rest, 0) else [(pc + 16, rest, state)])
         return [(self.blocks[b][-1] + 16, cond, state)]
+
+
+    def call(self, pc, target, state, cond):
+        """The function at `target` inlined: its paths returning to pc + 16. They are the paths of
+        `cond` that did not end inside it, whatever branches split them on the way."""
+        if any(t == target for t, _ in self.calling): raise Unsupported(f"recursive call at {pc:#x}")
+        if self.stack and self.functions[target] & self.loops.keys():
+            raise Unsupported(f"call at {pc:#x} inside a loop to a function with a loop")
+        self.calling.append((target, ended := []))
+        _, exits = self.region(self.functions[target], target, state, cond, None)
+        self.calling.pop()
+        if wrong := [t for t, _, _ in exits if t != pc + 16]:
+            raise Unsupported(f"return to {wrong[0]:#x} from call at {pc:#x}")
+        if not exits: return []
+        returned, state = self.join([(c, s) for _, c, s in exits])
+        # A path that ended in one of the function's loops has a per-iteration condition, which
+        # means nothing after the loop; the returns' own conditions are then kept.
+        if any(depth > len(self.stack) for _, depth in ended): return [(pc + 16, returned, state)]
+        return [(pc + 16, conj(cond, negate(disj([given(c, cond) for c, _ in ended]))), state)]
+
+
+def unconditional(body):
+    """Whether a transfer in `body` is always taken: no guard but constant-true ones encloses it."""
+    for st in body.statements:
+        match st:
+            case ordered.Transfer(): return True
+            case ordered.If(condition, yes, _, _) if bitvec.is_const(condition) and bitvec.value(condition): return unconditional(yes)
+    return False
 
 
 class Instruction:
