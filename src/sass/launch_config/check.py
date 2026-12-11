@@ -106,7 +106,7 @@ def sites(kernel, accesses):
             if not counts.get(h): raise Unchecked(f"store {a.pc:#x} in a loop of unsolved count")
             loops.append((i, counts[h]))
         data = tuple(sorted(n for n in leaves(guard) if n.startswith("ld@")))
-        for n, lo, hi, w in fields(address, guard):
+        for n, lo, hi, w in sorted(fields(address, guard)):
             match n:
                 case _ if n.startswith("arg") and any(m == n and b <= lo and hi < b + 64 for m, b in bases): continue   # inside a pointer
                 case _ if n.startswith("arg"): raise Unchecked(f"store {a.pc:#x} reads {n}" + (f"[{hi}:{lo}]" if (lo, hi) != (0, w - 1) else ""))
