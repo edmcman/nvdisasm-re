@@ -213,7 +213,7 @@ def shapes(sites, read, pointers, cap=LIMIT):
     gaxes = [a for a in AXES if f"ctaid.{a}" in read]
     origin = along(gaxes, 0, 0)
     neighbours = [along(gaxes, i, 1) for i in range(len(gaxes))]
-    iterations = {s.pc: [tuple(zip((n for n, _ in s.loops), v)) for v in product(*(range(k) for _, k in s.loops))] for s in sites}
+    iterations = iterated_loops(sites)
     cost = sum(len(v) for v in iterations.values())
     valid, memo, racing, grids = {}, {}, [], {}
 
@@ -274,11 +274,34 @@ def shape(taxes, n, inner):
     return tuple(sizes.get(a, 1) for a in AXES)
 
 
+def iterated_loops(sites):
+    """{store pc: [((i.<header>, iteration), ...), ...]}: every iteration of the loops it reads."""
+    return {s.pc: [tuple(zip((n for n, _ in s.loops), v)) for v in product(*(range(k) for _, k in s.loops))] for s in sites}
+
+
+def threads(block_shape): return [dict(zip(("tid.x", "tid.y", "tid.z"), t)) for t in product(*(range(n) for n in block_shape))]
+
+
 def active(sites, pointers, block_shape, point):
     """Whether any thread of the block at `point` ({ctaid.*}) stores."""
-    iterations = {s.pc: [tuple(zip((n for n, _ in s.loops), v)) for v in product(*(range(k) for _, k in s.loops))] for s in sites}
-    threads = product(*(range(n) for n in block_shape))
-    return any(writes(sites, pointers, point | dict(zip(("tid.x", "tid.y", "tid.z"), t)), iterations) for t in threads)
+    iterations = iterated_loops(sites)
+    return any(writes(sites, pointers, point | t, iterations) for t in threads(block_shape))
+
+
+def period(sites, pointers, block_shape, axis, limit):
+    """The least power of two P <= min(limit, SPAN) whose block along `axis` (others at 0) stores
+    exactly block 0's addresses, blocks 0..P-1 racing nowhere; else None. A grid past P races
+    (block P with block 0), and the host launches the most blocks that do not (most stores):
+    an index the stores read only as ctaid % P or (ctaid / a) % b repeats them with that period."""
+    iterations, block = iterated_loops(sites), threads(block_shape)
+    at = lambda n: {f"ctaid.{a}": n * (a == axis) for a in AXES}
+    stores = lambda n, t: writes(sites, pointers, at(n) | t, iterations)
+    first = stores(0, block[0])   # a repeat starts with thread 0's own stores: checked before the whole block
+    candidates = (1 << b for b in range(1, min(limit, SPAN).bit_length()))
+    n = next((n for n in candidates if first and stores(n, block[0]) == first), None)
+    if n and {a for t in block for a, _ in stores(n, t)} != {a for t in block for a, _ in stores(0, t)}: return None
+    coverage = Coverage()
+    return n if n and all(coverage.add(b, i, stores(b, t)) for b in range(n) for i, t in enumerate(block)) else None
 
 
 def blocks(sites, pointers, block_shape, axis, limit):

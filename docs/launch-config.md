@@ -76,7 +76,8 @@ How it is evaluated:
   short). Those k blocks are evaluated (at most 2048, Conv2d-3x3 needs 32 and resnet18's
   `conv2d_kernel` 392). If block k then races with them, the grid along that axis is k: fewer blocks
   leave the hole and more race. The extension uses its own coverage, so a race among its blocks rules
-  out that shape alone.
+  out that shape alone. The formula assumes block j starts j·s after block 0; blocks spaced unevenly
+  (2026-12-11, below) are not closed.
 - **Budget.** At most 8,000,000 store evaluations per kernel (threads × iterations), memoized per
   thread.
 
@@ -102,11 +103,18 @@ How it is evaluated:
 
 1. An axis whose `ctaid` the stores never read is 1 (a race, as for the block).
 2. **race/hole:** an interleaved-tile closure that fixes the axis (above) gives it.
-3. **no idle block:** otherwise, with the predicted block, the grid ends before the first block along
+3. **race, most stores (`check.period`, 2026-12-11):** if block P, the least power of two up to
+   2048, stores exactly block 0's addresses (every thread of the predicted block) and blocks 0..P−1
+   race nowhere, the grid is P. More blocks race (block P with block 0); of the grids that do not,
+   the host launches the one storing the most. Stores reading the index only as `ctaid.x % P` or
+   `(ctaid.x / a) % b` repeat with that period, as rule 1's unread axis repeats with period 1
+   (IREE's `4*(ctaid.x % 512)` in Linear-nobias). A period that is not a power of two races before
+   P and gives nothing. Thread 0 of block P is compared with thread 0 of block 0 first.
+4. **no idle block:** otherwise, with the predicted block, the grid ends before the first block along
    the axis (others at 0) none of whose threads stores. Guards bound the index from above, so once a
    block is idle every later one is; the first is found by doubling then bisection, up to the
    hardware grid limit.
-4. With an unguarded store no block is idle, and the axis is `?`. TVM omits the guard when the tiling
+5. With an unguarded store no block is idle, and the axis is `?`. TVM omits the guard when the tiling
    is exact, and the outermost extent then appears nowhere in the kernel.
 
 ## VINE corpora (2026-12-10)
@@ -287,7 +295,16 @@ and thread) showed why the race/hole check rejects the host's block:
   address.
 - **Interleaved blocks.** Conv2d-depthwise's convolution (and Conv2d-dilated's, above) is contiguous
   over the host grid, but block 2, not block 1, starts 4 bytes after block 0, so `closed` (judged
-  from block 1) fails. Only the whole grid (2,048 blocks) closes the holes. Not yet fixed.
+  from block 1) fails. Only the whole grid (2,048 blocks) closes the holes. Conv2d-dilated splits
+  `ctaid.x` into digits (divisions by 7 and 49): blocks step by 16 bytes, then jump at block 28.
+  Since `.maxntid` (below) both blocks are right, so this costs only Conv2d-depthwise's grid (4
+  launches). Adding blocks one at a time until the holes close recovers it, but scanning every
+  candidate shape to 2,048 blocks doubled the corpus time (257 s) and exhausted the store budget
+  before TVM's 8×16 convolution tiles were reached (42 wrong blocks); confining it to `.maxntid`'s
+  count and stopping scans whose filled prefix stalls still cost 8–14% for 4 launches, so it was
+  dropped. Its address, `4096*tid.x + 2^17*(ctaid.x % 2) + 4*(ctaid.x / 2)`, is a mixed-radix
+  number: coefficients 4 · 1024 = 4096 · 32 = 2^17 give block 32 and grid 2 · 1024 directly, the
+  principled fix if these grids matter.
 
 `.maxntid` (`EIATTR_MAX_THREADS`) is the host's block in all 516 IREE kernels and has the host's
 thread count in all 4,086 TVM kernels with it (`(n, 1, 1)` for TVM's two-dimensional blocks: 174).
@@ -308,6 +325,18 @@ loop value, a constant bank or an argument, as do the 7 TVM kernels. Of IREE's 1
 2147483647 is idle`). The run took 135.7 s with 24 workers
 (133.5 s before; the slowest kernel is still resnet18's `conv2d_kernel`, 61–64 s). Results are in
 `.cache/launch-eval-2026-12-11-maxntid/`.
+
+### Periodic stores (2026-12-11)
+
+Of the 1,617 kernels with a known block and an unguarded store, 1,546 read `ctaid.x` unbounded at
+their highest coefficient (`128*ctaid.x + 4*tid.x`): nothing in the kernel ends the grid. 32, all
+IREE, read it only as bounded digits (`ctaid.x % 512`, `((ctaid.x / 4) % 2)` with `ctaid.x % 8`),
+and Grid rule 3 gives every one the host's grid: Linear-nobias 512, BatchNorm2d/3d 128, Conv2d-1x1
+and PixelUnshuffle-r2 32, Permute-021, Transpose-1-2 and PixelShuffle-r2 8, Depthwise-Pointwise's
+matmul 4. Grids and whole launches rose from 2,953 to 2,985 (IREE's whole launches from 37 to 69),
+none wrong, no other size changed. The run took 136.6 s with 24 workers; `check.period` costs
+5.5 kernel-seconds over the 1,617 kernels (at most 0.96 s), within the runs' noise. Results are in
+`.cache/launch-eval-2026-12-11-period2/`.
 
 ## Not supported
 

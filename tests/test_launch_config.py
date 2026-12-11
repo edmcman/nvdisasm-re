@@ -41,6 +41,8 @@ STG.E [R2.64], RZ;
 STG.E [R2.64+0x100], RZ;
 EXIT;""")
 
+PERIODIC = kernel(store("LOP3.LUT R4, R1, 0x3, RZ, 0xc0, !PT;\nLEA R0, R4, R0, 0x5;"))   # tid.x + 32*(ctaid.x % 4)
+
 
 def sizes(launch): return tuple(d.size for d in launch.block), tuple(d.size for d in launch.grid)
 
@@ -57,6 +59,7 @@ def sizes(launch): return tuple(d.size for d in launch.block), tuple(d.size for 
     (ARGUMENT, "k", (None,) * 3, (None,) * 3),
     (IDLE, "k", (None,) * 3, (None, 1, 1)),
     (TILES, "k", (16, 1, 1), (4, 1, 1)),
+    (PERIODIC, "k", (32, 1, 1), (4, 1, 1)),
     (CALLS, "divide", (256, 1, 1), (4, 1, 1)),
     (CALLS, "root", (128, 1, 1), (4, 1, 1)),
     (CALLS, "quotient", (64, 1, 1), (5, 1, 1)),
@@ -71,6 +74,7 @@ def test_evidence():
     assert evidence(BOUNDS, "bounded") == ("race/hole", REPEAT, REPEAT, "no block up to 2147483647 is idle", REPEAT, REPEAT)
     assert evidence(FLAT, "k")[3] == "no idle block"
     assert evidence(TILES, "k")[3] == "race/hole"
+    assert evidence(PERIODIC, "k")[3] == "race (block 4 repeats block 0), most stores"
     # tid.x < 64: every block of 64 threads or more stores the same; __launch_bounds__(1024) picks one
     assert evidence(CONV3D, "fused_reshape_add_kernel")[0] == "race/hole, .maxntid count"
     assert evidence(TIMES3, "times3")[0] == "store 0xa0 reads ntid.x"

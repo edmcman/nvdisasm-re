@@ -7,6 +7,8 @@ Assumptions, each named in the evidence it decides:
 - .maxntid count: the host launches exactly .maxntid's product of threads (TVM and IREE do);
 - most stores: of the shapes that pass, the host launches one that stores the most;
 - .maxntid shape: with no shape passing, or still tied, .maxntid's own shape (IREE's workgroup size);
+- most stores (grid): the grid is the most blocks that do not race, when the stores repeat with a
+  period along an axis (`check.period`);
 - no idle block: the grid ends before the first block that stores nothing (`check.blocks`)."""
 from dataclasses import dataclass
 from math import prod
@@ -77,11 +79,12 @@ def block(image, shapes):
 
 def grid(sites, read, pointers, sizes, fixed):
     """Grid sizes: 1 along an axis the stores never read, the race/hole check's when it fixes one
-    (`fixed`), else the blocks before the first idle one."""
+    (`fixed`), the stores' period, else the blocks before the first idle one."""
     def axis(a, limit):
         if f"ctaid.{a}" not in read: return Dim(1, "race (a repeat along an unread axis)")
         if a in fixed: return Dim(fixed[a], "race/hole")
         if None in sizes: return Dim(None, "block unknown")
+        if n := check.period(sites, pointers, sizes, a, limit): return Dim(n, f"race (block {n} repeats block 0), most stores")
         n = check.blocks(sites, pointers, sizes, a, limit)
         return Dim(n, "no idle block") if n is not None else Dim(None, f"no block up to {limit} is idle")
     return tuple(axis(a, limit) for a, limit in zip(AXES, GRID))
