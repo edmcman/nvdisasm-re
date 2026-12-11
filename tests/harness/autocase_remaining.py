@@ -247,21 +247,24 @@ def access(c,k,form):
         if size > 4:
             value = autocase_profiles.PROFILES['remaining_forms']['wide_words'][index] & ((1 << (size * 8)) - 1)
         s=Inputs(c,k,form);base=0x100;offset=(-16,0,16)[index]
+        explicit32 = 'input_reg_sz_32_dist' in k.operand_types
+        if explicit32 and form.get('e') == 'E': base = (0x100, 0xfffffff0, 0x10)[index]
         stride={'X1':1,'X4':4,'X8':8,'X16':16}[form.get('stride','X1')]
         ra = 4 if load and size == 16 else 2
         if k.operand_types['Ra'].type=='ZeroRegister':s.fields['Ra']='RZ';base=0;offset=16*(index+1)
         else:
             s.fields['Ra']=ra
-            s.registers.update({f'R{ra}':base,f'R{ra+1}':0})
+            s.registers.update({f'R{ra}':base,f'R{ra+1}':0xdeadbeef if explicit32 else 0})
         uniform=0
         for n in ('Ra_URb','Ra_URc'):
             if n in k.operand_types:
                 s.fields[n]=4
                 uniform=0 if 'memoryDescriptor' in k.operand_types else 0x40
-                s.registers.update(UR4=uniform,UR5=0)
+                if explicit32 and form.get('e') == 'E' and 'memoryDescriptor' not in k.operand_types: uniform += 1 << 32
+                s.registers.update(UR4=uniform & 0xffffffff,UR5=uniform >> 32)
         for n in ('Ra_offset','Sa_offset'):
             if n in k.operand_types:s.fields[n]=offset
-        address=base*stride+uniform+offset
+        address=memory.uniform_address(base, 32 if explicit32 else 64, uniform, offset, stride)
         space={'LD':'ram','LDG':'ram','ST':'ram','LDL':'localmem','STL':'localmem','LDS':'shared','STS':'shared','STG':'ram'}[k.mnemonic]
         # Generic profiles explicitly choose global memory, with both windows disjoint.
         if k.mnemonic in ('LD','ST'):

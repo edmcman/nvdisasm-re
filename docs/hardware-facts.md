@@ -492,6 +492,23 @@ software support inferred from their descriptions, without new hardware verifica
   establish values, not intrinsic memory-ordering guarantees or verification coverage.
 - Implicit memory descriptor forms use ordinary global/local pointers (explicit ones below).
   Shared-memory X4 addressing scales the base register without changing its value.
+- Register-plus-uniform `.E` addresses with `.U32` (2026-12-11, generated synthetic
+  shared cases on SM89, RTX 4070 Laptop GPU): LDG/STG and generic LD/ST read one
+  general register and a 64-bit uniform pair. A nonzero adjacent general register
+  does not enter the address; the uniform high word does. The cases include signed
+  offsets, a low-word carry, and load destination/address aliases. The memory and
+  atomic hardware selection passed 5,176 scenarios. These observations establish
+  SM89 behavior, not execution evidence for SM75 or SM121.
+  The new boundary inputs also exposed a test-wrapper error: subtracting the original
+  general-register contribution from a relocated pointer used only the low word and
+  lost borrows (and ignored the high word for `.64`). The wrapper now subtracts the
+  full contribution; independent construction tests cover low-word underflow and
+  nonzero high words before hardware execution. Changed wrappers have new probe fingerprints;
+  the SM89 memory/atomic/async selections were rerun. The same PR sources were then tested on
+  Bayer's H100 NVL (SM90, CUDA driver API 13.3) on 2026-12-11: all 5,127 hardware-valid
+  shared memory/atomic/async scenarios passed (103 tests, 19 skips). Fresh observations restore
+  the changed SM90 uniform-memory forms' hardware evidence. This also establishes the `.U32`
+  register-plus-uniform behavior above on SM90; SM75 and SM121 remain untested on hardware.
 - Generic addressing (2026-10-15, one-off S2R/cvta probes and the `generic` fixture in
   `tests/cases/memory.py`): the shared window is `[SR_SWINHI:SR_SWINLO, + SR_SWINSZ)` and the local
   window `[SR_LWINHI:SR_LWINLO, + SR_LWINSZ)`, each 16 MiB (`SR_*WINSZ = 0x1000000`; one run had

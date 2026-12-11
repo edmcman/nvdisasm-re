@@ -186,9 +186,14 @@ def memory(code, case, temp, arena):
         elif uniform:
             u = d.env[uniform]
             # Retain Ra's contribution; put the remaining pointer in the uniform pair.
-            original = case.request['registers'].get(f'R{ra}', 0) if ra != 255 else 0
-            code.mov(f'R{temp + 2}', original)
-            code.emit('iadd3_noimm__RRR_RRR', Rd=temp, Ra=temp, Rb=temp + 2, Rc='RZ', **{'Rb@negate': 1})
+            registers = case.request['registers']
+            original = registers.get(f'R{ra}', 0) if ra != 255 else 0
+            if ra != 255 and address_span(d, 'Ra', arch) == 2: original |= registers.get(f'R{ra + 1}', 0) << 32
+            offset = -original & ((1 << 64) - 1)
+            code.mov(f'R{temp + 2}', offset & 0xffffffff)
+            code.emit('imad_wide__RsIR_RIR', Rd=temp, Ra=temp + 2, Sb=1, Rc=temp, fmt='U32')
+            code.mov(f'R{temp + 2}', offset >> 32)
+            code.emit('iadd3_noimm__RRR_RRR', Rd=temp + 1, Ra=temp + 1, Rb=temp + 2, Rc='RZ')
             rebound = tuple(u + i for i in range(address_span(d, uniform, arch)))
             for i in range(len(rebound)): code.emit('r2ur__noOR', URd=u + i, Ra=temp + i, Pu='PT')
         else:

@@ -342,3 +342,29 @@ def test_observations_are_judged_by_current_expectations(tmp_path, monkeypatch):
     device_evidence.path('SM89').write_text(json.dumps(dict(version=0, devices=[])) + '\n')
     device_evidence.load.cache_clear()
     with pytest.raises(ValueError, match='version 0'): device_evidence.stored('SM89')
+
+
+@pytest.mark.parametrize("arch", ["SM89", "SM90"])
+@pytest.mark.parametrize("bits,original", [(32, 0x100), (32, 0xfffffff0), (64, 0x12345678fffffff0)])
+def test_uniform_pointer_relocation_preserves_carries(arch, bits, original):
+    from sass.assemble import elf
+    from sass.semantics import evaluate, lifter
+    from sass.semantics.runtime import Runtime
+    from tests.harness import device_setup, lifted
+    from tests.refs import memory
+    c = Cases(arch)
+    address = memory.uniform_address(original, bits, 0x100000040, -16)
+    c.add(f"ldg_uniform__Ra{bits}", dict(Rd=8, Ra=2, Ra_URb=4, Ra_offset=-16, sz="32", e="E"),
+          dict(R2=original & 0xffffffff, R3=original >> 32 if bits == 64 else 0xdeadbeef, UR4=0x40, UR5=1),
+          dict(R8=19), memory=[ram(address, 19)], hardware=dict(adapter="memory"))
+    case = c.complete()[0]
+    code = device_cases.Code(arch)
+    _, _, base, start = device_setup.memory(code, case, 16, bytearray())
+    state = lifted.state(arch, case.request)
+    pointer = 0x123400000040
+    state.store("cbank", elf.PROFILES[arch].parameter_base + 72, 64, pointer)
+    for word in code.words:
+        state = evaluate.execute(lifter.lift(arch, word.to_bytes(16, "little")), state, runtime=Runtime(arch[2:]))
+    assert state.read("R", 2, 1) == original & 0xffffffff
+    assert state.read("R", 3, 1) == (original >> 32 if bits == 64 else 0xdeadbeef)
+    assert (original + state.read("UR", 4, 2) - 16) % (1 << 64) == pointer + start + address - base

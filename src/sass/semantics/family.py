@@ -266,7 +266,7 @@ REG_TYPES = {"Register": "R", "NonZeroRegister": "R", "ZeroRegister": "R",
 
 @cache
 def roles(arch_name):
-    return {r["cls"]: r for p in (parse.MD / arch_name / "semantics").glob("*.json") for r in json.loads(p.read_text())}
+    return parse.load_roles(arch_name)
 
 
 def compound(k):
