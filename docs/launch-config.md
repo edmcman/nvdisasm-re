@@ -83,13 +83,20 @@ How it is evaluated:
 ## Block (`infer.block`)
 
 1. **Fact:** `required_threads` (`EIATTR_REQNTID`) fixes all three sizes.
-2. Shapes over `__launch_bounds__`'s product are dropped (a fact: their launch fails).
-3. **race/hole:** one passing shape is the block.
-4. **most stores:** of several, the host launches one storing the most. A block of threads that
+2. Shapes over `.maxntid`'s product are dropped (a fact: their launch fails).
+3. **`.maxntid` count:** only shapes with exactly `.maxntid`'s product of threads are kept. TVM's
+   `__launch_bounds__(n)` gives `(n, 1, 1)` and IREE writes its workgroup size; every VINE launch
+   with the attribute (4,602 kernels) has exactly that many threads. Other compilers are untested,
+   and an nvcc kernel may launch fewer threads than its bound.
+4. **race/hole:** one passing shape is the block.
+5. **most stores:** of several, the host launches one storing the most. A block of threads that
    store nothing passes the check (`tid.x < 64` lets every block of 64 or more pass).
-5. **`__launch_bounds__` count:** still tied, the one with exactly `__launch_bounds__` threads. This is
-   TVM's convention, which the VINE host follows; it is untested on other compilers.
-6. Otherwise `?`, with the candidates' count and ranges (`--json` lists them).
+6. **`.maxntid` shape:** still tied, `.maxntid`'s own shape if it is among them. With no shape
+   passing (at that count), or a kernel `sass-symbolic` does not support, `.maxntid`'s shape is the
+   block. Every IREE kernel's `.maxntid` is its workgroup size (all 516), while the race/hole check's
+   assumptions fail on IREE's padding copies (holes by design) and on rows of threads repeating
+   another row's stores (2026-12-11, below). A store reading an unresolved input still leaves `?`.
+7. Otherwise `?`, with the candidates' count and ranges (`--json` lists them).
 
 ## Grid (`infer.grid`)
 
@@ -265,6 +272,43 @@ time (1,027 against 1,023 kernel-seconds). The additional 416 kernel-seconds bel
 analyzed kernels. The wall time follows the slowest: `sm_80_opt` resnet18's two `conv2d_kernel`s
 used to stop at a call after 0.3 s and now take 61 s, like the other directories' copies.
 
+### Remaining block failures and `.maxntid` (2026-12-11)
+
+After call support, 167 scored blocks were not right, all but 7 (ConvTranspose2d's thread-dependent
+trip count, one LayerNorm build) in IREE: 86 with no passing shape, 41 unsupported, 19 wrong, 15
+with a store reading an unresolved input, 6 tied. Replaying each over its host launch (every block
+and thread) showed why the race/hole check rejects the host's block:
+- **Holes by design.** IREE's padding models and the convolutions' input copies split a padded
+  buffer across dispatches, each `slow_memcpy` writing a strided sub-rectangle (ZeroPad2d: 48 runs
+  over 4,464 bytes). TVM's `pad_kernel`, `replicate_pad_kernel` and `mirror_pad_kernel` each write
+  their whole output in one run, so pass.
+- **Repeated rows.** The 16×4 and 32×2 `slow_memcpy` launches read only `tid.x` (their PTX too): the
+  rows along `tid.y` store the same addresses. AdaptiveAvgPool2d's reduction has 64 threads store one
+  address.
+- **Interleaved blocks.** Conv2d-depthwise's convolution (and Conv2d-dilated's, above) is contiguous
+  over the host grid, but block 2, not block 1, starts 4 bytes after block 0, so `closed` (judged
+  from block 1) fails. Only the whole grid (2,048 blocks) closes the holes. Not yet fixed.
+
+`.maxntid` (`EIATTR_MAX_THREADS`) is the host's block in all 516 IREE kernels and has the host's
+thread count in all 4,086 TVM kernels with it (`(n, 1, 1)` for TVM's two-dimensional blocks: 174).
+Block rules 3 and 6 use it. Rescored on the same snapshot:
+
+| | before | after |
+|---|---:|---:|
+| block correct | 4,459 | 4,611 |
+| block wrong | 19 | 0 |
+| block unknown | 148 | 15 |
+| grid correct | 2,953 | 2,953 |
+| whole launch correct | 2,937 | 2,953 |
+
+No kernel's outcome got worse. IREE block recovery is 508/516 (was 356); its 8 unknown read a
+loop value, a constant bank or an argument, as do the 7 TVM kernels. Of IREE's 152 new blocks, the
+16 formerly wrong ReflectionPad2d ones give 16 whole launches (their stores read no `ctaid`); the
+41 unsupported kernels get no grid, and the other 95 have unguarded stores (`no block up to
+2147483647 is idle`). The run took 135.7 s with 24 workers
+(133.5 s before; the slowest kernel is still resnet18's `conv2d_kernel`, 61–64 s). Results are in
+`.cache/launch-eval-2026-12-11-maxntid/`.
+
 ## Not supported
 
 - Kernels reading `ntid` or `nctaid` (grid-stride loops, `times3`, clustered kernels): their stores
@@ -272,7 +316,7 @@ used to stop at a call after 0.3 s and now take 61 s, like the other directories
 - Scalar arguments in a store's address or guard (`i < n`, Cumsum): the check needs concrete values.
 - Kernels with no global store, and stores in loops whose count is not found.
 - Kernels `sass-symbolic` does not support (local `CALL`s such as float division's slow path):
-  `unsupported: …`, every size `?` except a required block.
+  `unsupported: …`, every size `?` except a block from the metadata (`EIATTR_REQNTID`, `.maxntid`).
 
 ## Handwritten nvcc kernels (2026-12-10)
 

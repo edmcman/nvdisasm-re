@@ -72,7 +72,7 @@ def test_evidence():
     assert evidence(FLAT, "k")[3] == "no idle block"
     assert evidence(TILES, "k")[3] == "race/hole"
     # tid.x < 64: every block of 64 threads or more stores the same; __launch_bounds__(1024) picks one
-    assert evidence(CONV3D, "fused_reshape_add_kernel")[0] == "race/hole, most stores, __launch_bounds__ count"
+    assert evidence(CONV3D, "fused_reshape_add_kernel")[0] == "race/hole, .maxntid count"
     assert evidence(TIMES3, "times3")[0] == "store 0xa0 reads ntid.x"
     assert evidence(ARGUMENT, "k")[0] == "store 0x80 reads arg1"
 
@@ -113,7 +113,34 @@ def test_unsupported_kernel(monkeypatch):
     def unsupported(image): raise execute.Unsupported("call at 0x330")
     monkeypatch.setattr(execute, "Kernel", unsupported)
     assert infer.infer(BOUNDS, "required").block[0].evidence == "EIATTR_REQNTID"
-    assert {d.evidence for d in infer.infer(BOUNDS, "bounded").block} == {"unsupported: call at 0x330"}
+    assert sizes(infer.infer(BOUNDS, "bounded"))[0] == (256, 1, 1)
+    assert {d.evidence for d in infer.infer(BOUNDS, "bounded").block} == {".maxntid shape (unsupported: call at 0x330)"}
+    assert {d.evidence for d in infer.infer(BOUNDS, "deep").block} == {"unsupported: call at 0x330"}
+
+
+def bounded(monkeypatch, shape):
+    image = cubin.kernel_image
+    monkeypatch.setattr(cubin, "kernel_image", lambda data, name: image(data, name) | {"max_threads": shape})
+
+
+def test_maxntid_shape_when_no_shape_passes(monkeypatch):
+    """Every thread of a block storing element ctaid.x (a benign race) passes only as one thread;
+    the host's .maxntid count of 64 rules that out, leaving .maxntid's shape."""
+    bounded(monkeypatch, (16, 4, 1))
+    launch = infer.infer(kernel(store("MOV R0, R1;")), "k")
+    assert sizes(launch)[0] == (16, 4, 1)
+    assert launch.block[0].evidence == ".maxntid shape (no shape passes the race/hole check with .maxntid's 64 threads)"
+
+
+FIRST_ROW = kernel(store("S2R R4, SR_TID.Y;\nLEA R0, R4, R0, 0x5;", "ISETP.GE.AND P0, PT, R0, 0x20, PT;\n@P0 EXIT;"))   # tid.x + 32*tid.y < 32
+
+
+@pytest.mark.parametrize("shape", [(64, 1, 1), (32, 2, 1)])
+def test_maxntid_shape_breaks_ties(monkeypatch, shape):
+    """Only FIRST_ROW's threads 0..31 store, so (64, 1, 1) and (32, 2, 1) store the most."""
+    bounded(monkeypatch, shape)
+    launch = infer.infer(FIRST_ROW, "k")
+    assert sizes(launch)[0] == shape and launch.block[0].evidence == "race/hole, .maxntid count, most stores, .maxntid shape"
 
 
 def test_cli(capsys):
