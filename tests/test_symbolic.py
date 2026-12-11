@@ -655,3 +655,43 @@ def test_counts_are_not_divisions():
     division by a constant as a high slice, never as a cast's overflow."""
     x = normal.Poly.atom(bitvec.zext(bitvec.param("x", 10), 64)).scale(0x92492493)
     assert str(normal.floor(x, 34)) == "x / 7" and "/ 7" not in str(normal.floor(x, 34, count=True))
+
+
+@pytest.mark.parametrize("arch", ["SM75", "SM89", "SM90", "SM100", "SM120"])
+def test_stack_constant_width(arch):
+    from sass import launch
+    dims, stack, shared, local = launch.LAUNCH_LAYOUT[arch]
+    base = 0x380 if arch in ("SM100", "SM120") else 0x160
+    image = dict(arch=arch, parameter_base=base, parameters=[dict(offset=0, size=8), dict(offset=8, size=8)])
+    constants = inputs.Inputs(image)
+    assert constants.cbank(bitvec.const(stack, 64), 32) is bitvec.param("stack", 32)
+    for i in range(2):
+        assert constants.cbank(bitvec.const(base + 8*i, 64), 64) is bitvec.param(f"arg{i}", 64)
+    for offset, name in ((shared, "shared_window"), (local, "local_window")):
+        if offset is not None:
+            assert constants.cbank(bitvec.const(offset, 64), 64) is bitvec.param(name, 64)
+
+
+def test_sm121_first_pointer():
+    data = assemble_cubin(""".target SM120
+.kernel k
+.param input, 8, 8
+.param output, 8, 8
+.registers 10, 10
+LDC R1, c[0x0][0x37c];
+LDC.64 R2, c[0x0][0x380];
+LDC.64 R4, c[0x0][0x388];
+LDG.E R6, desc[UR6][R2.64];
+STG.E desc[UR6][R4.64], R6;
+EXIT;
+.endkernel
+""")
+    # SM121 cubins use the SM120 instruction descriptions and launch layout.
+    import struct
+    patched = bytearray(data)
+    flags = struct.unpack_from("<I", patched, 48)[0]
+    struct.pack_into("<I", patched, 48, (flags & ~0xff) | 121)
+    image = cubin.kernel_image(bytes(patched), "k")
+    assert image["arch"] == "SM120"
+    rows = show(bytes(patched))
+    assert [(row[1], row[3]) for row in rows] == [("load", "arg0"), ("store", "arg1")]

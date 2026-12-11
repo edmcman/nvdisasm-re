@@ -44,7 +44,8 @@ class Inputs:
             dims, stack, shared, local = layout
             regions += [(dims + 4 * k, 4, f"ntid.{a}") for k, a in enumerate("xyz")]
             regions += [(launch.GRID_LAYOUT[self.arch] + 4 * k, 4, f"nctaid.{a}") for k, a in enumerate("xyz")]
-            regions += [(o, 8, n) for o, n in ((stack, "stack"), (shared, "shared_window"), (local, "local_window")) if o is not None]
+            regions += [(stack, 4, "stack")]
+            regions += [(o, 8, n) for o, n in ((shared, "shared_window"), (local, "local_window")) if o is not None]
         if (desc := launch.GLOBAL_DESCRIPTOR.get(self.arch)) is not None: regions.append((desc, 8, "desc"))
         self.regions = sorted(regions)
 

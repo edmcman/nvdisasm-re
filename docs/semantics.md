@@ -1991,3 +1991,18 @@ the unused source registers; focused checks preserve their numerical outputs.
 Production dataflow passes in all four SM89/SM90 variants, while operation-count
 ratchets still differ from the pre-refactor baselines and require review.
 No baselines were updated.
+
+
+Symbolic launch constants (2026-12-11): the local stack field is four bytes, matching
+`launch.kernel_request`; shared/local window bases remain eight bytes. Treating the
+stack at `0x37c` as eight bytes overlapped the first parameter at `0x380` on SM100/SM120
+(including SM121 cubins, which use SM120 descriptions). Consequently, a correct
+`LDC.64` at `0x380` was symbolized as the high word of the stack followed by the high
+word of the argument. Restricting the stack region to four bytes restores `arg0`;
+LDC semantics and parameter offsets do not change.
+
+The VINE survey rerun over all 4,674 kernel instances leaves SM121 IREE with 164
+exact buffer sizes, 38 upper bounds and two unknown buffers (BatchNorm1d's existing
+unsupported bitwise-OR address expression). None of its analyzed kernels mistakes a
+pointer argument for a scalar after the correction; unsupported instructions remain
+unchanged.
