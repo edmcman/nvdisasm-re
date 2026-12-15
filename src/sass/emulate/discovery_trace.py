@@ -1,10 +1,38 @@
-"""Concrete input dependencies and global memory accesses in reference lanes."""
-from collections import Counter
+"""Concrete byte dependencies and global memory accesses in reference lanes."""
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import blake2s
 from weakref import proxy
+from sass.decode import ir
 from sass.emulate import reference
 from sass.semantics import bitvec, ordered
+
+
+@dataclass(frozen=True, order=True)
+class Source:
+    kind: str
+    index: int
+    start: int
+    stop: int
+
+    def label(self, sizes):
+        match self.kind:
+            case "arg":
+                name = f"arg{self.index}"
+                return name if self.start == 0 and self.stop == sizes[self.index] <= 8 else f"{name}[{self.start}:{self.stop}]"
+            case "mem": return f"mem{self.start:#x}[{self.stop-self.start}]"
+            case _: return f"{self.kind}{self.index}"
+
+
+def merged(sources):
+    result = []
+    for s in sorted(sources):
+        if result and (result[-1].kind, result[-1].index) == (s.kind, s.index) and s.start <= result[-1].stop:
+            p = result.pop()
+            result.append(Source(s.kind, s.index, p.start, max(p.stop, s.stop)))
+        else: result.append(s)
+    return frozenset(result)
 
 
 @lru_cache(maxsize=8192)
@@ -13,8 +41,11 @@ def inputs(expr):
     return tuple(map(ordered.temp_index, bitvec.leaves(expr, "temp")))
 
 
-@lru_cache(maxsize=4096)
-def memory_source(address): return frozenset((f"mem{address:#x}",))
+@lru_cache(maxsize=8192)
+def arithmetic_roles(expr):
+    return tuple((role, node) for op, role in (('mul', 'stride'), ('add', 'offset'),
+                                         ('ult', 'count'), ('ule', 'count'), ('slt', 'count'), ('sle', 'count'))
+                 for node in bitvec.leaves(expr, op))
 
 
 def elements(file, index, count):
@@ -31,21 +62,68 @@ def word(seed, address, pattern):
 
 
 class Trace:
-    def __init__(self, image, regions, limit, generate=None):
+    def __init__(self, image, regions, limit, generate=None, approximate=False):
         self.regions, self.limit, self.generate = regions, limit, generate
         self.initial, self.reads, self.writes = {}, set(), set()
         self.used = 0
         self.control, self.addresses, self.stored = set(), set(), set()
         self.accesses, self.branches = Counter(), Counter()
         self.failure = None
-        self.global_tags = {}
-        self.parameters = {image["parameter_base"] + p["offset"] + j: frozenset((f"arg{i}",))
+        self.global_tags, self.loads = {}, {}
+        self.roles = defaultdict(set)
+        self.widths = set()
+        self.fields = set()
+        self.sizes = [p["size"] for p in image["parameters"]]
+        self.parameters = {image["parameter_base"] + p["offset"] + j: frozenset((Source("arg", i, j, j+1),))
                            for i, p in enumerate(image["parameters"]) for j in range(p["size"])}
+        self.approximate, self.approximations = approximate, {}
+        self.assertions, self.decisions = [], {}
+        self.direct_assertions = set()
+        self.has_assertions = any(r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
+        self.tracking = generate is not None or approximate or self.has_assertions
+        for i, relocation in enumerate(image.get('relocations', ())):
+            section = relocation['section']
+            if relocation['symbol'] != '__assertfail' or relocation.get('addend', 0): continue
+            if section == '.text.'+image['name']:
+                self.direct_assertions.add(relocation['offset'] & ~15)
+            if relocation['type'] != 2 or not section.startswith('.nv.constant'): continue
+            bank, _, owner = section[len('.nv.constant'):].partition('.')
+            if owner and owner != image['name']: continue
+            address = (int(bank) << 32) + relocation['offset']
+            self.parameters.update((address+j, frozenset((Source('assert', i, j, j+1),))) for j in range(8))
+
+    def fields_in(self, sources):
+        result = set()
+        for source in merged(sources):
+            if source.kind == 'arg' and self.sizes[source.index] <= 8:
+                result.add(Source('arg', source.index, 0, self.sizes[source.index]))
+                continue
+            fields = sorted((s for s in self.fields if s.kind == source.kind and s.index == source.index and
+                            source.start <= s.start and s.stop <= source.stop), key=lambda s: (s.start, -s.stop)) if source.kind == 'arg' else []
+            end = source.start
+            for field in fields:
+                if field.start < end: continue
+                if end < field.start: result.add(Source(source.kind, source.index, end, field.start))
+                result.add(field)
+                end = field.stop
+            if end < source.stop: result.add(Source(source.kind, source.index, end, source.stop))
+        return result
+
+    def labels(self, sources): return sorted(s.label(self.sizes) for s in self.fields_in(sources))
+
+    def use(self, sources, role):
+        sources = merged(sources)
+        for source in sources:
+            self.roles[source].add(role)
+            if source.kind == "approx" and role in ("address", "control", "stored"):
+                self.approximations[source.index]["affects"].add(role)
+        return sources
 
     def access(self, lane, address, size, write, sources):
         pc = lane.pc() - lane.kernel.base
         self.accesses[pc, lane.index, address, size, write] += 1
-        self.addresses.update(sources)
+        self.addresses.update(self.use(sources, "address"))
+        self.widths.update((s.start, s.stop-s.start) for s in merged(sources) if s.kind == "mem")
         span = range(address, address + size)
         if not any(lo <= address and address + size <= hi for lo, hi in self.regions):
             self.failure = ("address", sources)
@@ -57,64 +135,161 @@ class Trace:
         (self.writes if write else self.reads).update(span)
         if write: return
         ram = lane.state.memory["ram"]
+        if not self.tracking:
+            missing = next((a for a in span if a not in ram), None)
+            if missing is not None: raise ValueError(f"missing initial byte at {missing:#x}")
+            return
+        group = tuple(sorted(merged(sources)))
+        record = pc, address, size, group
         for a in span:
             if a not in ram:
                 if self.generate is None: raise ValueError(f"missing initial byte at {a:#x}")
-                ram[a] = self.initial[a] = self.generate(a)
-            if a not in self.global_tags: self.global_tags[a] = memory_source(a & ~3)
+                ram[a] = self.initial[a] = self.generate(a, pc, address, size, group)
+                self.loads[a] = record
+            if a not in self.global_tags: self.global_tags[a] = frozenset((Source("mem", address, a, a+1),))
 
 
 class Observer:
     def __init__(self, lane, trace, shared):
         self.lane, self.trace = proxy(lane), trace
         self.tags = dict(ram=trace.global_tags, shared=shared, localmem={}, cbank=trace.parameters)
-        self.regs, self.temps = {}, {}
+        self.regs, self.temps, self.compact = {}, {}, {}
         self.frame = None
+        self.index_regs, self.index_temps, self.flow = set(), set(), frozenset()
+
+    def joined(self, index):
+        if index not in self.compact:
+            parts = self.temps.get(index, ())
+            self.compact[index] = parts[0] if parts and all(p is parts[0] for p in parts) else merged(frozenset().union(*parts))
+        return self.compact[index]
+
+    def assign(self, target, parts):
+        index = ordered.temp_index(target)
+        self.temps[index] = parts
+        self.compact.pop(index, None)
 
     def sources(self, expr):
-        return frozenset().union(*(self.temps[i] for i in inputs(expr)))
+        if isinstance(expr, ordered.Handle) or expr.op == 'temp': return self.joined(ordered.temp_index(expr))
+        return frozenset().union(*self.parts(expr))
+
+    def indexed(self, expr): return any(i in self.index_temps for i in inputs(expr))
+
+    def parts(self, expr):
+        if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (frozenset(),))
+        n = max(1, (expr.w + 7)//8)
+        match expr.op, expr.args:
+            case "temp", _: return self.temps.get(ordered.temp_index(expr), (frozenset(),)*n)
+            case "extract", (value, hi, lo) if lo % 8 == 0:
+                return self.parts(value)[lo//8:hi//8+1]
+            case "concat", args: return tuple(s for a in reversed(args) for s in self.parts(a))
+            case "zext", (value,): return self.parts(value) + (frozenset(),)*(n-len(self.parts(value)))
+            case "const", _: return (frozenset(),)*n
+            case _:
+                tags = frozenset().union(*(self.joined(i) for i in inputs(expr)))
+                if self.trace.has_assertions and any(s.kind == 'assert' for s in tags): tags = frozenset(s for s in tags if s.kind != 'assert')
+                return (tags,)*n
 
     def __call__(self, frame, statement, value):
+        trace = self.trace
+        if not trace.tracking:
+            match statement:
+                case ordered.ReadMemory(expr, 'ram', address) | ordered.WriteMemory('ram', address, expr):
+                    trace.access(self.lane, value(address), expr.w//8, isinstance(statement, ordered.WriteMemory), frozenset())
+            return
         if frame is not self.frame:
             self.frame = frame
             self.temps.clear()
-        trace = self.trace
+            self.compact.clear()
+            self.index_temps.clear()
         match statement:
             case ordered.Move(target, expr):
-                self.temps[ordered.temp_index(target)] = self.sources(expr)
+                self.assign(target, self.parts(expr))
+                if self.indexed(expr): self.index_temps.add(ordered.temp_index(target))
+                for role, expression in arithmetic_roles(expr):
+                    if role != 'count' or self.indexed(expression): trace.use(self.sources(expression), role)
             case ordered.ReadRegister(target, location):
-                self.temps[ordered.temp_index(target)] = frozenset().union(*(self.regs.get(k, ()) for k in elements(*location)))
+                parts = tuple(s for k in elements(*location)
+                    for s in self.regs.get(k, (frozenset(),)*max(1, target.w//8//location[2])))
+                self.assign(target, parts)
+                if any(k in self.index_regs or k[0] == 'SR' and k[1] in self.lane.kernel.thread_registers for k in elements(*location)):
+                    self.index_temps.add(ordered.temp_index(target))
+                if target.w == 64:
+                    trace.fields.update(s for s in merged(frozenset().union(*parts)) if s.kind == 'arg' and s.stop-s.start == 8)
             case ordered.WriteRegister(location, expr):
-                self.regs.update(dict.fromkeys(elements(*location), self.sources(expr)))
-            case ordered.Special(_, args, results):
+                parts = self.parts(expr)
+                count = max(1, len(parts)//location[2])
+                if self.flow: parts = tuple(tags | self.flow for tags in parts)
+                self.regs.update((k, parts[j*count:(j+1)*count]) for j, k in enumerate(elements(*location)))
+                for key in elements(*location):
+                    if self.indexed(expr): self.index_regs.add(key)
+                    else: self.index_regs.discard(key)
+            case ordered.Special(spec, args, results):
                 tags = frozenset().union(*map(self.sources, args))
-                self.temps.update(dict.fromkeys(map(ordered.temp_index, results), tags))
+                runtime = self.lane.kernel.runtime
+                runtime.observer = self
+                runtime.outputs = results
+                runtime.dependencies = tags
+                for result in results:
+                    self.assign(result, (tags,)*max(1, result.w//8) if not isinstance(result, ordered.Handle) else (tags,))
             case ordered.Branch(condition):
-                trace.control.update(self.sources(condition))
-                trace.branches[self.lane.pc() - self.lane.kernel.base, frame.position, bool(value(condition))] += 1
+                sources = self.sources(condition)
+                trace.control.update(trace.use(sources, "control"))
+                self.flow |= frozenset(s for s in sources if s.kind == 'approx')
+                pc = self.lane.pc() - self.lane.kernel.base
+                trace.branches[pc, frame.position, bool(value(condition))] += 1
+                if sources: trace.decisions[self.lane.index] = dict(pc=pc, dependencies=trace.labels(sources), sources=sources)
             case ordered.Transfer(_, target):
-                trace.control.update(self.sources(target))
+                trace.control.update(trace.use(self.sources(target), "control"))
             case ordered.ReadMemory(expr, space, address) | ordered.WriteMemory(space, address, expr):
                 write = isinstance(statement, ordered.WriteMemory)
                 start, size = value(address), expr.w // 8
-                if space == "ram": trace.access(self.lane, start, size, write, self.sources(address))
+                if space == "ram": trace.access(self.lane, start, size, write, self.sources(address) | self.flow)
                 tags = self.tags[space]
                 span = range(start, start + size)
                 if write:
-                    sources = self.sources(expr)
-                    if space == "ram": trace.stored.update(sources)
-                    tags.update(dict.fromkeys(span, sources))
+                    sources = self.sources(expr) | self.flow
+                    if space == "ram": trace.stored.update(trace.use(sources, "stored"))
+                    parts = self.parts(expr)
+                    tags.update(zip(span, (dependencies | self.flow for dependencies in parts) if self.flow else parts))
                 else:
-                    self.temps[ordered.temp_index(expr)] = frozenset().union(*(tags.get(a, ()) for a in span))
+                    if space == 'cbank': trace.fields.update(merged(frozenset().union(*(tags.get(a, ()) for a in span))))
+                    indirect = frozenset(s for s in self.sources(address) if s.kind == 'approx') | self.flow
+                    parts = tuple(tags.get(a, frozenset()) for a in span)
+                    self.assign(expr, tuple(dependencies | indirect for dependencies in parts) if indirect else parts)
 
 
 class Kernel(reference.Kernel):
     def __init__(self, request, arch, trace):
         super().__init__(request, arch)
+        from sass.emulate import discovery_runtime
         self.trace = trace
+        self.thread_registers = {v for k, v in ir.load(arch).enums['SpecialRegister'].items() if k.startswith(('SR_TID.', 'SR_CTAID.'))}
+        self.runtime = discovery_runtime.Runtime(int(arch[2:]), trace)
+
+    def lift(self, pc):
+        from dataclasses import replace
+        from sass.emulate import discovery_runtime
+        if pc not in self.lifted:
+            semantics = super().lift(pc)
+            if self.trace.approximate and semantics.body is not None:
+                self.lifted[pc] = replace(semantics, body=discovery_runtime.lower(semantics.body))
+        return self.lifted[pc]
 
     def group(self, threads, scope):
         lanes = super().group(threads, scope)
         shared = {}
-        for lane in lanes: lane.state.observe = Observer(lane, self.trace, shared)
+        for lane in lanes:
+            lane.__class__ = Lane
+            lane.state.observe = Observer(lane, self.trace, shared)
         return lanes
+
+
+def unresolved_approximation(message):
+    return any(f"MUFU approximation is unresolved for {op}" in message for op in ('EX2', 'SQRT'))
+
+
+class Lane(reference.Lane):
+    def step(self, decoded, context):
+        from sass.emulate import discovery_assertions
+        discovery_assertions.check(self, decoded)
+        return super().step(decoded, context)

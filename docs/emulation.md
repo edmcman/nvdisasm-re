@@ -1060,7 +1060,8 @@ eviction simply causes a later request to lift the word again.
 
 Added 2026-12-15. Given a kernel and a known grid and block, `sass-discover` searches
 for inputs that produce global memory activity and finish within the execution budgets.
-Each case must replay successfully on the reference engine before it is emitted.
+Strict discovery emits cases only after successful reference replay. Opt-in approximate
+discovery can also emit explicitly unverified candidates.
 This requires the emulator's C++ compiler and no GPU.
 
 ```sh
@@ -1078,14 +1079,23 @@ the batch with nonzero status. Earlier successful records remain in the file.
 - Repeat `--arg INDEX=VALUE` to pin unsigned arguments (zero-based, decimal or hex).
   Use `--pointer INDEX` to keep a pointer classification or `--scalar INDEX` for a
   64-bit scalar. Combine the value and classification flags for an explicit scalar.
-- `--pattern small` generates 32-bit words in 0–15. `random` uses arbitrary bits and
-  `boundary` samples zero, one, signed extrema and all ones. Bytes are generated from
-  the seed and aligned word address, so overlapping loads see consistent values.
+- `--pattern small` generates integers in 0–15. `random` uses arbitrary 32-bit words and
+  `boundary` samples zero, one, signed extrema and all ones. An eight-byte load generates
+  one integer with a zero upper word. Wider loads retain individual word values until
+  address provenance identifies index slices. Bytes already read or written are preserved
+  across overlapping accesses within an attempt.
 - `--max-attempts` defaults to 8, `--max-steps` to 10,000 instructions per thread,
   and `--max-memory` to 1 MiB of distinct global bytes touched, counting reads and writes
   together. Python lane state, tracking and compilation consume additional host memory.
   Start with small launches. Use the same or a larger memory budget for replay.
-- `--verbose` reports candidate arguments, classifications and refinement failures.
+- `--approximate` permits discovery-only host FP32 `MUFU.EX2` and `MUFU.SQRT` when the
+  exact implementation reports that the operation is unresolved. Every candidate still
+  undergoes strict replay. JSONL records have `status: "verified"` or `"unverified"`; both
+  share the normal output stream. An unverified record includes `stats.approximations`
+  and `stats.verification_error`. `--replay` always runs strictly, including when given
+  `--approximate` or an unverified record. Version-1 records without status mean verified.
+- `--verbose` reports byte-field dependencies, argument roles, repairs and assertion
+  diagnostics. Normal stderr summaries include verification status and repair counts.
 
 ```python
 from pathlib import Path
@@ -1101,7 +1111,7 @@ discovery.replay(image, case.json())
 ```
 
 The Python keyword arguments `arguments={index: integer}`, `pointers`, `scalars`, `pattern`,
-`max_attempts`, `max_steps` and `max_memory` correspond to the CLI options. Pass
+`max_attempts`, `max_steps`, `max_memory` and `approximate=False` correspond to the CLI options. Pass
 `report=print` for diagnostics. `case.request(image, output)` creates a normal launch
 request for a known output layout. Saved argument strings are little-endian hex payloads.
 The case includes the code SHA-256, architecture, allocation intervals, initial RAM
@@ -1110,28 +1120,132 @@ regions, coalesced read ranges, final bytes of every written range and generatio
 ### How discovery works
 
 The first attempt assigns each eight-byte argument a separate 1 GiB sparse address
-range starting at a multiple of 4 GiB. Other arguments start at the smaller of 16
-and the launch thread count, limited by their width. The reference engine runs with
-launch scope and the usual round-robin schedule. An observer follows executed ordered
-statements. It tracks register, temporary and memory dependencies on arguments and
-aligned four-byte input words. It records global accesses by PC, thread, address,
-width and direction. Only bytes read before a write enter the initial state.
+range starting at a multiple of 4 GiB. Smaller scalars start at the smaller of 16 and
+the launch thread count. Larger by-value parameters start as zero-filled byte arrays.
+The reference engine runs with launch scope and the usual round-robin schedule. Only
+bytes read before a write enter the initial state; sparse allocations do not eagerly
+allocate their virtual extent.
 
-When a run faults on an address, hits a budget or performs no global accesses,
-discovery retries from a clean state. It can zero contributing input words, try
-ambiguous pointer arguments individually as scalars, or vary scalar values used in
-addresses or control decisions. Unsupported instructions remain errors. Statistics
-include visited instruction offsets, executed steps, global accesses and distinct
-ordered branch outcomes (including predication). Input dependencies are heuristics.
-For instance combining expressions can overestimate dependencies, and runtime
-collectives can transfer data between lanes without transferring the producing lane's tags.
+An observer follows executed ordered statements through registers, temporaries,
+arithmetic, predicates and global, shared, local and constant memory. Dependencies
+retain origin and byte slices. Whole scalar arguments keep labels such as `arg0`;
+structured fields use labels such as `arg0[272:276]`. Register slices preserve fields
+from vector loads, adjacent 32-bit fields and split pointer reads. Arithmetic uses
+compact dependency sets while retaining byte slices for extracts. Global accesses
+record PC, lane, address, width and direction.
 
-Replay disables generation, rejects missing global bytes, checks read and write ranges
-and compares final written bytes. Success describes one emulated schedule. Sparse
-allocations can admit indices outside real buffers, and a scalar can look like a pointer.
-Structs with embedded pointers and pointer graphs may require information this search
-cannot infer. The result gives no guarantee of GPU safety, race freedom, or meaningful
-application-level inputs. Never pass the synthetic virtual addresses to a GPU launch.
+Address faults, memory/instruction budgets, inactive paths and confirmed assertions
+feed a deterministic candidate queue. Repairs accumulate on the current candidate,
+combined repairs take priority and duplicate candidates are discarded. Discovery can:
+
+- zero contributing memory slices at their inferred width and apply that repair to
+  similar loads in the same allocation with the same address dependencies and access size;
+- try aligned byte offsets, including separate 4 KiB regions for multiple offsets,
+  together with bounded control values and small strides;
+- initialize observed count fields from launch geometry and try bounded flag values;
+- allocate distinct sparse regions for embedded eight-byte address bases;
+- reinterpret ambiguous whole eight-byte arguments as scalars.
+
+Argument changes replace individual fields and leave unrelated bytes intact. Explicit
+argument values and pointer hints remain fixed. Statistics include inferred widths,
+argument roles, memory and argument repairs, previous failures and assertion records.
+These are concrete execution heuristics: arithmetic can overestimate dependencies,
+field roles can be ambiguous, and runtime collectives may transfer values without
+transferring another lane's producing tags. Eight attempts and the original execution
+and memory budgets remain the defaults.
+
+ELF symbol/relocation inspection identifies `__assertfail` references without applying
+relocations or linking device functions. Constant-bank pointer tags follow unmodified
+register copies and slices. At `LEPC` or `CALL`, a scan of at most 24 instructions checks
+for a confirmed assertion call, stopping at unrelated transfers, opaque instructions
+or changes to the target. Discovery rejects the candidate before unsupported call
+setup executes and records the last contributing branch, predicate, dependencies and
+lane. Ambiguous targets and ordinary `LEPC` failures retain their normal errors.
+Exhausted retries retain assertion diagnostics.
+
+With approximation enabled, discovery replaces only FP32 EX2/SQRT expressions with a
+strict-first provider. The fallback uses host `exp2`/`sqrt`, explicit FP32 conversion,
+NaN/infinity handling, signed zero and overflow/underflow handling. Approximation tags
+follow results through arithmetic, registers, predicates and memory, including loads
+whose address depends on an approximation. Their records list potential `address`,
+`control` and `stored` effects. Control influence is conservative and may extend beyond
+reconvergence. Other MUFU operations and unrelated unsupported instructions remain
+errors. No emulator semantics or numerical tolerances change.
+
+Replay freezes argument and RAM bytes, disables generation and approximations, checks
+read/write ranges and compares final written bytes. Replay skips discovery-only
+provenance work when the image has no assertion references; access checks and instruction
+execution remain strict. A candidate receives verified
+status only when these checks pass. Only a strict replay failure on unresolved EX2 or
+SQRT can produce an unverified approximate candidate; other failures and replay
+discrepancies propagate. An unverified case is exploratory input, without a successful
+strict execution claim.
+
+Success describes one emulated schedule. Sparse allocations can admit indices outside
+real buffers, and a scalar can look like a pointer. Pointer graphs and unseen field
+roles can remain unresolved. There is no guarantee of GPU safety, race freedom or
+application-level meaning. Never pass synthetic virtual addresses to a GPU launch.
+
+### VINE validation (2026-12-15)
+
+The retained 484-launch sample uses `vine-corpus` revision `1148c6b2`, seed 0 and
+its original recorded grid/block dimensions. Baseline discovery is from `df4b0c1`.
+All runs use the default eight attempts, 10,000 instructions per thread and 1 MiB
+of touched global memory, with no argument hints and no GPU execution.
+
+| Original group | Launches | Strict | Approximation enabled |
+|---|---:|---|---|
+| Successful | 349 | All verified | All verified |
+| IREE address failures | 13 | All verified | All verified |
+| TensorRT inactive `naiveSlice` structures | 4 | All verified | All verified |
+| Assertion paths | 2 | 4588 verified; 3052 reaches EX2 | 4588 verified; 3052 reaches independent ordering failure |
+| EX2 / SQRT failures | 7 / 3 | Unresolved | All ten emitted as unverified candidates |
+| Other emulator limitations | 106 | Original classifications retained | Original classifications retained |
+
+Strict discovery verifies **367/484**, preserving every original success. Approximate
+discovery verifies the same 367, emits ten unverified candidates and reports 107
+remaining failures. Strict failures are 57 ordering, 47 ACQBULK, one IADD width,
+one missing EXIT, eight EX2 and three SQRT. Approximate failures replace the eleven
+MUFU failures with launch 3052's independent ordering failure. Discovery leaves numerical tolerances and
+emulator instruction semantics alone.
+
+Random-pattern discovery of 4588 additionally exercises the assertion detector:
+lane 0 reaches setup at `0x6b0`, the confirmed call is at `0x720`, and branch `0x200`
+depends on the first input word. Repairing that word produces a strict replay.
+Unit tests also cover ordinary calls, overwritten targets, nonzero relocation
+addends and exhausted assertion retries.
+
+The same eight-worker runner measured the following end-to-end runs, including
+strict replay. Peak RSS is the maximum worker RSS, including decoder/lifter caches
+and provenance, rather than the synthetic RAM budget. Attempt statistics cover
+emitted cases; failed cases retain their execution diagnostics.
+
+| Mode | Verified | Unverified | Failures | Seconds | Peak worker MiB | Mean / max attempts |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 349 | 0 | 135 | 345.2 | 1239 | 1.01 / 2 |
+| Strict | 367 | 0 | 117 | 158.9 | 1060 | 1.09 / 4 |
+| Approximate | 367 | 10 | 107 | 159.2 | 1060 | 1.09 / 4 |
+
+Profiling caught repeated copies of byte dependency sets in the first implementation.
+Compact arithmetic summaries preserve slices without those copies. Replay now avoids
+rebuilding discovery-only dependencies on images without assertion references. Nine
+launches that initially appeared slower were checked serially on identical frozen
+inputs, alternating baseline/current with one warm-up and two measured replays. Final
+replays were 14–52% faster; the earlier apparent regressions were not accepted as new
+baselines. The largest matrix launch dominates total wall time. Baseline and final
+resource figures use the same runner, rather than the original sample's 16-worker run.
+
+`tests/test_discovery.py` and adjacent cubin, launch and assembler checks passed 286
+tests (two GPU tests deselected). All 21 launches involving refinements or assertion
+paths were rechecked after preserving load origins per lane and limiting repairs to
+their allocation; classifications and frozen inputs/outputs were unchanged. The final
+full runs also preserve every verified case's frozen arguments, allocations and RAM
+reads/writes from the preceding full run.
+
+`research/discovery_sample.py JOBS.json OUTPUT [--approximate]` repeats the experiment
+from a retained job list containing `id`, `path`, `name`, `grid` and `block`. Local cases,
+per-launch results, summaries, profiles and comparisons are under
+`.cache/discovery-plan/`; corpus binaries and generated cases are not committed.
 
 ### Initial discovery sample (2026-12-15)
 

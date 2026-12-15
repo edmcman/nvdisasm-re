@@ -131,7 +131,7 @@ IADD3.X R3, R3, R5, RZ, P0, !PT;
 LDG.E R6, [R2.64];
 STG.E [R8.64], R6;""", ".param offset, 8, 8")
     assert case.stats["attempts"] > 1
-    assert case.reads[0]["address"] == (1 << 32) + 1
+    assert case.reads[0]["address"] == 1 << 32
 
 
 def test_limits(times3):
@@ -178,3 +178,323 @@ def test_control_refinement(body):
     assert case.stats["attempts"] == 2
     assert case.stats["control_inputs"] == ["arg2"]
     assert case.arguments[2] == "01000000"
+
+
+@pytest.mark.parametrize('vector', [False, True])
+def test_wide_indices(vector):
+    load = 'LDG.E.128 R4, [R2.64];' if vector else 'LDG.E.64 R4, [R2.64];'
+    case = generate(f'''{load}
+IADD3 R6, P0, R8, R4, RZ;
+IADD3.X R7, R9, R5, RZ, P0, !PT;
+LDG.E R10, [R6.64];
+STG.E [R8.64], R10;''', pattern='random')
+    assert case.status == 'verified'
+    assert any(r['width'] == 8 for r in case.stats['inferred_widths'])
+    assert case.stats['attempts'] <= 3
+    if vector:
+        data = bytes.fromhex(case.memory[0]['hex'])
+        assert data[:8] == bytes(8)
+        assert data[8:16] != bytes(8)
+
+
+def test_repairs_across_buffer_preserve_data():
+    body = '''LDG.E R5, [R2.64];
+IMAD.WIDE.U32 R6, R5, R11, c[0][$output];
+LDG.E R10, [R6.64];
+STG.E [R8.64], R10;'''
+    a = generate(body, pattern='random', seed=17)
+    b = generate(body, pattern='random', seed=17)
+    assert a == b
+    assert a.stats['attempts'] == 2
+    assert len(a.stats['repairs']) == 1
+    assert words(a.memory)[:2] == [0, 0]
+    assert words(a.memory)[-1] != 0
+    fixed = generate(body, pattern='random', seed=17, arguments={0: 0x40000000, 1: 0x80000000})
+    assert list(map(lambda s: int.from_bytes(bytes.fromhex(s), 'little'), fixed.arguments)) == [0x40000000, 0x80000000]
+
+
+def structured_image(split=False):
+    pointer = 'MOV R2, c[0][$params+8]; MOV R3, c[0][$params+12];' if split else 'ULDC.64 UR2, c[0][$params+8]; MOV R2, UR2; MOV R3, UR3;'
+    return cubin.kernel_image(assemble_cubin(f'''.target SM89
+.kernel k
+.param params, 288, 8
+.registers 16, 8
+S2R R0, SR_TID.X;
+ISETP.GE.U32.AND P0, PT, R0, c[0][$params+272], PT;
+@P0 EXIT;
+{pointer}
+ULDC.64 UR4, c[0][0x118];
+LDG.E R5, [R2.64];
+STG.E [R2.64], R5;
+EXIT;
+.endkernel'''), 'k')
+
+
+@pytest.mark.parametrize('split', [False, True])
+def test_structured_fields(split):
+    image = structured_image(split)
+    case = discovery.generate(image, grid=1, block=2)
+    payload = bytes.fromhex(case.arguments[0])
+    assert int.from_bytes(payload[272:276], 'little') == 2
+    assert int.from_bytes(payload[8:16], 'little') >= 1 << 32
+    assert payload[:8] + payload[16:272] + payload[276:] == bytes(276)
+    assert 'arg0[272:276]' in case.stats['control_inputs']
+    assert len(case.allocations) == 1
+    discovery.replay(image, case)
+    with pytest.raises(RuntimeError, match='no global memory activity'):
+        discovery.generate(image, grid=1, block=2, arguments={0: 0})
+
+
+def assertion_image(symbol='__assertfail', condition='NE', overwritten=False, addend=0):
+    from sass.assemble import instruction
+    image = cubin.kernel_image(assemble_cubin(program(f'''MOV R5, c[0][$n];
+ISETP.{condition}.U32.AND P0, PT, R5, 1, PT;
+@P0 BRA fail;
+STG.E [R8.64], R5;
+EXIT;
+fail:
+MOV R0, 0;
+LDC.64 R2, c[4][R0];
+LEPC R14;
+{'MOV R2, 0;' if overwritten else ''}
+NOP;
+EXIT;''', '.param n, 4, 4')), 'k')
+    code = bytearray(image['code'])
+    nop = next(i for i,w in enumerate(cubin.words(code)) if instruction.assemble('SM89', 'NOP')[0] == w)
+    code[nop*16:nop*16+16] = instruction.assemble('SM89', 'CALL.ABS.NOINC R2;')[0]
+    image.update(code=bytes(code), constants={**image['constants'], 4: bytes(8)},
+                 relocations=[dict(section='.nv.constant4', offset=0, symbol=symbol, type=2, addend=addend)])
+    return image
+
+
+def test_assertion_refinement():
+    image = assertion_image()
+    case = discovery.generate(image, grid=1, block=2)
+    assert case.stats['attempts'] == 2
+    assert case.stats['assertions'][0]['symbol'] == '__assertfail'
+    assert case.stats['assertions'][0]['dependencies'] == ['arg2']
+    assert case.stats['assertions'][0]['lane'] == 0
+    discovery.replay(image, case)
+    with pytest.raises(RuntimeError, match='confirmed device assertion'):
+        discovery.generate(image, grid=1, block=2, max_attempts=1)
+    with pytest.raises(RuntimeError, match='confirmed device assertion'):
+        discovery.generate(image, grid=1, block=2, arguments={2: 2})
+
+
+@pytest.mark.parametrize('symbol,overwritten,addend', [('ordinary', False, 0), ('__assertfail', True, 0), ('__assertfail', False, 8)])
+def test_ordinary_call_keeps_emulator_error(symbol, overwritten, addend):
+    from sass import launch
+    from sass.emulate import reference
+    image = assertion_image(symbol, overwritten=overwritten, addend=addend)
+    request = launch.kernel_request(image, [1 << 32, 2 << 32, 2], [], grid=1, block=2, output=dict(address=0, size=0))
+    expected = reference.run_kernel(request, image['arch'])['error']
+    with pytest.raises(RuntimeError) as error:
+        discovery.generate(image, grid=1, block=2)
+    assert str(error.value) == expected
+    assert 'confirmed device assertion' not in str(error.value)
+
+
+@pytest.mark.parametrize('operation', ['EX2', 'SQRT'])
+@pytest.mark.parametrize('affects', ['address', 'control', 'stored'])
+def test_approximation_provenance(operation, affects):
+    tail = dict(address='''F2I.U32.TRUNC.NTZ R6, R5;
+IMAD.WIDE.U32 R6, R6, R11, c[0][$input];
+LDG.E R5, [R6.64];
+STG.E [R8.64], R5;''', control='''FSETP.GE.AND P0, PT, R5, RZ, PT;
+@P0 STG.E [R8.64], R5;''', stored='STG.E [R8.64], R5;')[affects]
+    body = f'MOV R5, 0x3f800000; MUFU.{operation} R5, R5;\n{tail}'
+    with pytest.raises(RuntimeError, match='MUFU approximation is unresolved'):
+        generate(body)
+    case = generate(body, approximate=True)
+    assert case.status == 'unverified'
+    record, = case.stats['approximations']
+    assert record['operation'] == 'MUFU.'+operation
+    assert affects in record['affects']
+    assert set(record['affects']) <= {'address', 'control', 'stored'}
+    image = cubin.kernel_image(assemble_cubin(program(body)), 'k')
+    with pytest.raises(RuntimeError, match='MUFU approximation is unresolved'):
+        discovery.replay(image, case)
+
+
+def test_approximation_prefers_exact_and_preserves_errors(times3):
+    assert discovery.generate(times3, grid=1, block=2, approximate=True).status == 'verified'
+    with pytest.raises(RuntimeError, match='outside allocations'):
+        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; MOV R2, 0; MOV R3, 0; LDG.E R5, [R2.64];', approximate=True)
+    with pytest.raises(RuntimeError, match='instruction limit'):
+        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; again: BRA again;', approximate=True, max_steps=20)
+
+
+@pytest.mark.parametrize('operation,bits,result', [
+    ('ex2', 0xff800000, 0), ('ex2', 0x7f800000, 0x7f800000),
+    ('ex2', 0x7f7fffff, 0x7f800000), ('sqrt', 0x80000000, 0x80000000),
+    ('sqrt', 0x7f800000, 0x7f800000),
+])
+def test_host_fp32(operation, bits, result):
+    from sass.emulate import discovery_runtime
+    assert discovery_runtime.fp32(operation, bits) == result
+
+
+def test_legacy_case(times3):
+    record = discovery.generate(times3, grid=1, block=2).json()
+    assert record.pop('status') == 'verified'
+    assert discovery.Case(**record).status == 'verified'
+    discovery.replay(times3, record)
+
+
+def test_approximate_cli(tmp_path, capsys):
+    source = tmp_path/'mufu.sass'
+    source.write_text(program('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;'))
+    output = tmp_path/'mixed.jsonl'
+    discover_cli.main([str(source), '--grid', '1', '--block', '1', '--approximate', '-o', str(output)])
+    record = json.loads(output.read_text())
+    assert record['status'] == 'unverified'
+    assert 'unverified' in capsys.readouterr().err
+    with pytest.raises(SystemExit) as error:
+        discover_cli.main([str(source), '--replay', str(output), '--approximate'])
+    assert error.value.code == 1
+
+
+@pytest.mark.parametrize('rela', [False, True])
+def test_elf_assertion_relocations(rela):
+    names = b'\0.names\0.strings\0.symbols\0.nv.constant4\0.reloc\0'
+    strings = b'\0__assertfail\0'
+    symbols = bytes(24) + struct.pack('<IBBHQQ', 1, 0x12, 0, 0, 0, 0)
+    relocation = struct.pack('<QQ', 8, 1 << 32 | 2) + (struct.pack('<q', -4) if rela else b'')
+    bodies = [b'', names, strings, symbols, bytes(16), relocation]
+    data = bytearray(64)
+    headers = []
+    for i, (name, body) in enumerate(zip(('', '.names', '.strings', '.symbols', '.nv.constant4', '.reloc'), bodies)):
+        offset = len(data)
+        data.extend(body)
+        type_, link, info, entry = {0: (0, 0, 0, 0), 1: (3, 0, 0, 0), 2: (3, 0, 0, 0),
+                                   3: (2, 2, 1, 24), 4: (1, 0, 0, 0), 5: (4 if rela else 9, 3, 4, len(relocation))}[i]
+        headers.append(struct.pack('<IIQQQQIIQQ', names.index(name.encode()) if name else 0, type_, 0, 0,
+                                   offset, len(body), link, info, 1, entry))
+    shoff = len(data)
+    data.extend(b''.join(headers))
+    data[:4] = b'\x7fELF'
+    struct.pack_into('<Q', data, 0x28, shoff)
+    struct.pack_into('<HHH', data, 0x3a, 64, len(headers), 1)
+    record, = cubin.relocation_metadata(bytes(data))
+    assert record == dict(section='.nv.constant4', offset=8, type=2, symbol='__assertfail',
+                          symbol_section='', value=0, size=0, undefined=True, addend=-4 if rela else 0)
+
+
+def test_mixed_status_jsonl(tmp_path, capsys):
+    path = tmp_path/'mixed.sass'
+    path.write_text(program('''LDG.E R5, [R2.64];
+ISETP.LT.U32.AND P0, PT, R5, 3, PT;
+@P0 BRA store;
+MOV R5, 0x3f800000;
+MUFU.EX2 R5, R5;
+store: STG.E [R8.64], R5;'''))
+    out = tmp_path/'cases.jsonl'
+    discover_cli.main([str(path), '--grid', '1', '--block', '1', '--count', '2', '--approximate', '-o', str(out)])
+    records = list(map(json.loads, out.read_text().splitlines()))
+    assert {r['status'] for r in records} == {'verified', 'unverified'}
+    assert {'verified', 'unverified'} <= set(capsys.readouterr().err.split())
+
+
+def test_approximation_replay_discrepancies(monkeypatch):
+    original = discovery.replay
+    def corrupt(image, case, **options):
+        case.writes[0]['hex'] = '00000000'
+        return original(image, case, **options)
+    monkeypatch.setattr(discovery, 'replay', corrupt)
+    # A replay discrepancy must not become an unverified candidate, even with opt-in enabled.
+    with pytest.raises(ValueError, match='final bytes'):
+        generate('MOV R5, 7; STG.E [R8.64], R5;', approximate=True)
+
+
+def test_overlapping_wide_loads():
+    body = '''LDG.E R4, [R2.64+0x4];
+LDG.E.64 R4, [R2.64];
+IADD3 R6, P0, R8, R4, RZ;
+IADD3.X R7, R9, R5, RZ, P0, !PT;
+LDG.E R10, [R6.64];
+STG.E [R8.64], R10;'''
+    case = generate(body, pattern='random')
+    assert case == generate(body, pattern='random')
+    assert case.status == 'verified'
+    assert case.stats['attempts'] <= discovery.MAX_ATTEMPTS
+
+
+@pytest.mark.parametrize('external', [False, True])
+@pytest.mark.parametrize('assert_metadata', [False, True])
+def test_independent_structure_controls_and_pointers(external, assert_metadata):
+    source = '''.target SM89
+.kernel k
+.param params, 40, 8
+.registers 16, 8
+S2R R0, SR_TID.X;
+ISETP.GE.U32.AND P0, PT, R0, c[0][$params+16], PT;
+@P0 EXIT;
+MOV R5, c[0][$params+20];
+ISETP.NE.U32.AND P0, PT, R5, 1, PT;
+@P0 EXIT;
+ULDC.64 UR2, c[0][$params];
+MOV R2, UR2;
+MOV R3, UR3;
+ULDC.64 UR6, c[0][$params+8];
+MOV R6, UR6;
+MOV R7, UR7;
+ULDC.64 UR4, c[0][0x118];
+LDG.E R5, [R2.64];
+STG.E [R6.64], R5;
+EXIT;
+.endkernel'''
+    if external: source = source.replace('.param params, 40, 8', '.param params, 40, 8\n.param external, 8, 8')
+    if assert_metadata:
+        source = source.replace('S2R R0, SR_TID.X;', 'LDC.64 R10, c[4][RZ];\nS2R R0, SR_TID.X;')
+    image = cubin.kernel_image(assemble_cubin(source), 'k')
+    if assert_metadata:
+        image['constants'][4] = bytes(8)
+        image['relocations'] = [dict(section='.nv.constant4', offset=0, symbol='__assertfail', type=2)]
+    case = discovery.generate(image, grid=1, block=2, arguments={1: 4 << 32} if external else {})
+    payload = bytes.fromhex(case.arguments[0])
+    assert struct.unpack_from('<II', payload, 16) == (2, 1)
+    assert len({lo for lo, _ in case.allocations}) == 2+external
+    if external: assert int.from_bytes(bytes.fromhex(case.arguments[1]), 'little') == 4 << 32
+    assert 'count' in case.stats['argument_roles']['arg0[16:20]']
+    assert payload[24:] == bytes(16)
+    discovery.replay(image, case)
+
+
+def test_approximation_prefers_exact(monkeypatch):
+    from sass.emulate import native
+    original = native.primitive
+    monkeypatch.setattr(native, 'primitive', lambda name, args, *a, **kw:
+                        0x40000000 if name == 'mufu_ex2' else original(name, args, *a, **kw))
+    case = generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;', approximate=True)
+    assert case.status == 'verified'
+    assert case.stats['approximations'] == []
+
+
+def test_approximation_control_dependency():
+    case = generate('''MOV R5, 0x3f800000;
+MUFU.EX2 R5, R5;
+FSETP.GE.AND P0, PT, R5, RZ, PT;
+@P0 MOV R6, 7;
+STG.E [R8.64], R6;''', approximate=True)
+    assert {'control', 'stored'} <= set(case.stats['approximations'][0]['affects'])
+
+
+def test_unrelated_strict_replay_error(monkeypatch):
+    def failure(*args, **options): raise RuntimeError('unrelated replay failure')
+    monkeypatch.setattr(discovery, 'replay', failure)
+    with pytest.raises(RuntimeError, match='unrelated replay failure'):
+        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;', approximate=True)
+
+
+def test_same_load_keeps_other_allocation():
+    case = generate('''ISETP.EQ.U32.AND P0, PT, R0, RZ, PT;
+SEL R6, R2, R8, P0;
+SEL R7, R3, R9, P0;
+LDG.E R5, [R6.64];
+@P0 IMAD.WIDE.U32 R6, R5, R11, c[0][$input];
+@P0 LDG.E R10, [R6.64];
+STG.E [R8.64], R5;''', pattern='random')
+    assert case.stats['attempts'] == 2
+    assert words(case.memory)[0] == 0
+    assert words(case.memory)[-1] != 0
+    assert words(case.writes) == [0, words(case.memory)[-1]]
