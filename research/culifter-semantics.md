@@ -206,3 +206,12 @@ Shared-case SM89 correction (2026-10-16): the SGXT byte-extraction interpretatio
 above was incorrect. SGXT.C.S32 sign-extends the low min(B,32) bits of A, with
 width zero yielding zero. ISETP.EX F/T ignore Pr; other comparisons use Pr when
 high words are equal. The shared GPU suite now exercises these cases directly.
+
+### ACQBULK correction (2026-12-15)
+
+CuLifter's `cp.async.bulk.wait_group 0` substitution is conservative source
+behavior, not an established mapping. Controlled CUDA 13.0.88 probes identify
+ACQBULK as `griddepcontrol.wait`, which acquires prerequisite-grid completion
+and visibility. This repository now represents that operation explicitly;
+other bulk/TMA operations in the historical table above retain their recorded
+limitations. See `ptxas/ptxas-finalizer-notes.md` for probes and corpus provenance.

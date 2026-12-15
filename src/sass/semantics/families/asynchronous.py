@@ -26,6 +26,13 @@ def ldgsts(i):
     return i.assign_from_inputs(body, Pnz=i.pred("Pnz", modifiers=False))
 
 
+@family("ACQBULK")
+def acquire_grid(i):
+    body = i.body()
+    body.special(ordered.GRID_WAIT)
+    return body.block()
+
+
 @family("LDGDEPBAR")
 def commit(i):
     body = i.body()

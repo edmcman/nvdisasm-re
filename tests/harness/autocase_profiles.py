@@ -119,7 +119,7 @@ SUPPLEMENTS = (
 
 
 def names(op, cls, form):
-    if op in ('B2R', 'MEMBAR', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
+    if op in ('B2R', 'MEMBAR', 'ACQBULK', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
     if op in ('ATOMG', 'RED'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM'): return ['matrix_forms']
