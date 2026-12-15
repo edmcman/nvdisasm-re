@@ -157,6 +157,8 @@ class Lower:
             except UnsupportedSemantics as error: self.emit(f"throw sass::Fault{{{string(str(error))}}};")
         elif name == "sass_memory_descriptor":
             self.emit(f"sass::check(sass::prim::memory_descriptor({', '.join(self.value(a) for a in args)}));")
+        elif name == "sass_grid_wait":
+            self.emit('sass::grid_wait(c);')
         elif name == "sass_fence":
             sem, scope = (self.value(a) for a in args)
             self.emit(f"if ({sem} > 2 || {scope} > 3) throw sass::Fault{{\"invalid fence controls\"}};")

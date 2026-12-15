@@ -295,6 +295,8 @@ CONVERGENCE_WRITE_BARRIER = operation("convergence_barrier_write", (32, 32, 32),
 DEPENDENCIES = operation("dependency_wait", (6,), reads=("dependencies", "async"), writes=("async", "shared"),
                          runtime="sass_dependency_wait",
                          description="Complete work in the explicitly encoded dependency slots synchronously in the CPU model.")
+GRID_WAIT = operation("grid_wait", reads=("grid_dependencies",), writes=("memory_order",), runtime="sass_grid_wait",
+                      description="Wait for all prerequisite grids to complete and make their memory operations visible to this grid.")
 FENCE = operation("memory_fence", (32, 32), writes=("memory_order",), runtime="sass_fence",
                   description="Apply the explicitly selected fence semantics and memory scope.")
 MEMORY_ORDER = tuple(operation(f"memory_order_{count}", (32,) * count, writes=("memory_order",),

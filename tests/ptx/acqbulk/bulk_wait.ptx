@@ -1,0 +1,18 @@
+// sass-absent: ACQBULK
+.version 8.7
+.target sm_90
+.address_size 64
+.visible .entry probe(.param .u64 output) {
+.shared .align 16 .b8 scratch[1024];
+.reg .b32 %r<4>;
+.reg .b64 %rd<3>;
+ld.param.u64 %rd0, [output];
+mov.u32 %r0, scratch;
+mov.u32 %r1, %tid.x;
+st.shared.u32 [%r0], %r1;
+fence.proxy.async.shared::cta;
+cp.async.bulk.global.shared::cta.bulk_group [%rd0], [%r0], 16;
+cp.async.bulk.commit_group;
+cp.async.bulk.wait_group 0;
+ret;
+}

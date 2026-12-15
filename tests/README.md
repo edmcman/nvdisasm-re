@@ -570,6 +570,15 @@ underflow (fp16/32/64) only on its exact signature.
 
 ## Generated shared cases
 
+ACQBULK's `grid_dependencies` adapter (2026-12-15) covers its operand-free
+form on SM90 and later, active and inverted predication, completed prerequisites,
+and explicit pending-prerequisite errors. Sampling retains both enabled and
+disabled paths. `tests/ptx/acqbulk/` establishes the `griddepcontrol.wait`
+compiler mapping and rejects a bulk-wait interpretation. Its SM90 standalone
+fixture is available for GPU validation; local SM89 hardware cannot run it.
+Concurrent dependent-grid scheduling and memory visibility are outside the CPU
+runtime's single-launch contract.
+
 ### Running the planner
 
 ```sh

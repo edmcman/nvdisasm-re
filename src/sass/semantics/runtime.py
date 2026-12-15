@@ -55,6 +55,11 @@ class Runtime:
             try:native.memory_descriptor(*args)
             except native.Failure as error:raise UnsupportedSemantics(str(error)) from error
             return 0
+        if name=='sass_grid_wait':
+            if not self.context.get('grid_dependencies_complete',True):
+                raise UnsupportedSemantics('prerequisite grids are incomplete; concurrent grid execution is unsupported')
+            self.events.append(dict(op='grid_wait'))
+            return 0
         if name=='sass_fence':
             sem,scope=args
             if sem not in range(3) or scope not in range(4):raise UnsupportedSemantics('invalid fence controls')

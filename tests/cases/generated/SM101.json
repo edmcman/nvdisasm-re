@@ -8,6 +8,7 @@
     }
   },
   "forms": [
+    {"family":"grid_dependencies","cls":"acqbulk_","settings":{},"profiles":["effect_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"atomic","cls":"atomg_cas__RaNonRZ","settings":{"cop":"EF","e":"E","private":"PRIVATE","sco":"GPU","sem":"STRONG","sz":"128"},"profiles":["atomic_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"atomic","cls":"atomg_cas__RaNonRZ","settings":{"cop":"EF","e":"E","private":"PRIVATE","sco":"GPU","sem":"STRONG","sz":"64"},"profiles":["atomic_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"atomic","cls":"atomg_cas__RaNonRZ","settings":{"cop":"EF","e":"E","private":"PRIVATE","sco":"GPU","sem":"STRONG","sz":"S32"},"profiles":["atomic_forms"],"native":true,"strength":3,"profile_mode":"full"},

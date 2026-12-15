@@ -2,6 +2,9 @@
   "SM100": {
     "classes": 978,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -406,7 +409,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -1140,7 +1143,7 @@
     "evidence": {
       "none": 9,
       "ptxas": 15,
-      "reference": 546
+      "reference": 547
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1240,6 +1243,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -1599,7 +1605,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -2319,6 +2325,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -2770,8 +2779,8 @@
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 408,
+      "native": 405,
+      "opaque": 407,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 18
@@ -2780,6 +2789,9 @@
   "SM100_READABLE": {
     "classes": 978,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -3184,7 +3196,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -3918,7 +3930,7 @@
     "evidence": {
       "none": 9,
       "ptxas": 15,
-      "reference": 546
+      "reference": 547
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4018,6 +4030,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -4377,7 +4392,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -5097,6 +5112,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -5548,8 +5566,8 @@
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 408,
+      "native": 405,
+      "opaque": 407,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 18
@@ -5558,6 +5576,9 @@
   "SM101": {
     "classes": 904,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -5927,7 +5948,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -6597,7 +6618,7 @@
     },
     "evidence": {
       "none": 9,
-      "reference": 536
+      "reference": 537
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6679,6 +6700,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -7006,7 +7030,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -7667,6 +7691,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -8116,8 +8143,8 @@
       }
     },
     "status": {
-      "native": 401,
-      "opaque": 359,
+      "native": 402,
+      "opaque": 358,
       "partially native": 120,
       "partially primitive": 6,
       "primitive": 18
@@ -8126,6 +8153,9 @@
   "SM101_READABLE": {
     "classes": 904,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -8495,7 +8525,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -9165,7 +9195,7 @@
     },
     "evidence": {
       "none": 9,
-      "reference": 536
+      "reference": 537
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9247,6 +9277,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -9574,7 +9607,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -10235,6 +10268,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -10684,8 +10720,8 @@
       }
     },
     "status": {
-      "native": 401,
-      "opaque": 359,
+      "native": 402,
+      "opaque": 358,
       "partially native": 120,
       "partially primitive": 6,
       "primitive": 18
@@ -10694,6 +10730,9 @@
   "SM103": {
     "classes": 974,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -11088,7 +11127,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -11815,7 +11854,7 @@
     },
     "evidence": {
       "none": 12,
-      "reference": 561
+      "reference": 562
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -11915,6 +11954,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -12264,7 +12306,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -12978,6 +13020,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -13429,8 +13474,8 @@
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 401,
+      "native": 405,
+      "opaque": 400,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 21
@@ -13439,6 +13484,9 @@
   "SM103_READABLE": {
     "classes": 974,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -13833,7 +13881,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -14560,7 +14608,7 @@
     },
     "evidence": {
       "none": 12,
-      "reference": 561
+      "reference": 562
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -14660,6 +14708,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -15009,7 +15060,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -15723,6 +15774,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -16174,8 +16228,8 @@
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 401,
+      "native": 405,
+      "opaque": 400,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 21
@@ -16184,6 +16238,9 @@
   "SM107": {
     "classes": 944,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -16586,7 +16643,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -17249,7 +17306,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 582
+      "reference": 583
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -17373,6 +17430,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -17729,7 +17789,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -18376,6 +18436,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -18829,8 +18892,8 @@
       }
     },
     "status": {
-      "native": 399,
-      "opaque": 349,
+      "native": 400,
+      "opaque": 348,
       "partially native": 169,
       "partially primitive": 6,
       "primitive": 21
@@ -18839,6 +18902,9 @@
   "SM107_READABLE": {
     "classes": 944,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -19241,7 +19307,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -19904,7 +19970,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 582
+      "reference": 583
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20028,6 +20094,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -20384,7 +20453,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -21031,6 +21100,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -21484,8 +21556,8 @@
       }
     },
     "status": {
-      "native": 399,
-      "opaque": 349,
+      "native": 400,
+      "opaque": 348,
       "partially native": 169,
       "partially primitive": 6,
       "primitive": 21
@@ -21494,6 +21566,9 @@
   "SM120": {
     "classes": 1015,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -21907,7 +21982,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -22637,7 +22712,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 591
+      "reference": 592
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -22759,6 +22834,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -23124,7 +23202,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -23845,6 +23923,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -24300,8 +24381,8 @@
       }
     },
     "status": {
-      "native": 455,
-      "opaque": 411,
+      "native": 456,
+      "opaque": 410,
       "partially native": 125,
       "partially primitive": 6,
       "primitive": 18
@@ -24310,6 +24391,9 @@
   "SM120_READABLE": {
     "classes": 1015,
     "combination_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "none": 7115,
         "reference": 1813
@@ -24723,7 +24807,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -25453,7 +25537,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 591
+      "reference": 592
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -25575,6 +25659,9 @@
       "uplop3_lut_2out_3reg__URURUR": "outside implemented operation families"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "reference": 1
+      },
       "ATOMG": {
         "reference": 7
       },
@@ -25940,7 +26027,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "ACQSHMINIT": {
         "opaque": 1
@@ -26661,6 +26748,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -27116,8 +27206,8 @@
       }
     },
     "status": {
-      "native": 455,
-      "opaque": 411,
+      "native": 456,
+      "opaque": 410,
       "partially native": 125,
       "partially primitive": 6,
       "primitive": 18
@@ -28870,6 +28960,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "native": 2,
         "partially native": 5
@@ -31063,6 +31156,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "native": 2,
         "partially native": 5
@@ -33305,6 +33401,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -35548,6 +35647,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -37872,6 +37974,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -40197,6 +40302,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -42596,6 +42704,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -44998,6 +45109,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "absent": 0
+      },
       "ATOMG": {
         "partially native": 8
       },
@@ -45452,6 +45566,9 @@
   "SM90": {
     "classes": 1173,
     "combination_evidence": {
+      "ACQBULK": {
+        "ptxas": 1
+      },
       "ATOMG": {
         "gpu": 1196,
         "none": 7114,
@@ -45863,7 +45980,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "AL2P": {
         "opaque": 16
@@ -46526,6 +46643,7 @@
     "evidence": {
       "gpu": 598,
       "none": 27,
+      "ptxas": 1,
       "reference": 138
     },
     "opaque_operations": {
@@ -46602,6 +46720,9 @@
       "vimnmx_pred__RUR_RUR": "Pu output"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "ptxas": 1
+      },
       "ATOMG": {
         "gpu": 5,
         "reference": 2
@@ -46967,7 +47088,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "AL2P": {
         "opaque": 2
@@ -47618,6 +47739,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -48066,8 +48190,8 @@
       }
     },
     "status": {
-      "native": 594,
-      "opaque": 410,
+      "native": 595,
+      "opaque": 409,
       "partially native": 140,
       "partially primitive": 8,
       "primitive": 21
@@ -48076,6 +48200,9 @@
   "SM90_READABLE": {
     "classes": 1173,
     "combination_evidence": {
+      "ACQBULK": {
+        "ptxas": 1
+      },
       "ATOMG": {
         "gpu": 1196,
         "none": 7114,
@@ -48487,7 +48614,7 @@
     },
     "combination_status": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "AL2P": {
         "opaque": 16
@@ -49150,6 +49277,7 @@
     "evidence": {
       "gpu": 598,
       "none": 27,
+      "ptxas": 1,
       "reference": 138
     },
     "opaque_operations": {
@@ -49226,6 +49354,9 @@
       "vimnmx_pred__RUR_RUR": "Pu output"
     },
     "opcode_evidence": {
+      "ACQBULK": {
+        "ptxas": 1
+      },
       "ATOMG": {
         "gpu": 5,
         "reference": 2
@@ -49591,7 +49722,7 @@
     },
     "opcodes": {
       "ACQBULK": {
-        "opaque": 1
+        "native": 1
       },
       "AL2P": {
         "opaque": 2
@@ -50242,6 +50373,9 @@
       }
     },
     "operations": {
+      "ACQBULK": {
+        "native": 1
+      },
       "ATOMG": {
         "opaque": 5,
         "partially native": 7
@@ -50690,8 +50824,8 @@
       }
     },
     "status": {
-      "native": 594,
-      "opaque": 410,
+      "native": 595,
+      "opaque": 409,
       "partially native": 140,
       "partially primitive": 8,
       "primitive": 21

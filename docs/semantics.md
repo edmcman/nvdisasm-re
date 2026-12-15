@@ -2002,3 +2002,37 @@ the unused source registers; focused checks preserve their numerical outputs.
 Production dataflow passes in all four SM89/SM90 variants, while operation-count
 ratchets still differ from the pre-refactor baselines and require review.
 No baselines were updated.
+
+## ACQBULK and prerequisite grids (2026-12-15)
+
+`ACQBULK` implements PTX `griddepcontrol.wait`: the executing thread waits for
+all prerequisite grids in flight to finish and for their memory operations to
+be performed and visible to the current grid. This is a launch dependency,
+separate from LDGSTS groups, bulk-copy groups, CTA barriers, and ordinary
+scoreboard waits. The asynchronous family emits the ordered `grid_wait`
+operation (`sass_grid_wait`), reading `grid_dependencies` and writing
+`memory_order`. Input predication gates the acquire; generic encoded scoreboard
+waits retain their existing independent behavior.
+
+The md has one class, `acqbulk_`, with no explicit data operands or semantic
+modifiers on SM90, SM100, SM101, SM103, SM107 and SM120. Its predicate and
+scheduling fields use the normal instruction framework. The six descriptions
+agree; compiler emission was independently checked on SM90, SM100, SM103 and
+SM120 with CUDA 13.0.88. SM101 and SM107 support follows the md, without compiler
+or hardware evidence for those architectures.
+
+The CPU runtimes model launches whose prerequisites are already complete.
+`context.grid_dependencies_complete` defaults to `true`, including standalone
+instruction evaluation, because a request represents one isolated launch with
+no external prerequisite execution. Setting it to `false` makes an enabled
+ACQBULK fail explicitly: concurrent grid execution is unsupported. A Python
+runtime handler for `sass_grid_wait` can wait and publish prerequisite writes
+before returning. The built-in runtime never completes unrelated async-copy
+queues. Reference cases cover active/inactive and inverted guards, completed
+and pending prerequisites, unchanged registers, and the explicit acquire event.
+The SM90 whole-kernel fixture covers standalone execution only; concurrent
+programmatic dependent launches and hardware memory visibility remain unverified.
+
+The PTX mapping, negative bulk-wait controls and corpus provenance are recorded
+in `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
+[PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).

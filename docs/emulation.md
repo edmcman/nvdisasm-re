@@ -1055,3 +1055,23 @@ the semantic record before using it; the immutable ordered body can be shared.
 Lane state, memory, runtime operations and execution frames remain request-local.
 This saves repeated lifting when the same kernels are run with new input data;
 eviction simply causes a later request to lift the word again.
+
+## Prerequisite-grid acquisition (2026-12-15)
+
+ACQBULK is the SASS instruction for PTX `griddepcontrol.wait`. It orders a
+kernel's execution after its prerequisite grids and their memory operations.
+A grid is one launch instance: prerequisite and dependent launches may run
+different kernel functions or the same kernel function.
+The lifted IR preserves this as the explicit `grid_wait` effect; it does not
+reuse asynchronous copy groups or the instruction's dependency-slot waits.
+
+A request executes one launch, so its external prerequisites are assumed
+complete by default. The optional runtime context field
+`grid_dependencies_complete` expresses this assumption explicitly. Setting it
+to `false` makes an enabled ACQBULK fail in the reference, native and Ghidra
+engines with `prerequisite grids are incomplete; concurrent grid execution is
+unsupported`. A disabled instruction does not acquire or fail. Callers must
+finish prerequisite grids and supply their resulting memory before executing
+a dependent launch; the built-in scheduler does not run several dependent
+grids concurrently. Standalone Python evaluation also records a `grid_wait`
+event, and an explicit `sass_grid_wait` runtime handler may provide acquisition.

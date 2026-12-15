@@ -5,6 +5,8 @@ import pytest
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from math import prod
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Callable
 from sass import launch
 from sass.decode import cubin, pydecode
@@ -25,7 +27,10 @@ def compile(kernel, *flags, arch="SM89"):
     out = CACHE / "kernels" / f"{kernel}-{key}.cubin"
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([*argv, str(source), "-o", str(out)], check=True)
+        with TemporaryDirectory(dir=out.parent) as tmp:
+            pending = Path(tmp) / out.name
+            subprocess.run([*argv, str(source), "-o", str(pending)], check=True)
+            pending.replace(out)
     return out.read_bytes()
 
 
