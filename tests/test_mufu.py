@@ -27,8 +27,8 @@ def test_runtime_matches_recorded_gpu(op):
     assert [cpu.call(f'sass_prim_mufu_{op.lower()}', [bits], 4) for bits in inputs] == outputs[op]
 
 
-@pytest.mark.parametrize('name, args', [('mufu_lg2', [0x3e800000]),
-                                         ('mufu_ex2', [0x3c00, 0]), ('mufu_sqrt', [0x3c00, 0]),
+@pytest.mark.parametrize('name, args', [('mufu_lg2', [0x3e800000]), ('mufu_ex2_packed', [0x3c00, 0]),
+                                         ('mufu_ex2', [0x3c00, 1]), ('mufu_sqrt', [0x3c00, 1]),
                                          ('mufu_sin', [0x3c00, 0]), ('mufu_rcp', [0x3c00, 1])])
 def test_unresolved_mufu_still_fails(name, args):
     with pytest.raises(runtime.UnsupportedSemantics, match='MUFU approximation'):
@@ -70,20 +70,14 @@ def test_reciprocal_runtime_matches_recorded_bounds(op):
         assert tests.refs.mufu.reciprocal_same(hardware, tests.refs.mufu.reciprocal_ideal(bits, op, fmt), op, fmt)
 
 
-@pytest.mark.parametrize('op', ['RCP', 'RSQ'])
-def test_fp16_reciprocal_runtime_matches_complete_capture(op):
+@pytest.mark.parametrize('op', ['RCP', 'RSQ', 'EX2', 'SQRT'])
+def test_fp16_runtime_matches_complete_captures(op):
     cpu = runtime.Runtime(89)
-    hardware = tests.refs.mufu.reciprocal_halves(op)
-    assert all(cpu.call('sass_prim_mufu_' + op.lower(), [bits, 0], 2) == word
-               for bits, word in enumerate(hardware))
-
-
-@pytest.mark.parametrize('op', ['RCP', 'RSQ'])
-def test_fp16_extract_and_unselected_half_independence(op):
-    path = Path(__file__).parents[1] / f'research/mufu/reciprocal/SM89-{op.lower()}-H1.json.gz'
-    capture = json.loads(gzip.decompress(path.read_bytes()))
-    assert capture['inputs'] == list(range(65536))
-    assert capture['outputs'] == tests.refs.mufu.reciprocal_halves(op)
+    hardware = tests.refs.mufu.half_outputs(op)
+    assert hardware == tests.refs.mufu.half_outputs(op, 'H1')
+    for bits, word in enumerate(hardware):
+        got = cpu.call('sass_prim_mufu_' + op.lower(), [bits, 0], 2)
+        assert got == word, (op, hex(bits), hex(got), hex(word))
 
 
 @pytest.mark.parametrize('fmt', ['F32', '64H'])
@@ -154,3 +148,13 @@ def test_root_exp_segment_boundaries(op, segments):
             bits = 0x3f800000 + offset if op == 'SQRT' else struct.unpack('<I', struct.pack('<f', offset / 2**23))[0]
             assert tests.refs.mufu.root_exp(bits, op) == hardware
             assert cpu.call('sass_prim_mufu_' + op.lower(), [bits], 4) == hardware
+
+
+@pytest.mark.parametrize('fmt', ['F16x2', 'BF16x2'])
+def test_packed_ex2_does_not_call_scalar_model(fmt):
+    from sass.assemble import encoding
+    from sass.semantics import evaluate, lifter
+    word = encoding.encode('SM103', 'mufu_fp16_simd__RR', op='EX2', fmt=fmt, Rd=8, Rb=2)
+    sem = lifter.lift('SM103', bytes.fromhex(word))
+    with pytest.raises(runtime.UnsupportedSemantics, match='MUFU approximation'):
+        evaluate.execute(sem, evaluate.State({('R', 2): 0x3c003c00}), runtime=runtime.Runtime(103))

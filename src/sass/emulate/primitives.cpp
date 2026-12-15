@@ -21,7 +21,7 @@ prim::Status call(std::string_view name, const prim::Warp &w, uint32_t need, con
     for (int op = 0; op < 8; ++op)
       if (name.substr(6) == prim::REDUCTION_NAMES[op]) return prim::redux(prim::Reduction(op), w, need, arg(0), out);
   if (name.starts_with("mufu_") && (nargs == 1 || nargs == 2))
-    for (int fn = 0; fn < 10; ++fn) {
+    for (size_t fn = 0; fn < std::size(prim::MUFU_NAMES); ++fn) {
       std::string upper(name.substr(5));
       for (auto &c : upper) c = char(std::toupper(c));
       if (upper == prim::MUFU_NAMES[fn]) return prim::mufu(prim::Mufu(fn), nargs == 2, need, arg(0), out, nargs == 2 && need ? uint32_t(arg(1)[std::countr_zero(need)]) : 0);

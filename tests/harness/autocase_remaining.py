@@ -19,7 +19,7 @@ def blocked_reason(op, cls, form):
     match form.get('mufuop', form.get('op')), cls.startswith('mufu__'), form.get('fmt', form.get('width', 'F16')):
         case ('SIN' | 'COS'), True, _: return None
         case ('RCP' | 'RSQ' | 'RCP64H' | 'RSQ64H' | 'EX2' | 'SQRT'), True, _: return None
-        case ('RCP' | 'RSQ'), False, 'F16': return None
+        case ('RCP' | 'RSQ' | 'EX2' | 'SQRT'), False, 'F16' if cls.startswith('mufu_fp16__'): return None
         case _: return 'MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage'
 
 
@@ -62,7 +62,7 @@ def scalar(c, k, form, profile):
     op = form.get('mufuop', form.get('op'))
     fmt = '64H' if op.endswith('64H') else 'F32' if k.name.startswith('mufu__') else form.get('fmt', form.get('width', 'F16'))
     if src is None or fmt not in ('F32', '64H', 'F16'): raise Unsupported('unresolved MUFU precision')
-    if k.name.startswith('mufu_fp16_simd'): raise Unsupported('SIMD MUFU reciprocal packing remains unresolved')
+    if k.name.startswith('mufu_fp16_simd'): raise Unsupported('SIMD MUFU packing remains unresolved')
     spec = autocase_profiles.PROFILES[profile]
     values = c.input_profile.values if c.input_profile else spec[{'F16': 'halves', '64H': 'high_words', 'F32': 'words'}[fmt]]
     for index, value in enumerate(values):
@@ -73,7 +73,7 @@ def scalar(c, k, form, profile):
         if fmt == 'F16' and not immediate:
             physical = value << 16 | 0x7e01 if selected else value | 0xfc01 << 16
         match k.operand_types[src].type:
-            case 'F16Imm' | 'F32Imm' | 'F64Imm': s.fields[src] = value << 32 if fmt == '64H' else value
+            case 'F16Imm' | 'F32Imm' | 'F64Imm': s.fields[src] = value
             case _: s.operand((src,), physical, 2)
         sign = 0x8000 if fmt == 'F16' else 0x80000000
         modified = value & ~sign if form.get(src+'@absolute') == 'set' else value
@@ -81,9 +81,10 @@ def scalar(c, k, form, profile):
         dest = c.input_profile.destination if c.input_profile else 2 if index % 3 == 0 else 8
         output = s.output(('Rd',), dest)
         # Discovery must never consult a prospective reference.
-        match c.discovery, profile:
-            case True, _: expected = {output: 0}
-            case _, "mufu_root_exp": expected = {output: mufu.root_exp(modified, op)}
+        match c.discovery, fmt, profile:
+            case True, _, _: expected = {output: 0}
+            case _, 'F16', _: expected = {output: mufu.half_outputs(op)[modified]}
+            case _, _, 'mufu_root_exp': expected = {output: mufu.root_exp(modified, op)}
             case _: expected = {output: mufu.reciprocal(modified, op, fmt)}
         if not c.discovery: expected['__mufu'] = dict(op=op, fmt=fmt, accuracy='exact')
         if not immediate and k.operand_types[src].type == 'Register': s.registers['R3'] = 0xdeadbeef

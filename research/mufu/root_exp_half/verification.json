@@ -1,0 +1,28 @@
+{
+  "SQRT": {
+    "arch": "SM89",
+    "inputs": 65536,
+    "selectors": [
+      "H0",
+      "H1"
+    ],
+    "runtime_mismatches": 0,
+    "rz_exceptions": []
+  },
+  "EX2": {
+    "arch": "SM89",
+    "inputs": 65536,
+    "selectors": [
+      "H0",
+      "H1"
+    ],
+    "runtime_mismatches": 0,
+    "rz_exceptions": [
+      {
+        "input": "0x8001",
+        "hardware": "0x3c00",
+        "mathematical": "0x3bff"
+      }
+    ]
+  }
+}

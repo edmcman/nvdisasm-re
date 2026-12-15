@@ -79,17 +79,19 @@ inline Status redux(Reduction op, const Warp &w, uint32_t need, const Lanes x, L
 }
 
 // MUFU.fn over F32 lanes, F16 halves, or a double's high word.
-enum Mufu { Cos, Sin, Ex2, Lg2, Rcp, Rsq, Rcp64h, Rsq64h, Sqrt, Tanh };
-inline constexpr const char *MUFU_NAMES[] = {"COS", "SIN", "EX2", "LG2", "RCP", "RSQ", "RCP64H", "RSQ64H", "SQRT", "TANH"};
+enum Mufu { Cos, Sin, Ex2, Lg2, Rcp, Rsq, Rcp64h, Rsq64h, Sqrt, Tanh, Ex2Packed };
+inline constexpr const char *MUFU_NAMES[] = {"COS", "SIN", "EX2", "LG2", "RCP", "RSQ", "RCP64H", "RSQ64H", "SQRT", "TANH", "EX2_PACKED"};
 
 inline Status mufu(Mufu fn, bool half, uint32_t need, const Lanes x, Lanes out, uint32_t format = 0) {
-  const bool reciprocal = fn == Rcp || fn == Rsq || fn == Rcp64h || fn == Rsq64h;
-  if ((half && (format != 0 || fn != Rcp && fn != Rsq)) || (!half && !reciprocal && fn != Sin && fn != Cos && fn != Sqrt && fn != Ex2))
+  const bool scalar = fn == Rcp || fn == Rsq || fn == Sqrt || fn == Ex2;
+  if (half ? format != 0 || !scalar : !scalar && fn != Rcp64h && fn != Rsq64h && fn != Sin && fn != Cos)
     return {nullptr, std::string("MUFU approximation is unresolved for ") + MUFU_NAMES[fn] + (half ? " (16-bit)" : "")};
   each(need, [&](int l) {
     switch (fn) {
-      case Sqrt: out[l] = mufu::sqrt32(x[l]); break;
-      case Ex2: out[l] = mufu::ex2(x[l]); break;
+      case Sqrt: case Ex2:
+        out[l] = half ? mufu::root_exp16(x[l], fn == Sqrt) :
+                 fn == Sqrt ? mufu::sqrt32(x[l]) : mufu::ex2(x[l]);
+        break;
       case Rcp: case Rsq:
         out[l] = half ? mufu::reciprocal<16>(x[l], fn == Rsq) : mufu::reciprocal<32>(x[l], fn == Rsq);
         break;

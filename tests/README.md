@@ -751,7 +751,7 @@ Cover LD/LDG/LDL/LDS/ST/STG/STL/STS, ELECT/MATCH/REDUX/SHFL/VOTE/VOTEU, BAR/BMOV
 WARPSYNC and MUFU. These use memory and warp references for values, and supplied synchronization
 handlers for event contracts. Synchronization profiles do not claim to validate a multithread
 scheduler. MUFU value profiles use the independent references in `refs/mufu.py`.
-Scalar FP32 SIN/COS use `mufu_sincos`, scalar FP32 SQRT/EX2 use `mufu_root_exp`,
+Scalar FP32 SIN/COS use `mufu_sincos`, scalar FP32 and FP16 SQRT/EX2 use `mufu_root_exp`,
 and supported RCP/RSQ forms use `mufu_reciprocal`. Unresolved operations have
 diagnostic error contracts and receive no numerical coverage.
 

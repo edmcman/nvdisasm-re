@@ -38,12 +38,15 @@ def gpu_fixtures(arch="SM89"):
     from sass.decode import ir
     k = next(k for k in ir.load(arch).classes if k.name == 'mufu_fp16__RR')
     fields = {'width' if 'width' in k.operand_types else 'fmt': 'F16'}
-    halves = list(PROFILES['mufu_reciprocal']['halves']) + list(range(0x713, 0x7800, 0x800))
-    halves += halves[:1] * (-len(halves) % 32)
-    half = [variable_latency_fixture(f'mufu_{op.lower()}_f16_{extract.lower()}',
+
+    def half_fixture(op, extract):
+        values = (list(PROFILES['mufu_root_exp']['halves']) if op in ('SQRT', 'EX2') else
+                  list(PROFILES['mufu_reciprocal']['halves']) + list(range(0x713, 0x7800, 0x800)))
+        values += values[:1] * (-len(values) % 32)
+        outputs = mufu.half_outputs(op)
+        return variable_latency_fixture(f'mufu_{op.lower()}_f16_{extract.lower()}',
             encode(k.name, Rd=11, Rb=2, mufuop=op, extract=extract, arch=arch, **fields),
-            [(x | 0xfc01 << 16 if extract == 'H0' else x << 16 | 0x7e01, 0, 0) for x in halves],
-            [mufu.reciprocal(x, op, 'F16') for x in halves],
-            modes=('exact', 'readable'), arch=arch)
-            for op in ('RCP', 'RSQ') for extract in ('H0', 'H1')]
-    return full + half
+            [(x | 0xfc01 << 16 if extract == 'H0' else x << 16 | 0x7e01, 0, 0) for x in values],
+            [outputs[x] for x in values], modes=('exact', 'readable'), arch=arch)
+
+    return full + [half_fixture(op, extract) for op in ('RCP', 'RSQ', 'SQRT', 'EX2') for extract in ('H0', 'H1')]

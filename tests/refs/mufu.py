@@ -102,11 +102,13 @@ def reciprocal_ideal(bits, op, fmt='F32'):
 
 
 @cache
-def reciprocal_halves(op):
+def half_outputs(op, extract='H0'):
     import gzip
-    path = Path(__file__).parents[2] / f'research/mufu/reciprocal/SM89-{op.lower()}-H0.json.gz'
+    directory, name = ('root_exp_half', op) if op in ('SQRT', 'EX2') else ('reciprocal', op.lower())
+    path = Path(__file__).parents[2] / f'research/mufu/{directory}/SM89-{name}-{extract}.json.gz'
     data = json.loads(gzip.decompress(path.read_bytes()))
-    assert data['inputs'] == list(range(65536))
+    assert (data['arch'], data['op'], data['extract']) == ('SM89', op, extract)
+    assert data['inputs'] == list(range(65536)) and len(data['outputs']) == 65536
     return data['outputs']
 
 
@@ -121,7 +123,7 @@ def reciprocal_model(op, fmt, parity):
 
 
 def reciprocal(bits, op, fmt='F32'):
-    if fmt == 'F16': return reciprocal_halves(op)[bits & 0xffff]
+    if fmt == 'F16': return half_outputs(op)[bits & 0xffff]
     mantissa, exponent_bits, bias, width = (23, 8, 127, 32) if fmt == 'F32' else (20, 11, 1023, 64)
     magnitude, sign = bits & 0x7fffffff, bits >> 31
     exponent, fraction = divmod(magnitude, 1 << mantissa)

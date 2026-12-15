@@ -271,7 +271,7 @@ high word for the 64H ops).
   `.H0`/`.H1` select the half read, the result lands in Rd's low half with the high half zero, NaN
   results are 0x7fff, subnormal inputs are not flushed, and RCP and SQRT equal round-toward-zero of
   the exact result for every normal input (EX2, LG2 and RSQ with a handful of exceptions; TANH
-  returns small inputs unchanged). Their fixtures and data are not in the repo yet (#21).
+  returns small inputs unchanged). The later reciprocal and scalar EX2/SQRT sections below describe the committed captures.
 
 ### SIN/COS argument reduction (2026-10-19)
 
@@ -467,7 +467,7 @@ accuracy. Exact comparisons remain local to the modeled reciprocal forms.
 
 F16's limit is zero ulps on the complete observed domain; it does not inherit an F32
 tolerance. BF16 reciprocals remain explicit unresolved runtime errors. SM103's
-SIMD MUFU classes permit EX2 only, not reciprocal operations; EX2 remains unresolved.
+SIMD MUFU classes permit EX2 only, not reciprocal operations. Packed EX2 remains unresolved.
 BF16 forms permitted by the machine descriptions are generated as error contracts and
 do not acquire numerical verification credit. SM90 and the other architectures have
 software support inferred from their descriptions, without new hardware verification.
@@ -1429,3 +1429,29 @@ objects. `nice uv run --with numpy python -m research.mufu.root_exp_verify`
 compares the runtime against fresh SM89 results for both complete input spaces
 and writes `verification.json`. Discovery and these sweeps earn no generated
 case evidence.
+
+## Scalar FP16 MUFU.EX2 and MUFU.SQRT (2026-12-15)
+
+On SM89, each operation produced identical 32-bit destination words for H0 and H1
+over all 65,536 half inputs, with different poison values in the unused half.
+The upper result half was always zero. The following model matched all 262,144
+observations. It describes the results without assuming the hardware widens
+internally.
+
+1. Widen the selected half to FP32 exactly, preserving signed zeros and subnormals.
+2. Evaluate the corresponding recovered FP32 model.
+3. Return 0x7fff for NaN and infinity on overflow. Otherwise narrow toward zero,
+   retaining subnormal results and the sign of zero.
+
+SQRT preserves negative zero and returns 0x7fff for negative nonzero inputs.
+EX2 produces 0x0001 at -24, zero below -24, and positive infinity from 16
+onward. With these special cases and overflow rules, direct rounding toward zero
+of the mathematical function agrees for every SQRT input. EX2 differs only at
+0x8001 (-2^-24). The FP32 model truncates the argument to zero, giving 0x3c00
+instead of 0x3bff. The 80-digit comparison supersedes the preliminary FP16 survey.
+
+Run `nice uv run python -m research.mufu.root_exp_half` to check the C++ runtime
+and regenerate the comparison report in `research/mufu/root_exp_half/`. Add
+`--capture` on SM89 to regenerate the four captures via autocase discovery.
+The test oracle reads captured words independently of the C++ evaluator.
+No BF16, packed SIMD or SM90 results are inferred from these measurements.

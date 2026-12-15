@@ -145,6 +145,18 @@ inline uint32_t ex2(uint32_t bits) {
   return (uint32_t(biased) << 23) + polynomial(EX232, argument & 0x7fffff);
 }
 
+inline uint16_t root_exp16(uint16_t bits, bool root) {
+  using namespace softfloat;
+  const auto x = unpack<16>(bits);
+  if (x.kind == NaN) return 0x7fff;
+  const uint32_t wide = x.kind == Inf ? inf<32>(x.term.sign) : pack<32>(x.term, RN, x.term.sign);
+  const auto y = unpack<32>(root ? sqrt32(wide) : ex2(wide));
+  if (y.kind == NaN) return 0x7fff;
+  if (y.kind == Inf || (y.kind == Finite && msb(y.term.sig) + y.term.exp > bias<16>()))
+    return inf<16>(y.term.sign);
+  return pack<16>(y.term, RZ, y.term.sign);
+}
+
 inline softfloat::u128 square_root(softfloat::u128 value) {
   softfloat::u128 result = 0, bit = softfloat::u128(1) << 126;
   while (bit > value) bit >>= 2;
