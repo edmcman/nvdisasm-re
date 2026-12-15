@@ -73,10 +73,10 @@ def test_every_legacy_fixture_constructs_for_target(arch):
     assert len(fixtures) > 1000
     assert all(cubin.kernel_image(f.image, f.kernel)['arch'] == arch for _, f in fixtures)
     for _, f in fixtures:
-        code = gpu.Template(f.image, f.kernel).code
-        ops = {gpu.mnemonic(gpu.Template(f.emulator_image or f.image, f.kernel).decoded(o)) for o in range(0, len(code), 16)}
+        template = gpu.Template(f.emulator_image or f.image, f.kernel)
+        ops = {gpu.mnemonic(template.decoded(o)) for o in range(0, len(template.code), 16)}
         assert all(any(gpu.hits(op, target) for op in ops) for target in f.targets), f.name
-        assert all(0 <= offset < len(code) and offset % 16 == 0 for offset in f.visited)
+        assert all(0 <= offset < len(template.code) and offset % 16 == 0 for offset in f.visited)
     carry = templates.carry_slots(arch)
     assert len(carry.sites['slots']) == 8
     assert carry.sites['slots'] == list(range(carry.sites['slots'][0], carry.sites['final'], 16))
