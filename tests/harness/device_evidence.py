@@ -27,7 +27,13 @@ def probed(s):
     p = device_cases.scalar_probe([s], 'probe')
     data = (s.arch, s.kind, [f'{w:032x}' for w in p.code.words], p.constants, p.observations, p.arena.hex(),
             p.shared, p.frame_size, p.threads, p.grid)
-    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24], p.observations[0][1]
+    names = p.observations[0][1]
+    if s.kind == 'code_address':
+        from pathlib import Path
+        from tests.harness import code_address
+        data += (Path(code_address.__file__).read_text(), s.case.request.get('address', 0x1000))
+        names = names[:-2]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24], names
 
 
 def path(arch): return OBSERVATIONS / f'{arch}.jsonl'

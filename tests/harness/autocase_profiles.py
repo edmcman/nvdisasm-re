@@ -131,6 +131,7 @@ def names(op, cls, form):
     if op in ('FHADD2','FHMUL2','FHFMA2'): return ['mixed_pair_forms']
     if op in ('LDC','LDCU','ULDC'): return ['constant_load_forms']
     if op in ('S2R','CS2R','S2UR'): return ['special_register_forms']
+    if op == 'LEPC': return ['program_counter_forms']
     if op == 'QSPC': return ['address_query_forms']
     if op in ('BRA','BRX','CALL','RET','EXIT','NOP'): return ['control_flow_forms']
     if op == 'MOV64IUR': return ['move64']
@@ -696,3 +697,7 @@ PROFILES['mufu_root_exp'] = {
     'words': PROFILES['mufu_reciprocal']['words'] + (
         0x33ffffff, 0x34000000, 0xb4000000, 0x3f81ffff, 0x3f820000, 0x3f840000,
         0x3fffffff, 0x407fffff, 0x42ffffff, 0x43000000, 0xc2fbffff, 0xc2fc0000, 0xc2fc0001)}
+
+PROFILES['program_counter_forms'] = dict(
+    addresses=(0x1030, 0x1234fffffff0, 0x432100001000),
+    offsets=(0, 1, -1, 16, -32, (1 << 57) - 1, -(1 << 57)))

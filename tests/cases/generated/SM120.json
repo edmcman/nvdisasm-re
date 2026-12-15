@@ -11033,6 +11033,8 @@
     {"family":"carry","cls":"lea_lo_noimm_x__RUR_RUR","settings":{"Pp@not":"unset","Ra@invert":"set","URb@invert":"unset","X":"X","hilo":"LO"},"profiles":["arithmetic_edges"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"carry","cls":"lea_lo_noimm_x__RUR_RUR","settings":{"Pp@not":"unset","Ra@invert":"unset","URb@invert":"set","X":"X","hilo":"LO"},"profiles":["arithmetic_edges"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"carry","cls":"lea_lo_noimm_x__RUR_RUR","settings":{"Pp@not":"unset","Ra@invert":"unset","URb@invert":"unset","X":"X","hilo":"LO"},"profiles":["arithmetic_edges"],"native":true,"strength":3,"profile_mode":"full"},
+    {"family":"control","cls":"lepc__RRR","settings":{},"profiles":["program_counter_forms"],"native":true,"strength":3,"profile_mode":"full"},
+    {"family":"control","cls":"lepc__R_I_R","settings":{},"profiles":["program_counter_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"int_alu","cls":"lop3_lut__RRR_RRR","settings":{"Pp@not":"set","pop":"PAND"},"profiles":["logic_domain","logic_edges"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"int_alu","cls":"lop3_lut__RRR_RRR","settings":{"Pp@not":"set","pop":"POR"},"profiles":["logic_domain","logic_edges"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"int_alu","cls":"lop3_lut__RRR_RRR","settings":{"Pp@not":"unset","pop":"PAND"},"profiles":["logic_domain","logic_edges"],"native":true,"strength":3,"profile_mode":"full"},

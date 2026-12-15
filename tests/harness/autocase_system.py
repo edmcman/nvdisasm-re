@@ -1,4 +1,5 @@
 """Reference-backed constant loads, special registers, control flow and address queries."""
+import itertools
 from tests.harness import autocase_profiles
 from tests.harness.case import cbank, pair, source
 from tests.refs import control, memory
@@ -6,7 +7,7 @@ from tests.refs import control, memory
 CONSTANT_OPS = {'LDC','LDCU','ULDC'}
 SPECIAL_OPS = {'S2R','CS2R','S2UR'}
 FLOW_OPS = {'BRA','BRX','CALL','RET','EXIT','NOP'}
-OPS = CONSTANT_OPS | SPECIAL_OPS | FLOW_OPS | {'QSPC'}
+OPS = CONSTANT_OPS | SPECIAL_OPS | FLOW_OPS | {'QSPC', 'LEPC'}
 FAMILIES = {op: 'memory' if op in CONSTANT_OPS | {'QSPC'} else 'control' for op in OPS}
 
 
@@ -17,6 +18,7 @@ def generate(c,k,form,profiles):
     if k.mnemonic in CONSTANT_OPS: return constants(c,k,form)
     if k.mnemonic in SPECIAL_OPS: return special(c,k,form)
     if k.mnemonic in FLOW_OPS: return flow(c,k,form)
+    if k.mnemonic == 'LEPC': return program_counter(c,k,form)
     return query(c,k,form)
 
 
@@ -149,4 +151,23 @@ def query(c,k,form):
             s.fields['Pu']=1;out=s.output(('Rd',),4 if delta==1 and typ!='ZeroRegister' else 8)
             s.add({'P1':pu,out:tag},form,context={'address_spaces':ranges},
                   hardware={'skip':'synthetic address-provenance map; physical 64-bit query cases are retained separately'})
+    return c
+
+
+def program_counter(c,k,form):
+    from tests.harness import autocases
+    if form: raise autocases.Unsupported('unhandled LEPC modifiers')
+    spec = autocase_profiles.PROFILES['program_counter_forms']
+    offsets = spec['offsets'] if 'sImm58' in k.operand_types else (None,)
+    for pc, offset, destination, predicate, invert in itertools.product(
+            spec['addresses'], offsets, (8, 12, 'RZ'), (0, 1), (0, 1)):
+        s = autocases.Inputs(c,k,form)
+        s.fields.update(Rd=destination, Pg=0, **{'Pg@not':invert})
+        s.registers.update(R8=0x12345678, R9=0xabcdef01, R12=0x12345678, R13=0xabcdef01, P0=predicate)
+        if offset is not None: s.fields['sImm58'] = offset
+        observe = ['R8', 'R9', 'R12', 'R13', 'RZ']
+        expected = {} if c.discovery else {**{n:s.registers[n] for n in observe[:-1]}, 'RZ':0}
+        if not c.discovery and predicate ^ invert and destination != 'RZ':
+            expected.update(pair(f'R{destination}',control.lepc(pc,offset)))
+        s.add(expected,form,address=pc,observe=observe,hardware={'adapter':'code_address'})
     return c

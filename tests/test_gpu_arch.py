@@ -100,3 +100,17 @@ def test_evidence_migration_and_architecture_isolation(tmp_path, monkeypatch):
     monkeypatch.setattr(hardware, 'PASSES', path)
     path.write_text(json.dumps({'old': {'fingerprint': 'SM89'}}))
     assert hardware.passes()['architectures'] == {'SM89': {'old': {'fingerprint': 'SM89'}}}
+
+
+def test_fixture_fingerprint_ignores_debug_relocations(monkeypatch):
+    image = dict(code=b'code')
+    monkeypatch.setattr(cubin, 'kernel_image', lambda *_: dict(image))
+    fixture = gpu.Fixture('unit', b'', 'kernel', bytes(12), [0])
+    original = fixture.fingerprint
+    image['relocations'] = [dict(section='.debug_frame', offset=0)]
+    assert fixture.fingerprint == original
+    image['relocations'].append(dict(section='.text.kernel', offset=0))
+    relocated = fixture.fingerprint
+    assert relocated != original
+    image['relocations'][-1]['offset'] = 16
+    assert fixture.fingerprint != relocated

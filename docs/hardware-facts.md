@@ -628,10 +628,23 @@ software support inferred from their descriptions, without new hardware verifica
   split the two lane groups; the ordered body matches the GPU. The raw discovery
   observations are in `.cache/ordered-gate/deferred-branch-gpu-observation.json`;
   the retained independent expected outputs are in `tests/refs/control.py`.
-- LEPC (2026-10-14, one-off probe; no fixture): in a whole-program kernel whose function pointers
-  come from `c[0x2]`, `LEPC R4` at offset 0xe0 minus the pointer to a callee at kernel offset 0x130
-  gave -0x130 in every thread, i.e. the kernel's start, if `c[0x2]` holds absolute code addresses.
-  Whether it does is not established, so LEPC stays opaque (see `docs/open.md`).
+- LEPC (2026-12-15, SM89 and SM90, #143): plain LEPC writes the **current instruction's
+  absolute address** to its 64-bit destination pair. SM90's immediate form writes
+  `(instruction address + 16 + sign_extend(sImm58)) mod 2^64`. Zero immediate therefore
+  differs from plain LEPC by 16. Generated probes independently anchor the kernel address
+  through an ELF type-2 code-symbol relocation; 36 SM89 and 288 SM90 scenarios cover two
+  register pairs, RZ, both predicate polarities and disabled writes. SM90 immediates include
+  0, 1, -1, 16, -32 and both signed 58-bit extremes. Logical high-address
+  tests translate the actual GPU code base; they do not control the GPU's load address.
+  Separately compiled/linked PTX fixtures call a type-56/57 relocated absolute function
+  pointer and return LEPC minus that pointer at callee offsets 0, 16, 64 and 128 (32 lanes).
+  Return-construction fixtures use plain LEPC plus a carry chain before `CALL.ABS.NOINC`,
+  or immediate LEPC on SM90, and return through `RET.ABS.NODEC`. Five SM89 and nine SM90
+  fixtures pass. The earlier 2026-10-14 probe had no retained fixture and assumed
+  whole-program function pointers were absolute; the new probes supersede it.
+  [Raw observations, compiler identity and reproduction](../research/lepc/README.md).
+  These are synthetic LEPC words in generated/compiled wrappers; hardware verification
+  covers SM89/SM90 only.
 
 ## Encoding
 

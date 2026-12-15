@@ -18,6 +18,7 @@ def image(monkeypatch,metadata):
         '.nv.constant0.kernel':bytes(0x180), '.nv.constant2':b'global',
         '.nv.constant0.other':b'wrong kernel'})
     monkeypatch.setattr(cubin,'elf_arch',lambda _:'SM89')
+    monkeypatch.setattr(cubin,'relocation_metadata',lambda _:[])
     return cubin.kernel_image(b'', 'kernel')
 
 

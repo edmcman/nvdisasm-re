@@ -59,4 +59,30 @@ def kernel_image(data,name):
         suffix=section[len('.nv.constant'):];bank,_,owner=suffix.partition('.')
         if not owner or owner==name:constants[int(bank)]=body
     return dict(name=name,arch=elf_arch(data),code=text,constants=constants,
-                parameter_base=base,parameter_size=size,parameters=[params[i] for i in range(len(params))])
+                parameter_base=base,parameter_size=size,parameters=[params[i] for i in range(len(params))],
+                relocations=relocation_metadata(data))
+
+
+def relocation_metadata(data):
+    """Read ELF64 symbol references without applying relocations or linking code."""
+    shoff, = struct.unpack_from('<Q', data, 0x28)
+    entsize, count, strndx = struct.unpack_from('<HHH', data, 0x3a)
+    headers = [struct.unpack_from('<IIQQQQIIQQ', data, shoff+i*entsize) for i in range(count)]
+    names = headers[strndx]
+    strings = data[names[4]:names[4]+names[5]]
+    section_name = lambda index: strings[headers[index][0]:].split(b'\0', 1)[0].decode()
+    result = []
+    for h in headers:
+        if h[1] not in (4, 9): continue
+        symbols = headers[h[6]]
+        strtab = headers[symbols[6]]
+        for pos in range(h[4], h[4]+h[5], h[9] or (24 if h[1] == 4 else 16)):
+            offset, info = struct.unpack_from('<QQ', data, pos)
+            symbol = symbols[4] + (info >> 32)*(symbols[9] or 24)
+            name, flags, _, section, value, size = struct.unpack_from('<IBBHQQ', data, symbol)
+            label = data[strtab[4]+name:strtab[4]+strtab[5]].split(b'\0', 1)[0].decode()
+            result.append(dict(section=section_name(h[7]), offset=offset, type=info & 0xffffffff,
+                               symbol=label, symbol_section=section_name(section) if section < count else '',
+                               value=value, size=size, undefined=section == 0,
+                               addend=struct.unpack_from('<q', data, pos+16)[0] if h[1] == 4 else 0))
+    return result
