@@ -3,9 +3,9 @@
     "legal": 1468878,
     "unresolved_semantics": 935521,
     "requirements": 165186,
-    "generated": 15003,
-    "covered_requirements": 155411,
-    "blocked": 9775,
+    "generated": 15045,
+    "covered_requirements": 155505,
+    "blocked": 9681,
     "manual": 0
   },
   "gaps": [
@@ -2284,58 +2284,56 @@
     },
     {
       "cls": "mufu__RIR_RI",
-      "count": 6,
+      "count": 2,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 4,
-        "Sb: 18442240474082181120 outside [0, 4294967295]": 1,
-        "Sb: 4607182418800017408 outside [0, 4294967295]": 1
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 2
       }
     },
     {
       "cls": "mufu__RRR_RR",
-      "count": 16,
+      "count": 8,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 16
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 8
       }
     },
     {
       "cls": "mufu__RUR_RU",
-      "count": 16,
+      "count": 8,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 16
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 8
       }
     },
     {
       "cls": "mufu_fp16__RI",
-      "count": 14,
+      "count": 12,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 14
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 12
       }
     },
     {
       "cls": "mufu_fp16__RR",
-      "count": 168,
+      "count": 132,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 112
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 96
       }
     },
     {
       "cls": "mufu_fp16__RU",
-      "count": 168,
+      "count": 132,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 112
+        "MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage": 96
       }
     },
     {

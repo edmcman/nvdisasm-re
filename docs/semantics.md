@@ -1334,8 +1334,15 @@ ordering guarantees and unsupported cases (2026-11-05).
   modifiers, the 16-bit forms' half select and Rd's zero high half). The CPU runtime implements
   full-width SIN/COS with the recovered SM89 integer model (`fp/mufu.py` 2026-10-19, `emulate/include/sass/mufu.hpp` since 2026-10-23): fixed-point turn
   reduction, 64 integer coefficient triples, retained square terms and final float32 rounding toward
-  zero. The model is generated wherever those forms exist; hardware evidence is SM89 only. The other
-  functions remain unresolved except RCP/RSQ and their 64H forms (2026-11-03).
+  zero. The model is generated wherever those forms exist; hardware evidence is SM89 only. Scalar
+  FP32 EX2 and SQRT use 17-bit local coordinates and integer quadratics with the same
+  retained square (2026-12-15). See [hardware facts](hardware-facts.md) for argument
+  reduction, full SM89 verification and the smaller SM90 sample. For scalar FP16 EX2 and SQRT,
+  the runtime widens the selected half exactly,
+  evaluates the FP32 model and rounds toward zero to FP16. NaNs become 0x7fff
+  and overflow produces infinity. All inputs matched both selectors on SM89.
+  LG2, TANH, BF16 EX2/SQRT and packed EX2 remain unresolved. Packed lanes use
+  `mufu_ex2_packed` to keep their error path distinct from scalar EX2.
   F32/64H reciprocals use integer piecewise quadratics with the same retained-partial-product
   square as SIN, independently established exceptional values and flushing. The coefficients
   are a reproducible high-precision realization of the observed function; their widths do not

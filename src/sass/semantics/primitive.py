@@ -2,7 +2,7 @@
 from sass.semantics.bitvec import PRIMITIVE_OP, Expr, const, op, primitive
 from sass.semantics.family import effect
 
-MUFU = ("COS", "SIN", "EX2", "LG2", "RCP", "RSQ", "RCP64H", "RSQ64H", "SQRT", "TANH")
+MUFU = ("COS", "SIN", "EX2", "LG2", "RCP", "RSQ", "RCP64H", "RSQ64H", "SQRT", "TANH", "EX2_PACKED")
 HALVES = {"F16": 0, "BF16": 1}   # the format argument of a 16-bit MUFU
 
 

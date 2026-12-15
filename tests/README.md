@@ -750,10 +750,10 @@ FSET/FSETP/UFSETP/DSETP, FCHK, FRND/UFRND, PLOP3/UPLOP3 and P2R/R2P/UP2UR.
 Cover LD/LDG/LDL/LDS/ST/STG/STL/STS, ELECT/MATCH/REDUX/SHFL/VOTE/VOTEU, BAR/BMOV/BREAK/BSSY/BSYNC/
 WARPSYNC and MUFU. These use memory and warp references for values, and supplied synchronization
 handlers for event contracts. Synchronization profiles do not claim to validate a multithread
-scheduler. Full-width MUFU SIN/COS (`mufu__*` classes) use the SM89 fixed-point reference
-(`refs/mufu.py`, profile `mufu_sincos`); the other MUFU operations get error contracts only, which
-are diagnostic, and the planner leaves their numerical coverage blocked until an independent
-hardware-specific approximation oracle exists.
+scheduler. MUFU value profiles use the independent references in `refs/mufu.py`.
+Scalar FP32 SIN/COS use `mufu_sincos`, scalar FP32 and FP16 SQRT/EX2 use `mufu_root_exp`,
+and supported RCP/RSQ forms use `mufu_reciprocal`. Unresolved operations have
+diagnostic error contracts and receive no numerical coverage.
 
 I2I uses the `integer_narrowing` profile in `autocase_integer_extra.py`: all
 available register, uniform, immediate, constant and CX sources, all four saturated

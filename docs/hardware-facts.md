@@ -271,7 +271,7 @@ high word for the 64H ops).
   `.H0`/`.H1` select the half read, the result lands in Rd's low half with the high half zero, NaN
   results are 0x7fff, subnormal inputs are not flushed, and RCP and SQRT equal round-toward-zero of
   the exact result for every normal input (EX2, LG2 and RSQ with a handful of exceptions; TANH
-  returns small inputs unchanged). Their fixtures and data are not in the repo yet (#21).
+  returns small inputs unchanged). The later reciprocal and scalar EX2/SQRT sections below describe the committed captures.
 
 ### SIN/COS argument reduction (2026-10-19)
 
@@ -467,7 +467,7 @@ accuracy. Exact comparisons remain local to the modeled reciprocal forms.
 
 F16's limit is zero ulps on the complete observed domain; it does not inherit an F32
 tolerance. BF16 reciprocals remain explicit unresolved runtime errors. SM103's
-SIMD MUFU classes permit EX2 only, not reciprocal operations; EX2 remains unresolved.
+SIMD MUFU classes permit EX2 only, not reciprocal operations. Packed EX2 remains unresolved.
 BF16 forms permitted by the machine descriptions are generated as error contracts and
 do not acquire numerical verification credit. SM90 and the other architectures have
 software support inferred from their descriptions, without new hardware verification.
@@ -1388,3 +1388,70 @@ Whole-cache invalidation on 2026-11-04:
   for each enabled request. Logical memory already exposes the latest stores;
   physical cache contents, weak-memory outcomes and timing are not simulated.
   Other cache selectors and whole-cache operations remain unresolved.
+
+## MUFU.EX2 and MUFU.SQRT, scalar FP32 (2026-12-15, #142)
+
+On the SM89 RTX 4070 Laptop GPU, the shared C++ runtime matched the raw result of
+each instruction for all 4,294,967,296 input words. The SM90 evidence is limited
+to the previously recorded 1,462 words per instruction on H100 NVL. Those outputs
+also agree exactly. Neither test establishes half or packed behavior.
+
+Both functions produce a fraction in units of 2^-23. Split the reduced index
+into a segment and a 17-bit local coordinate t. Let S be the SIN retained square
+of t. Keep diagonal terms of weight at least 2^19 and cross terms of that weight
+after doubling, then divide by 2^19. The result fraction is
+`floor((a + b*t + c*S) / 2^17)`. Add this to the biased exponent shifted left
+23 bits. The fitted intercept includes the rounding bias. Least squares on all
+131,072 outputs per segment yields the integer slopes after rounding. For each
+point the observed fraction y requires `0 <= a + b*t + c*S - y*2^17 < 2^17`.
+The smallest common a satisfies every bound. This recovers an equivalent function
+without identifying physical coefficient widths or a unique internal rounding circuit.
+
+- SQRT preserves signed zero, flushes subnormals to signed zero, passes positive
+  infinity and returns 0x7fffffff for NaNs and all other negative inputs. Divide
+  the unbiased exponent by two, rounding down. Its remainder is the high bit of
+  the reduced index above the 23 fraction bits, giving 64 segments per parity.
+- EX2 maps NaNs to 0x7fffffff, inputs below -126 to zero and inputs at least
+  128 to positive infinity. Truncate the absolute input times 2^23 to an integer.
+  For positive inputs its upper bits give the exponent and its low 23 bits
+  select one of 64 segments and the local coordinate. For negative inputs with
+  zero fractional field, negate the integer exponent. Otherwise use the next
+  lower exponent and complement the fractional field. For example, -2^-23 uses
+  index 0x7ffffe, yielding 0x3f7ffffe. Ordinary signed fixed-point negation gave
+  245,589,737 mismatches in the first full sweep.
+
+Run `nice uv run --with numpy python -m research.mufu.root_exp` to refit from
+the signed little-endian delta streams in `research/mufu/root_exp/`. Add
+`--capture` on SM89 to regenerate the special-value autocase observations and the
+dense captures (SQRT on [1,4), EX2 on k/2^23 for 0 <= k < 2^23). The existing
+bulk runner streams the dense domains without constructing millions of case
+objects. `nice uv run --with numpy python -m research.mufu.root_exp_verify`
+compares the runtime against fresh SM89 results for both complete input spaces
+and writes `verification.json`. Discovery and these sweeps earn no generated
+case evidence.
+
+## Scalar FP16 MUFU.EX2 and MUFU.SQRT (2026-12-15)
+
+On SM89, each operation produced identical 32-bit destination words for H0 and H1
+over all 65,536 half inputs, with different poison values in the unused half.
+The upper result half was always zero. The following model matched all 262,144
+observations. It describes the results without assuming the hardware widens
+internally.
+
+1. Widen the selected half to FP32 exactly, preserving signed zeros and subnormals.
+2. Evaluate the corresponding recovered FP32 model.
+3. Return 0x7fff for NaN and infinity on overflow. Otherwise narrow toward zero,
+   retaining subnormal results and the sign of zero.
+
+SQRT preserves negative zero and returns 0x7fff for negative nonzero inputs.
+EX2 produces 0x0001 at -24, zero below -24, and positive infinity from 16
+onward. With these special cases and overflow rules, direct rounding toward zero
+of the mathematical function agrees for every SQRT input. EX2 differs only at
+0x8001 (-2^-24). The FP32 model truncates the argument to zero, giving 0x3c00
+instead of 0x3bff. The 80-digit comparison supersedes the preliminary FP16 survey.
+
+Run `nice uv run python -m research.mufu.root_exp_half` to check the C++ runtime
+and regenerate the comparison report in `research/mufu/root_exp_half/`. Add
+`--capture` on SM89 to regenerate the four captures via autocase discovery.
+The test oracle reads captured words independently of the C++ evaluator.
+No BF16, packed SIMD or SM90 results are inferred from these measurements.
