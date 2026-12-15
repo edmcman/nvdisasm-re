@@ -1075,3 +1075,101 @@ finish prerequisite grids and supply their resulting memory before executing
 a dependent launch; the built-in scheduler does not run several dependent
 grids concurrently. Standalone Python evaluation also records a `grid_wait`
 event, and an explicit `sass_grid_wait` runtime handler may provide acquisition.
+
+## Dynamic input discovery
+
+Added 2026-12-15. Given a kernel and a known grid and block, `sass-discover` searches
+for inputs that produce global memory activity and finish within the execution budgets.
+Each case must replay successfully on the reference engine before it is emitted.
+This requires the emulator's C++ compiler and no GPU.
+
+```sh
+uv run sass-discover examples/emulator/times3.sass --kernel times3 --grid 2 --block 32 --seed 42 -o case.json
+uv run sass-discover examples/emulator/times3.sass --replay case.json
+```
+
+A cubin works in place of the source. Select `--kernel NAME` when there are multiple
+text sections. Grid and block take one to three comma-separated dimensions in XYZ order.
+The command writes one versioned JSON object per line to stdout or `-o FILE`, summaries
+and errors to stderr. `--count N` uses N consecutive seeds starting at `--seed` (default 0).
+Replay uses the saved kernel name and geometry. A failed generation or replay stops
+the batch with nonzero status. Earlier successful records remain in the file.
+
+- Repeat `--arg INDEX=VALUE` to pin unsigned arguments (zero-based, decimal or hex).
+  Use `--pointer INDEX` to keep a pointer classification or `--scalar INDEX` for a
+  64-bit scalar. Combine the value and classification flags for an explicit scalar.
+- `--pattern small` generates 32-bit words in 0–15. `random` uses arbitrary bits and
+  `boundary` samples zero, one, signed extrema and all ones. Bytes are generated from
+  the seed and aligned word address, so overlapping loads see consistent values.
+- `--max-attempts` defaults to 8, `--max-steps` to 10,000 instructions per thread,
+  and `--max-memory` to 1 MiB of distinct global bytes touched, counting reads and writes
+  together. Python lane state, tracking and compilation consume additional host memory.
+  Start with small launches. Use the same or a larger memory budget for replay.
+- `--verbose` reports candidate arguments, classifications and refinement failures.
+
+```python
+from pathlib import Path
+from sass.assemble import assemble_cubin
+from sass.decode import cubin
+from sass.emulate import discovery
+
+data = assemble_cubin(Path("examples/emulator/times3.sass").read_text())
+image = cubin.kernel_image(data, "times3")
+case = discovery.generate(image, grid=2, block=32, seed=42)
+print(case.reads, case.writes, case.stats)
+discovery.replay(image, case.json())
+```
+
+The Python keyword arguments `arguments={index: integer}`, `pointers`, `scalars`, `pattern`,
+`max_attempts`, `max_steps` and `max_memory` correspond to the CLI options. Pass
+`report=print` for diagnostics. `case.request(image, output)` creates a normal launch
+request for a known output layout. Saved argument strings are little-endian hex payloads.
+The case includes the code SHA-256, architecture, allocation intervals, initial RAM
+regions, coalesced read ranges, final bytes of every written range and generation statistics.
+
+### How discovery works
+
+The first attempt assigns each eight-byte argument a separate 1 GiB sparse address
+range starting at a multiple of 4 GiB. Other arguments start at the smaller of 16
+and the launch thread count, limited by their width. The reference engine runs with
+launch scope and the usual round-robin schedule. An observer follows executed ordered
+statements. It tracks register, temporary and memory dependencies on arguments and
+aligned four-byte input words. It records global accesses by PC, thread, address,
+width and direction. Only bytes read before a write enter the initial state.
+
+When a run faults on an address, hits a budget or performs no global accesses,
+discovery retries from a clean state. It can zero contributing input words, try
+ambiguous pointer arguments individually as scalars, or vary scalar values used in
+addresses or control decisions. Unsupported instructions remain errors. Statistics
+include visited instruction offsets, executed steps, global accesses and distinct
+ordered branch outcomes (including predication). Input dependencies are heuristics.
+For instance combining expressions can overestimate dependencies, and runtime
+collectives can transfer data between lanes without transferring the producing lane's tags.
+
+Replay disables generation, rejects missing global bytes, checks read and write ranges
+and compares final written bytes. Success describes one emulated schedule. Sparse
+allocations can admit indices outside real buffers, and a scalar can look like a pointer.
+Structs with embedded pointers and pointer graphs may require information this search
+cannot infer. The result gives no guarantee of GPU safety, race freedom, or meaningful
+application-level inputs. Never pass the synthetic virtual addresses to a GPU launch.
+
+### Initial discovery sample (2026-12-15)
+
+Five SM89 entries completed and replayed with grid 1, block 8, seed 0, small inputs
+and a 500-step limit. The sample uses the repository's `double_minmax.cubin` and
+`sin-kernel.cubin`, plus the two smallest text sections in the local
+`libcurand.so.10.4.0.31.sm_89.cubin`. Both cuRAND copies initially exceeded an
+allocation because a 64-bit offset was classified as a pointer. Trying that argument
+as a scalar succeeded. These tiny launches measure feasibility only.
+
+| Kernel | Attempts | Visited PCs / text slots | Branch outcomes | RAM accesses | Input / touched bytes | Seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| double_fmax | 1 | 23/32 | 6 | 24 | 128/192 | 0.842 |
+| double_fmin | 1 | 23/32 | 6 | 24 | 128/192 | 0.015 |
+| sem_probe | 1 | 27/40 | 1 | 32 | 96/128 | 0.021 |
+| cpy_mtgp (true, 0) | 2 | 17/32 | 3 | 16 | 32/64 | 0.023 |
+| cpy_mtgp (false, 256) | 2 | 17/32 | 3 | 16 | 32/64 | 0.012 |
+
+Times include replay with cached compiled scheduler libraries in one Python process.
+The first entry includes initial decoder setup. Peak process RSS was 362 MiB.
+Text slots include padding. Access counts refer to the successful discovery attempt.
