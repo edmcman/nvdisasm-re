@@ -844,9 +844,11 @@ class Frame:
                 runtime.release(self) if runtime is not None else None
 
         if self.status in (Status.COMPLETE, Status.FAULT): return self.status
+        observe = getattr(state, "observe", None)
         try:
             while self.position < len(self.code):
                 statement = self.code[self.position]
+                if observe is not None: observe(self, statement, value)
                 match statement:
                     case Move(target, expr): self.values[temp_index(target)] = value(expr)
                     case ReadRegister(target, location): self.values[temp_index(target)] = state.read(*location)

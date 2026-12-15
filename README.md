@@ -92,6 +92,20 @@ Whole kernels run on the native emulator, which compiles each kernel's lifted se
 prints the C++ the emulator compiles for a kernel (all three run the kernels of
 its `times3.sass`, assembled without CUDA tools).
 
+### Generate and replay kernel inputs
+
+Given a cubin or assembler source and launch dimensions, `sass-discover` generates inputs
+on the CPU and verifies each case by replaying it. For example, generate three launches
+of the same kernel with different seeds and replay the saved cases:
+
+```sh
+uv run sass-discover examples/emulator/times3.sass --kernel times3 --grid 2 --block 32 --seed 42 --count 3 -o cases.jsonl
+uv run sass-discover examples/emulator/times3.sass --replay cases.jsonl
+```
+
+See [input discovery](docs/emulation.md#dynamic-input-discovery) for argument hints,
+memory limits, the Python API and the limits of synthetic inputs.
+
 ## Assembler (`src/sass/assemble/`)
 
 Assemble nvdisasm-style SASS into raw code or native CUDA cubins, with labels,

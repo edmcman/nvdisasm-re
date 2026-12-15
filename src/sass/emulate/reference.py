@@ -47,7 +47,7 @@ class Kernel:
             if scope == "launch" and self.global_memory is not None and mem["space"] == "ram": continue
             data = bytes.fromhex(mem["hex"])
             for lane in lanes if mem["space"] == "localmem" else lanes[:1]:
-                lane.state.store(mem["space"], int(mem["address"]), 8 * len(data), int.from_bytes(data, "little"))
+                lane.state.memory.setdefault(mem["space"], {}).update(enumerate(data, int(mem["address"])))
         if scope == "launch": self.global_memory = shared["ram"]
         return lanes
 
