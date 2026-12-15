@@ -1,5 +1,15 @@
 # Open questions and roadmap
 
+- **Kernel input discovery (2026-12-15).** The four discovery improvements are
+  implemented: width-aware buffer repairs, independent by-value fields, ELF-confirmed
+  assertion paths and opt-in FP32 EX2/SQRT exploration. The 484-launch VINE sample
+  strictly verifies 367 launches, preserving all 349 original successes and recovering
+  all 13 IREE address failures, all four TensorRT `naiveSlice` launches and launch 4588.
+  All ten original MUFU failures produce explicitly unverified approximate candidates.
+  Launch 3052 reaches EX2 strictly, then an independent ordering limitation with
+  approximation enabled. Remaining discovery limits include pointer graphs, ambiguous
+  field roles and provenance transferred between lanes by collectives. See the
+  [algorithm and validation record](emulation.md#dynamic-input-discovery).
 - Remove size-driven SLEIGH sharing ([#120](https://github.com/edmcman/nvdisasm-re/issues/120),
   2026-11-05) once every supported Ghidra release includes the upstream `.sla` loader fix
   (GP-7358, `dea9863592465937a4714ac33112638f3af9c06c`). Restore constant specialization

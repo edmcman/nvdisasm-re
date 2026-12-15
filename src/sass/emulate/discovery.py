@@ -1,9 +1,9 @@
 """Generate and replay bounded global-memory inputs for a concrete launch."""
-from collections import deque
+from collections import defaultdict, deque
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from hashlib import sha256
-from itertools import groupby
+from itertools import count, groupby
 from math import prod
 from sass import launch
 from sass.emulate import discovery_trace, schedule
@@ -30,6 +30,10 @@ class Case:
     writes: list
     seed: int
     stats: dict
+    status: str = "verified"
+
+    def __post_init__(self):
+        if self.status not in ('verified', 'unverified'): raise ValueError('invalid discovery verification status')
 
     def json(self): return asdict(self)
 
@@ -70,44 +74,126 @@ def replay(image, case, *, max_steps=None, max_memory=MAX_MEMORY):
     return result
 
 
-def regions(arguments, pointers, code_size):
-    for i in sorted(pointers):
-        base = arguments[i]
-        if not 0 < base < 1 << 64: raise ValueError(f"invalid pointer argument {i}")
+Source = discovery_trace.Source
+
+
+@dataclass(frozen=True)
+class Repair:
+    pc: int
+    offset: int
+    width: int
+    value: int = 0
+    group: tuple = ()
+    size: int = 0
+    base: int = 0
+
+
+@dataclass(frozen=True)
+class Candidate:
+    arguments: tuple
+    pointers: frozenset
+    repairs: tuple = ()
+
+    def change(self, changes, *, pointers=None, repairs=None):
+        values = list(self.arguments)
+        for field, value in changes.items():
+            data = bytearray(values[field.index])
+            data[field.start:field.stop] = (value % (1 << (8*(field.stop-field.start)))).to_bytes(field.stop-field.start, 'little')
+            values[field.index] = bytes(data)
+        return Candidate(tuple(values), self.pointers if pointers is None else frozenset(pointers),
+                         self.repairs if repairs is None else tuple(sorted(set(repairs), key=lambda r: (r.pc, r.offset, r.width, r.value, r.group, r.size, r.base))))
+
+
+def field_value(candidate, field):
+    return int.from_bytes(candidate.arguments[field.index][field.start:field.stop], 'little')
+
+
+def regions(candidate, code_size):
+    for field in sorted(candidate.pointers):
+        base = field_value(candidate, field)
+        if not 0 < base < 1 << 64: raise ValueError(f"invalid pointer {field}")
         end = min(1 << 64, base + WINDOW)
-        if CODE_BASE <= base < CODE_BASE + code_size: raise ValueError('allocation overlaps kernel code')
-        if base < CODE_BASE: end = min(end, CODE_BASE)
+        if base < CODE_BASE + code_size and CODE_BASE < end:
+            if base < CODE_BASE: end = CODE_BASE
+            else: raise ValueError('allocation overlaps kernel code')
         yield [base, end]
 
 
-def refinements(candidate, failure, fixed, sizes, threads, block):
-    values, pointers, reduced = candidate
-    kind, sources = failure
-    affected = {i for i in range(len(values)) if f"arg{i}" in sources} - fixed
-    memory = reduced | frozenset(s for s in sources if s.startswith("mem"))
-    if memory != reduced: yield values, pointers, memory
-    # Try each ambiguous base separately, preserving the other possible pointers.
-    ambiguous = affected & pointers
-    if kind not in ("address", "budget") or sum(f"arg{i}" in sources for i in pointers) > 1:
-        for i in sorted(ambiguous, reverse=True):
-            yield values[:i] + (1,) + values[i+1:], pointers - {i}, reduced
-    scalars = affected - pointers
-    if not scalars: return
-    for n in (1, 0, threads, prod(block), 2, 4, 8):
-        yield tuple(n % (1 << (8 * sizes[i])) if i in scalars else v
-                    for i, v in enumerate(values)), pointers, reduced
+def embedded_addresses(candidate, fields):
+    occupied = [(field_value(candidate, s), field_value(candidate, s)+WINDOW) for s in candidate.pointers]
+    slots = count((len(candidate.arguments)+len(candidate.pointers)+1) << 32, 1 << 32)
+    result = {}
+    for field in sorted(fields):
+        base = next(b for b in slots if all(b+WINDOW <= lo or hi <= b for lo, hi in occupied))
+        result[field] = base
+        occupied.append((base, base+WINDOW))
+    return result
 
 
-def generator(seed, pattern, reduced):
+def refinements(candidate, trace, fixed, threads, block):
+    kind, sources = trace.failure
+    evidence = sources | (trace.addresses if kind in ('address', 'budget') else set())
+    affected = {s for s in trace.fields_in(evidence) if s.kind == 'arg' and s.index not in fixed}
+    repairs = list(candidate.repairs)
+    for source in sorted(discovery_trace.merged(sources)):
+        if source.kind != 'mem': continue
+        records = {trace.loads[a] for a in range(source.start, source.stop) if a in trace.loads}
+        for pc, start, size, group in sorted(records):
+            lo, hi = max(start, source.start), min(start+size, source.stop)
+            if lo < hi:
+                base = next(lo for lo, hi in trace.regions if lo <= start < hi)
+                repairs.append(Repair(pc, lo-start, hi-lo, group=group, size=size, base=base))
+    repaired = candidate.change({}, repairs=repairs)
+    ambiguous = affected & candidate.pointers
+    scalar = affected - candidate.pointers
+    # A by-value field spanning two words can be an embedded address base.
+    embedded = {s for s in scalar if s.stop-s.start == 8 and len(candidate.arguments[s.index]) > 8 and
+                not any("stride" in trace.roles[r] for r in trace.roles if r.kind == "arg" and r.index == s.index and s.start <= r.start and r.stop <= s.stop)}
+    if kind == 'address' and embedded:
+        changes = embedded_addresses(candidate, embedded)
+        yield repaired.change(changes, pointers=candidate.pointers | embedded)
+    address_fields = trace.fields_in(trace.addresses)
+    strides = {s for s in scalar if any('stride' in uses and r.kind == 'arg' and r.index == s.index and
+               s.start <= r.start and r.stop <= s.stop for r, uses in trace.roles.items())}
+    offsets = sorted((scalar-embedded-strides) & address_fields)
+    controls = {s for s in trace.fields_in(trace.control) if s.kind == 'arg' and
+                s.index not in fixed and s not in candidate.pointers and s not in offsets}
+    if kind in ('address', 'budget') and offsets:
+        for count in (2, 1, threads):
+            changes = {s: j*4096 for j, s in enumerate(offsets)}
+            changes.update(dict.fromkeys(strides, 1))
+            changes.update((s, count) for s in controls)
+            yield repaired.change(changes)
+    if kind == 'address' and strides: yield repaired.change(dict.fromkeys(strides, 1))
+    if repaired != candidate: yield repaired
+    if kind not in ('address', 'budget') or len(ambiguous) > 1:
+        for s in sorted(ambiguous, reverse=True):
+            for n in ((0, 4096, 1) if kind in ('address', 'budget') else (1,)):
+                yield repaired.change({s: n}, pointers=candidate.pointers-{s})
+    if not scalar: return
+    for n in (threads if kind == 'inactive' and any('count' in trace.roles[s] for s in scalar) else 1,
+              1, 0, threads, prod(block), 2, 4, 8):
+        yield repaired.change(dict.fromkeys(scalar, n))
+
+
+def generator(seed, pattern, repairs):
     @lru_cache(maxsize=4096)
-    def word(address):
-        if f"mem{address:#x}" in reduced: return 0
-        return discovery_trace.word(seed, address, pattern)
-    return lambda a: word(a & ~3) >> (8 * (a % 4)) & 255
+    def word(address): return discovery_trace.word(seed, address, pattern)
+    def byte(a, pc, start, size, group):
+        for repair in repairs:
+            offset = a-start-repair.offset
+            if (repair.group == group and repair.size == size and repair.base <= a < repair.base+WINDOW and
+                0 <= offset < repair.width): return repair.value >> (8*offset) & 255
+        # Scalar 64-bit loads are one integer, including unaligned loads.
+        if size == 8:
+            offset = a-start
+            return word(start) >> (8*offset) & 255
+        return word(a & ~3) >> (8*(a%4)) & 255
+    return byte
 
 
 def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars=(), pattern="small",
-             max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None):
+             max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False):
     grid, block, threads = launch.geometry(grid=grid, block=block)
     if pattern not in ("small", "random", "boundary"): raise ValueError(f"unknown pattern {pattern}")
     if min(max_steps, max_memory, max_attempts) <= 0: raise ValueError("budgets must be positive")
@@ -120,43 +206,64 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
     wide = {i for i, size in enumerate(sizes) if size == 8}
     if fixed - wide: raise ValueError("pointer argument must be 8 bytes")
     ptrs = wide - scalar
-    values = [arguments.get(i, (i + 1) << 32 if i in ptrs else min(threads, 16, (1 << (8*n)) - 1))
-              for i, n in enumerate(sizes)]
-    first = tuple(values), frozenset(ptrs), frozenset()
+    values = [arguments.get(i, (i + 1) << 32 if i in ptrs else
+              min(threads, 16, (1 << (8*n)) - 1) if n <= 8 else 0) for i, n in enumerate(sizes)]
+    first = Candidate(tuple(launch.serialize_arguments(sizes, values)), frozenset(Source('arg', i, 0, 8) for i in ptrs))
     queue, seen, failures = deque([first]), {first}, []
+    widths, roles, assertions = set(), defaultdict(set), []
+    def remember(trace):
+        widths.update(trace.widths)
+        for source, uses in trace.roles.items():
+            for field in trace.fields_in({source}): roles[field.label(sizes)].update(uses)
+        assertions.extend(trace.assertions)
     while queue and len(failures) < max_attempts:
         candidate = queue.popleft()
-        values, ptrs, reduced = candidate
         attempt = len(failures)
-        if report: report(f"attempt {attempt + 1} arguments {values}, pointers {sorted(ptrs)}, zeroed words {len(reduced)}")
-        payloads = launch.serialize_arguments(sizes, values)
-        allocations = list(regions(values, ptrs, len(image["code"])))
-        case = Case(1, *identity(image), list(grid), list(block), [p.hex() for p in payloads],
-                    allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=failures))
-
-        trace = discovery_trace.Trace(image, allocations, max_memory, generator(seed, pattern, reduced))
+        if report: report(f"attempt {attempt + 1} arguments {[v.hex() for v in candidate.arguments]}, repairs {candidate.repairs}")
+        allocations = list(regions(candidate, len(image["code"])))
+        case = Case(1, *identity(image), list(grid), list(block), [p.hex() for p in candidate.arguments],
+                    allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=list(failures)))
+        trace = discovery_trace.Trace(image, allocations, max_memory,
+                                      generator(seed, pattern, candidate.repairs), approximate=approximate)
         try:
             result, case.reads, case.writes = execute(image, case, trace, max_steps)
             if not trace.accesses:
-                trace.failure = ("inactive", trace.control)
+                decision = trace.decisions.get(min(trace.decisions), {}) if trace.decisions else {}
+                trace.failure = ("inactive", decision.get('sources', trace.control))
                 raise ValueError("no global memory activity")
         except (RuntimeError, ValueError) as error:
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)
             if trace.failure is None: raise
             kind, sources = trace.failure
-            for alternative in refinements(candidate, trace.failure, fixed | arguments.keys(), sizes, threads, block):
-                if alternative not in seen:
-                    seen.add(alternative)
-                    queue.append(alternative)
-            message = f"attempt {attempt + 1}: {error}; {kind} dependencies {sorted(sources)}"
+            alternatives = [a for a in dict.fromkeys(refinements(candidate, trace, fixed | arguments.keys(), threads, block)) if a not in seen]
+            seen.update(alternatives)
+            queue.extendleft(reversed(alternatives))
+            message = f"attempt {attempt + 1}: {error}; {kind} dependencies {trace.labels(sources)}"
             failures.append(message)
             if report: report(message)
             continue
+        finally: remember(trace)
         case.memory = list(ranges(trace.initial, trace.initial))
         case.stats.update(steps=result["steps"], visited=result["visited"], accesses=trace.accesses.total(),
                           branch_outcomes=len(trace.branches), initial_bytes=len(trace.initial), touched_bytes=trace.used,
-                          address_inputs=sorted(trace.addresses), control_inputs=sorted(trace.control),
-                          stored_inputs=sorted(trace.stored))
-        replay(image, case, max_memory=max_memory)
+                          address_inputs=trace.labels(trace.addresses), control_inputs=trace.labels(trace.control),
+                          stored_inputs=trace.labels(trace.stored), inferred_widths=[dict(address=a, width=w) for a,w in sorted(widths)],
+                          argument_roles={k: sorted(v) for k,v in sorted(roles.items()) if k.startswith('arg')},
+                          repairs=[asdict(r) for r in candidate.repairs],
+                          argument_repairs=[dict(field=s.label(sizes), before=first.arguments[s.index][s.start:s.stop].hex(),
+                                                 after=candidate.arguments[s.index][s.start:s.stop].hex())
+                                            for s in sorted(trace.fields_in(trace.addresses | trace.control)) if s.kind == 'arg' and
+                                            first.arguments[s.index][s.start:s.stop] != candidate.arguments[s.index][s.start:s.stop]],
+                          assertions=assertions,
+                          approximations=[dict(r, affects=sorted(r['affects'])) for _, r in sorted(trace.approximations.items())])
+        try: replay(image, case, max_memory=max_memory)
+        except RuntimeError as error:
+            if not case.stats['approximations'] or not discovery_trace.unresolved_approximation(str(error)): raise
+            case.status = 'unverified'
+            case.stats['verification_error'] = str(error)
+        if report:
+            report(f"{case.status}: roles {case.stats['argument_roles']}, widths {case.stats['inferred_widths']}")
+            report(f"memory repairs {case.stats['repairs']}, argument repairs {case.stats['argument_repairs']}")
+            for assertion in case.stats['assertions']: report(f"assertion {assertion}")
         return case
     raise RuntimeError("discovery failed: " + "\n".join(failures))

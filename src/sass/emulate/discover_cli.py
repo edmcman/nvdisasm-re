@@ -40,6 +40,7 @@ def main(argv=None):
     parser.add_argument("--max-memory", type=positive, default=discovery.MAX_MEMORY, help="distinct global bytes")
     parser.add_argument("--replay", type=Path, metavar="FILE")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--approximate", action="store_true", help="allow discovery-only FP32 MUFU approximations")
     parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args(argv)
     if args.replay:
@@ -77,10 +78,12 @@ def main(argv=None):
                                           arguments=args.arg, pointers=args.pointer, scalars=args.scalar,
                                           pattern=args.pattern, max_attempts=args.max_attempts,
                                           max_steps=args.max_steps or discovery.MAX_STEPS,
-                                          max_memory=args.max_memory, report=log if args.verbose else None)
+                                          max_memory=args.max_memory, report=log if args.verbose else None,
+                                          approximate=args.approximate)
                 print(json.dumps(case.json()), file=dest, flush=True)
-                log(f"{name} seed {seed} verified in {case.stats['attempts']} attempts, "
-                    f"{case.stats['steps']} steps, {case.stats['initial_bytes']} input bytes")
+                log(f"{name} seed {seed} {case.status} in {case.stats['attempts']} attempts, "
+                    f"{case.stats['steps']} steps, {case.stats['initial_bytes']} input bytes, "
+                    f"{len(case.stats['repairs'])} memory repairs, {len(case.stats['argument_repairs'])} argument repairs")
     except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError, struct.error) as error:
         parser.exit(1, f"sass-discover: {error}\n")
 
