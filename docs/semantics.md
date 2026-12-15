@@ -596,6 +596,12 @@ These are backend checks; instruction-form evidence remains separate.
 - These mixed-register forms, uniform aliases, PRMT, FSEL and ordinary FMNMX ("step 2") pass
   value/dataflow tests on all nine architectures.
 - Ordinary 32-bit IADD and VIADD are native; packed/saturating VIADD and its carry modes stay opaque.
+- SM120 IADD.64 register and uniform-register sources are native with Pu=PT (2026-12-15).
+  Rd, Ra and Rb/URb are aligned little-endian 32-bit register pairs; addition and source
+  negation operate modulo 2^64, including carry from the low word. Inputs are captured
+  before overlapping destinations are written. Immediate, .X, XOR and writable carry
+  outputs remain unresolved. Independent pair regressions and an address-to-LDG kernel
+  cover these forms in the emulator; SM120 hardware verification is pending.
 - R2UR is native for Pu = PT only.
 - Wide views containing the hardwired zero slot remain opaque (writing ordinary backing storage for a
   zero-register component would be wrong), except views starting at RZ/URZ itself, which keep all-zero

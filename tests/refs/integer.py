@@ -30,6 +30,10 @@ def isetp(a, b, comparison, bop, predicate, signed=False, low=None):
     return combine(condition, predicate, bop), combine(not condition, predicate, bop)
 
 
+def iadd64(a, b, negate_a=False, negate_b=False):
+    return ((-a if negate_a else a) + (-b if negate_b else b)) % (1 << 64)
+
+
 def iadd3(a, b, c, modifications=(False, False, False), extended=False, p=0, q=0):
     """Unbounded unsigned sum: ordinary negation keeps ~x+1; .X uses ~x and two carry inputs."""
     total = sum((MASK32 - x + (not extended)) if flip else x

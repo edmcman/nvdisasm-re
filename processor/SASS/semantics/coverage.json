@@ -16490,6 +16490,7 @@
         "reference": 3
       },
       "IADD": {
+        "none": 6,
         "reference": 8
       },
       "IADD3": {
@@ -16948,8 +16949,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 64,
-        "partially native": 8
+        "opaque": 58,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -17362,7 +17363,7 @@
       }
     },
     "evidence": {
-      "none": 13,
+      "none": 15,
       "reference": 585
     },
     "opaque_operations": {
@@ -17423,12 +17424,10 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -17655,6 +17654,7 @@
         "reference": 3
       },
       "IADD": {
+        "none": 2,
         "reference": 3
       },
       "IADD3": {
@@ -18087,8 +18087,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -18681,8 +18681,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -18957,7 +18957,7 @@
     "status": {
       "native": 402,
       "opaque": 346,
-      "partially native": 169,
+      "partially native": 171,
       "partially primitive": 6,
       "primitive": 21
     }
@@ -19163,6 +19163,7 @@
         "reference": 3
       },
       "IADD": {
+        "none": 6,
         "reference": 8
       },
       "IADD3": {
@@ -19621,8 +19622,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 64,
-        "partially native": 8
+        "opaque": 58,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -20035,7 +20036,7 @@
       }
     },
     "evidence": {
-      "none": 13,
+      "none": 15,
       "reference": 585
     },
     "opaque_operations": {
@@ -20096,12 +20097,10 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -20328,6 +20327,7 @@
         "reference": 3
       },
       "IADD": {
+        "none": 2,
         "reference": 3
       },
       "IADD3": {
@@ -20760,8 +20760,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -21354,8 +21354,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -21630,7 +21630,7 @@
     "status": {
       "native": 402,
       "opaque": 346,
-      "partially native": 169,
+      "partially native": 171,
       "partially primitive": 6,
       "primitive": 21
     }
@@ -21808,7 +21808,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -22292,8 +22292,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 40,
-        "partially native": 8
+        "opaque": 34,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -22835,12 +22835,10 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -23055,7 +23053,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -23510,8 +23508,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -24184,8 +24182,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -24464,7 +24462,7 @@
     "status": {
       "native": 458,
       "opaque": 408,
-      "partially native": 125,
+      "partially native": 127,
       "partially primitive": 6,
       "primitive": 18
     }
@@ -24642,7 +24640,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -25126,8 +25124,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 40,
-        "partially native": 8
+        "opaque": 34,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -25669,12 +25667,10 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -25889,7 +25885,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -26344,8 +26340,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -27018,8 +27014,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -27298,7 +27294,7 @@
     "status": {
       "native": 458,
       "opaque": 408,
-      "partially native": 125,
+      "partially native": 127,
       "partially primitive": 6,
       "primitive": 18
     }
