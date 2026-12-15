@@ -88,12 +88,17 @@ def iabs_(i):
 
 @family('IADD', 'VIADD')
 def iadd(i):
-    """Rd = Ra + Rb, 32 bits, no carry out (Pu = PT). The SM100+ .X/.XOR/.64 classes are
-    unmodelled (their class selectors have no default)."""
-    if i.width('Rd') != 32: unmodelled('width')   # IADD.64 (SM120)
+    """Rd = Ra + Rb modulo the destination width, with carry discarded (Pu = PT)."""
+    match i.width('Rd'):
+        case 64:
+            if i.cls not in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR'):
+                unmodelled('unresolved wide add form')
+            i.select_fork('size')
+        case 32: pass
+        case _: unmodelled('width')
     if i.has_operand('fmt') and i.select_fork('fmt') not in ('32', '_32', 'U32', 'S32'): unmodelled(f"{i.select_fork('fmt')} format")
     if i.has_operand('Pu') and not i.is_true('Pu'): unmodelled('carry out')
-    return i.assign_from_inputs(Rd=i.value('Ra|Sa') + i.value('Rb|Sb'))
+    return i.assign_from_inputs(Rd=i.value('Ra|Sa') + i.value('Rb|Sb|URb'))
 
 
 @family('LEA', 'ULEA')

@@ -62,6 +62,10 @@ PROFILES = {
                         idx=tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654, 0x3210, 0x7654, 0xcdef, 0x0f1e),
                         other=tuple(range(16)) + tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654),
                         destinations=('separate', 'alias_left')),
+    'iadd64_edges': dict(vectors=tuple((a,b,0,0,0) for a,b in (
+        (0,0), (0xffffffff,1), (0xffffffffffffffff,1),
+        (0x12345678ffffffff,0x100000001), (1 << 63,1 << 63),
+        (0,1), (1,0xffffffffffffffff)))),
     'integer_edges': dict(vectors=VECTORS),
     'comparison_legacy': dict(vectors=tuple((a, b, 0, p, low) for a, b, low in
         ((0, 0, 0), (0x80000000, 0x7fffffff, 1), (0x7fffffff, 0x80000000, 0), (MASK32, 0, 1)) for p in (0, 1))),
@@ -136,6 +140,7 @@ def names(op, cls, form):
     if op == 'I2I': return ['integer_narrowing']
     if op == 'UI2IP': return ['packed_conversion_forms']
     if op == 'UVIMNMX': return ['packed_minmax']
+    if op == 'IADD' and cls.startswith('iadd_64_noimm__'): return ['iadd64_edges']
     if op in ('VIADD', 'IADD'): return ['integer_edges','uniform_arithmetic_random']
     if op in autocase_wide_fp.OPS: return ['binary32_pair_forms'] if op in autocase_wide_fp.PAIR_OPS else ['float_pack_forms']
     if op in ('HSET2','HSETP2'): return ['half_comparison_forms']
