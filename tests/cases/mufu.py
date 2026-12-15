@@ -19,7 +19,7 @@ def emulator_cases(c):
         c.add('mufu__RRR_RR', dict(Rd=8, Rb=2, Pg=0, **{field: op}),
               dict(R2=0x3daaaaab, R8=0x12345678, P0=0), dict(R8=0x12345678))
         c.add('mufu__RRR_RR', dict(Rd='RZ', Rb=2, **{field: op}), dict(R2=0x3daaaaab), dict(RZ=0))
-    for cls, op in (('mufu__RRR_RR', 'EX2'), ('mufu_fp16__RR', 'SIN')):
+    for cls, op in (('mufu__RRR_RR', 'LG2'), ('mufu_fp16__RR', 'SIN')):
         c.add(cls, dict(Rd=8, Rb=2, **{field: op}), dict(R2=0x3e800000),
               dict(error='MUFU approximation'), hardware={'skip':'unresolved MUFU operation or precision'})
 
@@ -31,8 +31,8 @@ def gpu_fixtures(arch="SM89"):
     pad = -len(inputs) % 32  # whole warps: padding threads repeat the first input
     full = [variable_latency_fixture(f"mufu_{op.lower()}", encode("mufu__RRR_RR", Rd=11, Rb=2, mufuop=op, arch=arch),
                                      [(x, 0, 0) for x in inputs + inputs[:1] * pad], outputs[op] + outputs[op][:1] * pad,
-                                     modes=('exact', 'readable') if op in ('SIN', 'COS', 'RCP', 'RSQ', 'RCP64H', 'RSQ64H') else (),
-                                     emulator_same=(lambda got, want: got == want) if op in ('RCP', 'RSQ', 'RCP64H', 'RSQ64H') else None, arch=arch)
+                                     modes=('exact', 'readable') if op in ('SIN', 'COS', 'RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT') else (),
+                                     emulator_same=(lambda got, want: got == want) if op in ('RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT') else None, arch=arch)
             for op in OPS]
     from tests.harness.autocase_profiles import PROFILES
     from sass.decode import ir

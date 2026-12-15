@@ -20,7 +20,8 @@
   controls unless the experiment explicitly changes them.
 - Replay blockers (#117, 2026-11-04): 249 retained YOLO launches compare all 470 captured
   memory regions exactly and 65 stop on unresolved instructions. Forty-eight passing launches
-  execute HMMA, LDSM, LDGSTS, LDGDEPBAR and DEPBAR. Remaining blockers are 59 launches
+  execute HMMA, LDSM, LDGSTS, LDGDEPBAR and DEPBAR. That replay predates scalar FP32 EX2 support (#142, 2026-12-15).
+  Its recorded stops include 59 launches
   reaching MUFU.EX2, five reaching YIELD in a global-memory polling loop, and one reaching
   a system-scope load. YIELD occurs before the now-supported CCTL.D.IVALL
   in the polling loop; its scheduling obligations remain unresolved.

@@ -3,6 +3,7 @@
 #include <bit>
 #include <cstdint>
 #include "sass/reciprocal_coefficients.hpp"
+#include "sass/root_exp_coefficients.hpp"
 #include "sass/softfloat.hpp"
 
 namespace sass::mufu {
@@ -112,6 +113,36 @@ inline uint32_t sincos(uint32_t bits, bool cosine) {
   if (quadrant & 1) offset ^= 0x7fffff;
   const bool negative = (quadrant >= 2) ^ (!cosine && (bits >> 31));
   return reduced_sine(offset) | uint32_t(negative) << 31;
+}
+
+inline uint32_t polynomial(const int64_t table[][3], uint32_t fraction) {
+  const auto [a, b, c] = table[fraction >> 17];
+  const uint32_t local = fraction & 0x1ffff;
+  return (a + b * local + c * retained_square(local, 17)) >> 17;
+}
+
+inline uint32_t sqrt32(uint32_t bits) {
+  const uint32_t magnitude = bits & 0x7fffffff;
+  if (magnitude < 0x800000) return bits & 0x80000000;
+  if (bits > 0x7f800000) return 0x7fffffff;
+  if (bits == 0x7f800000) return bits;
+  const int exponent = int(bits >> 23) + 127;
+  return ((exponent >> 1) << 23) + polynomial(SQRT32, ((exponent & 1) << 23) | (bits & 0x7fffff));
+}
+
+inline uint32_t ex2(uint32_t bits) {
+  const uint32_t magnitude = bits & 0x7fffffff;
+  if (magnitude > 0x7f800000) return 0x7fffffff;
+  if (magnitude >= 0x43000000) return bits >> 31 ? 0 : 0x7f800000;
+  const int exponent = int(magnitude >> 23) - 127;
+  if (exponent < -23) return 0x3f800000;
+  const int significand = (magnitude & 0x7fffff) | 0x800000;
+  const int fixed = exponent < 0 ? significand >> -exponent : significand << exponent;
+  // Negative nonintegral fixed-point arguments complement the fraction.
+  const int argument = bits >> 31 ? -fixed - int((fixed & 0x7fffff) != 0) : fixed;
+  const int biased = (argument >> 23) + 127;
+  if (biased <= 0) return 0;
+  return (uint32_t(biased) << 23) + polynomial(EX232, argument & 0x7fffff);
 }
 
 inline softfloat::u128 square_root(softfloat::u128 value) {

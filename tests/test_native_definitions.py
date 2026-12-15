@@ -43,7 +43,7 @@ def test_ordered_mufu_captures_and_skips_unselected_failures():
     builder = ordered.Builder()
     source = builder.read_register("R", 0)
     builder.emit(ordered.WriteRegister(("R", 0, 1), bitvec.const(0, 32)))
-    value = bitvec.ite(bitvec.reg("P", 0, 1, 1), primitive.mufu("EX2", source),
+    value = bitvec.ite(bitvec.reg("P", 0, 1, 1), primitive.mufu("LG2", source),
                       primitive.mufu("RCP", source))
     builder.assign_from_inputs([(("R", 1, 1), value)])
     sem = lifter.Semantics("SM89", "mufu", "mufu", 0x1000, "native", body=builder.block())

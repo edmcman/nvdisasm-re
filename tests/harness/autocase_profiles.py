@@ -124,6 +124,7 @@ def names(op, cls, form):
     if op in ('ATOMG', 'RED'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM'): return ['matrix_forms']
     if op == 'MUFU' and not autocase_remaining.blocked_reason(op, cls, form):
+        if form.get('mufuop', form.get('op')) in ('EX2', 'SQRT'): return ['mufu_root_exp']
         return ['mufu_sincos' if form.get('mufuop', form.get('op')) in ('SIN', 'COS') else 'mufu_reciprocal']
     if op in autocase_remaining.OPS: return ['remaining_forms']
     from tests.harness import autocase_extended, autocase_conversions, autocase_packed_fp, autocase_wide_fp
@@ -688,3 +689,7 @@ PROFILES['mufu_reciprocal'] = {'words': (
     'halves': (0, 0x8000, 1, 0x8001, 0x100, 0x101, 0x3ff, 0x400, 0x401,
                0x712, 0x713, 0x714, 0x3bff, 0x3c00, 0x3c01,
                0x4000, 0xbc01, 0x7713, 0x7bff, 0x7c00, 0xfc00, 0x7e01, 0xfc01)}
+
+PROFILES['mufu_root_exp'] = {'words': PROFILES['mufu_reciprocal']['words'] + (
+    0x33ffffff, 0x34000000, 0xb4000000, 0x3f81ffff, 0x3f820000, 0x3f840000,
+    0x3fffffff, 0x407fffff, 0x42ffffff, 0x43000000, 0xc2fbffff, 0xc2fc0000, 0xc2fc0001)}

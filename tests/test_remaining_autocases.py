@@ -45,7 +45,7 @@ def test_explicit_branch_permission_keeps_effect_guard():
 
 
 def test_mufu_error_contract_does_not_claim_values():
-    cases=generated('SM89','mufu__RRR_RR',{'mufuop':'EX2'},'exact')
+    cases=generated('SM89','mufu__RRR_RR',{'mufuop':'LG2'},'exact')
     assert cases
     assert all(c.expected=={'error':'MUFU approximation'} for c in cases)
 
@@ -65,7 +65,7 @@ def test_mufu_error_checks_never_enter_value_coverage(monkeypatch):
     from tests import autocases
     monkeypatch.setattr(autocases,'emulator_cases',lambda *a,**kw: {})
     row=dict(cls='mufu__RRR_RR',opcode='MUFU',combinations=dict(
-        labels={'mufuop':['EX2']},decides=[],table=[['primitive']],free=1))
+        labels={'mufuop':['LG2']},decides=[],table=[['primitive']],free=1))
     plan,report=autocases.plan('SM89',[row])
     assert not plan['forms']
     assert report['counts']['blocked']==1

@@ -1,4 +1,4 @@
-"""SM89 MUFU observations and independent SIN/COS and reciprocal references.
+"""SM89 MUFU observations and independent fixed-point references.
 
 `samples()` gives each op's raw MUFU.<op> R11, R2 result for a fixed set of inputs (specials, powers of two and their
 neighbours, values around 1, large arguments, random patterns); `survey()` the per-op histogram of the distance in ulps
@@ -154,3 +154,33 @@ def reciprocal_same(got, want, op, fmt='F32', accuracy='bounded'):
     special = lambda x: not (x & mask) or (x & mask) >= ((1 << exponent) - 1) << mantissa
     if special(got) or special(want): return got == want
     return got >> (mantissa + exponent) == want >> (mantissa + exponent) and abs(got - want) <= bound
+
+
+@cache
+def root_exp_table(op):
+    path = Path(__file__).parents[2] / f'research/mufu/root_exp/{op}.json'
+    return json.loads(path.read_text())
+
+
+@cache
+def root_exp(bits, op):
+    value = struct.unpack('<f', struct.pack('<I', bits))[0]
+    if math.isnan(value): return 0x7fffffff
+    match op:
+        case 'SQRT':
+            if abs(value) < 2**-126: return bits & 0x80000000
+            if value < 0: return 0x7fffffff
+            if math.isinf(value): return bits
+            significand, power = math.frexp(value)
+            exponent, parity = divmod(power - 1, 2)
+            offset = int((2 * significand - 1 + parity) * 2**23)
+        case 'EX2':
+            if value >= 128: return 0x7f800000
+            if value < -126: return 0
+            exponent, offset = divmod(math.trunc(value * 2**23), 2**23)
+            if value < 0 and offset: offset -= 1
+        case _: raise ValueError(op)
+    segment, local = divmod(offset, 2**17)
+    a, b, c = root_exp_table(op)[segment]
+    fraction = (a + b * local + c * retained_square(local, 17)) // 2**17
+    return (127 + exponent) * 2**23 + fraction

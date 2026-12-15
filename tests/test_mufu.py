@@ -13,20 +13,23 @@ from sass.semantics import runtime
 import tests.refs.mufu
 
 
-@pytest.mark.parametrize('op', ['SIN', 'COS'])
+@pytest.mark.parametrize('op', ['SIN', 'COS', 'SQRT', 'EX2'])
 def test_reference_matches_recorded_gpu(op):
     inputs, outputs = tests.refs.mufu.samples()
-    assert [tests.refs.mufu.sincos(bits, op) for bits in inputs] == outputs[op]
+    reference = tests.refs.mufu.root_exp if op in ('SQRT', 'EX2') else tests.refs.mufu.sincos
+    assert [reference(bits, op) for bits in inputs] == outputs[op]
 
 
-@pytest.mark.parametrize('op', ['SIN', 'COS'])
+@pytest.mark.parametrize('op', ['SIN', 'COS', 'SQRT', 'EX2'])
 def test_runtime_matches_recorded_gpu(op):
     cpu = runtime.Runtime(89)
     inputs, outputs = tests.refs.mufu.samples()
     assert [cpu.call(f'sass_prim_mufu_{op.lower()}', [bits], 4) for bits in inputs] == outputs[op]
 
 
-@pytest.mark.parametrize('name, args', [('mufu_ex2', [0x3e800000]), ('mufu_sin', [0x3c00, 0]), ('mufu_rcp', [0x3c00, 1])])
+@pytest.mark.parametrize('name, args', [('mufu_lg2', [0x3e800000]),
+                                         ('mufu_ex2', [0x3c00, 0]), ('mufu_sqrt', [0x3c00, 0]),
+                                         ('mufu_sin', [0x3c00, 0]), ('mufu_rcp', [0x3c00, 1])])
 def test_unresolved_mufu_still_fails(name, args):
     with pytest.raises(runtime.UnsupportedSemantics, match='MUFU approximation'):
         runtime.Runtime(89).call('sass_prim_' + name, args, 4)
@@ -132,3 +135,22 @@ def test_complete_reciprocal_capture(op, fmt, request):
             bits = ((capture['exponent_bias'] + parity) << capture['mantissa_bits']) + offset
             got = cpu.call('sass_prim_mufu_' + operation.lower(), [bits], 4)
             assert got == hardware, (operation, hex(bits), hex(got), hex(hardware))
+
+
+@pytest.mark.parametrize('op, segments', [('SQRT', 128), ('EX2', 64)])
+def test_root_exp_segment_boundaries(op, segments):
+    path = Path(__file__).parents[1] / f'research/mufu/root_exp/{op}.deltas.gz'
+    deltas = gzip.decompress(path.read_bytes())
+    assert len(deltas) == segments << 19
+    cpu = runtime.Runtime(89)
+    hardware = 0
+    for segment in range(segments):
+        start = segment << 17
+        previous = start
+        for local in (0, 1, 1023, 1024, 9004, 65536, 131070, 131071):
+            offset = start + local
+            hardware += sum(struct.unpack_from(f'<{offset + 1 - previous}i', deltas, previous * 4))
+            previous = offset + 1
+            bits = 0x3f800000 + offset if op == 'SQRT' else struct.unpack('<I', struct.pack('<f', offset / 2**23))[0]
+            assert tests.refs.mufu.root_exp(bits, op) == hardware
+            assert cpu.call('sass_prim_mufu_' + op.lower(), [bits], 4) == hardware

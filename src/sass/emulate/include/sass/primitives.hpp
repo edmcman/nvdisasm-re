@@ -84,10 +84,12 @@ inline constexpr const char *MUFU_NAMES[] = {"COS", "SIN", "EX2", "LG2", "RCP", 
 
 inline Status mufu(Mufu fn, bool half, uint32_t need, const Lanes x, Lanes out, uint32_t format = 0) {
   const bool reciprocal = fn == Rcp || fn == Rsq || fn == Rcp64h || fn == Rsq64h;
-  if ((half && (format != 0 || fn != Rcp && fn != Rsq)) || (!half && !reciprocal && fn != Sin && fn != Cos))
+  if ((half && (format != 0 || fn != Rcp && fn != Rsq)) || (!half && !reciprocal && fn != Sin && fn != Cos && fn != Sqrt && fn != Ex2))
     return {nullptr, std::string("MUFU approximation is unresolved for ") + MUFU_NAMES[fn] + (half ? " (16-bit)" : "")};
   each(need, [&](int l) {
     switch (fn) {
+      case Sqrt: out[l] = mufu::sqrt32(x[l]); break;
+      case Ex2: out[l] = mufu::ex2(x[l]); break;
       case Rcp: case Rsq:
         out[l] = half ? mufu::reciprocal<16>(x[l], fn == Rsq) : mufu::reciprocal<32>(x[l], fn == Rsq);
         break;
