@@ -12,6 +12,17 @@ bitvector IR) and the same runtime primitives:
 The goal of the native engine is equivalence testing: running two kernels (for example a cubin and
 ptxas's SASS for a translation of it) over very many inputs, often without a GPU.
 
+## Device functions in cubins (2026-12-16)
+
+`cubin.kernel_image(data, name, base=0x100000)` places the entry section first and
+appends each referenced text section once, following relocations transitively.
+The emulator uses this contiguous image for instruction fetch and code addresses.
+ELF relocation 58 supplies the absolute call target. Relocations 56 and 57 supply
+the low and high words of a symbol address plus its signed addend, including
+return addresses. Pass a custom base before creating the launch request so
+the PC and relocated addresses agree. Use `base=None` to inspect the original
+entry bytes, as GPU fixture fingerprints do.
+
 ## Whole-kernel requests and the shared scheduler (2026-10-23)
 
 A kernel request (`sass.launch.kernel_request`) gets the same response from every engine:
@@ -39,8 +50,14 @@ A launch uses one scheduler invocation regardless of host worker count; independ
 can execute concurrently. Memory resets for each request.
 
 This stronger visibility model does not validate CUDA weak-memory protocols or GPU residency
-requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. Other atomics,
-MMIO and external/system scope accesses remain rejected. BREAK and BMOV remain rejected.
+requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. On SM75, launch scope
+also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`. The caller must isolate
+the buffers from host, peer GPU and other launch accesses and keep the bytes read by
+`LDG.CONSTANT` unchanged throughout the launch. The emulator uses ordinary global memory
+without simulating non-coherent caches or checking that read-only assumption. CUDA 13.0.88
+ptxas emitted these three forms for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`
+respectively when targeting SM75. Other atomics, MMIO and other external/system scope
+accesses remain rejected. BREAK and BMOV remain rejected.
 Other unsupported instructions retain their runtime errors; synchronization context
 flags cannot enable rejected ordering operations. Polling may exhaust the per-thread instruction
 limit; when no warp can progress the scheduler reports `no thread can proceed` instead.
@@ -1056,6 +1073,26 @@ Lane state, memory, runtime operations and execution frames remain request-local
 This saves repeated lifting when the same kernels are run with new input data;
 eviction simply causes a later request to lift the word again.
 
+## Prerequisite-grid acquisition (2026-12-15)
+
+ACQBULK is the SASS instruction for PTX `griddepcontrol.wait`. It orders a
+kernel's execution after its prerequisite grids and their memory operations.
+A grid is one launch instance: prerequisite and dependent launches may run
+different kernel functions or the same kernel function.
+The lifted IR preserves this as the explicit `grid_wait` effect; it does not
+reuse asynchronous copy groups or the instruction's dependency-slot waits.
+
+A request executes one launch, so its external prerequisites are assumed
+complete by default. The optional runtime context field
+`grid_dependencies_complete` expresses this assumption explicitly. Setting it
+to `false` makes an enabled ACQBULK fail in the reference, native and Ghidra
+engines with `prerequisite grids are incomplete; concurrent grid execution is
+unsupported`. A disabled instruction does not acquire or fail. Callers must
+finish prerequisite grids and supply their resulting memory before executing
+a dependent launch; the built-in scheduler does not run several dependent
+grids concurrently. Standalone Python evaluation also records a `grid_wait`
+event, and an explicit `sass_grid_wait` runtime handler may provide acquisition.
+
 ## Dynamic input discovery
 
 Added 2026-12-15. Given a kernel and a known grid and block, `sass-discover` searches
@@ -1104,7 +1141,7 @@ from sass.decode import cubin
 from sass.emulate import discovery
 
 data = assemble_cubin(Path("examples/emulator/times3.sass").read_text())
-image = cubin.kernel_image(data, "times3")
+image = cubin.kernel_image(data, "times3", base=None)
 case = discovery.generate(image, grid=2, block=32, seed=42)
 print(case.reads, case.writes, case.stats)
 discovery.replay(image, case.json())

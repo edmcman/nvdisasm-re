@@ -62,6 +62,10 @@ PROFILES = {
                         idx=tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654, 0x3210, 0x7654, 0xcdef, 0x0f1e),
                         other=tuple(range(16)) + tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654),
                         destinations=('separate', 'alias_left')),
+    'iadd64_edges': dict(vectors=tuple((a,b,0,0,0) for a,b in (
+        (0,0), (0xffffffff,1), (0xffffffffffffffff,1),
+        (0x12345678ffffffff,0x100000001), (1 << 63,1 << 63),
+        (0,1), (1,0xffffffffffffffff)))),
     'integer_edges': dict(vectors=VECTORS),
     'comparison_legacy': dict(vectors=tuple((a, b, 0, p, low) for a, b, low in
         ((0, 0, 0), (0x80000000, 0x7fffffff, 1), (0x7fffffff, 0x80000000, 0), (MASK32, 0, 1)) for p in (0, 1))),
@@ -119,23 +123,26 @@ SUPPLEMENTS = (
 
 
 def names(op, cls, form):
-    if op in ('B2R', 'MEMBAR', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
+    if op in ('B2R', 'MEMBAR', 'ACQBULK', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
     if op in ('ATOMG', 'RED'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM'): return ['matrix_forms']
     if op == 'MUFU' and not autocase_remaining.blocked_reason(op, cls, form):
+        if form.get('mufuop', form.get('op')) in ('EX2', 'SQRT'): return ['mufu_root_exp']
         return ['mufu_sincos' if form.get('mufuop', form.get('op')) in ('SIN', 'COS') else 'mufu_reciprocal']
     if op in autocase_remaining.OPS: return ['remaining_forms']
     from tests.harness import autocase_extended, autocase_conversions, autocase_packed_fp, autocase_wide_fp
     if op in ('FHADD2','FHMUL2','FHFMA2'): return ['mixed_pair_forms']
     if op in ('LDC','LDCU','ULDC'): return ['constant_load_forms']
     if op in ('S2R','CS2R','S2UR'): return ['special_register_forms']
+    if op == 'LEPC': return ['program_counter_forms']
     if op == 'QSPC': return ['address_query_forms']
     if op in ('BRA','BRX','CALL','RET','EXIT','NOP'): return ['control_flow_forms']
     if op == 'MOV64IUR': return ['move64']
     if op == 'I2I': return ['integer_narrowing']
     if op == 'UI2IP': return ['packed_conversion_forms']
     if op == 'UVIMNMX': return ['packed_minmax']
+    if op == 'IADD' and cls.startswith('iadd_64_noimm__'): return ['iadd64_edges']
     if op in ('VIADD', 'IADD'): return ['integer_edges','uniform_arithmetic_random']
     if op in autocase_wide_fp.OPS: return ['binary32_pair_forms'] if op in autocase_wide_fp.PAIR_OPS else ['float_pack_forms']
     if op in ('HSET2','HSETP2'): return ['half_comparison_forms']
@@ -688,3 +695,14 @@ PROFILES['mufu_reciprocal'] = {'words': (
     'halves': (0, 0x8000, 1, 0x8001, 0x100, 0x101, 0x3ff, 0x400, 0x401,
                0x712, 0x713, 0x714, 0x3bff, 0x3c00, 0x3c01,
                0x4000, 0xbc01, 0x7713, 0x7bff, 0x7c00, 0xfc00, 0x7e01, 0xfc01)}
+
+PROFILES['mufu_root_exp'] = {
+    'halves': PROFILES['mufu_reciprocal']['halves'] + (
+        0x8002, 0x4bff, 0x4c00, 0xcb00, 0xce00, 0xce01),
+    'words': PROFILES['mufu_reciprocal']['words'] + (
+        0x33ffffff, 0x34000000, 0xb4000000, 0x3f81ffff, 0x3f820000, 0x3f840000,
+        0x3fffffff, 0x407fffff, 0x42ffffff, 0x43000000, 0xc2fbffff, 0xc2fc0000, 0xc2fc0001)}
+
+PROFILES['program_counter_forms'] = dict(
+    addresses=(0x1030, 0x1234fffffff0, 0x432100001000),
+    offsets=(0, 1, -1, 16, -32, (1 << 57) - 1, -(1 << 57)))

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from sass.assemble import assemble_cubin
 from sass.decode import cubin
-from sass.emulate import discover_cli, discovery, kernel
+from sass.emulate import discover_cli, discovery, kernel, native
 
 pytestmark = pytest.mark.native
 SOURCE = Path("examples/emulator/times3.sass")
@@ -12,6 +12,18 @@ SOURCE = Path("examples/emulator/times3.sass")
 @pytest.fixture(scope="module")
 def times3():
     return cubin.kernel_image(assemble_cubin(SOURCE.read_text()), "times3")
+
+
+@pytest.fixture
+def unresolved_mufu(monkeypatch):
+    primitive = native.primitive
+
+    def run(name, args, *pos, **kwargs):
+        if name in ('mufu_ex2', 'mufu_sqrt'):
+            raise native.Failure(f"MUFU approximation is unresolved for {name.removeprefix('mufu_').upper()}")
+        return primitive(name, args, *pos, **kwargs)
+
+    monkeypatch.setattr(native, 'primitive', run)
 
 
 def program(body, extra="", shared=""):
@@ -296,7 +308,7 @@ def test_ordinary_call_keeps_emulator_error(symbol, overwritten, addend):
 
 @pytest.mark.parametrize('operation', ['EX2', 'SQRT'])
 @pytest.mark.parametrize('affects', ['address', 'control', 'stored'])
-def test_approximation_provenance(operation, affects):
+def test_approximation_provenance(operation, affects, unresolved_mufu):
     tail = dict(address='''F2I.U32.TRUNC.NTZ R6, R5;
 IMAD.WIDE.U32 R6, R6, R11, c[0][$input];
 LDG.E R5, [R6.64];
@@ -341,7 +353,7 @@ def test_legacy_case(times3):
     discovery.replay(times3, record)
 
 
-def test_approximate_cli(tmp_path, capsys):
+def test_approximate_cli(tmp_path, capsys, unresolved_mufu):
     source = tmp_path/'mufu.sass'
     source.write_text(program('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;'))
     output = tmp_path/'mixed.jsonl'
@@ -380,7 +392,7 @@ def test_elf_assertion_relocations(rela):
                           symbol_section='', value=0, size=0, undefined=True, addend=-4 if rela else 0)
 
 
-def test_mixed_status_jsonl(tmp_path, capsys):
+def test_mixed_status_jsonl(tmp_path, capsys, unresolved_mufu):
     path = tmp_path/'mixed.sass'
     path.write_text(program('''LDG.E R5, [R2.64];
 ISETP.LT.U32.AND P0, PT, R5, 3, PT;
@@ -470,7 +482,7 @@ def test_approximation_prefers_exact(monkeypatch):
     assert case.stats['approximations'] == []
 
 
-def test_approximation_control_dependency():
+def test_approximation_control_dependency(unresolved_mufu):
     case = generate('''MOV R5, 0x3f800000;
 MUFU.EX2 R5, R5;
 FSETP.GE.AND P0, PT, R5, RZ, PT;

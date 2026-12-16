@@ -93,6 +93,7 @@ struct Environment {
   const prim::Range *ranges;    // QSPC's generic address ranges
   const char *ranges_error;     // the runtime's message when the context's ranges are malformed
   uint64_t bmov_keys[16], bmov_values[16];
+  uint32_t grid_dependencies_pending;
 };
 
 // m: the memory the lane shares (a block's); local: its own localmem (m when alone).
@@ -117,6 +118,11 @@ struct Atomic {
   }
   ~Atomic() { if (held) context.m.atomic_owner = nullptr; }
 };
+
+inline void grid_wait(const Ctx &c) {
+  if (c.env.grid_dependencies_pending)
+    throw Fault{"prerequisite grids are incomplete; concurrent grid execution is unsupported"};
+}
 
 inline AsyncState &async(const Ctx &c) {
   if (!c.warp.async) throw Fault{"async-copy state required"};

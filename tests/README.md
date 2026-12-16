@@ -570,6 +570,15 @@ underflow (fp16/32/64) only on its exact signature.
 
 ## Generated shared cases
 
+ACQBULK's `grid_dependencies` adapter (2026-12-15) covers its operand-free
+form on SM90 and later, active and inverted predication, completed prerequisites,
+and explicit pending-prerequisite errors. Sampling retains both enabled and
+disabled paths. `tests/ptx/acqbulk/` establishes the `griddepcontrol.wait`
+compiler mapping and rejects a bulk-wait interpretation. Its SM90 standalone
+fixture is available for GPU validation; local SM89 hardware cannot run it.
+Concurrent dependent-grid scheduling and memory visibility are outside the CPU
+runtime's single-launch contract.
+
 ### Running the planner
 
 ```sh
@@ -741,10 +750,10 @@ FSET/FSETP/UFSETP/DSETP, FCHK, FRND/UFRND, PLOP3/UPLOP3 and P2R/R2P/UP2UR.
 Cover LD/LDG/LDL/LDS/ST/STG/STL/STS, ELECT/MATCH/REDUX/SHFL/VOTE/VOTEU, BAR/BMOV/BREAK/BSSY/BSYNC/
 WARPSYNC and MUFU. These use memory and warp references for values, and supplied synchronization
 handlers for event contracts. Synchronization profiles do not claim to validate a multithread
-scheduler. Full-width MUFU SIN/COS (`mufu__*` classes) use the SM89 fixed-point reference
-(`refs/mufu.py`, profile `mufu_sincos`); the other MUFU operations get error contracts only, which
-are diagnostic, and the planner leaves their numerical coverage blocked until an independent
-hardware-specific approximation oracle exists.
+scheduler. MUFU value profiles use the independent references in `refs/mufu.py`.
+Scalar FP32 SIN/COS use `mufu_sincos`, scalar FP32 and FP16 SQRT/EX2 use `mufu_root_exp`,
+and supported RCP/RSQ forms use `mufu_reciprocal`. Unresolved operations have
+diagnostic error contracts and receive no numerical coverage.
 
 I2I uses the `integer_narrowing` profile in `autocase_integer_extra.py`: all
 available register, uniform, immediate, constant and CX sources, all four saturated
@@ -777,7 +786,7 @@ remain marked as primitive checks rather than native Python value validation.
 
 | Module | Operations | Family |
 |---|---|---|
-| `harness/autocase_integer_extra.py` | VIADD, UVIMNMX, UI2IP, MOV64IUR | `int_alu`, `int_simd`, `conversions` |
+| `harness/autocase_integer_extra.py` | IADD (including SM120 register-pair .64 with Pu=PT), VIADD, UVIMNMX, UI2IP, MOV64IUR | `int_alu`, `int_simd`, `conversions` |
 | `harness/autocase_conversions.py` | F2I/UF2I, I2F/I2FP/UI2F/UI2FP, F2F | `conversions` |
 | `harness/autocase_packed_fp.py` | F2IP/I2IP; HADD2/HMUL2/HFMA2/HMNMX2/HSET2/HSETP2 (HSET2/HSETP2 inputs from `autocase_half_profiles.py`'s audited table, `harness/data/half_comparison_inputs.json`) | `conversions`, `fp16` |
 | `harness/autocase_wide_fp.py` | FADD2/FMUL2/FFMA2; F2FP/UF2FP | `fp32x2`, `f2fp` |

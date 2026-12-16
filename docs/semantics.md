@@ -596,6 +596,12 @@ These are backend checks; instruction-form evidence remains separate.
 - These mixed-register forms, uniform aliases, PRMT, FSEL and ordinary FMNMX ("step 2") pass
   value/dataflow tests on all nine architectures.
 - Ordinary 32-bit IADD and VIADD are native; packed/saturating VIADD and its carry modes stay opaque.
+- SM120 IADD.64 register and uniform-register sources are native with Pu=PT (2026-12-15).
+  Rd, Ra and Rb/URb are aligned little-endian 32-bit register pairs; addition and source
+  negation operate modulo 2^64, including carry from the low word. Inputs are captured
+  before overlapping destinations are written. Immediate, .X, XOR and writable carry
+  outputs remain unresolved. Independent pair regressions and an address-to-LDG kernel
+  cover these forms in the emulator; SM120 hardware verification is pending.
 - R2UR is native for Pu = PT only.
 - Wide views containing the hardwired zero slot remain opaque (writing ordinary backing storage for a
   zero-register component would be wrong), except views starting at RZ/URZ itself, which keep all-zero
@@ -1334,8 +1340,15 @@ ordering guarantees and unsupported cases (2026-11-05).
   modifiers, the 16-bit forms' half select and Rd's zero high half). The CPU runtime implements
   full-width SIN/COS with the recovered SM89 integer model (`fp/mufu.py` 2026-10-19, `emulate/include/sass/mufu.hpp` since 2026-10-23): fixed-point turn
   reduction, 64 integer coefficient triples, retained square terms and final float32 rounding toward
-  zero. The model is generated wherever those forms exist; hardware evidence is SM89 only. The other
-  functions remain unresolved except RCP/RSQ and their 64H forms (2026-11-03).
+  zero. The model is generated wherever those forms exist; hardware evidence is SM89 only. Scalar
+  FP32 EX2 and SQRT use 17-bit local coordinates and integer quadratics with the same
+  retained square (2026-12-15). See [hardware facts](hardware-facts.md) for argument
+  reduction, full SM89 verification and the smaller SM90 sample. For scalar FP16 EX2 and SQRT,
+  the runtime widens the selected half exactly,
+  evaluates the FP32 model and rounds toward zero to FP16. NaNs become 0x7fff
+  and overflow produces infinity. All inputs matched both selectors on SM89.
+  LG2, TANH, BF16 EX2/SQRT and packed EX2 remain unresolved. Packed lanes use
+  `mufu_ex2_packed` to keep their error path distinct from scalar EX2.
   F32/64H reciprocals use integer piecewise quadratics with the same retained-partial-product
   square as SIN, independently established exceptional values and flushing. The coefficients
   are a reproducible high-precision realization of the observed function; their widths do not
@@ -2002,3 +2015,54 @@ the unused source registers; focused checks preserve their numerical outputs.
 Production dataflow passes in all four SM89/SM90 variants, while operation-count
 ratchets still differ from the pre-refactor baselines and require review.
 No baselines were updated.
+
+## ACQBULK and prerequisite grids (2026-12-15)
+
+`ACQBULK` implements PTX `griddepcontrol.wait`: the executing thread waits for
+all prerequisite grids in flight to finish and for their memory operations to
+be performed and visible to the current grid. This is a launch dependency,
+separate from LDGSTS groups, bulk-copy groups, CTA barriers, and ordinary
+scoreboard waits. The asynchronous family emits the ordered `grid_wait`
+operation (`sass_grid_wait`), reading `grid_dependencies` and writing
+`memory_order`. Input predication gates the acquire; generic encoded scoreboard
+waits retain their existing independent behavior.
+
+The md has one class, `acqbulk_`, with no explicit data operands or semantic
+modifiers on SM90, SM100, SM101, SM103, SM107 and SM120. Its predicate and
+scheduling fields use the normal instruction framework. The six descriptions
+agree; compiler emission was independently checked on SM90, SM100, SM103 and
+SM120 with CUDA 13.0.88. SM101 and SM107 support follows the md, without compiler
+or hardware evidence for those architectures.
+
+The CPU runtimes model launches whose prerequisites are already complete.
+`context.grid_dependencies_complete` defaults to `true`, including standalone
+instruction evaluation, because a request represents one isolated launch with
+no external prerequisite execution. Setting it to `false` makes an enabled
+ACQBULK fail explicitly: concurrent grid execution is unsupported. A Python
+runtime handler for `sass_grid_wait` can wait and publish prerequisite writes
+before returning. The built-in runtime never completes unrelated async-copy
+queues. Reference cases cover active/inactive and inverted guards, completed
+and pending prerequisites, unchanged registers, and the explicit acquire event.
+The SM90 whole-kernel fixture covers standalone execution only; concurrent
+programmatic dependent launches and hardware memory visibility remain unverified.
+
+The PTX mapping, negative bulk-wait controls and corpus provenance are recorded
+in `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
+[PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).
+
+## LEPC (2026-12-15, #143)
+
+The control family models LEPC as a 64-bit address value: plain LEPC returns the
+current instruction address; the immediate form returns the next instruction
+address plus signed `sImm58`, modulo 2^64. Shared instruction-address expressions
+lower this calculation into the Python lifter, native emulator and SLEIGH.
+No new runtime primitive or caller context is needed. A direct SLEIGH branch-target
+subtable exports code memory, so this data-producing instruction uses explicit
+address arithmetic instead. Predication and paired/zero-register writes use the
+existing family machinery. See [hardware evidence](hardware-facts.md#warps-threads-and-control-flow).
+
+Compiler-anchored integration fixtures resolve their own narrow set of code
+relocations into the emulator's code image. Production cubin loading still does
+not link device functions or apply code relocations. Code generation supports
+matching machine-description forms on every architecture; hardware evidence is
+limited to SM89 plain LEPC and SM90 plain/immediate LEPC.

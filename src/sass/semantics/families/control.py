@@ -1,4 +1,4 @@
-"""Control flow: BRA, EXIT, CALL, RET, NOP. Branch-stack depth changes (CALL's default INC, RET's
+"""Control flow: BRA, EXIT, CALL, RET, LEPC, NOP. Branch-stack depth changes (CALL's default INC, RET's
 DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets and uniform predicates are
 unmodelled."""
 from sass.semantics import ordered
@@ -88,3 +88,10 @@ def nop(i):
 def brx(i):
     required(i, "depth", "nodepth", "nodepth_bra")
     return i.transfer("goto", i.addr() + 16 + address(i, "Ra", "Ra_offset"), condition(i))
+
+
+@family("LEPC")
+def lepc(i):
+    """Rd = this instruction's address, or the next instruction's address + signed sImm58."""
+    value = i.addr() + 16 + sext(i.imm("sImm58"), 64) if i.has_operand("sImm58") else i.addr()
+    return i.assign_from_inputs(Rd=value)

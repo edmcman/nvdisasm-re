@@ -18,3 +18,7 @@ def divergence_branch(cond, mask, waiting, pp=True):
 def deferred_branch_outputs(cond):
     """SM89 cooperative fixture: a deferred arrival leaves every lane executing BRA."""
     return [int(cond == "CONV")] * 32
+
+
+def lepc(pc, immediate=None):
+    return (pc if immediate is None else pc + 16 + immediate) % (1 << 64)

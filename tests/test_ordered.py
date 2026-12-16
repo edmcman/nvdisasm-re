@@ -246,7 +246,7 @@ def test_mufu_uses_captured_values_without_an_environment():
 def test_unselected_mufu_approximation_does_not_fail():
     from sass.semantics import primitive
     expression = bitvec.ite(bitvec.reg("P", 0, 1, 1),
-                            primitive.mufu("EX2", bitvec.const(0x3e800000, 32)),
+                            primitive.mufu("LG2", bitvec.const(0x3e800000, 32)),
                             bitvec.const(42, 32))
     builder = ordered.Builder()
     builder.assign_from_inputs([(("R", 0, 1), expression)])

@@ -1,10 +1,11 @@
 from itertools import product
 
 from tests.harness import autocase_profiles
-from tests.refs import asynchronous, barrier, cache
+from tests.refs import asynchronous, barrier, cache, grid
 
-OPS = {"B2R", "MEMBAR", "LDGSTS", "LDGDEPBAR", "DEPBAR", "CCTL", "ERRBAR", "YIELD"}
-FAMILIES = {op: "asynchronous" if op in ("LDGSTS", "LDGDEPBAR", "DEPBAR") else "control" for op in OPS}
+OPS = {"ACQBULK", "B2R", "MEMBAR", "LDGSTS", "LDGDEPBAR", "DEPBAR", "CCTL", "ERRBAR", "YIELD"}
+FAMILIES = ({op: "control" for op in OPS} | dict.fromkeys(("LDGSTS", "LDGDEPBAR", "DEPBAR"), "asynchronous") |
+            {"ACQBULK": "grid_dependencies"})
 
 
 def generate(c, k, form, profiles):
@@ -71,6 +72,17 @@ def generate(c, k, form, profiles):
                            __max_ops=dict(count=12, userops=["sass_cache_control"])), form,
                       observe_memory=[dict(space="ram", address=event["address"], size=128)],
                       hardware=dict(adapter="memory", expected=dict(__memory=payload.hex())))
+        case "ACQBULK":
+            for predicate, invert, complete in product((0, 1), (0, 1), (False, True)):
+                s = Inputs(c, k, form)
+                s.fields.update(Pg=0, **{"Pg@not": invert})
+                s.registers.update(P0=predicate, R8=0x12345678, UR8=0x87654321)
+                expected = grid.wait(complete, predicate ^ invert)
+                expected.update(P0=predicate, R8=0x12345678, UR8=0x87654321,
+                                __max_ops=dict(count=8, userops=["sass_grid_wait"], branches=True))
+                s.add(expected, form, observe=list(s.registers), context=dict(grid_dependencies_complete=complete),
+                      hardware=dict(skip="prerequisite-grid state is a runtime contract; standalone SM90 execution is covered by a fixture",
+                                    sampling_floor="grid-wait-active" if predicate ^ invert else "grid-wait-disabled"))
         case "LDGSTS": return copies(c, k, form)
         case "LDGDEPBAR":
             for board in range(6):

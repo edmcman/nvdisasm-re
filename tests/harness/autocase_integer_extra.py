@@ -56,6 +56,18 @@ def generate(c, k, form, profiles):
     if op == 'UI2IP':
         return pack(c, k, form)
     bname = source(k, 'Sb', 'Rb', 'URb')
+    if op == 'IADD' and k.name in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR'):
+        if set(form) - {'size', 'Ra@negate', bname+'@negate'}:
+            raise autocases.Unsupported('unhandled wide add modifiers')
+        for a,b,_,_,_ in autocase_profiles.vectors('iadd64_edges'):
+            for rd in (2,4,6):
+                s = autocases.Inputs(c,k,form)
+                s.operand(('Ra',),a,4,size=8)
+                s.operand((bname,),b,6,size=8)
+                result = integer.iadd64(a,b,form.get('Ra@negate')=='set',form.get(bname+'@negate')=='set')
+                dest = s.output(('Rd',),rd)
+                s.add({dest:result & 0xffffffff,'R'+str(rd+1):result >> 32},form)
+        return c
     if op in ('VIADD', 'IADD'):
         allowed = {'fmt', 'isat', 'Ra@negate', bname+'@negate'}
         if set(form)-allowed: raise autocases.Unsupported('unhandled integer add modifiers')

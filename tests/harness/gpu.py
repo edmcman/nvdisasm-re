@@ -5,6 +5,8 @@ import pytest
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from math import prod
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Callable
 from sass import launch
 from sass.decode import cubin, pydecode
@@ -25,7 +27,10 @@ def compile(kernel, *flags, arch="SM89"):
     out = CACHE / "kernels" / f"{kernel}-{key}.cubin"
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([*argv, str(source), "-o", str(out)], check=True)
+        with TemporaryDirectory(dir=out.parent) as tmp:
+            pending = Path(tmp) / out.name
+            subprocess.run([*argv, str(source), "-o", str(pending)], check=True)
+            pending.replace(out)
     return out.read_bytes()
 
 
@@ -64,7 +69,10 @@ class Fixture:
     @property
     def fingerprint(self):
         """What a GPU run checks: the kernel (text, constants, parameters; not the other kernels sharing its cubin), launch, inputs and reference outputs."""
-        launch = (cubin.kernel_image(self.image, self.kernel), self.kernel, self.input_size, self.output_size, self.arguments, self.block, self.expected)
+        image = cubin.kernel_image(self.image, self.kernel, base=None)
+        relocations = [r for r in image.pop('relocations', []) if not r['section'].startswith('.debug')]
+        if relocations: image['relocations'] = relocations
+        launch = (image, self.kernel, self.input_size, self.output_size, self.arguments, self.block, self.expected)
         if self.grid is not None: launch += (self.grid,)
         return hashlib.sha256(self.data + repr(launch).encode()).hexdigest()[:16]
 

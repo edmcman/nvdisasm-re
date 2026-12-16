@@ -195,8 +195,11 @@ def capture(code, case, temp, output, raw=False):
     code.parameter(temp, 64); code.parameter(temp + 1, 68)
     code.emit('uldc_const__RCR', URd=4, Sa_bank=0, Sa_addr=launch.GLOBAL_DESCRIPTOR[code.arch], sz='64')
     if not raw and '__counter' in case.expected: names.append('__counter')
+    if (case.hardware or {}).get('adapter') == 'code_address': names += ['__code_base_low', '__code_base_high']
     for n in names:
-        if n == '__counter': code.copy(temp + 2, f'R{temp + 3}')
+        if n.startswith('__code_base_'):
+            code.emit('mov__RC', Rd=temp + 2, Sb_bank=2, Sb_addr=0 if n.endswith('low') else 4, PixMaskU04=15)
+        elif n == '__counter': code.copy(temp + 2, f'R{temp + 3}')
         elif n in ('PT', 'UPT'): code.mov(f'R{temp + 2}', 1)
         elif n in ('RZ', 'URZ'): code.mov(f'R{temp + 2}', 0)
         elif n.startswith('UP') or n.startswith('P'):
@@ -274,7 +277,9 @@ def scalar_probe(scenarios, name, raw=False):
         if join: join()
         observations.append((output, names)); output = end
     code.emit('exit_')
-    return Probe(name, scenarios, code, constants(scenarios[0].case), observations, output, shared=shared, arena=bytes(arena), frame_size=frame, threads=32 if scenarios[0].kind in ('warp', 'matrix', 'lane') else 1,
+    banks = constants(scenarios[0].case)
+    if scenarios[0].kind == 'code_address': banks += ((2 << 32, bytes(8).hex()),)
+    return Probe(name, scenarios, code, banks, observations, output, shared=shared, arena=bytes(arena), frame_size=frame, threads=32 if scenarios[0].kind in ('warp', 'matrix', 'lane') else 1,
                  grid=scenarios[0].case.request['registers']['SR_CTAID.X'] + 1 if scenarios[0].kind == 'ctaid' else 1, raw=raw)
 
 
@@ -331,7 +336,7 @@ def kernels(scenarios, raw=False):
                 tuple(s.case.request.get('observe', [])) if raw else ())].append(s)
     out = []
     for (_, kind, _, parallel, _), group in groups.items():
-        if kind not in ('scalar', 'cx', 'memory', 'async', 'warp', 'matrix', 'branch', 'qspc', 'ctaid', 'lane'): raise ValueError(f'GPU adapter {kind!r} is not implemented')
+        if kind not in ('scalar', 'cx', 'memory', 'async', 'warp', 'matrix', 'branch', 'qspc', 'ctaid', 'lane', 'code_address'): raise ValueError(f'GPU adapter {kind!r} is not implemented')
         if parallel:
             out.append(parallel_probe(group, f'probe_{len(out)}')); continue
         size = 1 if kind in ('warp', 'matrix', 'lane', 'ctaid') else BATCH_CASES
@@ -368,7 +373,12 @@ def image(probes):
         source.validate_resources(arch, k)
         k.code += op('nop_', arch=arch).to_bytes(16, 'little') * ((-len(k.code) % 256) // 16)
         module.kernels.append(k)
-    return elf.link(module)
+    binary = elf.link(module)
+    anchors = [p.name for p in probes if p.scenarios[0].kind == 'code_address']
+    if anchors:
+        from tests.harness import code_address
+        binary = code_address.relocate(binary, anchors)
+    return binary
 
 
 def judged(case, names, values, arch="SM89"):
@@ -425,9 +435,13 @@ def execute(driver, probes, binary=None):
                 driver.call('cuCtxSynchronize')
                 buffer = ctypes.create_string_buffer(p.output_size)
                 driver.call('cuMemcpyDtoH_v2', buffer, output, ctypes.c_size_t(p.output_size))
-            for s, (offset, names) in zip(p.scenarios, p.observations):
+            for index, (s, (offset, names)) in enumerate(zip(p.scenarios, p.observations)):
                 values = [int.from_bytes(buffer.raw[i:i + 4], 'little') for i in range(offset, offset + len(names) * 4, 4)]
-                results[s.id] = dict(names=names, values=values)
+                if s.kind == 'code_address':
+                    from tests.harness import code_address
+                    target = p.code.targets[index][0]
+                    results[s.id] = code_address.captures(s.case, names, values, target, p.raw, s.arch)
+                else: results[s.id] = dict(names=names, values=values)
     finally:
         failed = sys.exception() is not None
         try:
@@ -464,7 +478,7 @@ def isolated(probes, timeout=30):
     return dict(results=result, device=device, kernels=binaries)
 
 
-def observation(case, names, values):
+def observation(case, names, values, code_address=None):
     """Decode captures without consulting expected values or comparison tolerances."""
     memory = [bytearray(m['size']) for m in case.request.get('observe_memory', [])]
     registers = {}
@@ -473,7 +487,7 @@ def observation(case, names, values):
             _, index, offset, size = name.split(':')
             memory[int(index)][int(offset):int(offset) + int(size)] = value.to_bytes(4, 'little')[:int(size)]
         else: registers[name] = value
-    return dict(registers=registers,
+    return dict(registers=registers, **(dict(code_address=code_address) if code_address is not None else {}),
                 memory=[dict(m, hex=bytes(data).hex()) for m, data in zip(case.request.get('observe_memory', []), memory)])
 
 

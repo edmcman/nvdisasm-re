@@ -21,7 +21,7 @@ def run(job):
     started = time.monotonic()
     result = dict(id=row['id'], backend=row['backend'], sm=row['sm'])
     try:
-        image = cubin.kernel_image(Path(row['path']).read_bytes(), row['name'])
+        image = cubin.kernel_image(Path(row['path']).read_bytes(), row['name'], base=None)
         options = {} if baseline else dict(approximate=approximate)
         case = engine.generate(image, grid=row['grid'], block=row['block'], seed=row.get('seed', 0), **options)
         result.update(status=getattr(case, 'status', 'verified'), stats=case.stats)

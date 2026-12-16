@@ -1245,3 +1245,69 @@ GPU execution; it cannot establish a fallback model.
 Local compiler captures are under `.cache/request5-sm75/`:
 `nonzero-add-{all-phases,phases}.txt`, `nonzero-add-precision.jsonl`,
 `nonzero-add-traced.cubin`, and `optimizer-target.jsonl`.
+
+## ACQBULK is griddepcontrol.wait (2026-12-15; issue #140)
+
+**Semantics:** ACQBULK acquires prerequisite-grid completion and visibility.
+It is not `cp.async.bulk.wait_group 0`. The local CuLifter NVVM handler's
+conservative mapping to that PTX bulk wait is not a reference for this opcode.
+NVIDIA's PTX ISA `griddepcontrol.wait` specifies waiting until all prerequisite
+grids in flight finish and their memory operations are performed and visible
+to the current grid. PTX introduced the instruction in 7.8, targeting SM90+.
+
+Compiler: CUDA 13.0.88 ptxas, SHA256
+`daba837a68265cae38c832d13399b61dab811891de9b8914defddef143b849f2`.
+Disassembler: CUDA 13.4.92 nvdisasm. Controlled PTX probes are committed under
+`tests/ptx/acqbulk/`; compile with `ptxas -arch=sm_90 -O3 INPUT -o OUTPUT.cubin`,
+then disassemble with `nvdisasm -c -hex OUTPUT.cubin`.
+
+| Controlled PTX | CUDA 13.0.88 SM90 output |
+| --- | --- |
+| `griddepcontrol.wait` | `ACQBULK` |
+| `griddepcontrol.launch_dependents` | `PREEXIT`, no ACQBULK |
+| `cp.async.bulk.commit_group` | `UTMACMDFLUSH` |
+| `cp.async.bulk.wait_group.read N` | `DEPBAR.LE SB0, N` |
+| `cp.async.bulk.wait_group N` | `DEPBAR.LE SB0, N; CCTL.IVALL` |
+
+Bulk controls use a live shared-to-global bulk transfer before the commit and
+wait; N=0 and N=1 were compared independently. A wait without preceding copies
+also emits DEPBAR plus CCTL, without ACQBULK. The same grid wait and bulk
+wait/read controls were checked on SM100 and SM120. The grid wait was also
+compiled on SM103 with PTX 9.0. CUDA 13.0.88 rejects `-arch=sm_101`; no compiler
+claim is made for SM101 or SM107. These are compiler observations, not hardware
+validation. Since the controlled pair isolates the PTX action and emits the
+exact target directly, no ptxas decompilation or guessed internal handler
+semantics are needed to establish this mapping.
+
+The SM90 grid wait probe emits ACQBULK at offset 0x30, with 128-bit word
+`2e780000000000000000000000e20f00` (little-endian bytes). Its opcode is 0x82e;
+Pg=PT, inversion=0, req_bit_set=0. Its md scheduling fields are not a bulk-group
+count. All six supported architectures have identical ACQBULK md text.
+
+**Corpus provenance:** inspected `/home/ed/Projects/vine-corpus/artifacts` on
+2026-12-15. ACQBULK occurs 420 times in 368 SASS files from 45 SM90 model cases:
+201 XLA files, 144 TensorRT files, 13 ONNX Runtime files and 10 Inductor files.
+These counts include captured module instances rather than deduplicated kernels.
+For example, the `llama-decode.xla.fp32.reduced.a58ce9e52bc6` case's
+`device/wrapped_broadcast_6.sass` contains ACQBULK at 0x30, before ordinary global
+loads and stores, with no preceding bulk operation. The
+`diffusion-unet.tensorrt.fp32.reduced.4c666bf86a28` case's
+`device/myl_Add_84a875e8d9ed.sass` likewise contains it at 0x30. These entry
+acquires motivated the grid-dependency probe; the opcode name alone had suggested
+the incorrect bulk-copy interpretation. Archived PTX companions were not available
+for these two cubins, so the controlled compiler probes establish the PTX mapping.
+
+**Testing/environment:** local hardware is SM89 and cannot execute ACQBULK.
+The SM90 standalone CUDA fixture retains `griddepcontrol.wait` and observable
+memory output for later hardware execution. It does not claim to verify
+concurrent dependent launches. CPU support assumes external prerequisites have
+already completed, rejecting an explicitly pending prerequisite state.
+
+The matching cubins include additional text sections and repeated module copies.
+Across the 368 cubin companions, all 6,328 ACQBULK occurrences (nine distinct
+128-bit words) lifted and evaluated successfully with completed prerequisites.
+The corpus's selected `host/host.yaml` records stream IDs and launch order, but
+its retained `debug/tooling/capture.cpp` copies dimensions, shared bytes and
+stream from `cuLaunchKernelEx` without recording `config->attrs`. These records
+therefore do not establish whether programmatic launch dependencies were enabled.
+ACQBULK's presence alone does not supply a prerequisite-launch relationship.

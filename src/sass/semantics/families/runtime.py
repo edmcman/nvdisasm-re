@@ -19,7 +19,7 @@ def mufu(i):
     """Rd = MUFU.fn of the source after |.| and -: an argument-only hardware approximation,
     mufu_<fn> (SIN/COS: the recovered SM89 model, src/sass/emulate/include/sass/mufu.hpp; the 64H forms on a
     double's high word). The 16-bit forms read the H0/H1 half and zero Rd's high half (SM89 GPU);
-    the SIMD form (SM103+) does both halves, Sb the high one."""
+    the SIMD form (SM103+) selects both halves but has no numerical model."""
     fn = str(i.select_fork("mufuop|op"))
     if fn not in primitive.MUFU: unmodelled(f"MUFU.{fn}")
     src = i.resolve("Rb|Sb|URb")
@@ -30,7 +30,8 @@ def mufu(i):
     if fmt not in primitive.HALVES: unmodelled(f"MUFU.{fmt}")
     if i.cls.startswith("mufu_fp16_simd"):
         hi, lo = (half(i, "Sb", 0), half(i, "Sb1", 0)) if i.has_operand("Sb1") else (half(i, src, 1), half(i, src, 0))
-        return i.assign_from_inputs(Rd=concat(primitive.mufu(fn, hi, fmt), primitive.mufu(fn, lo, fmt)))
+        if fn != "EX2": unmodelled(f"packed MUFU.{fn}")
+        return i.assign_from_inputs(Rd=concat(primitive.mufu("EX2_PACKED", hi, fmt), primitive.mufu("EX2_PACKED", lo, fmt)))
     h = str(i.select_fork("extract")) if i.has_operand("extract") else "H0"
     if h not in ("H0", "H1"): unmodelled(f"extract {h}")
     return i.assign_from_inputs(Rd=zext(primitive.mufu(fn, half(i, src, int(h[1])), fmt), 32))

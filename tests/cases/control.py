@@ -99,7 +99,7 @@ def branch(a, b, c):
 
 
 def gpu_fixtures(arch="SM89"):
-    from tests.harness import arguments, cache_controls, scalar, synchronization, warp_sync
+    from tests.harness import arguments, cache_controls, lepc, scalar, synchronization, warp_sync
     return [scalar.launch("branch", branch, arch=arch), arguments.fixture(arch),
             *synchronization.reductions(arch), *synchronization.barrier_states(arch),
-            *synchronization.indirect_branches(arch), *cache_controls.fixtures(arch), *warp_sync.fixtures(arch)]
+            *synchronization.indirect_branches(arch), *lepc.fixtures(arch), *cache_controls.fixtures(arch), *warp_sync.fixtures(arch)]
