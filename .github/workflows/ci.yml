@@ -235,7 +235,9 @@ jobs:
       - name: Run Ghidra tests
         env:
           SASS_GHIDRA_CACHE_STATS: ${{ runner.temp }}/ghidra-cache-stats
-        run: nice uv run pytest -m ghidra --arch ${{ matrix.arch }} --fp all --durations=20 --deselect tests/test_coverage.py::test_coverage
+        run: |
+          export JAVA_HOME_OVERRIDE="$JAVA_HOME"
+          nice uv run pytest -m ghidra --arch ${{ matrix.arch }} --fp all --durations=20 --deselect tests/test_coverage.py::test_coverage
       - name: Report Ghidra cache reuse
         if: always()
         run: |
