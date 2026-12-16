@@ -41,10 +41,19 @@ class Instruction:
             return 'unsupported barrier in cooperative scope: ' + d.text
         if k.mnemonic == 'BAR' and {'Rb', 'Rc'} <= k.operand_types.keys():
             return 'unresolved packed-register barrier: ' + d.text
-        if k.mnemonic in ('BREAK', 'BMOV'):
+        if k.mnemonic == 'BMOV':
+            match k.name:
+                case 'bmov_clear__Rd' if d.env['cbu_state'] < 16: return None
+                case 'bmov_clear_barrier_' if d.env['clear']: return None
+                case 'bmov_pquad__RIR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
             return 'unsupported synchronization in cooperative scope: ' + d.text
         if k.mnemonic == 'WARPSYNC' and not primitive.supported_warp_sync(k):
             return 'unsupported warp synchronization in cooperative scope: ' + d.text
+        if k.mnemonic in ('RED', 'REDG'):
+            from sass.semantics.families import atomic
+            def label(name):
+                return ir.load(arch).rev_enums[k.operand_types[name].type].get(d.env.get(name))
+            if atomic.gpu_add(k.name, label): return None
         if self.unsupported_scope(arch) == 2 and k.mnemonic not in ('ATOMG', 'MEMBAR'):
             return 'unsupported ordering in launch scope: ' + d.text
         return None

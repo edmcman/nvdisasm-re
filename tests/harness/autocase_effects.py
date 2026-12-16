@@ -12,6 +12,11 @@ def generate(c, k, form, profiles):
     from tests.harness.autocases import Inputs, Unsupported
     if profiles != ["effect_forms"]: raise Unsupported("incompatible effect profile")
     match k.mnemonic:
+        case "YIELD":
+            for predicate in (0, 1):
+                s = Inputs(c, k, form)
+                s.predicate(("Pp",), predicate, 0)
+                s.add(dict(P0=predicate), form, hardware={"skip": "scheduling requires cooperating lanes"})
         case "B2R":
             for result in autocase_profiles.PROFILES["effect_forms"]["results"]:
                 indices = range(16) if form["mode"] == "BAR" else (0,)

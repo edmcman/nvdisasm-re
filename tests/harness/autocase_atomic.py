@@ -2,7 +2,7 @@ from tests.harness import autocase_profiles
 from tests.harness.case import pair
 from tests.refs import atomic
 
-OPS = {"ATOMG", "RED"}
+OPS = {"ATOMG", "RED", "REDG"}
 FAMILIES = dict.fromkeys(OPS, "atomic")
 INTEGER_SIZES = {"32": (32, False), "S32": (32, True), "64": (64, False), "S64": (64, True),
                  "128": (128, False)}
@@ -15,8 +15,11 @@ def generate(c, k, form, profiles):
     size = INTEGER_SIZES.get(form.get("sz"))
     op = "CAS" if "cas" in k.operand_types else form.get("op")
     floating = form.get("sz") in FLOAT_SIZES and op == "ADD"
-    reduction = k.mnemonic == "RED"
-    if reduction and (k.name != "red_uniform__memdesc" or op != "ADD" or form.get("sz") != "32"):
+    reduction = k.mnemonic in ("RED", "REDG")
+    gpu_add = (k.name in ("red_uniform__memdesc", "redg_fp_uniform__memdesc") and
+               all(form.get(key) == label for key, label in
+                   dict(e="E", op="ADD", sz="F32.FTZ.RN", sem="STRONG", sco="GPU").items()))
+    if reduction and not gpu_add and (k.name != "red_uniform__memdesc" or op != "ADD" or form.get("sz") != "32"):
         raise Unsupported("RED form unresolved")
     if floating:
         size = FLOAT_SIZES[form["sz"]], False

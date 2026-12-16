@@ -9,7 +9,7 @@ from sass.md import expression
 from sass.semantics.family import roles
 from sass.sleigh.registers import ENUM_FILE, REG_FILES
 
-WARP_CONTEXT = frozenset(('SHFL', 'VOTE', 'VOTEU', 'MATCH', 'REDUX', 'ELECT', 'BRA', 'BSSY', 'LDSM', 'HMMA'))
+WARP_CONTEXT = frozenset(('SHFL', 'VOTE', 'VOTEU', 'MATCH', 'REDUX', 'ELECT', 'BRA', 'BMOV', 'BSSY', 'LDSM', 'STSM', 'HMMA'))
 
 
 class Fault(Exception):

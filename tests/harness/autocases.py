@@ -478,6 +478,17 @@ def integer_cases(c, k, form, profiles):
                {'fmt', p + '@not'} if op == 'IMNMX' else {p + '@not'} if op in ('SEL', 'USEL') else
                {'mode', 'SrcAFmt', 'SrcBFmt', 'Rc@negate'} if op == 'IDP' else {'dir', 'cw', 'fmt', 'hilo', 'xor'})
     if set(form) - allowed: raise Unsupported('unhandled modifiers: ' + ', '.join(sorted(set(form) - allowed)))
+    if k.name == 'isetp_64__RsIR_RIR_noEX' and form.get('fmt') == 'S64':
+        for j, (a, b, _, _, _) in enumerate(autocase_profiles.vectors('iadd64_edges')):
+            s = Inputs(c, k, form)
+            s.operand(('Ra',), a, 4, size=8)
+            s.operand(('Sb',), b, 6)
+            s.predicate(('Pp',), j & 1, 4)
+            effective = (j & 1) ^ (form.get('Pp@not') == 'set')
+            outputs = integer.isetp(integer.sext(a, 64), integer.sext(b & 0xffffffff, 32),
+                                    form['icmp'], form['bop'], effective)
+            s.setp_outputs(*outputs, form)
+        return c
     if op in ('ISETP', 'UISETP', 'IMNMX') and form.get('fmt') not in ('U32', 'S32'):
         raise Unsupported('unsupported integer format')
     if op in ('ISETP', 'UISETP'):

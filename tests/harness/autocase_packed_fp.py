@@ -33,7 +33,7 @@ def blocked_reason(op,form,cls=''):
     if form.get('xorsign','noxorsign')!='noxorsign' or 'isA' in form:
         return 'min/max XORSIGN and source-predicate outputs remain manual'
     if op in ('HADD2','HMUL2',*FMA_OPS) and form.get('ofmt','F16_V2')!='F16_V2' and not (
-            op in FMA_OPS and form.get('ofmt') == 'BF16_V2'):
+            (op in FMA_OPS or op == 'HADD2') and form.get('ofmt') == 'BF16_V2'):
         return 'mixed-format packed arithmetic remains manual'
     if form.get('Dfmt.Afmt.Bfmt','F16_V2') not in ('F16_V2', 'F16x2.F16x2.F16x2'):
         return 'mixed-format packed multiply remains manual'
@@ -291,6 +291,7 @@ def half(c,k,form,matrix=False):
             for lane in (0,1):
                 xs=[pair[lane] for pair in pairs]
                 if fmt == 'BF16':
+                    if op == 'HADD2': xs.insert(1, 0x3f80)
                     result = fpformat.fused(*xs) if exact else fpformat.readable_bf16_fused(*xs)
                 elif exact:
                     if op=='HMUL2' and mode=='FMZ' and any(x&0x7c00==0 for x in xs):result=0

@@ -107,6 +107,23 @@ def operand_width(i, w, *names):
     if any(i.width(n) != w for n in ('Rd', *names)): unmodelled('width')
 
 
+@family('FHADD', 'FHFMA', classes=lambda k: k.name in ('fhadd__RR', 'fhfma__RRR'))
+def mixed_scalar(i):
+    fmt = i.select_fork('mode16')
+    def source(name, field):
+        x = i.value(name, modifiers=False)
+        half = i.select_lookup(field, {'H0': trunc(x, 16), 'H1': extract(x, 31, 16)})
+        match fmt:
+            case 'F16': value = widen_half(half)
+            case 'BF16': value = concat(half, const(0, 16))
+            case _: unmodelled('mixed source format')
+        value = i.modified(name, 'absolute', value, float_abs)
+        return i.modified(name, 'negate', value, float_neg)
+    a, c = source('Ra', 'extract_a'), i.fvalue('Rc')
+    r = fadd(a, c, rounding(i)) if i.opcode == 'FHADD' else fused(i, a, source('Rb', 'extract_b'), c)
+    return result(i, False, r)
+
+
 @family('FADD')
 def fadd_(i):
     """Rd = Ra + Rc."""
@@ -604,11 +621,12 @@ def half_arithmetic(i):
         if ftz: r = half_flushed_result('add', (a, c), r)
         if half_saturating(i)[0]: r = saturated(r)
         return i.assign_from_inputs(Rd=widen_half(r))
-    if ofmt == 'BF16_V2' and fma:
+    if ofmt == 'BF16_V2':
         if no_flush(i): unmodelled('BF16 flushing')
         sat, relu = half_saturating(i)
         if sat: unmodelled('BF16 SAT')
         inputs = [half_lanes(i, n, s, False) for n, s in zip(names, half_swizzles(i, fma))]
+        if not fma: inputs.insert(1, (const(0x3f80, 16),) * 2)
         if not readable(i):
             r = fpformat.bf16_packed(*(concat(x[1], x[0]) for x in inputs))
             return assign_half_result(i, r, relu, 'BF16')

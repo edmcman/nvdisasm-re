@@ -37,7 +37,15 @@ def update(op, old, value, replacement=None, signed=False):
         case _: unmodelled(f"atomic operation {op}")
 
 
-@family("ATOMG", "RED", classes=lambda k: k.mnemonic == "ATOMG" or k.name == "red_uniform__memdesc",
+REDUCTIONS = ("red_uniform__memdesc", "redg_fp_uniform__memdesc")
+
+
+def gpu_add(cls, fields):
+    return cls in REDUCTIONS and all(fields(key) == label for key, label in
+        (("op", "ADD"), ("sz", "F32.FTZ.RN"), ("sem", "STRONG"), ("sco", "GPU"), ("e", "E")))
+
+
+@family("ATOMG", "RED", "REDG", classes=lambda k: k.mnemonic == "ATOMG" or k.name in REDUCTIONS,
         modifier_roles={"cop": "hint", "sem": "effect", "sco": "effect", "private": "effect"})
 def atomg(i):
     size = str(i.select_fork("sz"))
@@ -46,7 +54,8 @@ def atomg(i):
     if size not in sizes: unmodelled(f"atomic type {size}")
     width = sizes[size]
     op = str(i.select_fork("cas" if i.has_operand("cas") else "op"))
-    if i.opcode == "RED" and (op != "ADD" or size != "32"):
+    integer_red = i.opcode == "RED" and op == "ADD" and size == "32"
+    if i.opcode != "ATOMG" and not integer_red and not gpu_add(i.cls, i.select_fork):
         unmodelled("RED form unresolved")
     if op == "SAFEADD": unmodelled("SAFEADD overflow and predicate result")
     if i.select_fork("sem") == "MMIO": unmodelled("atomic MMIO environment")

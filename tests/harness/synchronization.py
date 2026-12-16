@@ -5,6 +5,20 @@ from tests.harness import gpu
 from tests.refs import barrier
 
 
+DISJOINT = '''
+@P0 BRA odd;
+BSSY B0, even_done;
+MOV R8, 5;
+BSYNC B0;
+even_done:
+BRA done;
+odd:
+BSSY B0, odd_done;
+MOV R8, 7;
+BSYNC B0;
+odd_done:
+done:
+'''
 NESTED = '''
 BSSY B0, joined;
 @P0 BRA odd;
@@ -148,6 +162,7 @@ done:
 def fixtures(arch):
     from tests.refs.control import deferred_branch_outputs
     cases = (
+        ('disjoint', DISJOINT, [5, 7] * 16, ('BSSY', 'BSYNC')),
         ('nested', NESTED, nested_expected(32), ('BSSY', 'BSYNC', 'VOTE')),
         ('exited', EXITED, [0 if i & 1 else 0x55555555 for i in range(32)], ('BSSY', 'BSYNC', 'VOTE')),
         ('predicated', PREDICATED, [0xaaaaaaaa if i & 1 else 3 for i in range(32)], ('BSSY', 'BSYNC')),

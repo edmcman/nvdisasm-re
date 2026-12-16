@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 1188644,
-    "unresolved_semantics": 377939,
-    "requirements": 203631,
-    "generated": 15034,
-    "covered_requirements": 179446,
-    "blocked": 24185,
+    "unresolved_semantics": 372956,
+    "requirements": 208077,
+    "generated": 15307,
+    "covered_requirements": 183457,
+    "blocked": 24620,
     "manual": 0
   },
   "gaps": [
@@ -281,7 +281,7 @@
     },
     {
       "cls": "bra_uniform_pred_",
-      "count": 24,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
@@ -1743,11 +1743,6 @@
       }
     },
     {
-      "cls": "fhadd__RR",
-      "count": 512,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "fhadd__RU",
       "count": 512,
       "reason": "unresolved semantics"
@@ -1780,11 +1775,6 @@
     {
       "cls": "fhadd2_d16b_urc__RUR",
       "count": 352,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "fhfma__RRR",
-      "count": 4096,
       "reason": "unresolved semantics"
     },
     {
@@ -1974,21 +1964,6 @@
     {
       "cls": "getlmembase_",
       "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RI",
-      "count": 12,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RR",
-      "count": 144,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RU",
-      "count": 144,
       "reason": "unresolved semantics"
     },
     {
@@ -2509,7 +2484,7 @@
     },
     {
       "cls": "isetp_64__RsIR_RIR_noEX",
-      "count": 96,
+      "count": 48,
       "reason": "unresolved semantics"
     },
     {
@@ -2963,7 +2938,7 @@
     },
     {
       "cls": "redg_fp_uniform__memdesc",
-      "count": 1200,
+      "count": 1188,
       "reason": "unresolved semantics"
     },
     {
@@ -3024,7 +2999,8 @@
     {
       "cls": "rpcmov_dstPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "rpcmov_dstPc_URb_",
@@ -3039,7 +3015,8 @@
     {
       "cls": "rpcmov_srcPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "setctaid_",
@@ -3107,6 +3084,15 @@
       "reason": "unresolved semantics"
     },
     {
+      "cls": "stg_256_memdesc__Ra64",
+      "count": 429,
+      "reason": "no usable reference/operand adapter",
+      "unit": "interactions",
+      "attempts": {
+        "neutral memory profile needs an issued nonzero access": 144
+      }
+    },
+    {
       "cls": "stg_256_uniform__Ra32",
       "count": 198,
       "reason": "unresolved semantics"
@@ -3153,7 +3139,7 @@
     },
     {
       "cls": "stsm__sImmOffset",
-      "count": 9,
+      "count": 6,
       "reason": "unresolved semantics"
     },
     {
@@ -3315,6 +3301,12 @@
       "cls": "uiadd3_64__URsIUR_RIR",
       "count": 4,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "uiadd3_64__URsIUR_RIR",
+      "count": 4,
+      "reason": "partial operand adapter unavailable",
+      "unit": "interactions"
     },
     {
       "cls": "uiadd3_64_x__URURUR_URURUR",
@@ -3714,11 +3706,6 @@
     {
       "cls": "viadd__RuIR_RIR",
       "count": 20,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "yield_inst_",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {

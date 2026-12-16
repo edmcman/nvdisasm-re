@@ -1,3 +1,8 @@
+def store_address(addresses, lane, matrix):
+    row, pair = divmod(lane, 4)
+    return addresses[8 * matrix + row] + 4 * pair
+
+
 def load(memory, addresses, lane, matrices=1, transpose=False, offset=0, uniform=None):
     uniform = uniform or [0] * 32
     group, thread = divmod(lane, 4)

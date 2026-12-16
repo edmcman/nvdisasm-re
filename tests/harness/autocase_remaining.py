@@ -240,21 +240,25 @@ def access(c,k,form):
     widths={'U8':1,'S8':1,'U16':2,'S16':2,'32':4,'64':8,'128':16}
     # SM75 LDS's .U sizes are the plain accesses (only LDS: the family leaves SIZE3's .U.128 opaque).
     if k.mnemonic=='LDS':widths|={'U':4,**{'U.'+n:v for n,v in widths.items()}}
-    if form.get('sz') not in widths: raise Unsupported('unknown memory access width')
+    dual = k.name in ('ldg_256_memdesc__Ra64', 'stg_256_memdesc__Ra64')
+    label = '256' if dual else form.get('sz')
+    if dual: widths[label] = 32
+    if label not in widths: raise Unsupported('unknown memory access width')
     if form.get('ad','IA')!='IA': raise Unsupported('unresolved memory addressing selector')
     if any(str(v).startswith('INVALID') for v in form.values()):
         raise Unsupported('reserved memory control')
-    if 'Rd2' in k.operand_types or 'Rb2' in k.operand_types:
+    if not dual and {'Rd2','Rb2'}.intersection(k.operand_types):
         raise Unsupported('unresolved dual memory registers')
-    size=widths[form['sz']];load=k.mnemonic.startswith('LD')
+    size=widths[label];load=k.mnemonic.startswith('LD')
     for index,value in enumerate(autocase_profiles.PROFILES['remaining_forms']['words']):
         if size > 4:
             value = autocase_profiles.PROFILES['remaining_forms']['wide_words'][index] & ((1 << (size * 8)) - 1)
-        s=Inputs(c,k,form);base=0x100;offset=(-16,0,16)[index]
+        if dual: value |= (value ^ ((1 << 128) - 1)) << 128
+        s=Inputs(c,k,form);base=0x100;offset=(-16,0,16)[index] * (2 if dual else 1)
         explicit32 = 'input_reg_sz_32_dist' in k.operand_types
         if explicit32 and form.get('e') == 'E': base = (0x100, 0xfffffff0, 0x10)[index]
         stride={'X1':1,'X4':4,'X8':8,'X16':16}[form.get('stride','X1')]
-        ra = 4 if load and size == 16 else 2
+        ra = 4 if load and size >= 16 else 2
         if k.operand_types['Ra'].type=='ZeroRegister':s.fields['Ra']='RZ';base=0;offset=16*(index+1)
         else:
             s.fields['Ra']=ra
@@ -278,9 +282,11 @@ def access(c,k,form):
         expected={};extras={}
         if load:
             s.memory.append(dict(space=space,address=address,hex=data.hex()))
-            result=memory.constant(data,form['sz'].removeprefix('U.').startswith('S'))
+            result=memory.constant(data,label.removeprefix('U.').startswith('S'))
             dest=ra if index==1 else 8
-            expected[s.output(('Rd',),dest)]=result&0xffffffff
+            if dual:
+                s.fields['Rd'] = dest + 4
+            expected[s.output(('Rd2' if dual else 'Rd',),dest)]=result&0xffffffff
             for j in range(1,max(1,size//4)):expected['R'+str(dest+j)]=result>>(32*j)&0xffffffff
             if 'Pnz' in k.operand_types:
                 pred=index%2;s.predicate(('Pnz',),pred,1)
@@ -298,6 +304,12 @@ def access(c,k,form):
                     for n in list(expected):
                         if n.startswith('R'):s.registers[n]=expected[n]=0xdeadbeef
                     expected[f'P{pu}']=memory.load_predicate(1,False)
+        elif dual:
+            mask = (0xff, 0x55, 0x80)[index]
+            s.fields.update(Rb=255, Rb2=255, word_mask=mask)
+            s.memory.append(dict(space=space,address=address,hex='ff'*size))
+            expected['__memory']=''.join('00000000' if mask >> j & 1 else 'ffffffff' for j in range(8))
+            extras['observe_memory']=[dict(space=space,address=address,size=size)]
         else:
             s.operand(('Rb',),value,4 if size==16 else 6,size=size)
             if size == 16:
@@ -312,7 +324,7 @@ def access(c,k,form):
             expected['__events']=0;expected['__event_values']=[]
         # Generic window routing contains branches; value and event checks cover that native form.
         expected['__max_ops']=dict(count=128,userops=effects)
-        if k.mnemonic in ('LD','ST') or 'Pnz' in k.operand_types or s.fields.get('Pg')==2:
+        if dual or k.mnemonic in ('LD','ST') or 'Pnz' in k.operand_types or s.fields.get('Pg')==2:
             expected['__max_ops']['branches']=True
         s.add(expected,form,hardware={'adapter':'memory'},**extras)
     return c

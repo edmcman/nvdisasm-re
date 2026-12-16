@@ -19,6 +19,7 @@ class Runtime:
         self.provider = provider
         self.objects = {}
         self.serial = 0
+        self.rpc = {}
         self.owner = None
 
     def retain(self, type_, value):
@@ -53,6 +54,11 @@ class Runtime:
         for argument, type_ in zip(arguments, spec.arguments):
             if isinstance(type_, ordered.Opaque): self.object(argument, type_)
             elif type(argument) is not int or not 0 <= argument < 1 << type_: raise TypeError("invalid runtime argument")
+        if name in (ordered.RPC_READ.name, ordered.RPC_WRITE.name):
+            key = getattr(self, "participant", None), arguments[0]
+            if name == ordered.RPC_READ.name: return self.rpc.get(key, 0),
+            self.rpc[key] = arguments[1]
+            return ()
         if name in (ordered.RELEASE_SNAPSHOT.name, ordered.RELEASE_SNAPSHOT64.name, ordered.RELEASE_WORDS.name,
                     ordered.RELEASE_TICKET.name, ordered.BLOCK_RELEASE.name, ordered.WARP_RELEASE.name,
                     ordered.CONVERGENCE_RELEASE.name):
@@ -92,6 +98,18 @@ class Runtime:
             from sass.semantics.runtime import UnsupportedSemantics
             if self.provider is None: raise UnsupportedSemantics("convergence state environment required")
             read = name in (ordered.CONVERGENCE_READ.name, ordered.CONVERGENCE_READ_CLEAR.name)
+            if state := self.provider.context.get("coordination"):
+                def move(barrier, operation, value=0):
+                    return state.convergence_mask(barrier, operation, value, self.provider.warp()[2])
+
+                match name, arguments:
+                    case "convergence_break", [barrier]: state.convergence_mask(barrier, 3)
+                    case "convergence_state_write", [0, barrier, value]: move(barrier, 2, value)
+                    case "convergence_barrier_copy", [dst, src]:
+                        move(dst, 2, move(src, 1))
+                    case _, [src] if read: return move(src, int(name.endswith("_clear"))),
+                    case _: raise UnsupportedSemantics("unsupported cooperative convergence move")
+                return ()
             inputs = [*arguments, int(name == ordered.CONVERGENCE_READ_CLEAR.name)] if read else [1, *arguments]
             result = self.provider.synchronize("break" if name == ordered.CONVERGENCE_BREAK.name else "bmov", inputs, read)
             return (result,) if read else ()

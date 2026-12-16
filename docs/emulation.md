@@ -64,7 +64,10 @@ the buffers from host, peer GPU and other launch accesses and keep the bytes rea
 without simulating non-coherent caches or checking that read-only assumption. CUDA 13.0.88
 ptxas emitted these three forms for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`
 respectively when targeting SM75. Other atomics, MMIO and other external/system scope
-accesses remain rejected. BREAK and BMOV remain rejected.
+accesses remain rejected. Launch scope also accepts descriptor-based
+RED and REDG with E, ADD, F32.FTZ.RN, STRONG and GPU. These atomically update
+global memory and discard the old value. YIELD advances the PC under the existing
+instruction-by-instruction scheduler. It makes no timing or fairness guarantee.
 Other unsupported instructions retain their runtime errors; synchronization context
 flags cannot enable rejected ordering operations. Polling may exhaust the per-thread instruction
 limit; when no warp can progress the scheduler reports `no thread can proceed` instead.
@@ -126,7 +129,12 @@ register or memory writes; scheduler turns never interleave inside the transacti
 
 Since 2026-11-03, BSSY snapshots enabled participants in a warp-local convergence ID.
 BSYNC holds arrivals until the remaining live participants arrive; exited lanes are removed.
-IDs can nest and be reused after completion. BSYNC resumes at its next instruction, even
+IDs can nest and be reused after completion. Since 2026-12-16, two groups can
+also use the same ID concurrently when their lane masks share no bits. Each BSYNC
+finds its group by lane membership. Overlapping re-entry still faults.
+BREAK removes the executing lane. BMOV supports immediate mask writes, reads
+to a register and clearing transfers between barriers. A clearing read returns
+the same pre-clear mask to every executing lane and clears the entire barrier. BSYNC resumes at its next instruction, even
 when BSSY's target is farther away. Since 2026-11-06 the ordered bodies capture
 membership and issue explicit entry, arrival, wait and release operations through
 the shared coordinator in native, Python and Ghidra execution. The scheduler no

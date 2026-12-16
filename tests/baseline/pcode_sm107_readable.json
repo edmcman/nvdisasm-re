@@ -3799,8 +3799,14 @@
 },
 "fhadd__RR": {
 "CALLOTHER": 1,
-"CBRANCH": 1,
-"INT_NOTEQUAL": 1
+"CBRANCH": 2,
+"COPY": 3,
+"FLOAT2FLOAT": 1,
+"FLOAT_ADD": 1,
+"FLOAT_NAN": 1,
+"INT_NOTEQUAL": 1,
+"INT_RIGHT": 1,
+"INT_XOR": 1
 },
 "fhadd__RU": {
 "CALLOTHER": 1,
@@ -3870,8 +3876,16 @@
 },
 "fhfma__RRR": {
 "CALLOTHER": 1,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CBRANCH": 3,
+"COPY": 5,
+"FLOAT2FLOAT": 2,
+"FLOAT_ADD": 1,
+"FLOAT_MULT": 1,
+"FLOAT_NAN": 2,
+"INT_AND": 2,
+"INT_EQUAL": 1,
+"INT_RIGHT": 1,
+"INT_XOR": 2
 },
 "fhfma__RRU": {
 "CALLOTHER": 1
@@ -4685,9 +4699,23 @@
 "INT_XOR": 1
 },
 "hadd2__RI": {
-"CALLOTHER": 2,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CALLOTHER": 1,
+"CBRANCH": 15,
+"COPY": 20,
+"FLOAT_ADD": 2,
+"FLOAT_MULT": 2,
+"INT_ADD": 16,
+"INT_AND": 18,
+"INT_EQUAL": 9,
+"INT_LEFT": 13,
+"INT_LESS": 4,
+"INT_LESSEQUAL": 2,
+"INT_NOTEQUAL": 4,
+"INT_OR": 7,
+"INT_RIGHT": 6,
+"INT_SLESSEQUAL": 2,
+"INT_SUB": 2,
+"INT_ZEXT": 14
 },
 "hadd2__RR": {
 "BOOL_NEGATE": 2,
@@ -6638,8 +6666,10 @@
 },
 "iadd_64_imm__RsIR_RIR": {
 "BRANCH": 1,
-"CALLOTHER": 2,
-"SUBPIECE": 2
+"CALLOTHER": 1,
+"INT_2COMP": 1,
+"INT_ADD": 1,
+"INT_SEXT": 1
 },
 "iadd_64_noimm__RRR_RRR": {
 "BRANCH": 1,
@@ -7658,10 +7688,14 @@
 "SUBPIECE": 2
 },
 "isetp_64_simple__RsIR_RIR_noEX": {
-"CALLOTHER": 2,
+"BOOL_NEGATE": 2,
+"CALLOTHER": 1,
 "CBRANCH": 1,
+"COPY": 2,
 "INT_EQUAL": 1,
-"SUBPIECE": 2
+"INT_SEXT": 1,
+"INT_SLESS": 1,
+"INT_XOR": 2
 },
 "isetp__RRR_RRR_EX": {
 "BOOL_NEGATE": 4,
@@ -9562,7 +9596,7 @@
 "INT_ZEXT": 1
 },
 "redg_fp_uniform__memdesc": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -9673,7 +9707,7 @@
 "INT_NOTEQUAL": 1
 },
 "rpcmov_dstPc_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -9688,7 +9722,7 @@
 "INT_NOTEQUAL": 1
 },
 "rpcmov_srcPc_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
@@ -10180,7 +10214,7 @@
 "INT_ZEXT": 1
 },
 "stsm__sImmOffset": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -10544,7 +10578,7 @@
 "SUBPIECE": 3
 },
 "uiadd3_64__URsIUR_RIR": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1,
 "SUBPIECE": 3
@@ -10582,7 +10616,7 @@
 "INT_ZEXT": 2
 },
 "uiadd3_umov64__RIR_URsIUR": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_EQUAL": 1,
 "SUBPIECE": 3
@@ -12135,7 +12169,7 @@
 "INT_NOTEQUAL": 1
 },
 "yield_inst_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 }
