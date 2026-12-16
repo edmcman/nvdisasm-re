@@ -8,11 +8,8 @@ from pathlib import Path
 from sass import paths
 from sass.decode import cubin, pydecode
 from tests.harness import code_address, device_cases, gpu
-from tests.harness.case import word
 from tests.harness.selection import missing
 from tests.refs import control
-
-BASE = 0x100000
 
 
 @cache
@@ -70,33 +67,6 @@ def shift_exits(image, start):
     return bytes(result)
 
 
-def emulator_image(image, base=BASE):
-    sections = cubin.text_sections(image)
-    caller = sections['.text.lepc_anchor']
-    positions = {'.text.lepc_anchor': 0, '.text.anchor': len(caller)}
-    code = bytearray(caller + sections['.text.anchor'])
-    arch = cubin.elf_arch(image)
-    for r in cubin.relocation_metadata(image):
-        if r['section'] not in positions: continue
-        if r['type'] not in (56, 57) or r['symbol_section'] not in positions:
-            raise ValueError(f'unsupported LEPC fixture relocation {r}')
-        at = positions[r['section']] + r['offset']
-        value = base + positions[r['symbol_section']] + r['value'] + r['addend']
-        d = pydecode.decode(arch, code[at:at + 16])
-        fields = {n:v for n,v in d.env.items() if isinstance(n, str) and (n in d.klass.operand_types or '@' in n)}
-        fields['Sb'] = (value >> (32 if r['type'] == 57 else 0)) & 0xffffffff
-        replacement = word(arch, d.klass.name, **fields)
-        old = int.from_bytes(code[at:at + 16], 'little')
-        code[at:at + 16] = ((replacement & gpu.ENCODING) | (old & ~gpu.ENCODING)).to_bytes(16, 'little')
-    rows, _, names = code_address.headers(image)
-    index = next(i for i, row in enumerate(rows) if names[row[0]:].split(b'\0', 1)[0] == b'.text.lepc_anchor')
-    result = bytearray(image)
-    shoff, = struct.unpack_from('<Q', image, 0x28)
-    struct.pack_into('<QQ', result, shoff + index * 64 + 24, len(result), len(code))
-    result.extend(code)
-    return bytes(result)
-
-
 def fixture(arch, offset, immediate=None, returns=False):
     image = compiled(arch)
     sections = cubin.text_sections(image)
@@ -137,7 +107,7 @@ def fixture(arch, offset, immediate=None, returns=False):
     name = f'lepc_{mode}_{offset}' + ('_return' if returns else '')
     return gpu.Fixture(name, image, 'lepc_anchor', bytes(12 * 32),
                        [control.lepc(offset, immediate)] * 32, output_size=8,
-                       emulator_image=emulator_image(image), visited=tuple(visited),
+                       visited=tuple(visited),
                        targets=('LEPC', 'CALL.ABS.NOINC', 'RET.ABS.NODEC'), exit=True,
                        modes=('exact', 'readable'))
 

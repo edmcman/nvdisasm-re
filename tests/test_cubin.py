@@ -67,3 +67,41 @@ def test_launch_layout_unknown():
     from sass import launch
     with pytest.raises(ValueError,match='SM107'):
         launch.kernel_request(dict(name='k',arch='SM107',code=b'',constants={},parameter_base=0,parameter_size=0,parameters=[]),[],[],1,1,{})
+
+
+def test_direct_device_call(tmp_path):
+    import subprocess
+    from sass import launch, paths
+    from sass.emulate import reference
+    from tests.harness.selection import missing
+
+    if reason := missing(paths.PTXAS): pytest.skip(reason)
+    source = (paths.ROOT / 'tests/kernels/lepc.ptx').read_text()
+    ptx, obj = tmp_path / 'direct.ptx', tmp_path / 'direct.o'
+    ptx.write_text(source.replace('ptr, (), proto', 'anchor, ()'))
+    subprocess.run([paths.PTXAS, '-arch=sm_89', '-c', '-pic=false', ptx, '-o', obj], check=True)
+    data = obj.read_bytes()
+    base = 0x123400100000
+    image = cubin.kernel_image(data, 'lepc_anchor', base=base)
+    call, = [r for r in image['relocations'] if r['type'] == 58]
+    helper = len(cubin.text_sections(data)['.text.lepc_anchor'])
+    output = dict(address=0x200000000, size=8, stride=8)
+    request = launch.kernel_request(image, [0, output['address']], [], 1, 1, output)
+    result = reference.run_kernel(request, 'SM89')
+    assert result.get('exit') == 'EXIT', result
+    assert {helper, call['offset'] + 16} <= set(result['visited'])
+    # The PTX subtracts the helper pointer from its return value.
+    assert result['outputs'] == [(0x1122334455667788 - base - helper).to_bytes(8, 'little').hex()]
+
+
+def test_transitive_code_relocations():
+    sections = {'.text.' + name: bytes(16) for name in 'abcd'}
+    def call(src, dst):
+        return dict(section='.text.' + src, offset=0, type=58, symbol=dst,
+                    symbol_section='.text.' + dst, undefined=False, value=0, addend=0)
+    links = [call('b', 'c'), call('a', 'b'), call('c', 'b'), call('d', 'missing')]
+    code = cubin.linked_code(sections, '.text.a', links, 0x1000)
+    assert [struct.unpack_from('<Q', w, 4)[0] for w in cubin.words(code)] == [0x1010, 0x1020, 0x1010]
+    for change, reason in [(dict(undefined=True), 'unresolved'), (dict(type=99), 'unsupported')]:
+        with pytest.raises(ValueError, match=rf'\.text.b\+0x0: .*for c: {reason}'):
+            cubin.linked_code(sections, '.text.a', [links[1], links[0] | change], 0x1000)

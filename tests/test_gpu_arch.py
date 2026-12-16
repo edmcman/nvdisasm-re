@@ -104,7 +104,7 @@ def test_evidence_migration_and_architecture_isolation(tmp_path, monkeypatch):
 
 def test_fixture_fingerprint_ignores_debug_relocations(monkeypatch):
     image = dict(code=b'code')
-    monkeypatch.setattr(cubin, 'kernel_image', lambda *_: dict(image))
+    monkeypatch.setattr(cubin, 'kernel_image', lambda *_, **kwargs: dict(image))
     fixture = gpu.Fixture('unit', b'', 'kernel', bytes(12), [0])
     original = fixture.fingerprint
     image['relocations'] = [dict(section='.debug_frame', offset=0)]

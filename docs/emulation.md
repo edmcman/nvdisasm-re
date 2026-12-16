@@ -12,6 +12,17 @@ bitvector IR) and the same runtime primitives:
 The goal of the native engine is equivalence testing: running two kernels (for example a cubin and
 ptxas's SASS for a translation of it) over very many inputs, often without a GPU.
 
+## Device functions in cubins (2026-12-16)
+
+`cubin.kernel_image(data, name, base=0x100000)` places the entry section first and
+appends each referenced text section once, following relocations transitively.
+The emulator uses this contiguous image for instruction fetch and code addresses.
+ELF relocation 58 supplies the absolute call target. Relocations 56 and 57 supply
+the low and high words of a symbol address plus its signed addend, including
+return addresses. Pass a custom base before creating the launch request so
+the PC and relocated addresses agree. Use `base=None` to inspect the original
+entry bytes, as GPU fixture fingerprints do.
+
 ## Whole-kernel requests and the shared scheduler (2026-10-23)
 
 A kernel request (`sass.launch.kernel_request`) gets the same response from every engine:

@@ -50,7 +50,7 @@ def test_lepc_anchored_calls_match_independent_reference(arch):
 def test_lepc_return_address_crosses_low_word_boundary(arch, immediate):
     fixture = lepc.fixture(arch, 64, immediate, returns=True)
     base = 0xfffffff0 - fixture.visited[-1]
-    image = cubin.kernel_image(lepc.emulator_image(fixture.image, base), fixture.kernel)
+    image = cubin.kernel_image(fixture.image, fixture.kernel, base=base)
     request = gpu.request(fixture)
     request['kernel'].update(address=base, code=image['code'].hex())
     result = reference.run_kernel(request, arch)
