@@ -48,11 +48,12 @@ class Kernel(machine.Library):
         source, self.instructions = codegen.kernel(arch, code, base, fp, definition_calls)
         self.initialize(source, arch, code, base)
 
-    def initialize(self, source, arch, code, base):
+    def initialize(self, source, arch, code, base, *args):
         super().__init__(source, "kernel")
         self.arch, self.code, self.base = arch, code, base
+        self.run_args = args
         lib = self.lib
-        lib.sass_run.argtypes, lib.sass_run.restype = [ctypes.POINTER(Launch), ctypes.POINTER(Result)], ctypes.c_uint32
+        lib.sass_run.argtypes, lib.sass_run.restype = [ctypes.POINTER(Launch), ctypes.POINTER(Result), *map(type, args)], ctypes.c_uint32
         lib.sass_trace_new.restype = ctypes.c_void_p
         lib.sass_trace_free.argtypes = lib.sass_trace_size.argtypes = [ctypes.c_void_p]
         lib.sass_trace_size.restype = ctypes.c_size_t
@@ -109,7 +110,7 @@ class Kernel(machine.Library):
             run = Launch(first, last, block, max_steps, traced, image, seeds, len(named),
                             (ctypes.c_uint32 * 3)(*dims), (ctypes.c_uint32 * 3)(*grid), indices("TID"), indices("CTAID"), sr["SR_LANEID"], {"thread": 0, "block": 1, "launch": 2}[scope], int(reverse),
                             ctypes.pointer(env), count, address, size, stride, outputs, visited, trace, step_lane or Step())
-            self.lib.sass_run(ctypes.byref(run), ctypes.byref(result))
+            self.lib.sass_run(ctypes.byref(run), ctypes.byref(result), *self.run_args)
             return result, bytes(outputs)[:(last - first) * size], bytes(visited), trace
 
         parts = []

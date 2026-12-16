@@ -62,7 +62,7 @@ def test_stamp_ignores_other_languages_and_checkout_location(tmp_path, monkeypat
         monkeypatch.setattr(ghidra_bridge, "ROOT", root); monkeypatch.setattr(ghidra_bridge, "LANGUAGES", languages)
         monkeypatch.setattr(ghidra_bridge, "LDEFS", languages / "sass.ldefs")
         return ghidra_bridge.stamp("ghidra_emulate.py", "SM89", "exact")
-    monkeypatch.setattr(ghidra_bridge, "sources", lambda program: [])
+    monkeypatch.setattr(ghidra_bridge, "sources", lambda program, instruction: [])
     alone = checkout(tmp_path / "a", ["sm89"])
     assert checkout(tmp_path / "a", ["sm89", "sm90", "sm90_readable"]) == alone
     assert checkout(tmp_path / "b", ["sm89"]) == alone
@@ -75,7 +75,7 @@ def test_stamp_hashes_selected_processor_spec(tmp_path, monkeypatch):
     monkeypatch.setattr(ghidra_bridge, "ROOT", tmp_path)
     monkeypatch.setattr(ghidra_bridge, "LANGUAGES", tmp_path)
     monkeypatch.setattr(ghidra_bridge, "LDEFS", tmp_path / "sass.ldefs")
-    monkeypatch.setattr(ghidra_bridge, "sources", lambda program: [])
+    monkeypatch.setattr(ghidra_bridge, "sources", lambda program, instruction: [])
     entry = gen.LANG.format(v="sm89", V="SM89", D="", pspec="sass_sm89.pspec")
     (tmp_path / "sass.ldefs").write_text(gen.LDEFS.format(entry))
     (tmp_path / "sass_sm89.pspec").write_text("original")
@@ -103,3 +103,30 @@ def test_threads_keep_their_own_sessions(tmp_path):
     for t in threads: t.start()
     for t in threads: t.join(30)
     assert answers == dict.fromkeys(range(16), True)
+
+
+def test_scheduler_changes_only_invalidate_kernel_results(tmp_path, monkeypatch):
+    from sass.emulate import metadata
+    program = "ghidra_emulate.py"
+    scheduler = Path(metadata.__file__)
+    assert scheduler in ghidra_bridge.sources(program)
+    assert scheduler not in ghidra_bridge.sources(program, instruction=True)
+    monkeypatch.setattr(ghidra_bridge, "CACHE", tmp_path)
+    stats = tmp_path / "stats"
+    monkeypatch.setenv("SASS_GHIDRA_CACHE_STATS", str(stats))
+    calls = []
+
+    def ask(argv, lines):
+        calls.extend(map(json.loads, lines))
+        return ["{}"] * len(lines)
+    monkeypatch.setattr(ghidra_bridge, "ask", ask)
+    word, kernel = {"word": "00"}, {"kernel": {}}
+    def run():
+        for request in (word, kernel):
+            assert ghidra_bridge.emulate("SM89", "exact", [request]) == [{}]
+    run()
+    read = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda p: read(p) + (b"changed" if p == scheduler else b""))
+    run()
+    assert calls == [word, kernel, kernel]
+    assert stats.read_text().splitlines() == ["instruction 0 1", "ghidra_emulate 0 1", "instruction 1 0", "ghidra_emulate 0 1"]

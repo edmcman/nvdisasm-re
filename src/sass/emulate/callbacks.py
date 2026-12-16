@@ -5,17 +5,42 @@ from sass.emulate import kernel, machine, metadata, schedule
 from sass.semantics import ordered, primitive
 
 
+class Operand(ctypes.Structure):
+    _fields_ = [*((n, ctypes.c_uint32) for n in ("kind", "file", "index", "span")), ("value", ctypes.c_uint64)]
+
+
+class Info(ctypes.Structure):
+    _fields_ = [*((n, ctypes.c_uint32) for n in ("exit", "collective", "guard_not", "ndests")),
+                ("guard", Operand), ("decode_error", ctypes.c_char_p), ("dests", ctypes.c_void_p),
+                ("unsupported", ctypes.c_char_p), ("unsupported_scope", ctypes.c_uint32)]
+
+    @classmethod
+    def from_instruction(cls, arch, instruction):
+        exit_, collective, negate, guard, error, unsupported, scope = instruction.facts(arch)
+        return cls(exit_, collective, negate, 0, Operand(*guard), error and error.encode(), None,
+                   unsupported and unsupported.encode(), scope)
+
+
+SCHEDULER = """
+#include "sass/run.hpp"
+#include "sass/abi.hpp"
+extern "C" uint32_t sass_run(const sass::Launch *l, sass::Result *r, uint64_t base, uint64_t count, const sass::Info *info) {
+    return sass::run<false, true>({base, count, nullptr, info}, *l, *r);
+}
+"""
+
+
 class Program(kernel.Kernel):
     def __init__(self, arch, code, base):
         self.instructions = [metadata.Instruction(arch, code[i:i + 16]) for i in range(0, len(code), 16)]
-        source = '#include "sass/run.hpp"\n#include "sass/abi.hpp"\n' + f"""
-static void noop(sass::Ctx &) {{}}
-static void (*const CODE[])(sass::Ctx &) = {{{', '.join('noop' for _ in self.instructions)}}};
-static const sass::Info INFO[] = {{{', '.join(ins.info(arch, i) for i, ins in enumerate(self.instructions))}}};
-static const sass::Program PROGRAM{{{base}, {len(self.instructions)}, CODE, INFO}};
-extern "C" uint32_t sass_run(const sass::Launch *l, sass::Result *r) {{ return sass::run<false, true>(PROGRAM, *l, *r); }}
-"""
-        self.initialize(source, arch, code, base)
+        count = len(self.instructions)
+        info = (Info * count)(*(Info.from_instruction(arch, ins) for ins in self.instructions))
+        self.initialize(SCHEDULER, arch, code, base, ctypes.c_uint64(base), ctypes.c_uint64(count),
+                        ctypes.cast(info, ctypes.POINTER(Info)))
+
+    def run(self, request, *, step_lane):
+        if not step_lane: raise ValueError("callback scheduler requires a lane step")
+        return super().run(request, step_lane=step_lane)
 
 
 @cache
