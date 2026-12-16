@@ -2,7 +2,7 @@
 import math, struct
 from sass.semantics import ordered, runtime
 from sass.semantics.runtime import UnsupportedSemantics
-from sass.emulate.discovery_trace import Source
+from sass.emulate.discovery_trace import APPROXIMATE_MUFU, Source
 
 
 def fp32(operation, bits):
@@ -11,6 +11,7 @@ def fp32(operation, bits):
         case 'ex2':
             try: y = math.exp2(x)
             except OverflowError: y = math.inf
+        case 'lg2': y = -math.inf if x == 0 else math.nan if x < 0 else math.log2(x)
         case 'sqrt': y = math.nan if x < 0 else math.sqrt(x)
         case _: raise ValueError(operation)
     try: return int.from_bytes(struct.pack('<f', y), 'little')
@@ -26,7 +27,7 @@ class Runtime(runtime.Runtime):
     def primitive(self, name, args, size):
         try: return super().primitive(name, args, size)
         except UnsupportedSemantics as error:
-            if not (self.trace.approximate and name in ('mufu_ex2', 'mufu_sqrt') and size == 4 and
+            if not (self.trace.approximate and name.removeprefix('mufu_') in OPERATIONS and size == 4 and
                     len(args) == 1 and 'MUFU approximation is unresolved' in str(error)): raise
         observer = self.observer
         pc = observer.lane.pc() - observer.lane.kernel.base
@@ -41,7 +42,7 @@ class Runtime(runtime.Runtime):
 
 OPERATIONS = {name: ordered.operation('discovery_mufu_'+name, (32,), (32,),
               runtime='sass_prim_mufu_'+name, description='Discovery-only FP32 MUFU with strict-first fallback.')
-              for name in ('ex2', 'sqrt')}
+              for name in APPROXIMATE_MUFU}
 
 
 def lower(body):

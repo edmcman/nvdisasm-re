@@ -1125,7 +1125,7 @@ the batch with nonzero status. Earlier successful records remain in the file.
   and `--max-memory` to 1 MiB of distinct global bytes touched, counting reads and writes
   together. Python lane state, tracking and compilation consume additional host memory.
   Start with small launches. Use the same or a larger memory budget for replay.
-- `--approximate` permits discovery-only host FP32 `MUFU.EX2` and `MUFU.SQRT` when the
+- `--approximate` permits discovery-only host FP32 `MUFU.EX2`, `MUFU.SQRT` and `MUFU.LG2` when the
   exact implementation reports that the operation is unresolved. Every candidate still
   undergoes strict replay. JSONL records have `status: "verified"` or `"unverified"`; both
   share the normal output stream. An unverified record includes `stats.approximations`
@@ -1200,8 +1200,8 @@ setup executes and records the last contributing branch, predicate, dependencies
 lane. Ambiguous targets and ordinary `LEPC` failures retain their normal errors.
 Exhausted retries retain assertion diagnostics.
 
-With approximation enabled, discovery replaces only FP32 EX2/SQRT expressions with a
-strict-first provider. The fallback uses host `exp2`/`sqrt`, explicit FP32 conversion,
+With approximation enabled, discovery replaces only FP32 EX2, SQRT and LG2 expressions with a
+strict-first provider. The fallback uses host `exp2`, `sqrt` and `log2`, explicit FP32 conversion,
 NaN/infinity handling, signed zero and overflow/underflow handling. Approximation tags
 follow results through arithmetic, registers, predicates and memory, including loads
 whose address depends on an approximation. Their records list potential `address`,
@@ -1213,8 +1213,8 @@ Replay freezes argument and RAM bytes, disables generation and approximations, c
 read/write ranges and compares final written bytes. Replay skips discovery-only
 provenance work when the image has no assertion references; access checks and instruction
 execution remain strict. A candidate receives verified
-status only when these checks pass. Only a strict replay failure on unresolved EX2 or
-SQRT can produce an unverified approximate candidate; other failures and replay
+status only when these checks pass. Only a strict replay failure on unresolved EX2, SQRT or
+LG2 can produce an unverified approximate candidate; other failures and replay
 discrepancies propagate. An unverified case is exploratory input, without a successful
 strict execution claim.
 

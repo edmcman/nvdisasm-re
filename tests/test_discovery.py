@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from sass.assemble import assemble_cubin
 from sass.decode import cubin
-from sass.emulate import discover_cli, discovery, kernel, native
+from sass.emulate import discover_cli, discovery, kernel
 
 pytestmark = pytest.mark.native
 SOURCE = Path("examples/emulator/times3.sass")
@@ -12,18 +12,6 @@ SOURCE = Path("examples/emulator/times3.sass")
 @pytest.fixture(scope="module")
 def times3():
     return cubin.kernel_image(assemble_cubin(SOURCE.read_text()), "times3")
-
-
-@pytest.fixture
-def unresolved_mufu(monkeypatch):
-    primitive = native.primitive
-
-    def run(name, args, *pos, **kwargs):
-        if name in ('mufu_ex2', 'mufu_sqrt'):
-            raise native.Failure(f"MUFU approximation is unresolved for {name.removeprefix('mufu_').upper()}")
-        return primitive(name, args, *pos, **kwargs)
-
-    monkeypatch.setattr(native, 'primitive', run)
 
 
 def program(body, extra="", shared=""):
@@ -306,21 +294,20 @@ def test_ordinary_call_keeps_emulator_error(symbol, overwritten, addend):
     assert 'confirmed device assertion' not in str(error.value)
 
 
-@pytest.mark.parametrize('operation', ['EX2', 'SQRT'])
 @pytest.mark.parametrize('affects', ['address', 'control', 'stored'])
-def test_approximation_provenance(operation, affects, unresolved_mufu):
+def test_approximation_provenance(affects):
     tail = dict(address='''F2I.U32.TRUNC.NTZ R6, R5;
 IMAD.WIDE.U32 R6, R6, R11, c[0][$input];
 LDG.E R5, [R6.64];
 STG.E [R8.64], R5;''', control='''FSETP.GE.AND P0, PT, R5, RZ, PT;
 @P0 STG.E [R8.64], R5;''', stored='STG.E [R8.64], R5;')[affects]
-    body = f'MOV R5, 0x3f800000; MUFU.{operation} R5, R5;\n{tail}'
+    body = f'MOV R5, 0x40000000; MUFU.LG2 R5, R5;\n{tail}'
     with pytest.raises(RuntimeError, match='MUFU approximation is unresolved'):
         generate(body)
     case = generate(body, approximate=True)
     assert case.status == 'unverified'
     record, = case.stats['approximations']
-    assert record['operation'] == 'MUFU.'+operation
+    assert record['operation'] == 'MUFU.LG2'
     assert affects in record['affects']
     assert set(record['affects']) <= {'address', 'control', 'stored'}
     image = cubin.kernel_image(assemble_cubin(program(body)), 'k')
@@ -331,12 +318,13 @@ STG.E [R8.64], R5;''', control='''FSETP.GE.AND P0, PT, R5, RZ, PT;
 def test_approximation_prefers_exact_and_preserves_errors(times3):
     assert discovery.generate(times3, grid=1, block=2, approximate=True).status == 'verified'
     with pytest.raises(RuntimeError, match='outside allocations'):
-        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; MOV R2, 0; MOV R3, 0; LDG.E R5, [R2.64];', approximate=True)
+        generate('MOV R5, 0x3f800000; MUFU.LG2 R5, R5; MOV R2, 0; MOV R3, 0; LDG.E R5, [R2.64];', approximate=True)
     with pytest.raises(RuntimeError, match='instruction limit'):
-        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; again: BRA again;', approximate=True, max_steps=20)
+        generate('MOV R5, 0x3f800000; MUFU.LG2 R5, R5; again: BRA again;', approximate=True, max_steps=20)
 
 
 @pytest.mark.parametrize('operation,bits,result', [
+    ('lg2', 0x40000000, 0x3f800000), ('lg2', 0, 0xff800000),
     ('ex2', 0xff800000, 0), ('ex2', 0x7f800000, 0x7f800000),
     ('ex2', 0x7f7fffff, 0x7f800000), ('sqrt', 0x80000000, 0x80000000),
     ('sqrt', 0x7f800000, 0x7f800000),
@@ -353,9 +341,9 @@ def test_legacy_case(times3):
     discovery.replay(times3, record)
 
 
-def test_approximate_cli(tmp_path, capsys, unresolved_mufu):
+def test_approximate_cli(tmp_path, capsys):
     source = tmp_path/'mufu.sass'
-    source.write_text(program('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;'))
+    source.write_text(program('MOV R5, 0x3f800000; MUFU.LG2 R5, R5; STG.E [R8.64], R5;'))
     output = tmp_path/'mixed.jsonl'
     discover_cli.main([str(source), '--grid', '1', '--block', '1', '--approximate', '-o', str(output)])
     record = json.loads(output.read_text())
@@ -392,13 +380,13 @@ def test_elf_assertion_relocations(rela):
                           symbol_section='', value=0, size=0, undefined=True, addend=-4 if rela else 0)
 
 
-def test_mixed_status_jsonl(tmp_path, capsys, unresolved_mufu):
+def test_mixed_status_jsonl(tmp_path, capsys):
     path = tmp_path/'mixed.sass'
     path.write_text(program('''LDG.E R5, [R2.64];
 ISETP.LT.U32.AND P0, PT, R5, 3, PT;
 @P0 BRA store;
 MOV R5, 0x3f800000;
-MUFU.EX2 R5, R5;
+MUFU.LG2 R5, R5;
 store: STG.E [R8.64], R5;'''))
     out = tmp_path/'cases.jsonl'
     discover_cli.main([str(path), '--grid', '1', '--block', '1', '--count', '2', '--approximate', '-o', str(out)])
@@ -472,19 +460,15 @@ EXIT;
     discovery.replay(image, case)
 
 
-def test_approximation_prefers_exact(monkeypatch):
-    from sass.emulate import native
-    original = native.primitive
-    monkeypatch.setattr(native, 'primitive', lambda name, args, *a, **kw:
-                        0x40000000 if name == 'mufu_ex2' else original(name, args, *a, **kw))
+def test_approximation_prefers_exact():
     case = generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;', approximate=True)
     assert case.status == 'verified'
     assert case.stats['approximations'] == []
 
 
-def test_approximation_control_dependency(unresolved_mufu):
+def test_approximation_control_dependency():
     case = generate('''MOV R5, 0x3f800000;
-MUFU.EX2 R5, R5;
+MUFU.LG2 R5, R5;
 FSETP.GE.AND P0, PT, R5, RZ, PT;
 @P0 MOV R6, 7;
 STG.E [R8.64], R6;''', approximate=True)
@@ -495,7 +479,7 @@ def test_unrelated_strict_replay_error(monkeypatch):
     def failure(*args, **options): raise RuntimeError('unrelated replay failure')
     monkeypatch.setattr(discovery, 'replay', failure)
     with pytest.raises(RuntimeError, match='unrelated replay failure'):
-        generate('MOV R5, 0x3f800000; MUFU.EX2 R5, R5; STG.E [R8.64], R5;', approximate=True)
+        generate('MOV R5, 0x3f800000; MUFU.LG2 R5, R5; STG.E [R8.64], R5;', approximate=True)
 
 
 def test_same_load_keeps_other_allocation():

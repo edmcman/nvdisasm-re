@@ -284,8 +284,11 @@ class Kernel(reference.Kernel):
         return lanes
 
 
+APPROXIMATE_MUFU = ("ex2", "sqrt", "lg2")
+
+
 def unresolved_approximation(message):
-    return any(f"MUFU approximation is unresolved for {op}" in message for op in ('EX2', 'SQRT'))
+    return any(f"MUFU approximation is unresolved for {op.upper()}" in message for op in APPROXIMATE_MUFU)
 
 
 class Lane(reference.Lane):
