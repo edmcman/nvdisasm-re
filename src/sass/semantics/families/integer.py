@@ -11,6 +11,12 @@ def addend(i, names, v, x):
     return w ^ 0xffffffff if x else (w ^ 0xffffffff) + 1
 
 
+@family('UIADD3.64', classes=lambda k: k.name == 'uiadd3_64__URsIUR_RIR')
+def uniform_wide_add(i):
+    if not (i.is_true('UPu') and i.is_true('UPv')): unmodelled('wide carry outputs')
+    return i.assign_from_inputs(URd=i.value('URa') + sext(i.imm('Sb'), 64) + i.value('URc'))
+
+
 @family('IADD3', 'UIADD3')
 def iadd3(i):
     """Rd = Ra + Rb + Rc, with carries at 2^32 (Pu) and 2^33 (Pv); .X adds carry-ins Pp and Pq.
@@ -91,14 +97,15 @@ def iadd(i):
     """Rd = Ra + Rb modulo the destination width, with carry discarded (Pu = PT)."""
     match i.width('Rd'):
         case 64:
-            if i.cls not in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR'):
+            if i.cls not in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR', 'iadd_64_imm__RsIR_RIR'):
                 unmodelled('unresolved wide add form')
             i.select_fork('size')
         case 32: pass
         case _: unmodelled('width')
     if i.has_operand('fmt') and i.select_fork('fmt') not in ('32', '_32', 'U32', 'S32'): unmodelled(f"{i.select_fork('fmt')} format")
     if i.has_operand('Pu') and not i.is_true('Pu'): unmodelled('carry out')
-    return i.assign_from_inputs(Rd=i.value('Ra|Sa') + i.value('Rb|Sb|URb'))
+    b = i.value('Rb|Sb|URb')
+    return i.assign_from_inputs(Rd=i.value('Ra|Sa') + (sext(b, 64) if i.cls == 'iadd_64_imm__RsIR_RIR' else b))
 
 
 @family('LEA', 'ULEA')
@@ -442,11 +449,12 @@ def isetp(i):
     """Pu = (Ra icmp Rb) bop Pp, Pv = !(Ra icmp Rb) bop Pp. .EX compares the high words of a wider
     comparison: if they are equal, Pr (the low words' result) decides."""
     fmt = i.select_fork('fmt')
-    if fmt not in ('U32', 'S32'): unmodelled(f'{fmt} format')
-    a, b = i.value('Ra|Sa'), i.value('Rb|Sb')
-    if a.w != 32 or b.w != 32: unmodelled('width')
+    wide = fmt == 'S64' and i.cls == 'isetp_64__RsIR_RIR_noEX'
+    if not wide and fmt not in ('U32', 'S32'): unmodelled(f'{fmt} format')
+    a, b = i.value('Ra|Sa'), sext(i.imm('Sb'), 64) if wide else i.value('Rb|Sb')
+    if a.w != b.w or a.w != (64 if wide else 32): unmodelled('width')
     comparison = i.select_fork('icmp')
-    cond = compare(comparison, a, b, fmt == 'S32')
+    cond = compare(comparison, a, b, fmt in ('S32', 'S64'))
     if i.has_operand('ex') and i.select_fork('ex') == 'EX':
         if not i.has_operand('Pr'): unmodelled('EX without Pr')
         low = i.pred('Pr')

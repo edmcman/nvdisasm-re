@@ -58,7 +58,7 @@ def descriptor(i):
 def address(i):
     """Ra (zero-extended to 64 bits, scaled by .X4/.X8/.X16) plus the uniform part and the offset (SImm
     sign-extended, UImm zero-extended)."""
-    if i.has_operand("Rd2") or i.has_operand("Rb2"): unmodelled("dual registers")
+    if (i.has_operand("Rd2") and i.cls != "ldg_256_memdesc__Ra64") or i.has_operand("Rb2"): unmodelled("dual registers")
     # .E and the one-label input_reg_sz_* selectors name Ra's width, which its span already gives.
     for n in ("e", *(n for n in i.k.operand_types if n.startswith("input_reg_sz_"))):
         if i.has_operand(n): i.select_fork(n)
@@ -142,6 +142,14 @@ def memory(i):
     if space == "cbank":
         if not i.has_operand("Sa_bank"): unmodelled("bank")
         addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(addr, 32), 64)
+    if i.cls == "ldg_256_memdesc__Ra64":
+        required(i, "sz", "256")
+        body = i.body()
+        i.emit_effects(body, effects)
+        enabled = i.pred("Pnz")
+        def chunk(offset):
+            return ite(enabled, load(space, addr + offset, 128), const(0, 128))
+        return i.assign_from_inputs(body, Rd2=chunk(0), Rd=chunk(16), Pnz=i.pred("Pnz", modifiers=False))
     w, signed = size(i)
     if i.opcode.startswith("LD"):
         if w > i.width("Rd"): unmodelled("size")

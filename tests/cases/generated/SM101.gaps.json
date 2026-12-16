@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 1040531,
-    "unresolved_semantics": 518195,
-    "requirements": 156495,
-    "generated": 13919,
-    "covered_requirements": 146422,
-    "blocked": 10073,
+    "unresolved_semantics": 513268,
+    "requirements": 160396,
+    "generated": 14134,
+    "covered_requirements": 150317,
+    "blocked": 10079,
     "manual": 0
   },
   "gaps": [
@@ -1433,18 +1433,8 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "fhadd__RR",
-      "count": 512,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "fhadd__RU",
       "count": 512,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "fhfma__RRR",
-      "count": 4096,
       "reason": "unresolved semantics"
     },
     {
@@ -1572,21 +1562,6 @@
     {
       "cls": "getlmembase_",
       "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RI",
-      "count": 12,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RR",
-      "count": 144,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "hadd2__RU",
-      "count": 144,
       "reason": "unresolved semantics"
     },
     {
@@ -2384,7 +2359,7 @@
     },
     {
       "cls": "redg_fp_uniform__memdesc",
-      "count": 1200,
+      "count": 1188,
       "reason": "unresolved semantics"
     },
     {
@@ -2445,7 +2420,8 @@
     {
       "cls": "rpcmov_dstPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "rpcmov_dstPc_URb_",
@@ -2460,7 +2436,8 @@
     {
       "cls": "rpcmov_srcPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "setctaid_",
@@ -2549,7 +2526,7 @@
     },
     {
       "cls": "stsm__sImmOffset",
-      "count": 9,
+      "count": 6,
       "reason": "unresolved semantics"
     },
     {
@@ -2861,6 +2838,12 @@
       "cls": "uiadd3_64__URsIUR_RIR",
       "count": 4,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "uiadd3_64__URsIUR_RIR",
+      "count": 4,
+      "reason": "partial operand adapter unavailable",
+      "unit": "interactions"
     },
     {
       "cls": "uiadd3_64_x__URURUR_URURUR",
@@ -3250,11 +3233,6 @@
     {
       "cls": "vabsdiff4__RuIR_RIR",
       "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "yield_inst_",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {

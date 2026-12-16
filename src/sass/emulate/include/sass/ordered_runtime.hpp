@@ -317,6 +317,14 @@ struct SchedulerRuntime : Runtime {
       warp_sync_release_ticket(uint64_t(a[0]));
       return {};
     }
+    if (name == "rpc_read" || name == "rpc_write") {
+      arity(name == "rpc_read" ? 1 : 2);
+      if (!context || a[0] > 1) throw Fault{"invalid return PC selector"};
+      auto &half = context->t.rpc[uint32_t(a[0])];
+      if (name == "rpc_read") return {Complete, {half}};
+      half = uint32_t(a[1]);
+      return {};
+    }
     if (name == "cooperative_context") { arity(0); return {Complete, {cooperative_context()}}; }
     if (name == "barrier_eligible_lanes") {
       arity(1); return {Complete, {barrier_eligible_lanes(uint32_t(a[0]))}};
@@ -353,6 +361,9 @@ struct SchedulerRuntime : Runtime {
     if (name == "convergence_state_read" || name == "convergence_state_read_clear") {
       arity(1);
       if (!context) throw Fault{"convergence state environment required"};
+      if (has_coordination())
+        return {Complete, {coordination().convergence_mask(block_participant(), uint32_t(a[0]),
+                                                          name.ends_with("_clear"), 0, context->warp.active)}};
       return {Complete, {lane::synchronize(*context, Bmov, uint64_t(a[0]), true)}};
     }
     if (name == "convergence_break" || name == "convergence_barrier_copy" ||
@@ -361,6 +372,16 @@ struct SchedulerRuntime : Runtime {
       arity(name == "convergence_break" || name == "convergence_exit_pc_write" ? 1 :
             name == "convergence_barrier_copy" || name == "convergence_state_import" ? 2 : 3);
       if (!context) throw Fault{"convergence state environment required"};
+      if (has_coordination()) {
+        auto mask = [&](uint32_t id, uint32_t op, uint32_t value = 0) {
+          return coordination().convergence_mask(block_participant(), id, op, value, context->warp.active);
+        };
+        if (name == "convergence_break") mask(uint32_t(a[0]), 3);
+        else if (name == "convergence_state_write" && !a[0]) mask(uint32_t(a[1]), 2, uint32_t(a[2]));
+        else if (name == "convergence_barrier_copy") mask(uint32_t(a[0]), 2, mask(uint32_t(a[1]), 1));
+        else throw Fault{"unsupported cooperative convergence move"};
+        return {};
+      }
       lane::synchronize(*context, name == "convergence_break" ? Break : Bmov, 1, false);
       return {};
     }

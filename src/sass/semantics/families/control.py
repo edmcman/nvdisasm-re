@@ -79,6 +79,25 @@ def ret_(i):
     return i.transfer("return", target, condition(i))
 
 
+@family("RPCMOV", classes=lambda k: k.name in ("rpcmov_dstPc_", "rpcmov_srcPc_"))
+def rpcmov(i):
+    required(i, "sz", "32")
+    half = i.encoding("RpcN")
+    body = i.body()
+    if i.has_operand("Rb"):
+        body.special(ordered.RPC_WRITE, half, body.capture(i.value("Rb")))
+        return body.block()
+    value, = body.special(ordered.RPC_READ, half)
+    return i.assign_from_inputs(body, Rd=value)
+
+
+@family("YIELD")
+def yield_hint(i):
+    """Every scheduler turn already ends after one instruction."""
+    i.ignore("Pp")
+    return i.body().block()
+
+
 @family("NOP")
 def nop(i):
     return i.body().block()

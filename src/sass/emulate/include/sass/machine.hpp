@@ -23,6 +23,7 @@ struct Thread {
   uint32_t r[256], ur[256], sr[256];
   uint8_t p[8], up[8];
   uint64_t pc;
+  uint32_t rpc[2]{};
 };
 
 // Sparse pages over an optional read-only base image (copied on first write).

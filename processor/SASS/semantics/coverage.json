@@ -111,6 +111,14 @@
         "none": 119863,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -148,8 +156,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 59804,
@@ -222,8 +230,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -289,11 +297,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -328,6 +342,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -341,6 +358,9 @@
         "none": 18,
         "ptxas": 4,
         "reference": 28
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "ptxas": 1,
@@ -408,6 +428,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -576,10 +599,12 @@
         "opaque": 142336
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -624,8 +649,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 60157,
@@ -723,7 +747,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -832,7 +857,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -842,7 +868,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -890,7 +917,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -969,7 +997,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -1107,7 +1136,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -1144,9 +1173,9 @@
       }
     },
     "evidence": {
-      "none": 9,
+      "none": 12,
       "ptxas": 15,
-      "reference": 549
+      "reference": 554
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1192,6 +1221,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -1216,7 +1248,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -1235,11 +1266,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -1342,6 +1391,12 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -1434,7 +1489,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -1500,6 +1555,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -1530,6 +1588,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -1542,6 +1603,9 @@
       "UIADD3": {
         "ptxas": 2,
         "reference": 2
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "ptxas": 1,
@@ -1607,6 +1671,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -1771,10 +1838,12 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -1818,8 +1887,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -1915,7 +1983,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -2031,7 +2100,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -2078,7 +2148,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -2157,7 +2228,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -2294,7 +2366,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -2434,8 +2506,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -2473,8 +2553,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -2546,7 +2625,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -2619,11 +2699,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -2656,6 +2743,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -2699,6 +2790,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -2785,13 +2880,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 407,
-      "opaque": 405,
-      "partially native": 142,
-      "partially primitive": 6,
+      "native": 415,
+      "opaque": 397,
+      "partially native": 141,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -2907,6 +3005,14 @@
         "none": 180023,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -2944,8 +3050,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 103579,
@@ -3018,8 +3124,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -3085,11 +3191,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -3124,6 +3236,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -3137,6 +3252,9 @@
         "none": 18,
         "ptxas": 4,
         "reference": 28
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "ptxas": 1,
@@ -3204,6 +3322,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -3372,10 +3493,12 @@
         "opaque": 82176
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -3420,8 +3543,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 103828,
@@ -3519,7 +3641,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -3628,7 +3751,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -3638,7 +3762,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -3686,7 +3811,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -3765,7 +3891,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -3903,7 +4030,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -3940,9 +4067,9 @@
       }
     },
     "evidence": {
-      "none": 9,
+      "none": 12,
       "ptxas": 15,
-      "reference": 549
+      "reference": 554
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -3988,6 +4115,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -4012,7 +4142,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -4031,11 +4160,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -4138,6 +4285,12 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -4230,7 +4383,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -4296,6 +4449,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -4326,6 +4482,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -4338,6 +4497,9 @@
       "UIADD3": {
         "ptxas": 2,
         "reference": 2
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "ptxas": 1,
@@ -4403,6 +4565,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -4567,10 +4732,12 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -4614,8 +4781,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -4711,7 +4877,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -4827,7 +4994,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -4874,7 +5042,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -4953,7 +5122,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -5090,7 +5260,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -5230,8 +5400,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -5269,8 +5447,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -5342,7 +5519,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -5415,11 +5593,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -5452,6 +5637,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -5495,6 +5684,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -5581,13 +5774,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 407,
-      "opaque": 405,
-      "partially native": 142,
-      "partially primitive": 6,
+      "native": 415,
+      "opaque": 397,
+      "partially native": 141,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -5693,6 +5889,14 @@
         "none": 5183,
         "reference": 193
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -5725,8 +5929,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 59804,
@@ -5797,8 +6001,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -5864,11 +6068,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -5903,6 +6113,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -5915,6 +6128,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -5965,6 +6181,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -6122,10 +6341,12 @@
         "native": 5376
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -6163,8 +6384,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 60157,
@@ -6255,7 +6475,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -6355,7 +6576,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -6365,7 +6587,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -6409,7 +6632,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -6488,7 +6712,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -6610,7 +6835,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -6638,8 +6863,8 @@
       }
     },
     "evidence": {
-      "none": 9,
-      "reference": 539
+      "none": 12,
+      "reference": 544
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6675,6 +6900,9 @@
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
       "elect_Pp_": "Pp form",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -6691,7 +6919,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -6710,11 +6937,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -6809,6 +7054,12 @@
       "FFMA": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -6895,7 +7146,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -6961,6 +7212,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -6991,6 +7245,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -7002,6 +7259,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -7050,6 +7310,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -7204,10 +7467,12 @@
         "native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -7245,8 +7510,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -7335,7 +7599,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -7442,7 +7707,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -7486,7 +7752,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -7565,7 +7832,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -7687,7 +7955,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -7817,8 +8085,16 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -7856,8 +8132,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -7928,7 +8203,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -8001,11 +8277,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -8038,6 +8321,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -8081,6 +8368,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -8167,13 +8458,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 356,
-      "partially native": 120,
-      "partially primitive": 6,
+      "native": 412,
+      "opaque": 348,
+      "partially native": 119,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -8279,6 +8573,14 @@
         "none": 5183,
         "reference": 193
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -8311,8 +8613,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 103579,
@@ -8383,8 +8685,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -8450,11 +8752,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -8489,6 +8797,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -8501,6 +8812,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -8551,6 +8865,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -8708,10 +9025,12 @@
         "native": 5376
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -8749,8 +9068,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 103828,
@@ -8841,7 +9159,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -8941,7 +9260,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -8951,7 +9271,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -8995,7 +9316,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -9074,7 +9396,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -9196,7 +9519,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -9224,8 +9547,8 @@
       }
     },
     "evidence": {
-      "none": 9,
-      "reference": 539
+      "none": 12,
+      "reference": 544
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9261,6 +9584,9 @@
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
       "elect_Pp_": "Pp form",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -9277,7 +9603,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -9296,11 +9621,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -9395,6 +9738,12 @@
       "FFMA": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -9481,7 +9830,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -9547,6 +9896,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -9577,6 +9929,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -9588,6 +9943,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -9636,6 +9994,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -9790,10 +10151,12 @@
         "native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -9831,8 +10194,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -9921,7 +10283,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -10028,7 +10391,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -10072,7 +10436,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -10151,7 +10516,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -10273,7 +10639,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -10403,8 +10769,16 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -10442,8 +10816,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -10514,7 +10887,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -10587,11 +10961,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -10624,6 +11005,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -10667,6 +11052,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -10753,13 +11142,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 404,
-      "opaque": 356,
-      "partially native": 120,
-      "partially primitive": 6,
+      "native": 412,
+      "opaque": 348,
+      "partially native": 119,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -10873,6 +11265,14 @@
         "none": 119863,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -10909,8 +11309,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 59804,
@@ -10981,8 +11381,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -11048,11 +11448,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -11087,6 +11493,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -11099,6 +11508,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -11162,6 +11574,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -11330,10 +11745,12 @@
         "opaque": 142336
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -11378,8 +11795,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 60157,
@@ -11477,7 +11893,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -11586,7 +12003,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -11596,7 +12014,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -11644,7 +12063,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -11723,7 +12143,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -11858,7 +12279,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -11892,8 +12313,8 @@
       }
     },
     "evidence": {
-      "none": 12,
-      "reference": 564
+      "none": 15,
+      "reference": 569
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -11939,6 +12360,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -11963,7 +12387,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -11982,11 +12405,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -12087,6 +12528,12 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -12176,7 +12623,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -12243,6 +12690,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -12273,6 +12723,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -12284,6 +12737,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -12344,6 +12800,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -12508,10 +12967,12 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -12555,8 +13016,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -12652,7 +13112,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -12768,7 +13229,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -12815,7 +13277,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -12894,7 +13357,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -13028,7 +13492,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -13165,8 +13629,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -13204,8 +13676,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -13277,7 +13748,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -13350,11 +13822,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -13387,6 +13866,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -13430,6 +13913,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -13516,13 +14003,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 407,
-      "opaque": 398,
-      "partially native": 142,
-      "partially primitive": 6,
+      "native": 415,
+      "opaque": 390,
+      "partially native": 141,
+      "partially primitive": 7,
       "primitive": 21
     }
   },
@@ -13636,6 +14126,14 @@
         "none": 180023,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -13672,8 +14170,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 103579,
@@ -13744,8 +14242,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -13811,11 +14309,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -13850,6 +14354,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -13862,6 +14369,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -13925,6 +14435,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -14093,10 +14606,12 @@
         "opaque": 82176
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -14141,8 +14656,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 103828,
@@ -14240,7 +14754,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -14349,7 +14864,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -14359,7 +14875,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -14407,7 +14924,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -14486,7 +15004,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -14621,7 +15140,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -14655,8 +15174,8 @@
       }
     },
     "evidence": {
-      "none": 12,
-      "reference": 564
+      "none": 15,
+      "reference": 569
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -14702,6 +15221,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -14726,7 +15248,6 @@
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -14745,11 +15266,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -14850,6 +15389,12 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -14939,7 +15484,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -15006,6 +15551,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -15036,6 +15584,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -15047,6 +15598,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -15107,6 +15661,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -15271,10 +15828,12 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -15318,8 +15877,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -15415,7 +15973,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -15531,7 +16090,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -15578,7 +16138,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -15657,7 +16218,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -15791,7 +16353,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -15928,8 +16490,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -15967,8 +16537,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -16040,7 +16609,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -16113,11 +16683,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -16150,6 +16727,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -16193,6 +16774,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -16279,13 +16864,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 407,
-      "opaque": 398,
-      "partially native": 142,
-      "partially primitive": 6,
+      "native": 415,
+      "opaque": 390,
+      "partially native": 141,
+      "partially primitive": 7,
       "primitive": 21
     }
   },
@@ -16399,9 +16987,17 @@
         "none": 119863,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
       "FHADD2": {
         "none": 9097,
         "reference": 415
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
       },
       "FHFMA2": {
         "none": 143902,
@@ -16447,8 +17043,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 59804,
@@ -16490,7 +17086,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 14
+        "reference": 16
       },
       "IADD3": {
         "none": 29,
@@ -16506,7 +17102,7 @@
       },
       "ISETP": {
         "none": 552,
-        "reference": 312
+        "reference": 360
       },
       "LD": {
         "none": 20349,
@@ -16519,8 +17115,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -16589,11 +17185,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -16628,6 +17230,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -16640,6 +17245,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -16696,6 +17304,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -16852,14 +17463,16 @@
         "opaque": 142336
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHADD2": {
         "native": 9512,
         "opaque": 2488
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FHFMA2": {
         "native": 144384,
@@ -16906,8 +17519,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 60157,
@@ -16948,8 +17560,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 58,
-        "partially native": 14
+        "opaque": 56,
+        "partially native": 16
       },
       "IADD3": {
         "native": 80
@@ -16970,8 +17582,8 @@
         "opaque": 18
       },
       "ISETP": {
-        "native": 864,
-        "opaque": 864
+        "native": 912,
+        "opaque": 816
       },
       "JMP": {
         "opaque": 78
@@ -16998,7 +17610,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -17092,7 +17705,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -17102,7 +17716,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -17147,7 +17762,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -17199,7 +17815,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -17328,7 +17945,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -17362,8 +17979,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 587
+      "none": 16,
+      "reference": 594
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -17409,6 +18026,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -17423,7 +18043,6 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
       "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
       "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
       "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
@@ -17447,7 +18066,6 @@
       "isetp_64__RUR_RUR_EX": "S64 format; U64 format",
       "isetp_64__RUR_RUR_noEX": "S64 format; U64 format",
       "isetp_64__RsIR_RIR_EX": "S64 format; U64 format",
-      "isetp_64__RsIR_RIR_noEX": "S64 format; U64 format",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_256_const_RCR_": "dual registers",
@@ -17455,7 +18073,6 @@
       "ldcu_256_ur_offs_": "dual registers",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -17474,11 +18091,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -17580,8 +18215,14 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
       "FHADD2": {
         "reference": 6
+      },
+      "FHFMA": {
+        "reference": 1
       },
       "FHFMA2": {
         "reference": 5
@@ -17653,7 +18294,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 5
+        "reference": 6
       },
       "IADD3": {
         "reference": 6
@@ -17666,7 +18307,7 @@
         "reference": 27
       },
       "ISETP": {
-        "reference": 6
+        "reference": 7
       },
       "LD": {
         "reference": 5
@@ -17678,7 +18319,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -17748,6 +18389,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -17778,6 +18422,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -17789,6 +18436,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -17843,6 +18493,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -17995,13 +18648,15 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHADD2": {
         "partially native": 6
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "partially native": 5
@@ -18045,8 +18700,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -18085,8 +18739,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 13,
-        "partially native": 5
+        "opaque": 12,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -18108,7 +18762,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "JMP": {
         "opaque": 4
@@ -18135,7 +18790,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -18236,7 +18892,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -18280,7 +18937,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -18332,7 +18990,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -18460,7 +19119,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -18597,8 +19256,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "partially native": 6
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "partially native": 5
@@ -18636,8 +19303,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -18679,8 +19345,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 13,
-        "partially native": 5
+        "opaque": 12,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -18696,7 +19362,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "LD": {
         "native": 5
@@ -18711,7 +19378,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -18784,11 +19452,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -18821,6 +19496,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -18864,6 +19543,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -18950,13 +19633,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 402,
-      "opaque": 344,
-      "partially native": 171,
-      "partially primitive": 6,
+      "native": 410,
+      "opaque": 334,
+      "partially native": 172,
+      "partially primitive": 7,
       "primitive": 21
     }
   },
@@ -19070,9 +19756,17 @@
         "none": 180023,
         "reference": 457
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
       "FHADD2": {
         "none": 9097,
         "reference": 415
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
       },
       "FHFMA2": {
         "none": 143902,
@@ -19118,8 +19812,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 103579,
@@ -19161,7 +19855,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 14
+        "reference": 16
       },
       "IADD3": {
         "none": 29,
@@ -19177,7 +19871,7 @@
       },
       "ISETP": {
         "none": 552,
-        "reference": 312
+        "reference": 360
       },
       "LD": {
         "none": 20349,
@@ -19190,8 +19884,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -19260,11 +19954,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -19299,6 +19999,9 @@
       "STS": {
         "reference": 63
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "reference": 2
       },
@@ -19311,6 +20014,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -19367,6 +20073,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -19523,14 +20232,16 @@
         "opaque": 82176
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHADD2": {
         "native": 9512,
         "opaque": 2488
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FHFMA2": {
         "native": 144384,
@@ -19577,8 +20288,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 103828,
@@ -19619,8 +20329,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 58,
-        "partially native": 14
+        "opaque": 56,
+        "partially native": 16
       },
       "IADD3": {
         "native": 80
@@ -19641,8 +20351,8 @@
         "opaque": 18
       },
       "ISETP": {
-        "native": 864,
-        "opaque": 864
+        "native": 912,
+        "opaque": 816
       },
       "JMP": {
         "opaque": 78
@@ -19669,7 +20379,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4608
+        "opaque": 3456,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -19763,7 +20474,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -19773,7 +20485,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -19818,7 +20531,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "STTM": {
         "opaque": 90
@@ -19870,7 +20584,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -19999,7 +20714,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -20033,8 +20748,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 587
+      "none": 16,
+      "reference": 594
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20080,6 +20795,9 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -20094,7 +20812,6 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
       "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
       "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
       "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
@@ -20118,7 +20835,6 @@
       "isetp_64__RUR_RUR_EX": "S64 format; U64 format",
       "isetp_64__RUR_RUR_noEX": "S64 format; U64 format",
       "isetp_64__RsIR_RIR_EX": "S64 format; U64 format",
-      "isetp_64__RsIR_RIR_noEX": "S64 format; U64 format",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_256_const_RCR_": "dual registers",
@@ -20126,7 +20842,6 @@
       "ldcu_256_ur_offs_": "dual registers",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -20145,11 +20860,29 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -20251,8 +20984,14 @@
       "FFMA2": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
       "FHADD2": {
         "reference": 6
+      },
+      "FHFMA": {
+        "reference": 1
       },
       "FHFMA2": {
         "reference": 5
@@ -20324,7 +21063,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 5
+        "reference": 6
       },
       "IADD3": {
         "reference": 6
@@ -20337,7 +21076,7 @@
         "reference": 27
       },
       "ISETP": {
-        "reference": 6
+        "reference": 7
       },
       "LD": {
         "reference": 5
@@ -20349,7 +21088,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -20419,6 +21158,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -20449,6 +21191,9 @@
       "STS": {
         "reference": 3
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "reference": 2
       },
@@ -20460,6 +21205,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -20514,6 +21262,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -20666,13 +21417,15 @@
         "partially native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHADD2": {
         "partially native": 6
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "partially native": 5
@@ -20716,8 +21469,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -20756,8 +21508,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 13,
-        "partially native": 5
+        "opaque": 12,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -20779,7 +21531,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "JMP": {
         "opaque": 4
@@ -20806,7 +21559,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -20907,7 +21661,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -20951,7 +21706,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "STTM": {
         "opaque": 1
@@ -21003,7 +21759,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -21131,7 +21888,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -21268,8 +22025,16 @@
       "FFMA2": {
         "partially native": 5
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "partially native": 6
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "partially native": 5
@@ -21307,8 +22072,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -21350,8 +22114,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 13,
-        "partially native": 5
+        "opaque": 12,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -21367,7 +22131,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "LD": {
         "native": 5
@@ -21382,7 +22147,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -21455,11 +22221,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -21492,6 +22265,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -21535,6 +22312,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -21621,13 +22402,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 402,
-      "opaque": 344,
-      "partially native": 171,
-      "partially primitive": 6,
+      "native": 410,
+      "opaque": 334,
+      "partially native": 172,
+      "partially primitive": 7,
       "primitive": 21
     }
   },
@@ -21733,6 +22517,14 @@
         "none": 5183,
         "reference": 193
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -21761,8 +22553,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 59804,
@@ -21804,7 +22596,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 14
+        "reference": 16
       },
       "IADD3": {
         "none": 29,
@@ -21820,7 +22612,7 @@
       },
       "ISETP": {
         "none": 552,
-        "reference": 312
+        "reference": 360
       },
       "LD": {
         "none": 20349,
@@ -21833,8 +22625,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -21903,11 +22695,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -21941,6 +22739,9 @@
       },
       "STS": {
         "reference": 63
+      },
+      "STSM": {
+        "reference": 3
       },
       "UBREV": {
         "reference": 2
@@ -21993,6 +22794,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 78
@@ -22049,6 +22853,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -22209,10 +23016,12 @@
         "native": 5376
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -22247,8 +23056,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 60157,
@@ -22288,8 +23096,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 34,
-        "partially native": 14
+        "opaque": 32,
+        "partially native": 16
       },
       "IADD3": {
         "native": 80
@@ -22316,8 +23124,8 @@
         "opaque": 12
       },
       "ISETP": {
-        "native": 864,
-        "opaque": 864
+        "native": 912,
+        "opaque": 816
       },
       "JMP": {
         "opaque": 78
@@ -22344,7 +23152,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4992
+        "opaque": 3840,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -22450,7 +23259,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -22460,7 +23270,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -22504,7 +23315,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "SUATOM": {
         "opaque": 276480
@@ -22636,7 +23448,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 78
@@ -22739,7 +23552,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -22782,8 +23595,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 596
+      "none": 16,
+      "reference": 603
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -22819,6 +23632,9 @@
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
       "elect_Pp_": "Pp form",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -22831,7 +23647,6 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
       "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
       "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
       "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
@@ -22849,7 +23664,6 @@
       "isetp_64__RUR_RUR_EX": "S64 format; U64 format",
       "isetp_64__RUR_RUR_noEX": "S64 format; U64 format",
       "isetp_64__RsIR_RIR_EX": "S64 format; U64 format",
-      "isetp_64__RsIR_RIR_noEX": "S64 format; U64 format",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_256_const_RCR_": "dual registers",
@@ -22857,7 +23671,6 @@
       "ldcu_256_ur_offs_": "dual registers",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_rml2_memdesc__Ra64": "dual registers",
       "ldg_256_rml2_uniform__Ra32": "dual registers",
       "ldg_256_rml2_uniform__Ra64": "dual registers",
@@ -22880,15 +23693,33 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
       "ufrnd__bf16_I": "BF16",
       "ufrnd__bf16_URb": "BF16",
       "ufrnd__f16_I": "F16",
       "ufrnd__f16_URb": "F16",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uimnmx_64__URIR_URsIUR": "Pu/Pv/Pq predicates",
       "uimnmx_64__UUU_URURUR": "Pu/Pv/Pq predicates",
       "uimnmx__URIR_URsIUR": "Pu/Pv/Pq predicates",
@@ -22991,6 +23822,12 @@
       "FFMA": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -23049,7 +23886,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 5
+        "reference": 6
       },
       "IADD3": {
         "reference": 6
@@ -23062,7 +23899,7 @@
         "reference": 27
       },
       "ISETP": {
-        "reference": 6
+        "reference": 7
       },
       "LD": {
         "reference": 5
@@ -23074,7 +23911,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -23143,6 +23980,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -23172,6 +24012,9 @@
       },
       "STS": {
         "reference": 3
+      },
+      "STSM": {
+        "reference": 1
       },
       "UBREV": {
         "reference": 2
@@ -23216,6 +24059,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 14
@@ -23270,6 +24116,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -23427,10 +24276,12 @@
         "native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -23465,8 +24316,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -23504,8 +24354,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 7,
-        "partially native": 5
+        "opaque": 6,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -23533,7 +24383,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "JMP": {
         "opaque": 4
@@ -23560,7 +24411,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 8
+        "opaque": 7,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -23673,7 +24525,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -23717,7 +24570,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "SUATOM": {
         "opaque": 6
@@ -23850,7 +24704,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 14
@@ -23952,7 +24807,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -24097,8 +24952,16 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -24136,8 +24999,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -24178,8 +25040,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 7,
-        "partially native": 5
+        "opaque": 6,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -24195,7 +25057,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "LD": {
         "native": 5
@@ -24210,7 +25073,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 8
+        "opaque": 7,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -24283,11 +25147,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -24320,6 +25191,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -24366,6 +25241,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -24453,13 +25332,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 458,
-      "opaque": 406,
-      "partially native": 127,
-      "partially primitive": 6,
+      "native": 466,
+      "opaque": 396,
+      "partially native": 128,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -24565,6 +25447,14 @@
         "none": 5183,
         "reference": 193
       },
+      "FHADD": {
+        "none": 484,
+        "reference": 28
+      },
+      "FHFMA": {
+        "none": 4064,
+        "reference": 32
+      },
       "FLO": {
         "reference": 20
       },
@@ -24593,8 +25483,8 @@
         "reference": 428
       },
       "HADD2": {
-        "none": 1335,
-        "reference": 165
+        "none": 1628,
+        "reference": 172
       },
       "HFMA2": {
         "none": 103579,
@@ -24636,7 +25526,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 14
+        "reference": 16
       },
       "IADD3": {
         "none": 29,
@@ -24652,7 +25542,7 @@
       },
       "ISETP": {
         "none": 552,
-        "reference": 312
+        "reference": 360
       },
       "LD": {
         "none": 20349,
@@ -24665,8 +25555,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 20371,
-        "reference": 1133
+        "none": 21391,
+        "reference": 1265
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -24735,11 +25625,17 @@
       "R2UR": {
         "reference": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -24773,6 +25669,9 @@
       },
       "STS": {
         "reference": 63
+      },
+      "STSM": {
+        "reference": 3
       },
       "UBREV": {
         "reference": 2
@@ -24825,6 +25724,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 78
@@ -24881,6 +25783,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -25041,10 +25946,12 @@
         "native": 5376
       },
       "FHADD": {
-        "opaque": 1024
+        "native": 512,
+        "opaque": 512
       },
       "FHFMA": {
-        "opaque": 12288
+        "native": 4096,
+        "opaque": 8192
       },
       "FLO": {
         "partially native": 20
@@ -25079,8 +25986,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 1500,
-        "opaque": 300
+        "native": 1800
       },
       "HFMA2": {
         "native": 103828,
@@ -25120,8 +26026,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 34,
-        "partially native": 14
+        "opaque": 32,
+        "partially native": 16
       },
       "IADD3": {
         "native": 80
@@ -25148,8 +26054,8 @@
         "opaque": 12
       },
       "ISETP": {
-        "native": 864,
-        "opaque": 864
+        "native": 912,
+        "opaque": 816
       },
       "JMP": {
         "opaque": 78
@@ -25176,7 +26082,8 @@
       },
       "LDG": {
         "native": 21504,
-        "opaque": 4992
+        "opaque": 3840,
+        "partially native": 1152
       },
       "LDGDEPBAR": {
         "native": 1
@@ -25282,7 +26189,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -25292,7 +26200,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -25336,7 +26245,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 18
+        "opaque": 15,
+        "primitive": 3
       },
       "SUATOM": {
         "opaque": 276480
@@ -25468,7 +26378,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 78
@@ -25571,7 +26482,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -25614,8 +26525,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 596
+      "none": 16,
+      "reference": 603
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -25651,6 +26562,9 @@
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
       "elect_Pp_": "Pp form",
+      "fhadd__RU": "outside implemented operation families",
+      "fhfma__RRU": "outside implemented operation families",
+      "fhfma__RUR": "outside implemented operation families",
       "fmnmx_pred__RIR_RIR": "is_A not modelled",
       "fmnmx_pred__RRR_RRR": "is_A not modelled",
       "fmnmx_pred__RUR_RUR": "is_A not modelled",
@@ -25663,7 +26577,6 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
       "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
       "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
       "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
@@ -25681,7 +26594,6 @@
       "isetp_64__RUR_RUR_EX": "S64 format; U64 format",
       "isetp_64__RUR_RUR_noEX": "S64 format; U64 format",
       "isetp_64__RsIR_RIR_EX": "S64 format; U64 format",
-      "isetp_64__RsIR_RIR_noEX": "S64 format; U64 format",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
       "ldcu_256_const_RCR_": "dual registers",
@@ -25689,7 +26601,6 @@
       "ldcu_256_ur_offs_": "dual registers",
       "ldcu_const_RCxR_": "bank",
       "ldcu_ur_offs_": "bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_rml2_memdesc__Ra64": "dual registers",
       "ldg_256_rml2_uniform__Ra32": "dual registers",
       "ldg_256_rml2_uniform__Ra64": "dual registers",
@@ -25712,15 +26623,33 @@
       "r2ur__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__OR": "OR not modelled; predicate output",
       "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
       "ufrnd__bf16_I": "BF16",
       "ufrnd__bf16_URb": "BF16",
       "ufrnd__f16_I": "F16",
       "ufrnd__f16_URb": "F16",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uimnmx_64__URIR_URsIUR": "Pu/Pv/Pq predicates",
       "uimnmx_64__UUU_URURUR": "Pu/Pv/Pq predicates",
       "uimnmx__URIR_URsIUR": "Pu/Pv/Pq predicates",
@@ -25823,6 +26752,12 @@
       "FFMA": {
         "reference": 5
       },
+      "FHADD": {
+        "reference": 1
+      },
+      "FHFMA": {
+        "reference": 1
+      },
       "FLO": {
         "reference": 3
       },
@@ -25881,7 +26816,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 5
+        "reference": 6
       },
       "IADD3": {
         "reference": 6
@@ -25894,7 +26829,7 @@
         "reference": 27
       },
       "ISETP": {
-        "reference": 6
+        "reference": 7
       },
       "LD": {
         "reference": 5
@@ -25906,7 +26841,7 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 5
+        "reference": 6
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -25975,6 +26910,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -26004,6 +26942,9 @@
       },
       "STS": {
         "reference": 3
+      },
+      "STSM": {
+        "reference": 1
       },
       "UBREV": {
         "reference": 2
@@ -26048,6 +26989,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 14
@@ -26102,6 +27046,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -26259,10 +27206,12 @@
         "native": 5
       },
       "FHADD": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "FHFMA": {
-        "opaque": 3
+        "native": 1,
+        "opaque": 2
       },
       "FLO": {
         "partially native": 3
@@ -26297,8 +27246,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -26336,8 +27284,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 7,
-        "partially native": 5
+        "opaque": 6,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -26365,7 +27313,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "JMP": {
         "opaque": 4
@@ -26392,7 +27341,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 8
+        "opaque": 7,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -26505,7 +27455,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 6
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -26549,7 +27500,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "SUATOM": {
         "opaque": 6
@@ -26682,7 +27634,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 14
@@ -26784,7 +27737,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -26929,8 +27882,16 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "native": 1,
+        "opaque": 1
+      },
       "FHADD2": {
         "absent": 0
+      },
+      "FHFMA": {
+        "native": 1,
+        "opaque": 2
       },
       "FHFMA2": {
         "absent": 0
@@ -26968,8 +27929,7 @@
         "native": 3
       },
       "HADD2": {
-        "native": 3,
-        "partially native": 3
+        "native": 6
       },
       "HFMA2": {
         "partially native": 10
@@ -27010,8 +27970,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 7,
-        "partially native": 5
+        "opaque": 6,
+        "partially native": 6
       },
       "IADD3": {
         "native": 6
@@ -27027,7 +27987,8 @@
       },
       "ISETP": {
         "native": 6,
-        "opaque": 6
+        "opaque": 5,
+        "partially native": 1
       },
       "LD": {
         "native": 5
@@ -27042,7 +28003,8 @@
       },
       "LDG": {
         "native": 5,
-        "opaque": 8
+        "opaque": 7,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -27115,11 +28077,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 4
       },
       "S2R": {
         "native": 1
@@ -27152,6 +28121,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -27198,6 +28171,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -27285,13 +28262,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 458,
-      "opaque": 406,
-      "partially native": 127,
-      "partially primitive": 6,
+      "native": 466,
+      "opaque": 396,
+      "partially native": 128,
+      "partially primitive": 7,
       "primitive": 18
     }
   },
@@ -27546,6 +28526,9 @@
       "RET": {
         "reference": 8
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -27588,6 +28571,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -27641,6 +28627,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -27970,7 +28959,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -28059,7 +29049,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -28122,7 +29113,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -28156,9 +29147,9 @@
       }
     },
     "evidence": {
-      "none": 8,
+      "none": 11,
       "ptxas": 9,
-      "reference": 604
+      "reference": 605
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -28228,6 +29219,17 @@
       "red_uniform__Ra32": "outside implemented operation families",
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -28457,6 +29459,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -28495,6 +29500,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -28546,6 +29554,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -28864,7 +29875,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -28951,7 +29963,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -29014,7 +30027,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -29147,7 +30160,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -29326,11 +30345,18 @@
       "RED": {
         "opaque": 5
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "absent": 0
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -29361,6 +30387,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -29403,6 +30432,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -29490,12 +30523,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 489,
-      "opaque": 282,
-      "partially native": 104,
+      "native": 492,
+      "opaque": 278,
+      "partially native": 105,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -29751,6 +30787,9 @@
       "RET": {
         "reference": 8
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -29793,6 +30832,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -29846,6 +30888,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -30175,7 +31220,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -30264,7 +31310,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -30327,7 +31374,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -30361,9 +31408,9 @@
       }
     },
     "evidence": {
-      "none": 8,
+      "none": 11,
       "ptxas": 9,
-      "reference": 604
+      "reference": 605
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -30433,6 +31480,17 @@
       "red_uniform__Ra32": "outside implemented operation families",
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -30662,6 +31720,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -30700,6 +31761,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -30751,6 +31815,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -31069,7 +32136,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -31156,7 +32224,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -31219,7 +32288,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -31352,7 +32421,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -31531,11 +32606,18 @@
       "RED": {
         "opaque": 5
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "absent": 0
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -31566,6 +32648,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -31608,6 +32693,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -31695,12 +32784,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 489,
-      "opaque": 282,
-      "partially native": 104,
+      "native": 492,
+      "opaque": 278,
+      "partially native": 105,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -31963,14 +33055,17 @@
         "reference": 1
       },
       "RED": {
-        "none": 20,
-        "reference": 52
+        "none": 42,
+        "reference": 54
       },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -32014,6 +33109,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -32067,6 +33165,9 @@
       },
       "WARPSYNC": {
         "reference": 12
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -32413,8 +33514,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -32424,7 +33525,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -32515,7 +33617,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -32578,7 +33681,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -32597,9 +33700,9 @@
       }
     },
     "evidence": {
-      "none": 6,
+      "none": 9,
       "ptxas": 1,
-      "reference": 665
+      "reference": 666
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -32662,6 +33765,17 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -32900,6 +34014,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -32938,6 +34055,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -32989,6 +34109,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -33334,7 +34457,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -33425,7 +34549,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -33488,7 +34613,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -33607,7 +34732,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -33785,11 +34916,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -33821,6 +34959,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -33863,6 +35004,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -33950,12 +35095,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 530,
-      "opaque": 295,
-      "partially native": 113,
+      "native": 533,
+      "opaque": 291,
+      "partially native": 114,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -34218,14 +35366,17 @@
         "reference": 1
       },
       "RED": {
-        "none": 20,
-        "reference": 52
+        "none": 42,
+        "reference": 54
       },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -34269,6 +35420,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -34322,6 +35476,9 @@
       },
       "WARPSYNC": {
         "reference": 12
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -34667,8 +35824,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -34678,7 +35835,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -34769,7 +35927,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -34832,7 +35991,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -34851,9 +36010,9 @@
       }
     },
     "evidence": {
-      "none": 6,
+      "none": 9,
       "ptxas": 1,
-      "reference": 665
+      "reference": 666
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -34916,6 +36075,17 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -35154,6 +36324,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -35192,6 +36365,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -35243,6 +36419,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -35589,7 +36768,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -35680,7 +36860,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -35743,7 +36924,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -35862,7 +37043,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -36041,11 +37228,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -36077,6 +37271,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -36119,6 +37316,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -36206,12 +37407,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 547,
-      "opaque": 295,
-      "partially native": 96,
+      "native": 550,
+      "opaque": 291,
+      "partially native": 97,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -36479,14 +37683,17 @@
         "reference": 1
       },
       "RED": {
-        "none": 20,
-        "reference": 52
+        "none": 42,
+        "reference": 54
       },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -36533,6 +37740,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -36586,6 +37796,9 @@
       },
       "WARPSYNC": {
         "reference": 12
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -36939,8 +38152,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -36950,7 +38163,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -37048,7 +38262,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -37111,7 +38326,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -37151,8 +38366,8 @@
       }
     },
     "evidence": {
-      "none": 4,
-      "reference": 697
+      "none": 7,
+      "reference": 698
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -37210,7 +38425,18 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -37453,6 +38679,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -37494,6 +38723,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -37545,6 +38777,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -37897,7 +39132,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -37995,7 +39231,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -38058,7 +39295,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -38198,7 +39435,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -38377,11 +39620,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -38413,6 +39663,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -38456,6 +39709,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -38543,12 +39800,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 551,
-      "opaque": 303,
-      "partially native": 121,
+      "native": 554,
+      "opaque": 299,
+      "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -38816,14 +40076,17 @@
         "reference": 1
       },
       "RED": {
-        "none": 20,
-        "reference": 52
+        "none": 42,
+        "reference": 54
       },
       "REDUX": {
         "reference": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "reference": 1
@@ -38870,6 +40133,9 @@
       "UIADD3": {
         "none": 18,
         "reference": 32
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "reference": 54
@@ -38923,6 +40189,9 @@
       },
       "WARPSYNC": {
         "reference": 12
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -39276,8 +40545,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -39287,7 +40556,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -39385,7 +40655,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -39448,7 +40719,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -39488,8 +40759,8 @@
       }
     },
     "evidence": {
-      "none": 4,
-      "reference": 697
+      "none": 7,
+      "reference": 698
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -39547,7 +40818,18 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -39790,6 +41072,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "reference": 1
       },
@@ -39831,6 +41116,9 @@
       },
       "UIADD3": {
         "reference": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "reference": 10
@@ -39882,6 +41170,9 @@
       },
       "WARPSYNC": {
         "reference": 5
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -40234,7 +41525,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -40332,7 +41624,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -40395,7 +41688,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -40535,7 +41828,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -40714,11 +42013,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -40750,6 +42056,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -40793,6 +42102,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -40880,12 +42193,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 551,
-      "opaque": 303,
-      "partially native": 121,
+      "native": 554,
+      "opaque": 299,
+      "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -41105,8 +42421,8 @@
       },
       "LDG": {
         "gpu": 809,
-        "none": 28206,
-        "reference": 553
+        "none": 30375,
+        "reference": 688
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -41177,14 +42493,17 @@
         "gpu": 1
       },
       "RED": {
-        "gpu": 52,
-        "none": 20
+        "gpu": 54,
+        "none": 42
       },
       "REDUX": {
         "gpu": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "gpu": 1
@@ -41235,6 +42554,9 @@
       "UIADD3": {
         "gpu": 32,
         "none": 18
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "gpu": 54
@@ -41289,6 +42611,9 @@
       "WARPSYNC": {
         "gpu": 3,
         "reference": 9
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -41557,7 +42882,8 @@
       },
       "LDG": {
         "native": 29568,
-        "opaque": 5760
+        "opaque": 3456,
+        "partially native": 2304
       },
       "LDGDEPBAR": {
         "native": 1
@@ -41646,8 +42972,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -41657,7 +42983,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -41756,7 +43083,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -41819,7 +43147,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -41860,9 +43188,9 @@
     },
     "evidence": {
       "gpu": 648,
-      "none": 15,
+      "none": 18,
       "ptxas": 4,
-      "reference": 63
+      "reference": 65
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -41908,7 +43236,6 @@
       "i2f__CX_64b": "32-bit source; dstfmt outside the table",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -41935,11 +43262,22 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -42121,7 +43459,7 @@
       },
       "LDG": {
         "gpu": 4,
-        "reference": 2
+        "reference": 3
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -42191,6 +43529,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "gpu": 1
       },
@@ -42236,6 +43577,9 @@
       },
       "UIADD3": {
         "gpu": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "gpu": 10
@@ -42288,6 +43632,9 @@
       "WARPSYNC": {
         "gpu": 3,
         "reference": 2
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -42548,7 +43895,8 @@
       },
       "LDG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -42644,7 +43992,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -42743,7 +44092,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -42806,7 +44156,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -42946,7 +44296,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -43055,7 +44411,8 @@
       },
       "LDG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -43126,11 +44483,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -43163,6 +44527,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -43206,6 +44573,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -43293,12 +44664,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 579,
-      "opaque": 324,
-      "partially native": 122,
+      "native": 582,
+      "opaque": 319,
+      "partially native": 124,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -43519,8 +44893,8 @@
       },
       "LDG": {
         "gpu": 809,
-        "none": 28206,
-        "reference": 553
+        "none": 30375,
+        "reference": 688
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -43591,14 +44965,17 @@
         "gpu": 1
       },
       "RED": {
-        "gpu": 52,
-        "none": 20
+        "gpu": 54,
+        "none": 42
       },
       "REDUX": {
         "gpu": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "gpu": 1
@@ -43649,6 +45026,9 @@
       "UIADD3": {
         "gpu": 32,
         "none": 18
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "gpu": 54
@@ -43703,6 +45083,9 @@
       "WARPSYNC": {
         "gpu": 3,
         "reference": 9
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -43971,7 +45354,8 @@
       },
       "LDG": {
         "native": 29568,
-        "opaque": 5760
+        "opaque": 3456,
+        "partially native": 2304
       },
       "LDGDEPBAR": {
         "native": 1
@@ -44060,8 +45444,8 @@
         "partially native": 1
       },
       "RED": {
-        "native": 72,
-        "opaque": 14184
+        "native": 96,
+        "opaque": 14160
       },
       "REDUX": {
         "primitive": 12
@@ -44071,7 +45455,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -44170,7 +45555,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -44233,7 +45619,7 @@
         "native": 12
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X002": {
         "opaque": 1
@@ -44274,9 +45660,9 @@
     },
     "evidence": {
       "gpu": 648,
-      "none": 15,
+      "none": 18,
       "ptxas": 4,
-      "reference": 63
+      "reference": 65
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -44322,7 +45708,6 @@
       "i2f__CX_64b": "32-bit source; dstfmt outside the table",
       "ldc_ur__URRzI": "ad IL; ad IS; ad ISL; bank",
       "ldc_ur__URnonRzI": "ad IL; ad IS; ad ISL; bank",
-      "ldg_256_memdesc__Ra64": "dual registers",
       "ldg_256_uniform__Ra32": "dual registers",
       "ldg_256_uniform__Ra64": "dual registers",
       "ldg_256_uniform__RaRZ": "dual registers",
@@ -44349,11 +45734,22 @@
       "red_uniform__Ra64": "outside implemented operation families",
       "red_uniform__RaRZ": "outside implemented operation families",
       "red_uniform__memdesc": "ordered semantics family",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -44535,7 +45931,7 @@
       },
       "LDG": {
         "gpu": 4,
-        "reference": 2
+        "reference": 3
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -44605,6 +46001,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "gpu": 1
       },
@@ -44650,6 +46049,9 @@
       },
       "UIADD3": {
         "gpu": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "gpu": 10
@@ -44702,6 +46104,9 @@
       "WARPSYNC": {
         "gpu": 3,
         "reference": 2
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -44962,7 +46367,8 @@
       },
       "LDG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -45058,7 +46464,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -45157,7 +46564,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -45220,7 +46628,7 @@
         "native": 5
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X002": {
         "opaque": 1
@@ -45360,7 +46768,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -45469,7 +46883,8 @@
       },
       "LDG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "LDGDEPBAR": {
         "native": 1
@@ -45540,11 +46955,18 @@
       "RED": {
         "opaque": 6
       },
+      "REDG": {
+        "absent": 0
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -45577,6 +46999,9 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "absent": 0
       },
       "UBREV": {
         "native": 2
@@ -45620,6 +47045,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -45707,12 +47136,15 @@
       },
       "WARPSYNC": {
         "native": 5
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 579,
-      "opaque": 324,
-      "partially native": 122,
+      "native": 582,
+      "opaque": 319,
+      "partially native": 124,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -45857,9 +47289,9 @@
         "reference": 682
       },
       "HADD2": {
-        "gpu": 178,
-        "none": 2631,
-        "reference": 131
+        "gpu": 177,
+        "none": 3208,
+        "reference": 143
       },
       "HFMA2": {
         "gpu": 50,
@@ -46011,11 +47443,17 @@
       "R2UR": {
         "gpu": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "gpu": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "gpu": 1
@@ -46054,6 +47492,9 @@
         "gpu": 49,
         "reference": 14
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "gpu": 2
       },
@@ -46066,6 +47507,9 @@
       "UIADD3": {
         "gpu": 32,
         "none": 18
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "gpu": 54
@@ -46133,6 +47577,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -46327,8 +47774,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 2940,
-        "opaque": 588
+        "native": 3528
       },
       "HFMA2": {
         "native": 136189,
@@ -46525,7 +47971,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -46535,7 +47982,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -46584,7 +48032,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 12
+        "opaque": 9,
+        "primitive": 3
       },
       "SUATOM": {
         "opaque": 276480
@@ -46657,7 +48106,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -46770,7 +48220,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -46798,10 +48248,10 @@
       }
     },
     "evidence": {
-      "gpu": 600,
-      "none": 27,
+      "gpu": 599,
+      "none": 30,
       "ptxas": 1,
-      "reference": 138
+      "reference": 141
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -46861,7 +48311,29 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -46993,8 +48465,8 @@
         "reference": 4
       },
       "HADD2": {
-        "gpu": 8,
-        "reference": 2
+        "gpu": 7,
+        "reference": 3
       },
       "HFMA2": {
         "gpu": 2,
@@ -47135,6 +48607,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "gpu": 1
       },
@@ -47169,6 +48644,9 @@
         "gpu": 2,
         "reference": 1
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "gpu": 2
       },
@@ -47180,6 +48658,9 @@
       },
       "UIADD3": {
         "gpu": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "gpu": 10
@@ -47244,6 +48725,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -47436,8 +48920,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 5,
-        "partially native": 5
+        "native": 10
       },
       "HFMA2": {
         "partially native": 18
@@ -47637,7 +49120,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -47686,7 +49170,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "SUATOM": {
         "opaque": 8
@@ -47759,7 +49244,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -47871,7 +49357,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -48001,7 +49487,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -48040,8 +49532,7 @@
         "native": 5
       },
       "HADD2": {
-        "native": 5,
-        "partially native": 5
+        "native": 10
       },
       "HFMA2": {
         "partially native": 18
@@ -48183,11 +49674,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -48219,6 +49717,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -48262,6 +49764,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -48350,13 +49856,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 597,
-      "opaque": 407,
-      "partially native": 140,
-      "partially primitive": 8,
+      "native": 605,
+      "opaque": 402,
+      "partially native": 136,
+      "partially primitive": 9,
       "primitive": 21
     }
   },
@@ -48500,9 +50009,9 @@
         "reference": 682
       },
       "HADD2": {
-        "gpu": 178,
-        "none": 2631,
-        "reference": 131
+        "gpu": 177,
+        "none": 3208,
+        "reference": 143
       },
       "HFMA2": {
         "gpu": 50,
@@ -48654,11 +50163,17 @@
       "R2UR": {
         "gpu": 1
       },
+      "REDG": {
+        "reference": 12
+      },
       "REDUX": {
         "gpu": 12
       },
       "RET": {
         "reference": 8
+      },
+      "RPCMOV": {
+        "none": 2
       },
       "S2R": {
         "gpu": 1
@@ -48697,6 +50212,9 @@
         "gpu": 49,
         "reference": 14
       },
+      "STSM": {
+        "reference": 3
+      },
       "UBREV": {
         "gpu": 2
       },
@@ -48709,6 +50227,9 @@
       "UIADD3": {
         "gpu": 32,
         "none": 18
+      },
+      "UIADD3.64": {
+        "none": 4
       },
       "UIMAD": {
         "gpu": 54
@@ -48776,6 +50297,9 @@
       },
       "WARPSYNC": {
         "reference": 10
+      },
+      "YIELD": {
+        "reference": 2
       }
     },
     "combination_status": {
@@ -48970,8 +50494,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 2940,
-        "opaque": 588
+        "native": 3528
       },
       "HFMA2": {
         "native": 235156,
@@ -49168,7 +50691,8 @@
         "opaque": 30
       },
       "REDG": {
-        "opaque": 18048
+        "native": 12,
+        "opaque": 18036
       },
       "REDUX": {
         "primitive": 12
@@ -49178,7 +50702,8 @@
         "opaque": 8
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -49227,7 +50752,8 @@
         "native": 63
       },
       "STSM": {
-        "opaque": 12
+        "opaque": 9,
+        "primitive": 3
       },
       "SUATOM": {
         "opaque": 276480
@@ -49300,7 +50826,8 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 50
+        "opaque": 46,
+        "partially native": 4
       },
       "UIMAD": {
         "native": 54
@@ -49413,7 +50940,7 @@
         "native": 10
       },
       "YIELD": {
-        "opaque": 2
+        "native": 2
       },
       "__HIR0X020": {
         "opaque": 2
@@ -49441,10 +50968,10 @@
       }
     },
     "evidence": {
-      "gpu": 600,
-      "none": 27,
+      "gpu": 599,
+      "none": 30,
       "ptxas": 1,
-      "reference": 138
+      "reference": 141
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -49504,7 +51031,29 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR not modelled; predicate output",
+      "redg_fp__RaNonRZ": "outside implemented operation families",
+      "redg_fp__RaRZ": "outside implemented operation families",
+      "redg_fp_uniform__Ra32": "outside implemented operation families",
+      "redg_fp_uniform__Ra64": "outside implemented operation families",
+      "redg_fp_uniform__memdesc": "ordered semantics family",
+      "redg_int__RaNonRZ": "outside implemented operation families",
+      "redg_int__RaRZ": "outside implemented operation families",
+      "redg_int_uniform__Ra32": "outside implemented operation families",
+      "redg_int_uniform__Ra64": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "rpcmov_dstPc64__CXb": "outside implemented operation families",
+      "rpcmov_dstPc64__Const": "outside implemented operation families",
+      "rpcmov_dstPc64__Imm": "outside implemented operation families",
+      "rpcmov_dstPc64__URb": "outside implemented operation families",
+      "rpcmov_dstPc_CXb_": "outside implemented operation families",
+      "rpcmov_dstPc_URb_": "outside implemented operation families",
+      "rpcmov_dstPc_const_": "outside implemented operation families",
+      "rpcmov_dstPc_imm_": "outside implemented operation families",
+      "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
+      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
+      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -49636,8 +51185,8 @@
         "reference": 4
       },
       "HADD2": {
-        "gpu": 8,
-        "reference": 2
+        "gpu": 7,
+        "reference": 3
       },
       "HFMA2": {
         "gpu": 2,
@@ -49778,6 +51327,9 @@
       "RET": {
         "reference": 4
       },
+      "RPCMOV": {
+        "none": 2
+      },
       "S2R": {
         "gpu": 1
       },
@@ -49812,6 +51364,9 @@
         "gpu": 2,
         "reference": 1
       },
+      "STSM": {
+        "reference": 1
+      },
       "UBREV": {
         "gpu": 2
       },
@@ -49823,6 +51378,9 @@
       },
       "UIADD3": {
         "gpu": 4
+      },
+      "UIADD3.64": {
+        "none": 1
       },
       "UIMAD": {
         "gpu": 10
@@ -49887,6 +51445,9 @@
       },
       "WARPSYNC": {
         "reference": 4
+      },
+      "YIELD": {
+        "reference": 1
       }
     },
     "opcodes": {
@@ -50079,8 +51640,7 @@
         "opaque": 1
       },
       "HADD2": {
-        "native": 5,
-        "partially native": 5
+        "native": 10
       },
       "HFMA2": {
         "partially native": 18
@@ -50280,7 +51840,8 @@
         "partially native": 4
       },
       "RPCMOV": {
-        "opaque": 10
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -50329,7 +51890,8 @@
         "native": 3
       },
       "STSM": {
-        "opaque": 2
+        "opaque": 1,
+        "partially primitive": 1
       },
       "SUATOM": {
         "opaque": 8
@@ -50402,7 +51964,8 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "UIMAD": {
         "native": 10
@@ -50514,7 +52077,7 @@
         "native": 4
       },
       "YIELD": {
-        "opaque": 1
+        "native": 1
       },
       "__HIR0X020": {
         "opaque": 1
@@ -50644,7 +52207,13 @@
       "FFMA2": {
         "absent": 0
       },
+      "FHADD": {
+        "absent": 0
+      },
       "FHADD2": {
+        "absent": 0
+      },
+      "FHFMA": {
         "absent": 0
       },
       "FHFMA2": {
@@ -50683,8 +52252,7 @@
         "native": 5
       },
       "HADD2": {
-        "native": 5,
-        "partially native": 5
+        "native": 10
       },
       "HFMA2": {
         "partially native": 18
@@ -50826,11 +52394,18 @@
       "RED": {
         "absent": 0
       },
+      "REDG": {
+        "opaque": 10
+      },
       "REDUX": {
         "primitive": 1
       },
       "RET": {
         "partially native": 4
+      },
+      "RPCMOV": {
+        "native": 2,
+        "opaque": 8
       },
       "S2R": {
         "native": 1
@@ -50862,6 +52437,10 @@
       },
       "STS": {
         "native": 3
+      },
+      "STSM": {
+        "opaque": 1,
+        "partially primitive": 1
       },
       "UBREV": {
         "native": 2
@@ -50905,6 +52484,10 @@
       },
       "UIADD3": {
         "native": 4
+      },
+      "UIADD3.64": {
+        "opaque": 3,
+        "partially native": 1
       },
       "UIDP": {
         "absent": 0
@@ -50993,13 +52576,16 @@
       },
       "WARPSYNC": {
         "native": 4
+      },
+      "YIELD": {
+        "native": 1
       }
     },
     "status": {
-      "native": 597,
-      "opaque": 407,
-      "partially native": 140,
-      "partially primitive": 8,
+      "native": 605,
+      "opaque": 402,
+      "partially native": 136,
+      "partially primitive": 9,
       "primitive": 21
     }
   }

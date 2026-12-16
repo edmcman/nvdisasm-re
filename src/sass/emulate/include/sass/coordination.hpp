@@ -43,7 +43,9 @@ struct Coordination {
   std::vector<WarpTicket> warp_waits;
   uint32_t warp_pending = 0;
   std::map<uint32_t, GenerationPtr> barriers;
-  std::map<uint32_t, ConvergencePtr> convergences;
+  std::multimap<uint32_t, ConvergencePtr> convergences;
+
+  std::map<uint32_t, uint32_t> moving;
 
   void reset(uint32_t count) {
     identity = std::make_shared<char>();
@@ -52,6 +54,7 @@ struct Coordination {
     warp_pending = 0;
     barriers.clear();
     convergences.clear();
+    moving.clear();
   }
   Participant &participant(uint32_t index) {
     if (index >= participants.size()) throw Fault{"invalid barrier participant"};
@@ -187,12 +190,18 @@ struct Coordination {
       throw Fault{"invalid convergence ID or membership"};
     const uint32_t count = std::min(uint32_t(32), uint32_t(participants.size()) - warp * 32);
     if (count < 32 && members >> count) throw Fault{"convergence mask includes absent lanes"};
-    auto &entry = convergences[warp * 16 + id];
-    if (!entry) entry = std::make_shared<ConvergenceGeneration>(
-        ConvergenceGeneration{identity, warp, id, members, 0, 0, target});
-    if (entry->members != members || entry->target != target || entry->entered & bit)
-      throw Fault{"BSSY reuses an active convergence ID"};
-    entry->entered |= bit;
+    const auto key = warp * 16 + id;
+    auto [first, last] = convergences.equal_range(key);
+    for (auto it = first; it != last; ++it) {
+      auto &entry = *it->second;
+      if (!(entry.members & members)) continue;
+      if (entry.members != members || entry.target != target || entry.entered & bit)
+        throw Fault{"BSSY reuses an active convergence ID"};
+      entry.entered |= bit;
+      return;
+    }
+    convergences.emplace(key, std::make_shared<ConvergenceGeneration>(
+        ConvergenceGeneration{identity, warp, id, members, bit, 0, target}));
   }
   bool complete_convergence(const ConvergencePtr &generation) {
     if (generation->ready) return false;
@@ -202,14 +211,45 @@ struct Coordination {
       if (participants[index].live && (generation->members >> (index - begin) & 1) &&
           !(generation->arrived >> (index - begin) & 1)) return false;
     generation->ready = true;
-    convergences.erase(generation->warp * 16 + generation->id);
+    auto [first, last] = convergences.equal_range(generation->warp * 16 + generation->id);
+    auto it = std::find_if(first, last, [&](auto &entry) { return entry.second == generation; });
+    if (it != last) convergences.erase(it);
     return true;
+  }
+  uint32_t convergence_mask(uint32_t index, uint32_t id, uint32_t operation, uint32_t value, uint32_t active) {
+    if (id >= 16 || !participant(index).live) throw Fault{"invalid convergence state"};
+    const uint32_t bit = 1u << (index % 32), key = index / 32 * 16 + id;
+    auto [first, last] = convergences.equal_range(key);
+    uint32_t mask = 0;
+    for (auto it = first; it != last; ++it) {
+      auto generation = it->second;
+      if (operation == 3 && (generation->entered & bit)) {
+        generation->members &= ~bit;
+        generation->entered &= ~bit;
+        complete_convergence(generation);
+        return 0;
+      }
+      mask |= generation->members;
+    }
+    if (operation == 0 || operation == 3) return mask;
+    // Commit a warp-wide BMOV after every executing lane has read the old mask.
+    auto &remaining = moving.try_emplace(key, active).first->second;
+    remaining &= ~bit;
+    if (remaining) return mask;
+    moving.erase(key);
+    for (auto it = first; it != last; ++it) it->second->ready = true;
+    convergences.erase(first, last);
+    if (operation == 2 && value)
+      convergences.emplace(key, std::make_shared<ConvergenceGeneration>(
+          ConvergenceGeneration{identity, index / 32, id, value, value, 0, 0}));
+    return mask;
   }
   ConvergenceTicket arrive_convergence(uint32_t index, uint32_t id) {
     if (!participant(index).live) throw Fault{"exited convergence participant"};
     const uint32_t bit = 1u << (index % 32);
-    const auto found = convergences.find(index / 32 * 16 + id);
-    if (id >= 16 || found == convergences.end() || !(found->second->entered & bit))
+    auto [first, last] = convergences.equal_range(index / 32 * 16 + id);
+    auto found = std::find_if(first, last, [&](auto &entry) { return entry.second->entered & bit; });
+    if (id >= 16 || found == last)
       throw Fault{"BSYNC lane has no matching BSSY"};
     auto generation = found->second;
     if (generation->arrived & bit) throw Fault{"convergence arrival repeats before completion"};

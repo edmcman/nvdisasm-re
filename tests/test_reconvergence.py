@@ -1,4 +1,5 @@
 import pytest
+from sass.assemble import assemble_raw
 from sass.emulate import kernel, reference
 from tests.harness import synchronization
 
@@ -130,3 +131,61 @@ def test_ghidra_synchronization_orders(arch, pytestconfig):
     for (_, error), result in zip(INVALID, expected[-len(INVALID):]): assert error in result.get('error', '')
     results = ghidra_bridge.emulate_sharded({mode: (arch, mode, requests) for mode in modes}, workers=len(modes))
     assert all(found == expected for found in results.values())
+
+
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+@pytest.mark.parametrize('arch', ['SM89', 'SM90'])
+def test_disjoint_convergence(order, arch):
+    compare(request(synchronization.DISJOINT, order=order, arch=arch), [5, 7] * 16, arch)
+
+
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+@pytest.mark.parametrize('mode', ['', '.RELIABLE'])
+def test_break_membership(order, mode):
+    body = f"""
+BSSY B0, joined;
+@P0 BREAK{mode} B0;
+@P0 BRA departed;
+BSYNC B0;
+joined:
+VOTE.ANY R8, PT, PT;
+BRA done;
+departed:
+MOV R8, 7;
+done:
+"""
+    arch = 'SM120' if mode else 'SM89'
+    code = assemble_raw(arch, f"""
+S2R R0, SR_TID.X;
+LOP3.LUT R3, R0, 1, RZ, 0xc0, !PT;
+ISETP.NE.U32.AND P0, PT, R3, RZ, PT;
+{body}
+IMAD R4, R0, 4, R2;
+STG [R4], R8;
+EXIT;
+""")
+    r = dict(kernel=dict(code=code.hex(), threads=32, scope='launch', schedule=order,
+                         registers=dict(R2=0x200000)), output=dict(address=0x200000))
+    compare(r, [0x55555555, 7] * 16, arch)
+
+
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+def test_move_clear(order):
+    body = """
+BMOV.32 B0, 0xffffffff;
+BMOV.32.CLEAR B1, B0;
+BMOV.32.CLEAR R8, B1;
+BSSY B1, joined;
+BSYNC B1;
+joined:
+"""
+    compare(request(body, order=order), [0xffffffff] * 32, 'SM89')
+
+
+@pytest.mark.parametrize('body, expected', [
+    ('BMOV.32 B0, 0x55555555; BMOV.32.CLEAR R8, B0;', 0x55555555),
+    ('BSSY B0, joined; @P0 BREAK B0; BMOV.32.CLEAR R8, B0; joined:', 0x55555555),
+    ('BSSY B0, joined; @P0 BMOV.32.CLEAR RZ, B0; BMOV.32.CLEAR R8, B0; joined:', 0),
+])
+def test_warp_barrier_mask(body, expected):
+    compare(request(body), [expected] * 32, 'SM89')

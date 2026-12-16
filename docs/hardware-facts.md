@@ -1468,3 +1468,15 @@ and regenerate the comparison report in `research/mufu/root_exp_half/`. Add
 `--capture` on SM89 to regenerate the four captures via autocase discovery.
 The test oracle reads captured words independently of the C++ evaluator.
 No BF16, packed SIMD or SM90 results are inferred from these measurements.
+
+## SM89 convergence masks and reductions (2026-12-16)
+
+In a 32-thread block, writing 0x55555555 to B0 and reading it with BMOV.32.CLEAR
+returned 0x55555555 in all 32 lanes. The same held after BSSY with all lanes and
+BREAK in odd lanes. With only odd lanes executing BMOV.32.CLEAR RZ, B0, the
+next read returned zero in every lane. A clearing copy from B0 to B1 preserved
+all 32 set bits. The disjoint BSSY fixture also passed on SM89.
+
+For RED word `8e79000e1100000086e7100c00e81100` (little-endian bytes), all
+14 observed memory results matched the F32.FTZ.RN addition reference.
+These observations cover SM89 only. REDG on SM90 remains unverified on hardware.

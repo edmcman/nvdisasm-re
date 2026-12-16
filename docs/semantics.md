@@ -2066,3 +2066,18 @@ relocations into the emulator's code image. Production cubin loading still does
 not link device functions or apply code relocations. Code generation supports
 matching machine-description forms on every architecture; hardware evidence is
 limited to SM89 plain LEPC and SM90 plain/immediate LEPC.
+
+## Discovery launch forms (2026-12-16)
+
+The SM120 immediate IADD.64 and UIADD3.64 forms sign-extend the immediate
+and discard carry outputs only when their destinations are PT or UPT.
+The signed immediate ISETP.S64 comparison uses the same extension.
+For LDG.256 with two destinations, Rd2 receives the low-address 16 bytes
+and Rd receives the following 16 bytes. RPCMOV.32 reads and writes the low
+and high halves of a per-lane return PC independently. This models explicit
+transfers only. Implicit call-stack behavior is outside that model.
+
+For STSM.16.M88, lane L stores word j at byte offset 4 × (L mod 4)
+from the row address supplied by lane 8j + floor(L / 4), plus the instruction
+offset. The mapping follows the inverse of the corresponding matrix load.
+These SM90 and SM120 interpretations lack direct hardware verification here.
