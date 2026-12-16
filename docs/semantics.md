@@ -2081,3 +2081,10 @@ For STSM.16.M88, lane L stores word j at byte offset 4 × (L mod 4)
 from the row address supplied by lane 8j + floor(L / 4), plus the instruction
 offset. The mapping follows the inverse of the corresponding matrix load.
 These SM90 and SM120 interpretations lack direct hardware verification here.
+
+For a uniform-predicate BRA.U with unchanged branch depth, combine UPq with
+a vote over the executing lanes' Pp. Apply each predicate's negation before
+combining them. ALL requires every participating lane, ANY requires at least
+one. The latter interpretation follows the USEL label and is inferred.
+The STG.256 descriptor form with both sources RZ clears the 32-bit words
+selected by word_mask. Packed nonzero sources remain unresolved.

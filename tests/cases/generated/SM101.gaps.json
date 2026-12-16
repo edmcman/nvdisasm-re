@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 1040531,
-    "unresolved_semantics": 513268,
-    "requirements": 160396,
-    "generated": 14134,
-    "covered_requirements": 150317,
-    "blocked": 10079,
+    "unresolved_semantics": 513260,
+    "requirements": 160845,
+    "generated": 14142,
+    "covered_requirements": 150337,
+    "blocked": 10508,
     "manual": 0
   },
   "gaps": [
@@ -366,7 +366,7 @@
     },
     {
       "cls": "bra_uniform_pred_",
-      "count": 24,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
@@ -2478,6 +2478,15 @@
       "cls": "stg_256_memdesc__Ra64",
       "count": 198,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "stg_256_memdesc__Ra64",
+      "count": 429,
+      "reason": "no usable reference/operand adapter",
+      "unit": "interactions",
+      "attempts": {
+        "neutral memory profile needs an issued nonzero access": 144
+      }
     },
     {
       "cls": "stg_256_uniform__Ra32",

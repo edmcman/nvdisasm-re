@@ -23,7 +23,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -333,7 +333,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -479,8 +479,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -908,7 +908,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -1173,9 +1174,9 @@
       }
     },
     "evidence": {
-      "none": 12,
+      "none": 13,
       "ptxas": 15,
-      "reference": 554
+      "reference": 555
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1183,7 +1184,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -1280,7 +1280,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -1314,7 +1313,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -1580,6 +1579,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -1721,8 +1721,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -2138,8 +2137,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -2423,8 +2422,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -2735,8 +2733,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -2887,8 +2885,8 @@
     },
     "status": {
       "native": 415,
-      "opaque": 397,
-      "partially native": 141,
+      "opaque": 395,
+      "partially native": 143,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -2917,7 +2915,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -3227,7 +3225,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -3373,8 +3371,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -3802,7 +3800,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -4067,9 +4066,9 @@
       }
     },
     "evidence": {
-      "none": 12,
+      "none": 13,
       "ptxas": 15,
-      "reference": 554
+      "reference": 555
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4077,7 +4076,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -4174,7 +4172,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -4208,7 +4205,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -4474,6 +4471,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -4615,8 +4613,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -5032,8 +5029,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -5317,8 +5314,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -5629,8 +5625,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -5781,8 +5777,8 @@
     },
     "status": {
       "native": 415,
-      "opaque": 397,
-      "partially native": 141,
+      "opaque": 395,
+      "partially native": 143,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -5811,7 +5807,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -6104,7 +6100,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -6232,8 +6228,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -6623,7 +6619,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -6863,8 +6860,8 @@
       }
     },
     "evidence": {
-      "none": 12,
-      "reference": 544
+      "none": 13,
+      "reference": 545
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6872,7 +6869,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -6951,7 +6947,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -6985,7 +6980,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -7237,6 +7232,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -7360,8 +7356,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -7742,8 +7737,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -8003,8 +7998,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -8313,8 +8307,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -8465,8 +8459,8 @@
     },
     "status": {
       "native": 412,
-      "opaque": 348,
-      "partially native": 119,
+      "opaque": 346,
+      "partially native": 121,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -8495,7 +8489,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -8788,7 +8782,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -8916,8 +8910,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -9307,7 +9301,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -9547,8 +9542,8 @@
       }
     },
     "evidence": {
-      "none": 12,
-      "reference": 544
+      "none": 13,
+      "reference": 545
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9556,7 +9551,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -9635,7 +9629,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -9669,7 +9662,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -9921,6 +9914,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -10044,8 +10038,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -10426,8 +10419,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -10687,8 +10680,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -10997,8 +10989,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -11149,8 +11141,8 @@
     },
     "status": {
       "native": 412,
-      "opaque": 348,
-      "partially native": 119,
+      "opaque": 346,
+      "partially native": 121,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -11179,7 +11171,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -11484,7 +11476,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -11625,8 +11617,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -12054,7 +12046,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -12313,8 +12306,8 @@
       }
     },
     "evidence": {
-      "none": 15,
-      "reference": 569
+      "none": 16,
+      "reference": 570
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12322,7 +12315,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -12419,7 +12411,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -12453,7 +12444,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -12715,6 +12706,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -12850,8 +12842,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -13267,8 +13258,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -13546,8 +13537,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -13858,8 +13848,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -14010,8 +14000,8 @@
     },
     "status": {
       "native": 415,
-      "opaque": 390,
-      "partially native": 141,
+      "opaque": 388,
+      "partially native": 143,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -14040,7 +14030,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -14345,7 +14335,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -14486,8 +14476,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -14915,7 +14905,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -15174,8 +15165,8 @@
       }
     },
     "evidence": {
-      "none": 15,
-      "reference": 569
+      "none": 16,
+      "reference": 570
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -15183,7 +15174,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -15280,7 +15270,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -15314,7 +15303,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -15576,6 +15565,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -15711,8 +15701,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -16128,8 +16117,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -16407,8 +16396,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -16719,8 +16707,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -16871,8 +16859,8 @@
     },
     "status": {
       "native": 415,
-      "opaque": 390,
-      "partially native": 141,
+      "opaque": 388,
+      "partially native": 143,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -16901,7 +16889,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -17221,7 +17209,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -17346,8 +17334,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -17753,7 +17741,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -17979,8 +17968,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 594
+      "none": 17,
+      "reference": 595
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -17988,7 +17977,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -18105,7 +18093,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -18139,7 +18126,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -18414,6 +18401,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -18534,8 +18522,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -18927,8 +18914,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -19173,8 +19160,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -19488,8 +19474,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -19640,8 +19626,8 @@
     },
     "status": {
       "native": 410,
-      "opaque": 334,
-      "partially native": 172,
+      "opaque": 332,
+      "partially native": 174,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -19670,7 +19656,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -19990,7 +19976,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -20115,8 +20101,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -20522,7 +20508,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -20748,8 +20735,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 594
+      "none": 17,
+      "reference": 595
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20757,7 +20744,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -20874,7 +20860,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -20908,7 +20893,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -21183,6 +21168,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -21303,8 +21289,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -21696,8 +21681,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -21942,8 +21927,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -22257,8 +22241,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -22409,8 +22393,8 @@
     },
     "status": {
       "native": 410,
-      "opaque": 334,
-      "partially native": 172,
+      "opaque": 332,
+      "partially native": 174,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -22439,7 +22423,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -22731,7 +22715,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -22904,8 +22888,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -23306,7 +23290,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -23595,8 +23580,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 603
+      "none": 17,
+      "reference": 604
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -23604,7 +23589,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -23707,7 +23691,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -23753,7 +23736,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -24005,6 +23988,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -24166,8 +24150,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -24560,8 +24543,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -24870,8 +24853,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -25183,8 +25165,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -25339,8 +25321,8 @@
     },
     "status": {
       "native": 466,
-      "opaque": 396,
-      "partially native": 128,
+      "opaque": 394,
+      "partially native": 130,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -25369,7 +25351,7 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 12
+        "reference": 20
       },
       "BREAK": {
         "reference": 4
@@ -25661,7 +25643,7 @@
         "reference": 872
       },
       "STG": {
-        "none": 1809,
+        "none": 1953,
         "reference": 879
       },
       "STL": {
@@ -25834,8 +25816,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 68,
-        "primitive": 8
+        "opaque": 60,
+        "primitive": 16
       },
       "BREAK": {
         "native": 4
@@ -26236,7 +26218,8 @@
       },
       "STG": {
         "native": 2688,
-        "opaque": 1800
+        "opaque": 1656,
+        "partially native": 144
       },
       "STL": {
         "native": 168
@@ -26525,8 +26508,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 603
+      "none": 17,
+      "reference": 604
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -26534,7 +26517,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -26637,7 +26619,6 @@
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -26683,7 +26664,7 @@
         "reference": 3
       },
       "BRA": {
-        "reference": 3
+        "reference": 4
       },
       "BREAK": {
         "reference": 2
@@ -26935,6 +26916,7 @@
         "reference": 5
       },
       "STG": {
+        "none": 1,
         "reference": 5
       },
       "STL": {
@@ -27096,8 +27078,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -27490,8 +27471,8 @@
         "opaque": 2
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -27800,8 +27781,7 @@
         "native": 3
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -28113,8 +28093,8 @@
         "partially native": 3
       },
       "STG": {
-        "opaque": 4,
-        "partially native": 5
+        "opaque": 3,
+        "partially native": 6
       },
       "STL": {
         "native": 4
@@ -28269,8 +28249,8 @@
     },
     "status": {
       "native": 466,
-      "opaque": 396,
-      "partially native": 128,
+      "opaque": 394,
+      "partially native": 130,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -32818,7 +32798,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 12
+        "reference": 16
       },
       "BREAK": {
         "reference": 2
@@ -33213,8 +33193,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -33702,10 +33682,9 @@
     "evidence": {
       "none": 9,
       "ptxas": 1,
-      "reference": 666
+      "reference": 667
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -33802,7 +33781,7 @@
         "reference": 5
       },
       "BRA": {
-        "reference": 2
+        "reference": 3
       },
       "BREAK": {
         "reference": 1
@@ -34155,8 +34134,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -34651,8 +34629,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -35102,8 +35079,8 @@
     },
     "status": {
       "native": 533,
-      "opaque": 291,
-      "partially native": 114,
+      "opaque": 290,
+      "partially native": 115,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -35129,7 +35106,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 12
+        "reference": 16
       },
       "BREAK": {
         "reference": 2
@@ -35524,8 +35501,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -36012,10 +35989,9 @@
     "evidence": {
       "none": 9,
       "ptxas": 1,
-      "reference": 666
+      "reference": 667
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -36112,7 +36088,7 @@
         "reference": 5
       },
       "BRA": {
-        "reference": 2
+        "reference": 3
       },
       "BREAK": {
         "reference": 1
@@ -36465,8 +36441,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -36962,8 +36937,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -37414,8 +37388,8 @@
     },
     "status": {
       "native": 550,
-      "opaque": 291,
-      "partially native": 97,
+      "opaque": 290,
+      "partially native": 98,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -37441,7 +37415,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 12
+        "reference": 16
       },
       "BREAK": {
         "reference": 2
@@ -37844,8 +37818,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -38367,10 +38341,9 @@
     },
     "evidence": {
       "none": 7,
-      "reference": 698
+      "reference": 699
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -38463,7 +38436,7 @@
         "reference": 5
       },
       "BRA": {
-        "reference": 2
+        "reference": 3
       },
       "BREAK": {
         "reference": 1
@@ -38823,8 +38796,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -39354,8 +39326,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -39807,8 +39778,8 @@
     },
     "status": {
       "native": 554,
-      "opaque": 299,
-      "partially native": 122,
+      "opaque": 298,
+      "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -39834,7 +39805,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 12
+        "reference": 16
       },
       "BREAK": {
         "reference": 2
@@ -40237,8 +40208,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -40760,10 +40731,9 @@
     },
     "evidence": {
       "none": 7,
-      "reference": 698
+      "reference": 699
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -40856,7 +40826,7 @@
         "reference": 5
       },
       "BRA": {
-        "reference": 2
+        "reference": 3
       },
       "BREAK": {
         "reference": 1
@@ -41216,8 +41186,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -41747,8 +41716,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -42200,8 +42168,8 @@
     },
     "status": {
       "native": 554,
-      "opaque": 299,
-      "partially native": 122,
+      "opaque": 298,
+      "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -42232,7 +42200,7 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 3
+        "reference": 7
       },
       "BREAK": {
         "reference": 2
@@ -42531,7 +42499,7 @@
       },
       "STG": {
         "gpu": 622,
-        "none": 2636,
+        "none": 2924,
         "reference": 438
       },
       "STL": {
@@ -42659,8 +42627,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -43022,7 +42990,8 @@
       },
       "STG": {
         "native": 3696,
-        "opaque": 720
+        "opaque": 432,
+        "partially native": 288
       },
       "STL": {
         "native": 210
@@ -43188,12 +43157,11 @@
     },
     "evidence": {
       "gpu": 648,
-      "none": 18,
+      "none": 19,
       "ptxas": 4,
-      "reference": 65
+      "reference": 66
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -43270,7 +43238,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -43307,7 +43274,8 @@
         "gpu": 5
       },
       "BRA": {
-        "gpu": 2
+        "gpu": 2,
+        "reference": 1
       },
       "BREAK": {
         "reference": 1
@@ -43556,6 +43524,7 @@
       },
       "STG": {
         "gpu": 4,
+        "none": 1,
         "reference": 2
       },
       "STL": {
@@ -43678,8 +43647,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -44031,7 +43999,8 @@
       },
       "STG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "STL": {
         "native": 4
@@ -44215,8 +44184,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -44520,7 +44488,8 @@
       },
       "STG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "STL": {
         "native": 4
@@ -44671,8 +44640,8 @@
     },
     "status": {
       "native": 582,
-      "opaque": 319,
-      "partially native": 124,
+      "opaque": 317,
+      "partially native": 126,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -44703,7 +44672,7 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 3
+        "reference": 7
       },
       "BREAK": {
         "reference": 2
@@ -45003,7 +44972,7 @@
       },
       "STG": {
         "gpu": 622,
-        "none": 2636,
+        "none": 2924,
         "reference": 438
       },
       "STL": {
@@ -45131,8 +45100,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 48,
-        "primitive": 8
+        "opaque": 44,
+        "primitive": 12
       },
       "BREAK": {
         "native": 2
@@ -45494,7 +45463,8 @@
       },
       "STG": {
         "native": 3696,
-        "opaque": 720
+        "opaque": 432,
+        "partially native": 288
       },
       "STL": {
         "native": 210
@@ -45660,12 +45630,11 @@
     },
     "evidence": {
       "gpu": 648,
-      "none": 18,
+      "none": 19,
       "ptxas": 4,
-      "reference": 65
+      "reference": 66
     },
     "opaque_operations": {
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -45742,7 +45711,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "stg_256_memdesc__Ra64": "dual registers",
       "stg_256_uniform__Ra32": "dual registers",
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
@@ -45779,7 +45747,8 @@
         "gpu": 5
       },
       "BRA": {
-        "gpu": 2
+        "gpu": 2,
+        "reference": 1
       },
       "BREAK": {
         "reference": 1
@@ -46028,6 +45997,7 @@
       },
       "STG": {
         "gpu": 4,
+        "none": 1,
         "reference": 2
       },
       "STL": {
@@ -46150,8 +46120,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -46503,7 +46472,8 @@
       },
       "STG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "STL": {
         "native": 4
@@ -46687,8 +46657,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 1,
+        "partially native": 2,
         "partially primitive": 1
       },
       "BREAK": {
@@ -46992,7 +46961,8 @@
       },
       "STG": {
         "native": 6,
-        "opaque": 4
+        "opaque": 3,
+        "partially native": 1
       },
       "STL": {
         "native": 4
@@ -47143,8 +47113,8 @@
     },
     "status": {
       "native": 582,
-      "opaque": 319,
-      "partially native": 124,
+      "opaque": 317,
+      "partially native": 126,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -47176,7 +47146,7 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 3
+        "reference": 11
       },
       "BREAK": {
         "reference": 2
@@ -47631,8 +47601,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 66,
-        "primitive": 8
+        "opaque": 58,
+        "primitive": 16
       },
       "BREAK": {
         "native": 2
@@ -48251,7 +48221,7 @@
       "gpu": 599,
       "none": 30,
       "ptxas": 1,
-      "reference": 141
+      "reference": 142
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -48259,7 +48229,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -48371,7 +48340,7 @@
       },
       "BRA": {
         "gpu": 2,
-        "reference": 1
+        "reference": 2
       },
       "BREAK": {
         "reference": 1
@@ -48778,8 +48747,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -49405,8 +49373,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -49863,8 +49830,8 @@
     },
     "status": {
       "native": 605,
-      "opaque": 402,
-      "partially native": 136,
+      "opaque": 401,
+      "partially native": 137,
       "partially primitive": 9,
       "primitive": 21
     }
@@ -49896,7 +49863,7 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 3
+        "reference": 11
       },
       "BREAK": {
         "reference": 2
@@ -50351,8 +50318,8 @@
       },
       "BRA": {
         "native": 4,
-        "opaque": 66,
-        "primitive": 8
+        "opaque": 58,
+        "primitive": 16
       },
       "BREAK": {
         "native": 2
@@ -50971,7 +50938,7 @@
       "gpu": 599,
       "none": 30,
       "ptxas": 1,
-      "reference": 141
+      "reference": 142
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -50979,7 +50946,6 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "bra_uniform_pred_": "uniform predicate",
       "call_rel__RRR": "depth INC; relative register target",
       "call_rel__URIR": "depth INC; relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -51091,7 +51057,7 @@
       },
       "BRA": {
         "gpu": 2,
-        "reference": 1
+        "reference": 2
       },
       "BREAK": {
         "reference": 1
@@ -51498,8 +51464,7 @@
         "opaque": 2
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -52125,8 +52090,7 @@
         "native": 5
       },
       "BRA": {
-        "opaque": 1,
-        "partially native": 2,
+        "partially native": 3,
         "partially primitive": 1
       },
       "BREAK": {
@@ -52583,8 +52547,8 @@
     },
     "status": {
       "native": 605,
-      "opaque": 402,
-      "partially native": 136,
+      "opaque": 401,
+      "partially native": 137,
       "partially primitive": 9,
       "primitive": 21
     }

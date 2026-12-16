@@ -1,5 +1,5 @@
 """Control flow: BRA, EXIT, CALL, RET, LEPC, NOP. Branch-stack depth changes (CALL's default INC, RET's
-DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets and uniform predicates are
+DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets are
 unmodelled."""
 from sass.semantics import ordered
 from sass.semantics.bitvec import const, lnot, sext, zext
@@ -27,7 +27,21 @@ def bra(i):
     """goto sImm (relative to the next instruction) if Pp; .U is a uniformity hint. BRA.DIV/.CONV
     [~]URb (SM89 GPU) also need some (DIV) or none (CONV) of URb's lanes to be alive without
     executing the branch: lanes waiting at a convergence barrier count, exited lanes don't."""
-    if i.has_operand("UPq"): unmodelled("uniform predicate")
+    if i.has_operand("UPq"):
+        from sass.semantics.families.runtime import predicate_ballot
+        required(i, "depth", "nodepth", "nodepth_bra")
+        required(i, "cond", "U")
+        mode = i.select_fork("usel") if i.has_operand("usel") else "ALL"
+        body = i.body()
+        if i.is_true("Pp"):
+            taken = i.pred("Pp")
+        else:
+            ballot, active = predicate_ballot(i, body)
+            match mode:
+                case "ALL": taken = ballot == active
+                case "ANY": taken = ballot != 0
+                case _: unmodelled("uniform branch selector")
+        return i.transfer("goto", i.branch_target("sImm"), taken & i.pred("UPq"), body)
     if not i.has_operand("URb"):
         required(i, "cond", i.default("cond"), "U")
         return i.transfer("goto", i.branch_target("sImm"), condition(i))

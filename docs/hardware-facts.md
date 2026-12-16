@@ -1480,3 +1480,17 @@ all 32 set bits. The disjoint BSSY fixture also passed on SM89.
 For RED word `8e79000e1100000086e7100c00e81100` (little-endian bytes), all
 14 observed memory results matched the F32.FTZ.RN addition reference.
 These observations cover SM89 only. REDG on SM90 remains unverified on hardware.
+
+## Uniform branches and PTX votes (2026-12-16)
+
+On SM89 a full warp took `BRA.U PT, UPT`. With P0 true only in odd lanes,
+`BRA.U P0, UPT` and `BRA.U !P0, UPT` both fell through in every lane.
+Negating UPT prevented the branch in all tested cases. SM89 lacks the USEL
+field available on SM90 and later.
+
+Using CUDA 13.0.88, a PTX kernel computed `vote.sync.any.pred` and
+`vote.sync.all.pred` on `%laneid < n` with mask 0xffffffff. For n = 0, 1,
+32 respectively, every SM89 lane returned 0, 1, 3 with ANY in bit 0 and
+ALL in bit 1. For SM90 and SM120, ptxas compiled explicit votes followed
+by bra or bra.uni to separate VOTE and branch instructions. This experiment
+does not establish the fused BRA.U.ANY encoding's hardware behavior.

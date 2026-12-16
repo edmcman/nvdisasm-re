@@ -240,14 +240,14 @@ def access(c,k,form):
     widths={'U8':1,'S8':1,'U16':2,'S16':2,'32':4,'64':8,'128':16}
     # SM75 LDS's .U sizes are the plain accesses (only LDS: the family leaves SIZE3's .U.128 opaque).
     if k.mnemonic=='LDS':widths|={'U':4,**{'U.'+n:v for n,v in widths.items()}}
-    dual = k.name == 'ldg_256_memdesc__Ra64'
+    dual = k.name in ('ldg_256_memdesc__Ra64', 'stg_256_memdesc__Ra64')
     label = '256' if dual else form.get('sz')
     if dual: widths[label] = 32
     if label not in widths: raise Unsupported('unknown memory access width')
     if form.get('ad','IA')!='IA': raise Unsupported('unresolved memory addressing selector')
     if any(str(v).startswith('INVALID') for v in form.values()):
         raise Unsupported('reserved memory control')
-    if ('Rd2' in k.operand_types and not dual) or 'Rb2' in k.operand_types:
+    if not dual and {'Rd2','Rb2'}.intersection(k.operand_types):
         raise Unsupported('unresolved dual memory registers')
     size=widths[label];load=k.mnemonic.startswith('LD')
     for index,value in enumerate(autocase_profiles.PROFILES['remaining_forms']['words']):
@@ -304,6 +304,12 @@ def access(c,k,form):
                     for n in list(expected):
                         if n.startswith('R'):s.registers[n]=expected[n]=0xdeadbeef
                     expected[f'P{pu}']=memory.load_predicate(1,False)
+        elif dual:
+            mask = (0xff, 0x55, 0x80)[index]
+            s.fields.update(Rb=255, Rb2=255, word_mask=mask)
+            s.memory.append(dict(space=space,address=address,hex='ff'*size))
+            expected['__memory']=''.join('00000000' if mask >> j & 1 else 'ffffffff' for j in range(8))
+            extras['observe_memory']=[dict(space=space,address=address,size=size)]
         else:
             s.operand(('Rb',),value,4 if size==16 else 6,size=size)
             if size == 16:
@@ -318,7 +324,7 @@ def access(c,k,form):
             expected['__events']=0;expected['__event_values']=[]
         # Generic window routing contains branches; value and event checks cover that native form.
         expected['__max_ops']=dict(count=128,userops=effects)
-        if k.mnemonic in ('LD','ST') or 'Pnz' in k.operand_types or s.fields.get('Pg')==2:
+        if dual or k.mnemonic in ('LD','ST') or 'Pnz' in k.operand_types or s.fields.get('Pg')==2:
             expected['__max_ops']['branches']=True
         s.add(expected,form,hardware={'adapter':'memory'},**extras)
     return c

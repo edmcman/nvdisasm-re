@@ -89,7 +89,7 @@ def special(c,k,form):
 def flow(c,k,form):
     from tests.harness import autocases
     op=k.mnemonic
-    if set(form)-{'depth','cond','Pp@not','no_atexit','mode','addr','usel','nottid0'}:
+    if set(form)-{'depth','cond','Pp@not','UPq@not','no_atexit','mode','addr','usel','nottid0'}:
         raise autocases.Unsupported('unhandled control-flow modifiers')
     if op=='CALL' and form.get('depth')!='NOINC' or op=='RET' and form.get('depth')!='NODEC' or op=='BRX' and form.get('depth') not in ('nodepth','nodepth_bra'):
         raise autocases.Unsupported('call-stack depth transitions remain unresolved')
@@ -121,9 +121,23 @@ def flow(c,k,form):
                     target=spec['target']+offset;relative=form.get('addr')=='REL'
             elif op=='EXIT':target=0
             taken=bool(pred) ^ (form.get('Pp@not')=='set') if 'Pp' in k.operand_types else True
+            context={}
+            if 'UPq' in k.operand_types:
+                uniform=int(j!=1)
+                s.predicate(('UPq',),uniform,0)
+                lanes=[pred,1-pred if j==0 else pred]
+                context={'warp':dict(lane=0,active=3,predicates=lanes+[0]*30)}
+                vote=any if form.get('usel')=='ANY' else all
+                taken=vote(bool(v) ^ (form.get('Pp@not')=='set') for v in lanes) and (
+                    bool(uniform) ^ (form.get('UPq@not')=='set'))
             expected=dict(spec['sentinels'],__counter=control.counter(pc,target,relative,taken))
+            if 'UPq' in k.operand_types:
+                expected['__userops'] = [
+                    'sass_prim_lane', 'sass_prim_active', 'sass_ordered_barrier_eligible_lanes',
+                    'sass_ordered_warp_capture_predicate', 'sass_ordered_snapshot_ballot',
+                    'sass_ordered_snapshot_release']
             if op=='NOP':expected.update(__max_ops={'count':0,'userops':[]},__events=0)
-            s.add(expected,form,address=pc,
+            s.add(expected,form,address=pc,context=context,
                   hardware={'skip':'isolated PC and preserved-state assertions; whole-kernel fixtures cover physical control flow'})
     return c
 

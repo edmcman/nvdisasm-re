@@ -7,6 +7,8 @@ from tests.harness import autocases, lifted
 
 
 @pytest.mark.parametrize('arch,word', [
+    ('SM120', '7f79ff12ff0400f80618120f00e88500'),
+    ('SM120', '4775c400fdffffffffff830b00ea0f00'),
     ('SM120', '307208080d0000000000200000e40f02'),
     ('SM120', '2372000305000000ff001a0000c84f00'),
     ('SM120', '2172070cff0000000000020000e24f00'),
@@ -63,3 +65,25 @@ EXIT;
     expected = reference.run_kernel(request, 'SM120')
     assert expected.get('outputs') == ['02000000'], expected
     assert kernel.run_kernel(request, 'SM120') == expected
+
+
+@pytest.mark.parametrize('arch, selector, expected', [
+    ('SM89', '', 3), ('SM120', '', 3), ('SM120', '.ANY', 7),
+])
+def test_uniform_branch_vote(arch, selector, expected):
+    code = assemble_raw(arch, f"""
+S2R R0, SR_TID.X;
+ISETP.EQ.U32.AND P0, PT, R0, RZ, PT;
+MOV R8, 7;
+BRA.U{selector} P0, UPT, done;
+MOV R8, 3;
+done:
+IMAD R4, R0, 4, R2;
+STG [R4], R8;
+EXIT;
+""")
+    request = dict(kernel=dict(code=code.hex(), threads=32, scope='launch',
+                               registers=dict(R2=0x200000)), output=dict(address=0x200000))
+    result = reference.run_kernel(request, arch)
+    assert result.get('outputs') == [expected.to_bytes(4, 'little').hex()] * 32, result
+    assert kernel.run_kernel(request, arch) == result
