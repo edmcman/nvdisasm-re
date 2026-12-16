@@ -60,7 +60,7 @@ def main(argv=None):
                 for line in source:
                     if not line.strip(): continue
                     case = discovery.Case(**json.loads(line))
-                    image = cubin.kernel_image(data, args.kernel or case.kernel, base=None)
+                    image = cubin.kernel_image(data, args.kernel or case.kernel)
                     result = discovery.replay(image, case, max_steps=args.max_steps, max_memory=args.max_memory)
                     count += 1
                     log(f"{case.kernel} seed {case.seed} replayed {result['steps']} steps")
@@ -71,7 +71,7 @@ def main(argv=None):
             names = [s[6:] for s in cubin.text_sections(data)]
             if len(names) != 1: parser.error("select --kernel from " + ", ".join(names))
             name, = names
-        image = cubin.kernel_image(data, name, base=None)
+        image = cubin.kernel_image(data, name)
         with args.output.open("w") if args.output else nullcontext(sys.stdout) as dest:
             for seed in range(args.seed, args.seed + args.count):
                 case = discovery.generate(image, grid=args.grid, block=args.block, seed=seed,

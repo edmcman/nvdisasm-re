@@ -494,3 +494,28 @@ STG.E [R8.64], R5;''', pattern='random')
     assert words(case.memory)[0] == 0
     assert words(case.memory)[-1] != 0
     assert words(case.writes) == [0, words(case.memory)[-1]]
+
+
+def test_cli_links_device_call(tmp_path, capsys):
+    import subprocess
+    from sass import paths
+    from tests.harness.selection import missing
+
+    if reason := missing(paths.PTXAS):
+        pytest.skip(reason)
+    source = (paths.ROOT / "tests/kernels/lepc.ptx").read_text()
+    ptx, obj, saved = (tmp_path / name for name in ("direct.ptx", "direct.cubin", "cases.jsonl"))
+    ptx.write_text(source.replace("ptr, (), proto", "anchor, ()")
+                   .replace("sub.u64 delta, value, ptr;", "mov.u64 delta, value;"))
+    subprocess.run([paths.PTXAS, "-arch=sm_89", "-c", "-pic=false", ptx, "-o", obj], check=True)
+    data = obj.read_bytes()
+    call, = [r for r in cubin.relocation_metadata(data) if r["type"] == 58]
+    assert call["symbol_section"] == ".text.anchor"
+    assert call["section"] == ".text.lepc_anchor"
+    discover_cli.main([str(obj), "--kernel", "lepc_anchor", "--grid", "1", "--block", "1",
+                       "-o", str(saved)])
+    case = json.loads(saved.read_text())
+    assert case["status"] == "verified"
+    assert [write["hex"] for write in case["writes"]] == ["8877665544332211"]
+    discover_cli.main([str(obj), "--replay", str(saved)])
+    assert "replayed" in capsys.readouterr().err
