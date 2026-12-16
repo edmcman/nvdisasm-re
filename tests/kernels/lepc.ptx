@@ -1,0 +1,29 @@
+.version 8.0
+.target sm_89
+.address_size 64
+.visible .func (.param .b64 result) anchor()
+{
+.reg .b64 x;
+mov.b64 x, 0x1122334455667788;
+st.param.b64 [result], x;
+ret;
+}
+.visible .entry lepc_anchor(.param .u64 input, .param .u64 output)
+{
+.reg .b64 out, ptr, value, delta, offset;
+.reg .b32 tid;
+ld.param.u64 out, [output];
+mov.u64 ptr, anchor;
+proto: .callprototype (.param .b64 result) _ ();
+{
+.param .b64 result;
+call.uni (result), ptr, (), proto;
+ld.param.b64 value, [result];
+}
+sub.u64 delta, value, ptr;
+mov.u32 tid, %tid.x;
+mul.wide.u32 offset, tid, 8;
+add.u64 out, out, offset;
+st.global.u64 [out], delta;
+ret;
+}

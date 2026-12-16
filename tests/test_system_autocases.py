@@ -26,6 +26,9 @@ def generated(arch,cls,fields,fp):
     ('SM89','ret__REL',{'depth':'NODEC'}),
     ('SM89','ret__ABS_UR',{'depth':'NODEC'}),
     ('SM89','exit_',{'no_atexit':'NO_ATEXIT'}),('SM89','nop_',{}),
+    *((arch, 'lepc_', {}) for arch in ('SM75','SM80','SM86','SM89')),
+    *((arch, cls, {}) for arch in ('SM90','SM100','SM101','SM103','SM107','SM120')
+      for cls in ('lepc__RRR','lepc__R_I_R')),
     ('SM89','s2r_',{}),('SM89','cs2r_',{'sz':'64'}),('SM89','s2ur_',{}),
     ('SM89','ldc__RaNonRZ',{'sz':'S8'}),('SM89','ldc__RaRZ',{'sz':'U16'}),
     ('SM89','uldc_const__RCR',{'sz':'S16'}),
@@ -236,3 +239,10 @@ def test_shared_cluster_query_provenance_overlaps():
     c.add('qspc__RaNonRZ', dict(Pg='PT', Pu=1, Rd=8, e='E', Ra=2, Ra_offset=0, space='S'),
           dict(R2=0x220, R3=0), dict(P1=1, R8=10), context={'address_spaces':ranges})
     assert lifted.run('SM90', 'exact', c.complete()[0]) == ('primitive', [])
+
+
+@pytest.mark.parametrize('pc', [0x1030, 0x1234fffffff0, 0x432100001000])
+def test_lepc_reference_distinguishes_forms(pc):
+    assert control.lepc(pc) == pc
+    assert control.lepc(pc, 0) == (pc + 16) % (1 << 64)
+    assert control.lepc(pc, -32) == (pc - 16) % (1 << 64)

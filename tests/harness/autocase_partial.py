@@ -14,7 +14,7 @@ ROWS = {
     'UFLO': 'UPu=UPT',
     'MOV': 'all four pixel-mask lanes enabled',
     'R2UR': 'noOR class and Pu=PT; executing thread value',
-    'IADD': 'ordinary 32-bit add and Pu=PT',
+    'IADD': 'ordinary 32-bit add or 64-bit register-pair add and Pu=PT',
     'VABSDIFF4': 'Pu=PT',
     'VIMNMX': 'Pu=Pv=PT where present',
     'HADD2': 'F32 widening; negative zero register operand where required',

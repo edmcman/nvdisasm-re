@@ -786,7 +786,7 @@ remain marked as primitive checks rather than native Python value validation.
 
 | Module | Operations | Family |
 |---|---|---|
-| `harness/autocase_integer_extra.py` | VIADD, UVIMNMX, UI2IP, MOV64IUR | `int_alu`, `int_simd`, `conversions` |
+| `harness/autocase_integer_extra.py` | IADD (including SM120 register-pair .64 with Pu=PT), VIADD, UVIMNMX, UI2IP, MOV64IUR | `int_alu`, `int_simd`, `conversions` |
 | `harness/autocase_conversions.py` | F2I/UF2I, I2F/I2FP/UI2F/UI2FP, F2F | `conversions` |
 | `harness/autocase_packed_fp.py` | F2IP/I2IP; HADD2/HMUL2/HFMA2/HMNMX2/HSET2/HSETP2 (HSET2/HSETP2 inputs from `autocase_half_profiles.py`'s audited table, `harness/data/half_comparison_inputs.json`) | `conversions`, `fp16` |
 | `harness/autocase_wide_fp.py` | FADD2/FMUL2/FFMA2; F2FP/UF2FP | `fp32x2`, `f2fp` |

@@ -596,6 +596,12 @@ These are backend checks; instruction-form evidence remains separate.
 - These mixed-register forms, uniform aliases, PRMT, FSEL and ordinary FMNMX ("step 2") pass
   value/dataflow tests on all nine architectures.
 - Ordinary 32-bit IADD and VIADD are native; packed/saturating VIADD and its carry modes stay opaque.
+- SM120 IADD.64 register and uniform-register sources are native with Pu=PT (2026-12-15).
+  Rd, Ra and Rb/URb are aligned little-endian 32-bit register pairs; addition and source
+  negation operate modulo 2^64, including carry from the low word. Inputs are captured
+  before overlapping destinations are written. Immediate, .X, XOR and writable carry
+  outputs remain unresolved. Independent pair regressions and an address-to-LDG kernel
+  cover these forms in the emulator; SM120 hardware verification is pending.
 - R2UR is native for Pu = PT only.
 - Wide views containing the hardwired zero slot remain opaque (writing ordinary backing storage for a
   zero-register component would be wrong), except views starting at RZ/URZ itself, which keep all-zero
@@ -2043,3 +2049,20 @@ programmatic dependent launches and hardware memory visibility remain unverified
 The PTX mapping, negative bulk-wait controls and corpus provenance are recorded
 in `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
 [PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).
+
+## LEPC (2026-12-15, #143)
+
+The control family models LEPC as a 64-bit address value: plain LEPC returns the
+current instruction address; the immediate form returns the next instruction
+address plus signed `sImm58`, modulo 2^64. Shared instruction-address expressions
+lower this calculation into the Python lifter, native emulator and SLEIGH.
+No new runtime primitive or caller context is needed. A direct SLEIGH branch-target
+subtable exports code memory, so this data-producing instruction uses explicit
+address arithmetic instead. Predication and paired/zero-register writes use the
+existing family machinery. See [hardware evidence](hardware-facts.md#warps-threads-and-control-flow).
+
+Compiler-anchored integration fixtures resolve their own narrow set of code
+relocations into the emulator's code image. Production cubin loading still does
+not link device functions or apply code relocations. Code generation supports
+matching machine-description forms on every architecture; hardware evidence is
+limited to SM89 plain LEPC and SM90 plain/immediate LEPC.

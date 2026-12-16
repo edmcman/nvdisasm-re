@@ -9081,16 +9081,19 @@
 "lepc__RRR": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"COPY": 1,
 "INT_EQUAL": 1
 },
 "lepc__R_I_R": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"INT_ADD": 2,
 "INT_NOTEQUAL": 1
 },
 "lepc_rel_": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"INT_ADD": 2,
 "INT_EQUAL": 1
 },
 "lop32i_": {

@@ -62,6 +62,10 @@ PROFILES = {
                         idx=tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654, 0x3210, 0x7654, 0xcdef, 0x0f1e),
                         other=tuple(range(16)) + tuple(i * 0x1111 for i in range(16)) + (0x0123, 0x6420, 0x89ab, 0xffff7654),
                         destinations=('separate', 'alias_left')),
+    'iadd64_edges': dict(vectors=tuple((a,b,0,0,0) for a,b in (
+        (0,0), (0xffffffff,1), (0xffffffffffffffff,1),
+        (0x12345678ffffffff,0x100000001), (1 << 63,1 << 63),
+        (0,1), (1,0xffffffffffffffff)))),
     'integer_edges': dict(vectors=VECTORS),
     'comparison_legacy': dict(vectors=tuple((a, b, 0, p, low) for a, b, low in
         ((0, 0, 0), (0x80000000, 0x7fffffff, 1), (0x7fffffff, 0x80000000, 0), (MASK32, 0, 1)) for p in (0, 1))),
@@ -131,12 +135,14 @@ def names(op, cls, form):
     if op in ('FHADD2','FHMUL2','FHFMA2'): return ['mixed_pair_forms']
     if op in ('LDC','LDCU','ULDC'): return ['constant_load_forms']
     if op in ('S2R','CS2R','S2UR'): return ['special_register_forms']
+    if op == 'LEPC': return ['program_counter_forms']
     if op == 'QSPC': return ['address_query_forms']
     if op in ('BRA','BRX','CALL','RET','EXIT','NOP'): return ['control_flow_forms']
     if op == 'MOV64IUR': return ['move64']
     if op == 'I2I': return ['integer_narrowing']
     if op == 'UI2IP': return ['packed_conversion_forms']
     if op == 'UVIMNMX': return ['packed_minmax']
+    if op == 'IADD' and cls.startswith('iadd_64_noimm__'): return ['iadd64_edges']
     if op in ('VIADD', 'IADD'): return ['integer_edges','uniform_arithmetic_random']
     if op in autocase_wide_fp.OPS: return ['binary32_pair_forms'] if op in autocase_wide_fp.PAIR_OPS else ['float_pack_forms']
     if op in ('HSET2','HSETP2'): return ['half_comparison_forms']
@@ -696,3 +702,7 @@ PROFILES['mufu_root_exp'] = {
     'words': PROFILES['mufu_reciprocal']['words'] + (
         0x33ffffff, 0x34000000, 0xb4000000, 0x3f81ffff, 0x3f820000, 0x3f840000,
         0x3fffffff, 0x407fffff, 0x42ffffff, 0x43000000, 0xc2fbffff, 0xc2fc0000, 0xc2fc0001)}
+
+PROFILES['program_counter_forms'] = dict(
+    addresses=(0x1030, 0x1234fffffff0, 0x432100001000),
+    offsets=(0, 1, -1, 16, -32, (1 << 57) - 1, -(1 << 57)))

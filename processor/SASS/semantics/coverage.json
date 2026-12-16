@@ -244,6 +244,9 @@
       "LEA": {
         "reference": 78
       },
+      "LEPC": {
+        "reference": 2
+      },
       "LOP3": {
         "reference": 12
       },
@@ -751,7 +754,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -1143,7 +1146,7 @@
     "evidence": {
       "none": 9,
       "ptxas": 15,
-      "reference": 547
+      "reference": 549
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1447,6 +1450,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -1939,7 +1945,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -2560,6 +2566,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -2779,8 +2788,8 @@
       }
     },
     "status": {
-      "native": 405,
-      "opaque": 407,
+      "native": 407,
+      "opaque": 405,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 18
@@ -3031,6 +3040,9 @@
       "LEA": {
         "reference": 78
       },
+      "LEPC": {
+        "reference": 2
+      },
       "LOP3": {
         "reference": 12
       },
@@ -3538,7 +3550,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -3930,7 +3942,7 @@
     "evidence": {
       "none": 9,
       "ptxas": 15,
-      "reference": 547
+      "reference": 549
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4234,6 +4246,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -4726,7 +4741,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -5347,6 +5362,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -5566,8 +5584,8 @@
       }
     },
     "status": {
-      "native": 405,
-      "opaque": 407,
+      "native": 407,
+      "opaque": 405,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 18
@@ -5800,6 +5818,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -6265,7 +6286,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -6618,7 +6639,7 @@
     },
     "evidence": {
       "none": 9,
-      "reference": 537
+      "reference": 539
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6890,6 +6911,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -7341,7 +7365,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -7924,6 +7948,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -8143,8 +8170,8 @@
       }
     },
     "status": {
-      "native": 402,
-      "opaque": 358,
+      "native": 404,
+      "opaque": 356,
       "partially native": 120,
       "partially primitive": 6,
       "primitive": 18
@@ -8377,6 +8404,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -8842,7 +8872,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -9195,7 +9225,7 @@
     },
     "evidence": {
       "none": 9,
-      "reference": 537
+      "reference": 539
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9467,6 +9497,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -9918,7 +9951,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -10501,6 +10534,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -10720,8 +10756,8 @@
       }
     },
     "status": {
-      "native": 402,
-      "opaque": 358,
+      "native": 404,
+      "opaque": 356,
       "partially native": 120,
       "partially primitive": 6,
       "primitive": 18
@@ -10967,6 +11003,9 @@
       "LEA": {
         "reference": 78
       },
+      "LEPC": {
+        "reference": 2
+      },
       "LOP3": {
         "reference": 12
       },
@@ -11469,7 +11508,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -11854,7 +11893,7 @@
     },
     "evidence": {
       "none": 12,
-      "reference": 562
+      "reference": 564
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12153,6 +12192,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -12640,7 +12682,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -13255,6 +13297,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -13474,8 +13519,8 @@
       }
     },
     "status": {
-      "native": 405,
-      "opaque": 400,
+      "native": 407,
+      "opaque": 398,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 21
@@ -13721,6 +13766,9 @@
       "LEA": {
         "reference": 78
       },
+      "LEPC": {
+        "reference": 2
+      },
       "LOP3": {
         "reference": 12
       },
@@ -14223,7 +14271,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -14608,7 +14656,7 @@
     },
     "evidence": {
       "none": 12,
-      "reference": 562
+      "reference": 564
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -14907,6 +14955,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -15394,7 +15445,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -16009,6 +16060,9 @@
       "LEA": {
         "native": 20
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 3
       },
@@ -16228,8 +16282,8 @@
       }
     },
     "status": {
-      "native": 405,
-      "opaque": 400,
+      "native": 407,
+      "opaque": 398,
       "partially native": 142,
       "partially primitive": 6,
       "primitive": 21
@@ -16436,7 +16490,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -16486,6 +16540,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -16891,8 +16948,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 64,
-        "partially native": 8
+        "opaque": 58,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -16969,7 +17026,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -17306,7 +17363,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 583
+      "reference": 587
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -17366,12 +17423,10 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -17598,7 +17653,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -17639,6 +17694,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -18027,8 +18085,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -18104,7 +18162,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -18621,8 +18679,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -18672,6 +18730,9 @@
       },
       "LEA": {
         "native": 20
+      },
+      "LEPC": {
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -18892,9 +18953,9 @@
       }
     },
     "status": {
-      "native": 400,
-      "opaque": 348,
-      "partially native": 169,
+      "native": 402,
+      "opaque": 344,
+      "partially native": 171,
       "partially primitive": 6,
       "primitive": 21
     }
@@ -19100,7 +19161,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -19150,6 +19211,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -19555,8 +19619,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 64,
-        "partially native": 8
+        "opaque": 58,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -19633,7 +19697,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -19970,7 +20034,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 583
+      "reference": 587
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20030,12 +20094,10 @@
       "hmma_x8_indexedRF_": "outside implemented operation families",
       "i2fp__Rbx2": "S4x2; U4x2",
       "i2fp__URbx2": "S4x2; U4x2",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -20262,7 +20324,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -20303,6 +20365,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -20691,8 +20756,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -20768,7 +20833,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -21285,8 +21350,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 15,
-        "partially native": 3
+        "opaque": 13,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -21336,6 +21401,9 @@
       },
       "LEA": {
         "native": 20
+      },
+      "LEPC": {
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -21556,9 +21624,9 @@
       }
     },
     "status": {
-      "native": 400,
-      "opaque": 348,
-      "partially native": 169,
+      "native": 402,
+      "opaque": 344,
+      "partially native": 171,
       "partially primitive": 6,
       "primitive": 21
     }
@@ -21736,7 +21804,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -21786,6 +21854,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -22217,8 +22288,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 40,
-        "partially native": 8
+        "opaque": 34,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -22301,7 +22372,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -22712,7 +22783,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 592
+      "reference": 596
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -22760,12 +22831,10 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -22980,7 +23049,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -23021,6 +23090,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -23432,8 +23504,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -23515,7 +23587,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -24106,8 +24178,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -24157,6 +24229,9 @@
       },
       "LEA": {
         "native": 20
+      },
+      "LEPC": {
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -24381,9 +24456,9 @@
       }
     },
     "status": {
-      "native": 456,
-      "opaque": 410,
-      "partially native": 125,
+      "native": 458,
+      "opaque": 406,
+      "partially native": 127,
       "partially primitive": 6,
       "primitive": 18
     }
@@ -24561,7 +24636,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 8
+        "reference": 14
       },
       "IADD3": {
         "none": 29,
@@ -24611,6 +24686,9 @@
       },
       "LEA": {
         "reference": 78
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 12
@@ -25042,8 +25120,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 40,
-        "partially native": 8
+        "opaque": 34,
+        "partially native": 14
       },
       "IADD3": {
         "native": 80
@@ -25126,7 +25204,7 @@
         "native": 78
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 12
@@ -25537,7 +25615,7 @@
     },
     "evidence": {
       "none": 13,
-      "reference": 592
+      "reference": 596
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -25585,12 +25663,10 @@
       "hmma_sparse_": "outside implemented operation families",
       "hmma_sparse_indexedRF_": "outside implemented operation families",
       "hmma_x8_indexedRF_": "outside implemented operation families",
-      "iadd_64_imm__RsIR_RIR": "width",
-      "iadd_64_noimm__RRR_RRR": "width",
-      "iadd_64_noimm__RUR_RUR": "width",
-      "iadd_64_x_imm__RIR_RIR": "width",
-      "iadd_64_x_noimm__RRR_RRR": "width",
-      "iadd_64_x_noimm__RUR_RUR": "width",
+      "iadd_64_imm__RsIR_RIR": "unresolved wide add form",
+      "iadd_64_x_imm__RIR_RIR": "unresolved wide add form",
+      "iadd_64_x_noimm__RRR_RRR": "unresolved wide add form",
+      "iadd_64_x_noimm__RUR_RUR": "unresolved wide add form",
       "iadd_x_imm__RIR_RIR": "X not modelled; carry out",
       "iadd_x_noimm__RRR_RRR": "X not modelled; carry out",
       "iadd_x_noimm__RUR_RUR": "X not modelled; carry out",
@@ -25805,7 +25881,7 @@
         "reference": 3
       },
       "IADD": {
-        "reference": 3
+        "reference": 5
       },
       "IADD3": {
         "reference": 6
@@ -25846,6 +25922,9 @@
       },
       "LEA": {
         "reference": 20
+      },
+      "LEPC": {
+        "reference": 2
       },
       "LOP3": {
         "reference": 3
@@ -26257,8 +26336,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -26340,7 +26419,7 @@
         "native": 20
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -26931,8 +27010,8 @@
         "native": 3
       },
       "IADD": {
-        "opaque": 9,
-        "partially native": 3
+        "opaque": 7,
+        "partially native": 5
       },
       "IADD3": {
         "native": 6
@@ -26982,6 +27061,9 @@
       },
       "LEA": {
         "native": 20
+      },
+      "LEPC": {
+        "native": 2
       },
       "LOP3": {
         "native": 3
@@ -27206,9 +27288,9 @@
       }
     },
     "status": {
-      "native": 456,
-      "opaque": 410,
-      "partially native": 125,
+      "native": 458,
+      "opaque": 406,
+      "partially native": 127,
       "partially primitive": 6,
       "primitive": 18
     }
@@ -27417,6 +27499,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -27818,7 +27903,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -28073,7 +28158,7 @@
     "evidence": {
       "none": 8,
       "ptxas": 9,
-      "reference": 603
+      "reference": 604
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -28326,6 +28411,9 @@
       },
       "LEA": {
         "reference": 32
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 5
@@ -28711,7 +28799,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -29188,6 +29276,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -29402,8 +29493,8 @@
       }
     },
     "status": {
-      "native": 488,
-      "opaque": 283,
+      "native": 489,
+      "opaque": 282,
       "partially native": 104,
       "partially primitive": 4,
       "primitive": 24
@@ -29613,6 +29704,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -30014,7 +30108,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -30269,7 +30363,7 @@
     "evidence": {
       "none": 8,
       "ptxas": 9,
-      "reference": 603
+      "reference": 604
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -30522,6 +30616,9 @@
       },
       "LEA": {
         "reference": 32
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 5
@@ -30907,7 +31004,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -31384,6 +31481,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -31598,8 +31698,8 @@
       }
     },
     "status": {
-      "native": 488,
-      "opaque": 283,
+      "native": 489,
+      "opaque": 282,
       "partially native": 104,
       "partially primitive": 4,
       "primitive": 24
@@ -31818,6 +31918,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -32249,7 +32352,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -32496,7 +32599,7 @@
     "evidence": {
       "none": 6,
       "ptxas": 1,
-      "reference": 664
+      "reference": 665
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -32748,6 +32851,9 @@
       },
       "LEA": {
         "reference": 32
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 5
@@ -33159,7 +33265,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -33628,6 +33734,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -33844,8 +33953,8 @@
       }
     },
     "status": {
-      "native": 529,
-      "opaque": 296,
+      "native": 530,
+      "opaque": 295,
       "partially native": 113,
       "partially primitive": 3,
       "primitive": 26
@@ -34064,6 +34173,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -34494,7 +34606,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -34741,7 +34853,7 @@
     "evidence": {
       "none": 6,
       "ptxas": 1,
-      "reference": 664
+      "reference": 665
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -34994,6 +35106,9 @@
       "LEA": {
         "reference": 32
       },
+      "LEPC": {
+        "reference": 1
+      },
       "LOP3": {
         "reference": 5
       },
@@ -35405,7 +35520,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -35875,6 +35990,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -36091,8 +36209,8 @@
       }
     },
     "status": {
-      "native": 546,
-      "opaque": 296,
+      "native": 547,
+      "opaque": 295,
       "partially native": 96,
       "partially primitive": 3,
       "primitive": 26
@@ -36316,6 +36434,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -36757,7 +36878,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -37031,7 +37152,7 @@
     },
     "evidence": {
       "none": 4,
-      "reference": 696
+      "reference": 697
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -37283,6 +37404,9 @@
       },
       "LEA": {
         "reference": 32
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 5
@@ -37704,7 +37828,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -38202,6 +38326,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -38419,8 +38546,8 @@
       }
     },
     "status": {
-      "native": 550,
-      "opaque": 304,
+      "native": 551,
+      "opaque": 303,
       "partially native": 121,
       "partially primitive": 3,
       "primitive": 26
@@ -38644,6 +38771,9 @@
       },
       "LEA": {
         "reference": 132
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 20
@@ -39085,7 +39215,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -39359,7 +39489,7 @@
     },
     "evidence": {
       "none": 4,
-      "reference": 696
+      "reference": 697
     },
     "opaque_operations": {
       "bra_uniform_pred_": "uniform predicate",
@@ -39611,6 +39741,9 @@
       },
       "LEA": {
         "reference": 32
+      },
+      "LEPC": {
+        "reference": 1
       },
       "LOP3": {
         "reference": 5
@@ -40032,7 +40165,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -40530,6 +40663,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -40747,8 +40883,8 @@
       }
     },
     "status": {
-      "native": 550,
-      "opaque": 304,
+      "native": 551,
+      "opaque": 303,
       "partially native": 121,
       "partially primitive": 3,
       "primitive": 26
@@ -40993,6 +41129,9 @@
       },
       "LEA": {
         "gpu": 132
+      },
+      "LEPC": {
+        "gpu": 1
       },
       "LOP3": {
         "gpu": 20
@@ -41443,7 +41582,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -41720,7 +41859,7 @@
       }
     },
     "evidence": {
-      "gpu": 647,
+      "gpu": 648,
       "none": 15,
       "ptxas": 4,
       "reference": 63
@@ -42002,6 +42141,9 @@
       },
       "LEA": {
         "gpu": 32
+      },
+      "LEPC": {
+        "gpu": 1
       },
       "LOP3": {
         "gpu": 5
@@ -42430,7 +42572,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -42933,6 +43075,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -43151,8 +43296,8 @@
       }
     },
     "status": {
-      "native": 578,
-      "opaque": 325,
+      "native": 579,
+      "opaque": 324,
       "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
@@ -43399,6 +43544,9 @@
       "LEA": {
         "gpu": 132
       },
+      "LEPC": {
+        "gpu": 1
+      },
       "LOP3": {
         "gpu": 20
       },
@@ -43848,7 +43996,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 20
@@ -44125,7 +44273,7 @@
       }
     },
     "evidence": {
-      "gpu": 647,
+      "gpu": 648,
       "none": 15,
       "ptxas": 4,
       "reference": 63
@@ -44407,6 +44555,9 @@
       },
       "LEA": {
         "gpu": 32
+      },
+      "LEPC": {
+        "gpu": 1
       },
       "LOP3": {
         "gpu": 5
@@ -44835,7 +44986,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 1
+        "native": 1
       },
       "LOP3": {
         "native": 5
@@ -45338,6 +45489,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 1
+      },
       "LOP3": {
         "native": 5
       },
@@ -45556,8 +45710,8 @@
       }
     },
     "status": {
-      "native": 578,
-      "opaque": 325,
+      "native": 579,
+      "opaque": 324,
       "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
@@ -45810,6 +45964,9 @@
       },
       "LEA": {
         "gpu": 132
+      },
+      "LEPC": {
+        "gpu": 2
       },
       "LOP3": {
         "gpu": 20
@@ -46297,7 +46454,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 20
@@ -46641,7 +46798,7 @@
       }
     },
     "evidence": {
-      "gpu": 598,
+      "gpu": 600,
       "none": 27,
       "ptxas": 1,
       "reference": 138
@@ -46927,6 +47084,9 @@
       },
       "LEA": {
         "gpu": 32
+      },
+      "LEPC": {
+        "gpu": 2
       },
       "LOP3": {
         "gpu": 5
@@ -47398,7 +47558,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 5
@@ -47971,6 +48131,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 5
       },
@@ -48190,8 +48353,8 @@
       }
     },
     "status": {
-      "native": 595,
-      "opaque": 409,
+      "native": 597,
+      "opaque": 407,
       "partially native": 140,
       "partially primitive": 8,
       "primitive": 21
@@ -48444,6 +48607,9 @@
       },
       "LEA": {
         "gpu": 132
+      },
+      "LEPC": {
+        "gpu": 2
       },
       "LOP3": {
         "gpu": 20
@@ -48931,7 +49097,7 @@
         "native": 132
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 20
@@ -49275,7 +49441,7 @@
       }
     },
     "evidence": {
-      "gpu": 598,
+      "gpu": 600,
       "none": 27,
       "ptxas": 1,
       "reference": 138
@@ -49561,6 +49727,9 @@
       },
       "LEA": {
         "gpu": 32
+      },
+      "LEPC": {
+        "gpu": 2
       },
       "LOP3": {
         "gpu": 5
@@ -50032,7 +50201,7 @@
         "native": 32
       },
       "LEPC": {
-        "opaque": 2
+        "native": 2
       },
       "LOP3": {
         "native": 5
@@ -50605,6 +50774,9 @@
       "LEA": {
         "native": 32
       },
+      "LEPC": {
+        "native": 2
+      },
       "LOP3": {
         "native": 5
       },
@@ -50824,8 +50996,8 @@
       }
     },
     "status": {
-      "native": 595,
-      "opaque": 409,
+      "native": 597,
+      "opaque": 407,
       "partially native": 140,
       "partially primitive": 8,
       "primitive": 21

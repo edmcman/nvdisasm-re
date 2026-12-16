@@ -1,0 +1,654 @@
+{
+ "arch": "SM90",
+ "device": "NVIDIA H100 NVL, CUDA driver API 13.3",
+ "observations": [
+  {
+   "id": "lepc__RRR-1f7f179da4127d22",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464968400,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-71d4bcf80b834262",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 394128112,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464968944,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-fb3fbc12ece1e4c1",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 394128656,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464969488,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-85710271815ab16f",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464970032,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-f57768ad233b1005",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464970576,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-fa833b5eb54cae56",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394130288,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464971120,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-d74d2ee307eebd5c",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394130832,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464971664,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-ee6f53afa98a3c7f",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464972208,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-b8784e6332f2097b",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464972752,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-c17dd8e9045439ac",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464973296,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-0cef9f70769c3cd0",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464973840,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-107f10161b9e476c",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464974384,
+    "logical": 4144
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-34dd3bf410cae2c9",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464974928,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-b41be80d20110b4b",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 394134640,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464975472,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-0aea2ba9dbf5197a",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 394135184,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464976016,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-d8268cd78b23b0fb",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464976560,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-ed01d4bfa9135e36",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464977104,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-c7b77ad9675fa5f1",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394136816,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464977648,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-3efa4468982cb060",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394137360,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464978192,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-f74bd76fb288a7c6",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464978736,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-1d17431ca6803014",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464979280,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-9329e6c79e52098c",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464979824,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-59a8dc895b9aefb9",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464980368,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-9653c314f9393209",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464980912,
+    "logical": 20018842566640
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-de21af1fcbe450ca",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464981456,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-c973edf3a646cc3a",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 394141168,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464982000,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-56205ae6d3a20283",
+   "word": "4e030800000000000000000000c00f00",
+   "instruction": "@P0 LEPC R8",
+   "registers": {
+    "R8": 394141712,
+    "R9": 32692,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464982544,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-014da9809819bc9d",
+   "word": "4e830800000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R8",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464983088,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-7dfa30b10d2d1ca8",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464983632,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-a66d8605696d2d93",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394143344,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464984176,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-033a9add194cf00c",
+   "word": "4e030c00000000000000000000c00f00",
+   "instruction": "@P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 394143888,
+    "R13": 32692,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464984720,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-d25cef84a8143067",
+   "word": "4e830c00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC R12",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464985264,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-7cad866d8840a992",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464985808,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-99be63ab511547f5",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464986352,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-cb722e9d6ed43be8",
+   "word": "4e03ff00000000000000000000c00f00",
+   "instruction": "@P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464986896,
+    "logical": 73809012985856
+   },
+   "memory": []
+  },
+  {
+   "id": "lepc__RRR-44acb11d6186c193",
+   "word": "4e83ff00000000000000000000c00f00",
+   "instruction": "@!P0 LEPC RZ",
+   "registers": {
+    "R8": 305419896,
+    "R9": 2882400001,
+    "R12": 305419896,
+    "R13": 2882400001,
+    "RZ": 0
+   },
+   "code_address": {
+    "base": 140411464968192,
+    "instruction": 140411464987440,
+    "logical": 73809012985856
+   },
+   "memory": []
+  }
+ ]
+}

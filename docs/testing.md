@@ -365,6 +365,9 @@ stale) and shown in the coverage report:
   reference outputs) and device in `tests/baseline/gpu_passes.json` and drops failing ones, so
   editing a fixture or its reference removes its G marks until the GPU tests run again (CI rebuilds
   the same cubins from the pinned CUDA 13.0.88 wheels, so it checks fingerprints without a GPU).
+  Since relocation metadata was added to kernel images (2026-12-15), fingerprints retain
+  executable relocations but exclude debug relocations. Debug metadata must not invalidate
+  earlier passes for identical executable code and inputs.
   Limits: straight-line code order (no CFG; the kernels are essentially straight-line) and one
   memory cell. Mnemonic matching of fixture `targets` credited 80 SM89 classes, including address
   arithmetic; the slice credits 119. Shared cases that pass on the GPU (2026-10-16) add
