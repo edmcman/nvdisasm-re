@@ -42,15 +42,48 @@ def info_records(body):
         else:raise ValueError(f'unknown CUDA attribute format {fmt}')
         yield attribute,payload
 
-def kernel_image(data,name):
+def linked_code(image, entry, relocations, base):
+    pending = [entry]
+    offsets = {entry: 0}
+    code = bytearray(image[entry])
+    for section in pending:
+        for r in relocations:
+            if r['section'] != section: continue
+            offset, kind, target = r['offset'], r['type'], r['symbol_section']
+            where = f"{section}+{offset:#x}: relocation {kind} for {r['symbol'] or target}"
+            if offset % 16 or offset + 16 > len(image[section]):
+                raise ValueError(f"{where}: invalid instruction offset")
+            if kind not in (56, 57, 58):
+                raise ValueError(f"{where}: unsupported code relocation")
+            if r['undefined'] or not target.startswith('.text.') or not image.get(target):
+                raise ValueError(f"{where}: unresolved code symbol")
+            if target not in offsets:
+                offsets[target] = len(code)
+                pending.append(target)
+                code.extend(image[target])
+            value = base + offsets[target] + r['value'] + r['addend']
+            at = offsets[section] + offset + 4
+            match kind:
+                case 56: struct.pack_into('<I', code, at, value & 0xffffffff)
+                case 57: struct.pack_into('<I', code, at, (value >> 32) & 0xffffffff)
+                case 58:
+                    # CALL.ABS stores address bits 2..48 in instruction bits 34..80.
+                    if value % 16 or not 0 <= value < 1 << 49:
+                        raise ValueError(f"{where}: invalid call address {value:#x}")
+                    old, = struct.unpack_from('<Q', code, at)
+                    struct.pack_into('<Q', code, at, (old & ~((1 << 49) - 4)) | value)
+    return bytes(code)
+
+
+def kernel_image(data,name,*,base=0x100000):
     """Kernel text, constants, and parameter layout from its actual cubin metadata."""
-    image=sections(data);text=image['.text.'+name];params={};base=None;size=None
+    image=sections(data);text=image['.text.'+name];params={};parameter_base=None;size=None
     for attribute,payload in info_records(image['.nv.info.'+name]):
-        if attribute==0x0a:_,base,size=struct.unpack('<IHH',payload)
+        if attribute==0x0a:_,parameter_base,size=struct.unpack('<IHH',payload)
         elif attribute==0x17:
             _,ordinal,offset,flags=struct.unpack('<IHHI',payload)
             params[ordinal]=dict(offset=offset,size=flags>>18)
-    if base is None or size is None:raise ValueError('kernel has no parameter-bank metadata')
+    if parameter_base is None or size is None:raise ValueError('kernel has no parameter-bank metadata')
     if set(params)!=set(range(len(params))):raise ValueError('noncontiguous parameter ordinals')
     if any(p['offset']+p['size']>size for p in params.values()):raise ValueError('parameter outside declared bank range')
     constants={}
@@ -58,9 +91,12 @@ def kernel_image(data,name):
         if not section.startswith('.nv.constant'):continue
         suffix=section[len('.nv.constant'):];bank,_,owner=suffix.partition('.')
         if not owner or owner==name:constants[int(bank)]=body
+    relocations = relocation_metadata(data)
+    if base is not None and relocations:
+        text = linked_code(image, '.text.' + name, relocations, base)
     return dict(name=name,arch=elf_arch(data),code=text,constants=constants,
-                parameter_base=base,parameter_size=size,parameters=[params[i] for i in range(len(params))],
-                relocations=relocation_metadata(data))
+                parameter_base=parameter_base,parameter_size=size,parameters=[params[i] for i in range(len(params))],
+                relocations=relocations, **(dict(address=base) if base not in (None, 0x100000) else {}))
 
 
 def relocation_metadata(data):
