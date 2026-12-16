@@ -1,5 +1,11 @@
 """Minimal CUDA ELF (cubin) reader: sections, target SM, and the code of each kernel."""
 import struct
+from enum import IntEnum
+
+class Relocation(IntEnum):
+    ABS32_LO_32 = 56
+    ABS32_HI_32 = 57
+    ABS47_34 = 58
 
 def is_elf(data): return data[:4] == b"\x7fELF"
 
@@ -53,7 +59,7 @@ def linked_code(image, entry, relocations, base):
             where = f"{section}+{offset:#x}: relocation {kind} for {r['symbol'] or target}"
             if offset % 16 or offset + 16 > len(image[section]):
                 raise ValueError(f"{where}: invalid instruction offset")
-            if kind not in (56, 57, 58):
+            if kind not in tuple(Relocation):
                 raise ValueError(f"{where}: unsupported code relocation")
             if r['undefined'] or not target.startswith('.text.') or not image.get(target):
                 raise ValueError(f"{where}: unresolved code symbol")
@@ -64,9 +70,9 @@ def linked_code(image, entry, relocations, base):
             value = base + offsets[target] + r['value'] + r['addend']
             at = offsets[section] + offset + 4
             match kind:
-                case 56: struct.pack_into('<I', code, at, value & 0xffffffff)
-                case 57: struct.pack_into('<I', code, at, (value >> 32) & 0xffffffff)
-                case 58:
+                case Relocation.ABS32_LO_32: struct.pack_into('<I', code, at, value & 0xffffffff)
+                case Relocation.ABS32_HI_32: struct.pack_into('<I', code, at, (value >> 32) & 0xffffffff)
+                case Relocation.ABS47_34:
                     # CALL.ABS stores address bits 2..48 in instruction bits 34..80.
                     if value % 16 or not 0 <= value < 1 << 49:
                         raise ValueError(f"{where}: invalid call address {value:#x}")
