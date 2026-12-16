@@ -6,6 +6,7 @@ class Relocation(IntEnum):
     ABS32_LO_32 = 56
     ABS32_HI_32 = 57
     ABS47_34 = 58
+    ABS55_16_34 = 75
 
 def is_elf(data): return data[:4] == b"\x7fELF"
 
@@ -72,12 +73,18 @@ def linked_code(image, entry, relocations, base):
             match kind:
                 case Relocation.ABS32_LO_32: struct.pack_into('<I', code, at, value & 0xffffffff)
                 case Relocation.ABS32_HI_32: struct.pack_into('<I', code, at, (value >> 32) & 0xffffffff)
-                case Relocation.ABS47_34:
-                    # CALL.ABS stores address bits 2..48 in instruction bits 34..80.
-                    if value % 16 or not 0 <= value < 1 << 49:
+                case Relocation.ABS47_34 | Relocation.ABS55_16_34:
+                    fields = ((34, 47),) if kind == Relocation.ABS47_34 else ((16, 8), (34, 47))
+                    if value % 16 or not 0 <= value < 1 << (2 + sum(width for _, width in fields)):
                         raise ValueError(f"{where}: invalid call address {value:#x}")
-                    old, = struct.unpack_from('<Q', code, at)
-                    struct.pack_into('<Q', code, at, (old & ~((1 << 49) - 4)) | value)
+                    start = at - 4
+                    word = int.from_bytes(code[start:start + 16], 'little')
+                    value >>= 2
+                    for bit, width in fields:
+                        mask = (1 << width) - 1
+                        word = (word & ~(mask << bit)) | ((value & mask) << bit)
+                        value >>= width
+                    code[start:start + 16] = word.to_bytes(16, 'little')
     return bytes(code)
 
 
