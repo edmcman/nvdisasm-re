@@ -97,19 +97,16 @@ def session(ldefs,langid):
             finally:active_execution=None
         def writes(self,pc):return {n:value(self.state,r) for n,r in self.kernel.destinations(pc)}
     class KernelEngine:
-        """One request's emulators: a BlockEmulator (common memory, private localmem) per interacting
-        block, a PcodeEmulator per thread otherwise."""
+        """One emulator per group, sharing decoded instructions within this request."""
         def __init__(self,request):
             kernel=request['kernel'];self.code=bytes.fromhex(kernel['code']);self.base=int(kernel.get('address',0x100000))
             self.block=schedule.launch(kernel)[3]
             self.memory=request.get('memory',[])+[dict(space='ram',address=self.base,hex=self.code.hex())];self.written={}
             self.global_state=PcodeEmulator(lang).getSharedState() if kernel.get('scope','launch')=='launch' else None
             if self.global_state is not None:write_memory(self.global_state,[m for m in self.memory if m['space'] not in ('shared','localmem')])
+            self.cache=BlockEmulator.newCache()
         def group(self,threads,scope):
-            match scope:
-                case 'launch':emulator=BlockEmulator(lang,self.global_state)
-                case 'block':emulator=BlockEmulator(lang)
-                case _:emulator=PcodeEmulator(lang)
+            emulator=BlockEmulator(lang,self.global_state,self.cache)
             lanes=[]
             cooperative=ordered_runtime.Cooperative(provider=runtime)
             for i,t in enumerate(threads):

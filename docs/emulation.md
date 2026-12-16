@@ -20,6 +20,13 @@ all engines use the C++ scheduler in `include/sass/run.hpp`. Native instructions
 Python reference and Ghidra lanes use a C callback adapter. `schedule.py` supplies request
 validation, decoded instruction facts, and diagnostics; it contains no scheduling loop.
 
+The callback adapter passes the program base and an array of `sass::Info` records to one
+compiled scheduler. Native kernels still compile their instruction bodies. For Ghidra kernels,
+each request owns a decode cache shared by its lanes. Entries contain a decoded instruction
+and its p-code program, keyed by address, processor context and all 16 bytes read from the
+lane's memory. Each execution starts a fresh p-code frame. A suspended lane keeps its own
+frame until it resumes. Ghidra's hash-only prototype cache remains disabled.
+
 `scope="launch"` is the default for every engine: global (`ram`) storage is shared across the
 launch, shared storage is private to each block, and local storage is private to each thread.
 `scope="block"` isolates global memory by block; `scope="thread"` runs isolated threads without
