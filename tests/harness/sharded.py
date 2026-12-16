@@ -3,11 +3,16 @@ keeping only per-item summaries: no process holds a language's cases. Holding th
 then forking 32 workers from it, copied a 12.5 GB parent until the OOM killer stopped it (2026-10-20)."""
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
-from tests.cases import shards
+from tests import cases
 from tests.harness import sampling
 
 
 def manual(arch, family): return [None]
+
+
+def shards(arch, family):
+    # Each HMMA form builds full warp operands and computes hundreds of reference dot products.
+    return cases.shards(arch, family, forms=10) if family == "matrix" else cases.shards(arch, family)
 
 
 def run(fn, variants, families, sample, workers=None, shards=shards):
