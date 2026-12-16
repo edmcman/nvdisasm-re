@@ -190,3 +190,44 @@ EXIT;
     expected = reference.run_kernel(r, 'SM89')
     assert 'no thread can proceed' in expected['error'], expected
     assert kernel.run_kernel(r, 'SM89') == expected
+
+
+def sm75_request(body):
+    image = cubin.kernel_image(assemble_cubin(f'''.target SM75
+.kernel transfer
+.registers 12, 0
+MOV R2, 0x200000;
+MOV R3, RZ;
+{body}
+EXIT;
+.endkernel
+'''), 'transfer')
+    memory = [dict(space='ram', address=0x200000, hex=bytes(range(1, 17)).hex())]
+    return launch.kernel_request(image, (), memory, 1, 1, dict(address=0x200010, size=24))
+
+
+def test_sm75_sys_transfer():
+    r = sm75_request('''
+LDG.E.128.CONSTANT.SYS R4, [R2];
+LDG.E.CONSTANT.SYS R8, [R2+0x4];
+LDG.E.SYS R9, [R2+0x8];
+STG.E.64.SYS [R2+0x10], R4;
+STG.E.64.SYS [R2+0x18], R6;
+STG.E.SYS [R2+0x20], R8;
+STG.E.SYS [R2+0x24], R9;
+''')
+    expected = reference.run_kernel(r, 'SM75')
+    assert expected.get('outputs') == ['0102030405060708090a0b0c0d0e0f1005060708090a0b0c'], expected
+    assert kernel.run_kernel(r, 'SM75') == expected
+
+
+@pytest.mark.parametrize('instruction', [
+    'LDG.E.STRONG.SYS R4, [R2]',
+    'STG.E.STRONG.SYS [R2], R4',
+    'STG.E.MMIO.SYS [R2], R4',
+])
+def test_sm75_unsupported_ordering(instruction):
+    r = sm75_request(instruction + ';')
+    result = reference.run_kernel(r, 'SM75')
+    assert 'unsupported ordering in launch scope' in result.get('error', ''), result
+    assert kernel.run_kernel(r, 'SM75') == result

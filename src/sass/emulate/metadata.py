@@ -28,6 +28,9 @@ class Instruction:
         k = d.klass
         labels = {n: ir.load(arch).rev_enums[a.type].get(d.env[n], '')
                   for n, a in k.operand_types.items() if n in ('sem', 'sco') and n in d.env}
+        match arch, labels.get('sco'), k.mnemonic, labels.get('sem'):
+            case 'SM75', 'SYS', 'LDG' | 'STG', 'WEAK': return 1
+            case 'SM75', 'SYS', 'LDG', 'CONSTANT': return 1
         return 2 if k.mnemonic in ('ATOM', 'ATOMG', 'ATOMS', 'RED', 'REDG', 'MEMBAR', 'FENCE') or labels.get('sem') == 'MMIO' or labels.get('sco') in ('SYS', 'VC') else 1
 
     def unsupported(self, arch):
