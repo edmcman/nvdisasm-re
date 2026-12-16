@@ -1121,7 +1121,7 @@ the batch with nonzero status. Earlier successful records remain in the file.
   one integer with a zero upper word. Wider loads retain individual word values until
   address provenance identifies index slices. Bytes already read or written are preserved
   across overlapping accesses within an attempt.
-- `--max-attempts` defaults to 8, `--max-steps` to 10,000 instructions per thread,
+- `--max-attempts` defaults to 256, `--max-steps` to 10,000 instructions per thread,
   and `--max-memory` to 1 MiB of distinct global bytes touched, counting reads and writes
   together. Python lane state, tracking and compilation consume additional host memory.
   Start with small launches. Use the same or a larger memory budget for replay.
