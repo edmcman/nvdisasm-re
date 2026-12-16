@@ -1,5 +1,6 @@
 import pytest
 from functools import cache
+from itertools import batched
 from sass.assemble import encoding
 from sass.decode import pydecode
 from sass.emulate import machine
@@ -9,6 +10,7 @@ from sass.sleigh import modifiers
 from tests.cases import matrix
 from tests.harness import autocases
 
+ORDERS = ["round_robin", "reverse", "seeded"]
 pytestmark = pytest.mark.usefixtures("selected_architecture")
 
 
@@ -124,7 +126,7 @@ def test_native_tensor_arithmetic(arch, source, size, destination, controls):
 
 
 @pytest.mark.parametrize("arch", ["SM89", "SM90"])
-@pytest.mark.parametrize("order", ["round_robin", "reverse", "seeded"])
+@pytest.mark.parametrize("order", ORDERS)
 def test_tensor_warp_snapshot(arch, order):
     from sass.emulate import kernel, reference
     from tests.cases import matrix
@@ -137,18 +139,28 @@ def test_tensor_warp_snapshot(arch, order):
         assert kernel.run_kernel(request, arch) == result
 
 
+@cache
+def tensor_snapshots(arch, modes):
+    from sass import ghidra_bridge
+    from tests.harness import gpu, selection
+    selection.require_languages([(arch, mode) for mode in modes])
+    fixtures = matrix.gpu_fixtures(arch)
+    requests = []
+    for order in ORDERS:
+        for fixture in fixtures:
+            request = gpu.request(fixture)
+            request["kernel"]["schedule"] = order
+            requests.append(request)
+    found = ghidra_bridge.emulate_sharded({mode: (arch, mode, requests) for mode in modes}, workers=len(modes))
+    return fixtures, {mode: dict(zip(ORDERS, batched(results, len(fixtures), strict=True), strict=True)) for mode, results in found.items()}
+
+
 @pytest.mark.ghidra
 @pytest.mark.parametrize("arch", ["SM89", "SM90"])
-@pytest.mark.parametrize("order", ["round_robin", "reverse", "seeded"])
+@pytest.mark.parametrize("order", ORDERS)
 def test_tensor_warp_snapshot_ghidra(arch, order, pytestconfig):
-    from sass import ghidra_bridge
-    from tests.harness import gpu, hardware, selection
-    fixtures = matrix.gpu_fixtures(arch)
-    requests = [gpu.request(fixture) for fixture in fixtures]
-    for request in requests: request["kernel"]["schedule"] = order
-    modes = selection.modes(pytestconfig)
-    selection.require_languages([(arch, mode) for mode in modes])
-    found = ghidra_bridge.emulate_sharded({mode: (arch, mode, requests) for mode in modes}, workers=len(modes))
+    from tests.harness import hardware, selection
+    fixtures, found = tensor_snapshots(arch, tuple(selection.modes(pytestconfig)))
     for mode, results in found.items():
-        for fixture, result in zip(fixtures, results):
+        for fixture, result in zip(fixtures, results[order], strict=True):
             assert not hardware.emulated_problems(fixture, result), (mode, fixture.name, result)

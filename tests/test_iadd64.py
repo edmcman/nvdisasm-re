@@ -17,9 +17,8 @@ def test_wide_reference_boundaries(a,b,result):
     assert integer.iadd64(a,b) == result
 
 
-@pytest.mark.parametrize('cls', ['iadd_64_imm__RsIR_RIR', 'iadd_64_x_imm__RIR_RIR'])
-def test_unresolved_wide_forms_stay_opaque(cls):
-    word = encoding.encode('SM120', cls, Sb=1)
+def test_unresolved_wide_forms_stay_opaque():
+    word = encoding.encode('SM120', 'iadd_64_x_imm__RIR_RIR', Sb=1)
     assert lifter.lift('SM120', bytes.fromhex(word)).status == 'opaque'
 
 
@@ -49,9 +48,9 @@ def test_wide_add_pcode(fp, request):
     if 'SM120' not in arches(request.config): pytest.skip('SM120 not selected')
     require_languages([('SM120', fp)])
     cases = []
-    for cls in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR'):
-        for name in (None, 'Ra', 'URb' if 'RUR' in cls else 'Rb'):
-            word = encoding.encode('SM120', cls, **({name+'@negate':1} if name else {}))
+    for cls in ('iadd_64_noimm__RRR_RRR', 'iadd_64_noimm__RUR_RUR', 'iadd_64_imm__RsIR_RIR'):
+        for name in (None, 'Ra') if 'RsIR' in cls else (None, 'Ra', 'URb' if 'RUR' in cls else 'Rb'):
+            word = encoding.encode('SM120', cls, **({'Sb': 1} if 'RsIR' in cls else {}), **({name+'@negate':1} if name else {}))
             form = modifiers.settings('SM120', pydecode.decode('SM120', bytes.fromhex(word)))
             cases.extend(autocases.generate('SM120', cls, form, fp))
     for case, result in zip(cases, ghidra_bridge.emulate('SM120', fp, [case.request for case in cases])):

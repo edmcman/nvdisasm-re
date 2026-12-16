@@ -66,11 +66,7 @@ def shfl(i):
     return i.assign_from_inputs(body, Rd=result, Pu=valid)
 
 
-@family("VOTE", "VOTEU")
-def vote(i):
-    """Rd = the ballot: the executing lanes whose Pp (with its !) holds; Pu = ALL: every executing
-    lane's does, ANY: some lane's, EQ: all or none (PTX vote.sync)."""
-    body = i.body()
+def predicate_ballot(i, body):
     lane, = body.special(ordered.LANE)
     active = i.active_lanes(body)
     predicate = body.capture(i.pred("Pp", modifiers=False))
@@ -78,6 +74,15 @@ def vote(i):
     ballot, = body.special(ordered.BALLOT, snapshot)
     body.special(ordered.RELEASE_SNAPSHOT, snapshot)
     if i.operand_notted("Pp"): ballot = active & ~ballot
+    return ballot, active
+
+
+@family("VOTE", "VOTEU")
+def vote(i):
+    """Rd = the ballot: the executing lanes whose Pp (with its !) holds; Pu = ALL: every executing
+    lane's does, ANY: some lane's, EQ: all or none (PTX vote.sync)."""
+    body = i.body()
+    ballot, active = predicate_ballot(i, body)
     match i.select_fork("voteop"):
         case "ALL": r = ballot == active
         case "ANY": r = ballot != 0

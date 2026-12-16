@@ -269,6 +269,10 @@ CONVERGENCE_ACK_ENTER_MODE = operation("convergence_ack_enter_mode", (32, 32, 64
 CONVERGENCE_ACK_WAIT_MODE = operation("convergence_ack_wait_mode", (32, 32), reads=("environment",),
                                      writes=("events",),
                                      description="Request standalone BSYNC acknowledgement with the explicitly encoded reliability mode and convergence ID.")
+RPC_READ = operation("rpc_read", (32,), (32,), reads=("rpc",),
+                     description="Read the selected half of the lane's return PC.")
+RPC_WRITE = operation("rpc_write", (32, 32), writes=("rpc",),
+                      description="Replace the selected half of the lane's return PC.")
 CONVERGENCE_BREAK = operation("convergence_break", (32,), reads=("environment",),
                              writes=("convergence", "events"),
                              description="Request the standalone environment to break from the explicit convergence ID.")

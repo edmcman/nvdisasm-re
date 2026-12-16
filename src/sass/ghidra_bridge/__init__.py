@@ -33,7 +33,7 @@ def generator(module): return any(module == g or module.startswith(g + ".") for 
 
 
 @memoize
-def sources(program):
+def sources(program, instruction=False):
     """The sass sources `program` (a module of this package) can run: its transitive sass imports,
     function-level ones included, with their packages, and this package's Java. The programs run
     as scripts beside each other, so a bare import may name a sibling module, and this package
@@ -41,6 +41,8 @@ def sources(program):
     seen, todo = set(), [f"{__name__}.{Path(program).stem}"]
     while todo:
         if (module := todo.pop()) in seen or generator(module) or not (f := module_file(module)): continue
+        # Only schedule.run_kernel imports the callback adapter and its scheduler metadata.
+        if instruction and module == "sass.emulate.callbacks": continue
         seen.add(module)
         parts = module.split(".")
         package = parts if f.name == "__init__.py" else parts[:-1]
@@ -64,7 +66,7 @@ def language_entry(name):
     return ET.tostring(entry)
 
 
-def stamp(program, arch, fp):
+def stamp(program, arch, fp, instruction=False):
     """Hash of everything a Ghidra-side answer depends on: the compiled language, its ldefs entry and
     specs, the sass sources the program runs and the Ghidra install. Paths are relative to the
     checkout or language directory, so identical files in scratch builds agree too."""
@@ -74,7 +76,8 @@ def stamp(program, arch, fp):
     pspec = specs.get("processorspec") if specs is not None else "sass.pspec"
     compiler = specs.find("compiler") if specs is not None else None
     cspec = compiler.get("spec") if compiler is not None else "sass.cspec"
-    files = [LANGUAGES / f"sass_{name}.sla", LANGUAGES / pspec, LANGUAGES / cspec, *sources(program)]
+    dependencies = sources(program, instruction)
+    files = [LANGUAGES / f"sass_{name}.sla", LANGUAGES / pspec, LANGUAGES / cspec, *dependencies]
     h = hashlib.sha256(GHIDRA_PY.encode() + os.environ.get("GHIDRA_INSTALL_DIR", "").encode() + entry)
     for f in files:
         key = Path("languages") / f.relative_to(LANGUAGES) if f.is_relative_to(LANGUAGES) else f.relative_to(ROOT)
@@ -82,10 +85,11 @@ def stamp(program, arch, fp):
     return name, h.hexdigest()[:16]
 
 
-def cache(program, arch, fp, opts):
+def cache(program, arch, fp, opts, instruction=False):
     """The sqlite result cache for (program, options) on one language; stale stamps are removed."""
-    name, key = stamp(program, arch, fp)
-    prefix = f"{Path(program).stem}{''.join(opts)}-{name}-"
+    name, key = stamp(program, arch, fp, instruction)
+    stem = "ghidra_instruction" if instruction else Path(program).stem
+    prefix = f"{stem}{''.join(opts)}-{name}-"
     path = CACHE / "ghidra" / f"{prefix}{key}.sqlite"
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -99,12 +103,15 @@ def cache(program, arch, fp, opts):
     return open_cache(path, "results (request text primary key, result text)", path.parent / ".lock", 600, remove_stale)
 
 
-def run(program, arch, fp, lines, *opts):
+def run(program, arch, fp, lines, *opts, instruction=False):
     """One JSON result per input line."""
-    db = cache(program, arch, fp, opts)
+    db = cache(program, arch, fp, opts, instruction)
     known = {r: v for i in range(0, len(lines), 900)
              for r, v in db.execute(f"select request, result from results where request in ({','.join('?' * len(lines[i:i + 900]))})", lines[i:i + 900])}
     missing = list(dict.fromkeys(line for line in lines if line not in known))
+    if stats := os.environ.get("SASS_GHIDRA_CACHE_STATS"):
+        with open(stats, "a") as log:
+            log.write(f"{'instruction' if instruction else Path(program).stem} {len(known)} {len(missing)}\n")
     if missing:
         results = ask([GHIDRA_PY, str(Path(__file__).parent / program), str(LDEFS), language(arch, fp), *opts], missing)
         with db: db.executemany("insert or replace into results values (?, ?)", zip(missing, results))
@@ -161,7 +168,9 @@ def ask(argv, lines):
 
 
 def emulate(arch, fp, requests):
-    return run("ghidra_emulate.py", arch, fp, [json.dumps(r) for r in requests]) if requests else []
+    if not requests: return []
+    return run("ghidra_emulate.py", arch, fp, [json.dumps(r) for r in requests],
+               instruction=all("kernel" not in r for r in requests))
 
 
 def disassemble(arch, fp, words, *opts):

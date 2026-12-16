@@ -125,14 +125,14 @@ SUPPLEMENTS = (
 def names(op, cls, form):
     if op in ('B2R', 'MEMBAR', 'ACQBULK', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
-    if op in ('ATOMG', 'RED'): return ['atomic_forms']
-    if op in ('HMMA', 'LDSM'): return ['matrix_forms']
+    if op in ('ATOMG', 'RED', 'REDG'): return ['atomic_forms']
+    if op in ('HMMA', 'LDSM', 'STSM'): return ['matrix_forms']
     if op == 'MUFU' and not autocase_remaining.blocked_reason(op, cls, form):
         if form.get('mufuop', form.get('op')) in ('EX2', 'SQRT'): return ['mufu_root_exp']
         return ['mufu_sincos' if form.get('mufuop', form.get('op')) in ('SIN', 'COS') else 'mufu_reciprocal']
     if op in autocase_remaining.OPS: return ['remaining_forms']
     from tests.harness import autocase_extended, autocase_conversions, autocase_packed_fp, autocase_wide_fp
-    if op in ('FHADD2','FHMUL2','FHFMA2'): return ['mixed_pair_forms']
+    if op in ('FHADD','FHFMA','FHADD2','FHMUL2','FHFMA2'): return ['mixed_pair_forms']
     if op in ('LDC','LDCU','ULDC'): return ['constant_load_forms']
     if op in ('S2R','CS2R','S2UR'): return ['special_register_forms']
     if op == 'LEPC': return ['program_counter_forms']
@@ -142,7 +142,7 @@ def names(op, cls, form):
     if op == 'I2I': return ['integer_narrowing']
     if op == 'UI2IP': return ['packed_conversion_forms']
     if op == 'UVIMNMX': return ['packed_minmax']
-    if op == 'IADD' and cls.startswith('iadd_64_noimm__'): return ['iadd64_edges']
+    if op == 'IADD' and cls.startswith(('iadd_64_noimm__', 'iadd_64_imm__')): return ['iadd64_edges']
     if op in ('VIADD', 'IADD'): return ['integer_edges','uniform_arithmetic_random']
     if op in autocase_wide_fp.OPS: return ['binary32_pair_forms'] if op in autocase_wide_fp.PAIR_OPS else ['float_pack_forms']
     if op in ('HSET2','HSETP2'): return ['half_comparison_forms']

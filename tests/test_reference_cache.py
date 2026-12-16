@@ -30,3 +30,17 @@ def test_lift_cache_keys_and_request_isolation(monkeypatch):
         kernel().lift(0x1000)
         assert len(calls) == 6
     finally: reference.lifted.cache_clear()
+
+
+def test_callback_scheduler_reuses_library_across_programs():
+    from sass.assemble import assemble_instruction
+    from sass.emulate import callbacks
+    exit_ = assemble_instruction("SM89", "EXIT")
+    code = assemble_instruction("SM89", "NOP") + exit_
+    programs = [(exit_, 0x1000), (code, 0x2000)]
+    first, second = (callbacks.compiled("SM89", *p) for p in programs)
+    assert first.lib._name == second.lib._name
+    for words, address in programs:
+        request = dict(kernel=dict(code=words.hex(), address=address, threads=1), output=dict(address=0x3000))
+        result = reference.run_kernel(request, "SM89")
+        assert result["visited"] == list(range(0, len(words), 16))

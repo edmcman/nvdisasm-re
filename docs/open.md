@@ -37,14 +37,14 @@
   in the polling loop; its scheduling obligations remain unresolved.
   `research/additional-opcodes/yolo-replay.json` records actual memory comparisons and visited
   instructions. Physical SFU coefficient-table formats, BF16/SIMD MUFU numerical behavior,
-  packed-register BAR ID/count, BREAK and BMOV remain unresolved. SM89 observations do not
+  packed-register BAR ID/count and BMOV special-state transfers remain unresolved. SM89 observations do not
   establish SM90 numerical or synchronization behavior.
 - Additional opcode forms (#117, updated 2026-11-04): HMMA shapes/formats beyond dense
   F16/BF16/E6M9/1688/16816 and TF32/1684/1688 with F32 accumulators, or F16/1688/16816 with F16 outputs;
   legacy SM75 HMMA, sparse metadata and indexed registers;
   packed/expanded LDSM; SAFEADD, newer floating atomic types/operations and
   MMIO; BRX depth changes; CCTL operations beyond ordinary D-cache
-  prefetch/priority address forms and D.IVALL, ERRBAR and YIELD remain unfinished. B2R reads
+  prefetch/priority address forms and D.IVALL, ERRBAR and hardware YIELD timing remain unfinished. B2R reads
   all three modes; packed-register BAR producers and overlapping arrival
   generations remain unresolved. MEMBAR's
   async/MMIO obligations and a complete ordinary-instruction scoreboard model are unresolved.

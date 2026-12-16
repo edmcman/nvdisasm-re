@@ -1269,6 +1269,13 @@ Everything below lives in `.cache/` and is safe to delete.
 | Ghidra decode/emulation results (`ghidra/`) | the language's `.sla`, its own `.ldefs` entry and specs, the `src/sass` sources the Ghidra program imports, the Ghidra install and venv paths; then the request |
 | compiled kernels (`kernels/`), block emulator (`java/`), extracted library cubins (`cubins/`) | sources and flags |
 
+Ghidra caches single-instruction batches separately from kernels. Changing the scheduler
+metadata invalidates kernel results. Mixed batches use the kernel key. Set
+`SASS_GHIDRA_CACHE_STATS` to a writable file for the same counts CI reports. Each batch
+appends its category, hits and misses, counting distinct requests within that batch.
+A restored Actions archive may contain stale entries, so check these counts to see how
+many requests reused results.
+
 ## Prerequisites
 
 | What | Default | Override |

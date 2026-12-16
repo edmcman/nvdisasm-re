@@ -13,7 +13,8 @@ FILES = {"R": "r", "UR": "ur", "SR": "sr", "P": "p", "UP": "up"}
 
 class Thread(ctypes.Structure):
     _fields_ = [("r", ctypes.c_uint32 * 256), ("ur", ctypes.c_uint32 * 256), ("sr", ctypes.c_uint32 * 256),
-                ("p", ctypes.c_uint8 * 8), ("up", ctypes.c_uint8 * 8), ("pc", ctypes.c_uint64)]
+                ("p", ctypes.c_uint8 * 8), ("up", ctypes.c_uint8 * 8), ("pc", ctypes.c_uint64),
+                ("rpc", ctypes.c_uint32 * 2)]
 
 
 class OperandGroups(ctypes.Structure):
@@ -141,6 +142,12 @@ class Coordination:
 
     def check_warp(self, ticket):
         self.checked(self.lib.sass_warp_sync_check, self.state, ticket.pointer, self.participant)
+
+    def convergence_mask(self, id, operation, value=0, active=0):
+        result = ctypes.c_uint32()
+        self.checked(self.lib.sass_convergence_mask, self.state, self.participant, id, operation, value, active,
+                     ctypes.byref(result))
+        return result.value
 
     def enter_convergence(self, id, target, members):
         self.checked(self.lib.sass_convergence_enter, self.state, self.participant, id, target, members)
@@ -270,6 +277,8 @@ class Library:
         lib.sass_coordination_free.argtypes = [ctypes.c_void_p]
         lib.sass_barrier_eligible_lanes.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                                    ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
+        lib.sass_convergence_mask.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 5),
+                                             ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
         lib.sass_convergence_enter.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                               ctypes.c_uint64, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_size_t]
         lib.sass_convergence_arrive.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,

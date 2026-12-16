@@ -1,13 +1,33 @@
 from tests.harness import autocase_profiles
 from tests.refs import matrix
 
-OPS = {"LDSM", "HMMA"}
+OPS = {"LDSM", "STSM", "HMMA"}
 FAMILIES = {op: "matrix" for op in OPS}
 
 
 def generate(c, k, form, profiles):
     from tests.harness.autocases import Inputs, Unsupported
     if profiles != ["matrix_forms"]: raise Unsupported("incompatible matrix profile")
+    if k.mnemonic == "STSM":
+        if k.name != "stsm__sImmOffset" or form["mode"] != "M88":
+            raise Unsupported("matrix store layout")
+        count = int(form["num"])
+        addresses = [0x100 + ((lane * 13) % 32) * 16 for lane in range(32)]
+        words = [[(lane + 1) << 16 | j + 1 for j in range(count)] for lane in range(32)]
+        groups = dict(Ra=[[address + 16] for address in addresses], Rb=words)
+        for lane in autocase_profiles.PROFILES["matrix_forms"]["lanes"]:
+            for j, word in enumerate(words[lane]):
+                s = Inputs(c, k, form)
+                s.fields.update(Ra=4, Rb=8, Ra_offset=-16)
+                s.registers["R4"] = addresses[lane] + 16
+                s.registers.update({f"R{8+n}": v for n, v in enumerate(words[lane])})
+                address = matrix.store_address(addresses, lane, j)
+                s.memory.append(dict(space="shared", address=max(addresses) + 12, hex="00000000"))
+                s.add(dict(__memory=word.to_bytes(4, "little").hex()), form,
+                      context={"warp": dict(lane=lane, active=0xffffffff, operand_groups=groups)},
+                      observe_memory=[dict(space="shared", address=address, size=4)],
+                      hardware={"adapter": "matrix"})
+        return c
     if k.mnemonic == "HMMA": return hmma(c, k, form)
     if form.get("sz") != "16" or form.get("mode") not in ("M88", "MT88"):
         raise Unsupported("packed/expanded matrix load mapping unresolved")

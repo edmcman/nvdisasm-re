@@ -809,10 +809,15 @@
 "INT_NOTEQUAL": 1
 },
 "bra_uniform_pred_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
-"CALLOTHER": 3,
+"CALLOTHER": 8,
 "CBRANCH": 2,
-"INT_EQUAL": 2
+"COPY": 2,
+"INT_AND": 2,
+"INT_EQUAL": 1,
+"INT_NEGATE": 1,
+"INT_NOTEQUAL": 1
 },
 "bra_uniform_pred_rel_": {
 "BRANCH": 1,
@@ -6574,9 +6579,29 @@
 "INT_ZEXT": 1
 },
 "hadd2__RC": {
-"CALLOTHER": 2,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"BOOL_NEGATE": 12,
+"BRANCH": 14,
+"CALLOTHER": 1,
+"CBRANCH": 81,
+"COPY": 111,
+"INT_2COMP": 18,
+"INT_ADD": 68,
+"INT_AND": 60,
+"INT_EQUAL": 51,
+"INT_LEFT": 45,
+"INT_LESS": 12,
+"INT_LESSEQUAL": 2,
+"INT_MULT": 4,
+"INT_NOTEQUAL": 32,
+"INT_OR": 49,
+"INT_RIGHT": 30,
+"INT_SLESS": 4,
+"INT_SLESSEQUAL": 14,
+"INT_SUB": 16,
+"INT_XOR": 4,
+"INT_ZEXT": 54,
+"LOAD": 1,
+"LZCOUNT": 2
 },
 "hadd2__RCx": {
 "BOOL_NEGATE": 7,
@@ -6602,8 +6627,28 @@
 "LOAD": 1
 },
 "hadd2__RI": {
-"BRANCH": 1,
-"CALLOTHER": 2
+"BOOL_NEGATE": 12,
+"BRANCH": 15,
+"CALLOTHER": 1,
+"CBRANCH": 80,
+"COPY": 107,
+"INT_2COMP": 18,
+"INT_ADD": 68,
+"INT_AND": 58,
+"INT_EQUAL": 50,
+"INT_LEFT": 44,
+"INT_LESS": 12,
+"INT_LESSEQUAL": 2,
+"INT_MULT": 4,
+"INT_NOTEQUAL": 32,
+"INT_OR": 48,
+"INT_RIGHT": 29,
+"INT_SLESS": 4,
+"INT_SLESSEQUAL": 14,
+"INT_SUB": 16,
+"INT_XOR": 4,
+"INT_ZEXT": 52,
+"LZCOUNT": 2
 },
 "hadd2__RR": {
 "CALLOTHER": 1,
@@ -13712,10 +13757,9 @@
 "INT_ZEXT": 1
 },
 "red_fp_uniform__memdesc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_NOTEQUAL": 1
 },
 "red_int__RaNonRZ": {
 "CALLOTHER": 1,
@@ -13797,7 +13841,7 @@
 "INT_ZEXT": 1
 },
 "redg_fp_uniform__memdesc": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -13922,7 +13966,7 @@
 "INT_NOTEQUAL": 1
 },
 "rpcmov_dstPc_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -13946,7 +13990,7 @@
 "INT_EQUAL": 1
 },
 "rpcmov_srcPc_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -14591,10 +14635,9 @@
 "INT_EQUAL": 1
 },
 "stsm__sImmOffset": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_EQUAL": 1
 },
 "suatom_cas_imm_": {
 "CALLOTHER": 1,
@@ -15321,7 +15364,7 @@
 "SUBPIECE": 3
 },
 "uiadd3_64__URsIUR_RIR": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1,
 "SUBPIECE": 3
@@ -16869,7 +16912,7 @@
 "INT_EQUAL": 1
 },
 "yield_inst_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 }

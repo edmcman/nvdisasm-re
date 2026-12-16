@@ -1,12 +1,12 @@
 {
   "counts": {
     "legal": 1649526,
-    "unresolved_semantics": 878838,
-    "requirements": 235434,
+    "unresolved_semantics": 878806,
+    "requirements": 235507,
     "manual": 0,
-    "blocked": 2329,
-    "covered_requirements": 233105,
-    "generated": 19729
+    "blocked": 2335,
+    "covered_requirements": 233172,
+    "generated": 19737
   },
   "gaps": [
     {
@@ -339,7 +339,7 @@
     },
     {
       "cls": "bra_uniform_pred_",
-      "count": 12,
+      "count": 8,
       "reason": "unresolved semantics"
     },
     {
@@ -1734,7 +1734,7 @@
     },
     {
       "cls": "red_uniform__memdesc",
-      "count": 2520,
+      "count": 2496,
       "reason": "unresolved semantics"
     },
     {
@@ -1780,7 +1780,8 @@
     {
       "cls": "rpcmov_dstPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "rpcmov_dstPc_CXb_",
@@ -1805,7 +1806,8 @@
     {
       "cls": "rpcmov_srcPc_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "scatter_",
@@ -2278,6 +2280,12 @@
       "reason": "unresolved semantics"
     },
     {
+      "cls": "uiadd3_64__URsIUR_RIR",
+      "count": 4,
+      "reason": "partial operand adapter unavailable",
+      "unit": "interactions"
+    },
+    {
       "cls": "uiadd3_64_x__URURUR_URURUR",
       "count": 24,
       "reason": "unresolved semantics"
@@ -2430,11 +2438,6 @@
     {
       "cls": "vabsdiff4__RuIR_RIR",
       "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "yield_inst_",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {

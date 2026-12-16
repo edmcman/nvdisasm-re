@@ -1,5 +1,5 @@
 """Control flow: BRA, EXIT, CALL, RET, LEPC, NOP. Branch-stack depth changes (CALL's default INC, RET's
-DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets and uniform predicates are
+DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets are
 unmodelled."""
 from sass.semantics import ordered
 from sass.semantics.bitvec import const, lnot, sext, zext
@@ -27,7 +27,21 @@ def bra(i):
     """goto sImm (relative to the next instruction) if Pp; .U is a uniformity hint. BRA.DIV/.CONV
     [~]URb (SM89 GPU) also need some (DIV) or none (CONV) of URb's lanes to be alive without
     executing the branch: lanes waiting at a convergence barrier count, exited lanes don't."""
-    if i.has_operand("UPq"): unmodelled("uniform predicate")
+    if i.has_operand("UPq"):
+        from sass.semantics.families.runtime import predicate_ballot
+        required(i, "depth", "nodepth", "nodepth_bra")
+        required(i, "cond", "U")
+        mode = i.select_fork("usel") if i.has_operand("usel") else "ALL"
+        body = i.body()
+        if i.is_true("Pp"):
+            taken = i.pred("Pp")
+        else:
+            ballot, active = predicate_ballot(i, body)
+            match mode:
+                case "ALL": taken = ballot == active
+                case "ANY": taken = ballot != 0
+                case _: unmodelled("uniform branch selector")
+        return i.transfer("goto", i.branch_target("sImm"), taken & i.pred("UPq"), body)
     if not i.has_operand("URb"):
         required(i, "cond", i.default("cond"), "U")
         return i.transfer("goto", i.branch_target("sImm"), condition(i))
@@ -77,6 +91,25 @@ def ret_(i):
         case "REL": target = target + i.addr() + 16
         case other: unmodelled(f"addr {other}")
     return i.transfer("return", target, condition(i))
+
+
+@family("RPCMOV", classes=lambda k: k.name in ("rpcmov_dstPc_", "rpcmov_srcPc_"))
+def rpcmov(i):
+    required(i, "sz", "32")
+    half = i.encoding("RpcN")
+    body = i.body()
+    if i.has_operand("Rb"):
+        body.special(ordered.RPC_WRITE, half, body.capture(i.value("Rb")))
+        return body.block()
+    value, = body.special(ordered.RPC_READ, half)
+    return i.assign_from_inputs(body, Rd=value)
+
+
+@family("YIELD")
+def yield_hint(i):
+    """Every scheduler turn already ends after one instruction."""
+    i.ignore("Pp")
+    return i.body().block()
 
 
 @family("NOP")

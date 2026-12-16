@@ -7,6 +7,7 @@ the first kernel.trace_threads threads. In-process callers start the JVM and use
 """
 import json,sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 sys.path[:0]=[str(Path(__file__).parent),str(Path(__file__).parents[2])]
 import pyghidra
@@ -97,19 +98,16 @@ def session(ldefs,langid):
             finally:active_execution=None
         def writes(self,pc):return {n:value(self.state,r) for n,r in self.kernel.destinations(pc)}
     class KernelEngine:
-        """One request's emulators: a BlockEmulator (common memory, private localmem) per interacting
-        block, a PcodeEmulator per thread otherwise."""
+        """One emulator per group, sharing decoded instructions within this request."""
         def __init__(self,request):
             kernel=request['kernel'];self.code=bytes.fromhex(kernel['code']);self.base=int(kernel.get('address',0x100000))
             self.block=schedule.launch(kernel)[3]
             self.memory=request.get('memory',[])+[dict(space='ram',address=self.base,hex=self.code.hex())];self.written={}
             self.global_state=PcodeEmulator(lang).getSharedState() if kernel.get('scope','launch')=='launch' else None
             if self.global_state is not None:write_memory(self.global_state,[m for m in self.memory if m['space'] not in ('shared','localmem')])
+            self.cache=BlockEmulator.newCache()
         def group(self,threads,scope):
-            match scope:
-                case 'launch':emulator=BlockEmulator(lang,self.global_state)
-                case 'block':emulator=BlockEmulator(lang)
-                case _:emulator=PcodeEmulator(lang)
+            emulator=BlockEmulator(lang,self.global_state,self.cache)
             lanes=[]
             cooperative=ordered_runtime.Cooperative(provider=runtime)
             for i,t in enumerate(threads):
@@ -129,6 +127,11 @@ def session(ldefs,langid):
             return self.written[pc]
     true_registers=[(lang.getRegister(name),jpype.JArray(jpype.JByte)(b'\x01'+bytes(REG_FILES[file][1]-1)))
                     for file,name in (('P','PT'),('UP','UPT')) if file in REG_FILES]
+    @lru_cache(maxsize=128)
+    def decode(address,word):
+        ins=parse(lang,location(space,address),bytes.fromhex(word))
+        return str(ins),PcodeProgram.fromInstruction(ins,False)
+
     def instruction(request):
         nonlocal active_execution
         emulator=PcodeEmulator(lang);thread=emulator.newThread();state=thread.getState()
@@ -141,8 +144,7 @@ def session(ldefs,langid):
         for name,value in request.get('registers',{}).items():
             seed(state,name,value)
         write_memory(state,request.get('memory',[]))
-        ins=parse(lang,addr,bytes.fromhex(request['word']))
-        program=PcodeProgram.fromInstruction(ins,False);ops=program.getCode()
+        text,program=decode(address,request['word'])
         # Execute with the actual Ghidra byte arithmetic and state machinery.
         thread.overrideCounter(location(space,address+16))
         # Composed, as in kernels: Java then runs the default methods (12.2's getSymbols), which JPype 1.5.2 proxies cannot.
@@ -159,8 +161,9 @@ def session(ldefs,langid):
             sp=lang.getAddressFactory().getAddressSpace(mem['space'])
             data=bytes(state.getVar(Varnode(location(sp,mem['address']),mem['size']),reason))
             memories.append(dict(mem,hex=data.hex()))
-        out=dict(text=str(ins),registers=registers,memory=memories,counter=int(thread.getCounter().getOffset())&((1<<64)-1),events=runtime.events)
+        out=dict(text=text,registers=registers,memory=memories,counter=int(thread.getCounter().getOffset())&((1<<64)-1),events=runtime.events)
         if request.get('inspect_pcode'):
+            ops=program.getCode()
             out['pcode_ops']=dict(Counter(str(op.getMnemonic()) for op in ops))
             out['pcode_userops']=[str(lang.getUserDefinedOpName(int(op.getInput(0).getOffset())))
                                   for op in ops if str(op.getMnemonic())=='CALLOTHER']

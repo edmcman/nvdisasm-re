@@ -231,3 +231,41 @@ def test_sm75_unsupported_ordering(instruction):
     result = reference.run_kernel(r, 'SM75')
     assert 'unsupported ordering in launch scope' in result.get('error', ''), result
     assert kernel.run_kernel(r, 'SM75') == result
+
+
+@pytest.mark.parametrize('arch', ['SM89', 'SM90'])
+@pytest.mark.parametrize('order', ['round_robin', 'reverse'])
+@pytest.mark.parametrize('publish', [False, True], ids=['sum', 'publication'])
+def test_gpu_reduction(arch, order, publish):
+    op, address = ('RED', '[R2.64]') if arch == 'SM89' else ('REDG', 'desc[UR4][R2.64]')
+    add = f'{op}.E.ADD.F32.FTZ.RN.STRONG.GPU {address}, R4;'
+    body = f"""
+@P0 BRA consumer;
+STG [R2+0x4], R4;
+{add}
+EXIT;
+consumer:
+LDG R5, [R2];
+ISETP.EQ.U32.AND P1, PT, R5, RZ, PT;
+@P1 BRA consumer;
+LDG R6, [R2+0x4];
+STG [R2+0x8], R6;
+""" if publish else add
+    image = cubin.kernel_image(assemble_cubin(f""".target {arch}
+.kernel reduce
+.registers 8, 8
+S2R R0, SR_CTAID.X;
+ISETP.EQ.U32.AND P0, PT, R0, RZ, PT;
+MOV R2, 0x200000;
+MOV R3, 0;
+MOV R4, 0x3f800000;
+@P0 MOV R4, 0x40000000;
+{body}
+EXIT;
+.endkernel
+"""), 'reduce')
+    output = dict(address=0x200008 if publish else 0x200000, stride=0)
+    r = launch.kernel_request(image, (), [], 2, 1, output, scope='launch', schedule=order)
+    expected = reference.run_kernel(r, arch)
+    assert expected.get('outputs') == ['0000803f' if publish else '00004040'] * 2, expected
+    assert kernel.run_kernel(r, arch) == expected

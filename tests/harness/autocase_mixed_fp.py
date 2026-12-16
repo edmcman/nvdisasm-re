@@ -6,10 +6,43 @@ from tests.refs import float, fpformat, mixed
 OPS={'FHADD2','FHMUL2','FHFMA2'}
 FAMILIES={op:'fp32x2' for op in OPS}
 
+SCALAR = {'FHADD', 'FHFMA'}
+OPS |= SCALAR
+FAMILIES.update(dict.fromkeys(SCALAR, 'fp32'))
+
+
+def scalar(c, k, form):
+    from tests.harness import autocases
+    if k.name not in ('fhadd__RR', 'fhfma__RRR'): raise autocases.Unsupported('mixed register form')
+    op = 'add' if k.mnemonic == 'FHADD' else 'fma'
+    values = autocase_profiles.PROFILES['mixed_pair_forms']
+    names = ('Ra', 'Rc') if op == 'add' else ('Ra', 'Rb', 'Rc')
+    for j in range(len(values['F32'])):
+        s = autocases.Inputs(c, k, form)
+        inputs = []
+        for n, name in enumerate(names):
+            fmt = None if name == 'Rc' else form['mode16']
+            pool = values[fmt or 'F32']
+            lo, hi = (pool[(j + 2*n + h) % len(pool)] for h in (0, 1))
+            raw = lo | hi << 16 if fmt else lo
+            s.operand((name,), raw, 4 + n)
+            selector = form.get('extract_' + name[-1], 'F32')
+            lanes = mixed.ref_lanes(raw, {'H0': 'H0_H0', 'H1': 'H1_H1', 'F32': 'F32'}[selector],
+                                    form.get(name+'@absolute') == 'set', form.get(name+'@negate') == 'set', False, fmt)
+            if lanes is None: break
+            inputs.append(lanes[0])
+        else:
+            sat = form.get('sat') == 'SAT'
+            value = (float.rounded(op, inputs, 32, form['rnd'], sat=sat) if c.fp == 'exact'
+                     else float.readable(op, inputs, 32, sat))
+            if value is not None: s.add({s.output(('Rd',), 4 if j % 2 else 2): value}, form, portable=True)
+    return c
+
 
 def generate(c,k,form,profiles):
     from tests.harness import autocases
     if profiles!=['mixed_pair_forms']: raise autocases.Unsupported('incompatible mixed pair profile')
+    if k.mnemonic in SCALAR: return scalar(c, k, form)
     allowed={'Afmt','Dfmt','rnd','ftz','fmz','iswzA','iswzB','iswzC','negA','negC'}
     if any(n not in allowed and not n.endswith(('@absolute','@negate')) for n in form):
         raise autocases.Unsupported('unhandled mixed floating modifiers')

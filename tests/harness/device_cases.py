@@ -271,7 +271,9 @@ def scalar_probe(scenarios, name, raw=False):
             code.mov(f'R{temp + 3}', case.request.get('address', 0x1000) + 48)
         if s.kind in ('warp', 'matrix', 'lane'): device_setup.lane_guard(code, temp, case.request['context']['warp']['lane'] if s.kind != 'lane' else case.request['registers']['SR_LANEID'])
         names, end = capture(code, case, temp, output, raw=raw)
-        if s.kind in ('memory', 'async') and case.request.get('observe_memory'):
+        if s.kind == 'matrix' and case.request.get('observe_memory'):
+            base = start = 0
+        if s.kind in ('memory', 'async', 'matrix') and case.request.get('observe_memory'):
             end, memory_names = device_setup.capture_memory(code, case, temp, end, base, start)
             names += memory_names
         if join: join()

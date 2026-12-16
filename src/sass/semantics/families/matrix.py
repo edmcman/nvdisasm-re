@@ -38,6 +38,24 @@ def matrix_word(body, lane, matrix, offset, current, uniform, transpose):
     return concat(half(1), half(0))
 
 
+@family("STSM", classes=lambda k: k.name == "stsm__sImmOffset")
+def stsm(i):
+    if i.select_fork("sz") != "16" or i.select_fork("mode") != "M88": unmodelled("matrix store format")
+    count = str(i.select_fork("num"))
+    if count not in ("1", "2", "4"): unmodelled("matrix count")
+    body = i.body()
+    lane, = body.special(ordered.LANE)
+    rows = capture_operand(i, body, lane, i.active_lanes(body), "Ra")
+    source = body.capture(i.value("Rb"))
+    for j in range(int(count)):
+        owner = (lane >> 2) + 8 * j
+        base = snapshot_word(body, rows, owner, 0) + i.imm("Ra_offset")
+        addr = zext(base, 64) + zext((lane & 3) * 4, 64)
+        body.emit(ordered.WriteMemory("shared", addr, extract(source, j * 32 + 31, j * 32)))
+    body.special(ordered.RELEASE_WORDS, rows)
+    return body.block()
+
+
 @family("LDSM")
 def ldsm(i):
     size, mode, num = str(i.select_fork("sz")), str(i.select_fork("mode")), str(i.select_fork("num"))

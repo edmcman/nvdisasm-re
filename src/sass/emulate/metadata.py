@@ -8,11 +8,11 @@ FILE_IDS = {"R": 0, "UR": 1, "SR": 2, "P": 3, "UP": 4}
 
 
 def operand(location):
-    """A C++ sass::Operand from schedule.operand_location (None: no operand, reading 0)."""
+    """The fields of sass::Operand from schedule.operand_location (None: no operand, reading 0)."""
     match location:
-        case None: return "{0, 0, 0, 0, 0}"
-        case "const", value: return f"{{1, 0, 0, 0, UINT64_C({value:#x})}}"
-        case file, index, span: return f"{{2, {FILE_IDS[file]}, {index}, {span}, 0}}"
+        case None: return 0, 0, 0, 0, 0
+        case "const", value: return 1, 0, 0, 0, value
+        case file, index, span: return 2, FILE_IDS[file], index, span, 0
 
 
 class Instruction:
@@ -41,25 +41,41 @@ class Instruction:
             return 'unsupported barrier in cooperative scope: ' + d.text
         if k.mnemonic == 'BAR' and {'Rb', 'Rc'} <= k.operand_types.keys():
             return 'unresolved packed-register barrier: ' + d.text
-        if k.mnemonic in ('BREAK', 'BMOV'):
+        if k.mnemonic == 'BMOV':
+            match k.name:
+                case 'bmov_clear__Rd' if d.env['cbu_state'] < 16: return None
+                case 'bmov_clear_barrier_' if d.env['clear']: return None
+                case 'bmov_pquad__RIR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
             return 'unsupported synchronization in cooperative scope: ' + d.text
         if k.mnemonic == 'WARPSYNC' and not primitive.supported_warp_sync(k):
             return 'unsupported warp synchronization in cooperative scope: ' + d.text
+        if k.mnemonic in ('RED', 'REDG'):
+            from sass.semantics.families import atomic
+            def label(name):
+                return ir.load(arch).rev_enums[k.operand_types[name].type].get(d.env.get(name))
+            if atomic.gpu_add(k.name, label): return None
         if self.unsupported_scope(arch) == 2 and k.mnemonic not in ('ATOMG', 'MEMBAR'):
             return 'unsupported ordering in launch scope: ' + d.text
         return None
 
-    def info(self, arch, i, dests=()):
+    def facts(self, arch):
         d = self.decoded
-        if d is None: return f"{{0, 0, 0, 0, {operand(None)}, {json.dumps(self.error)}, nullptr, nullptr}}"
+        if d is None: return 0, 0, 0, operand(None), self.error, None, 0
         k, env = d.klass, d.env
         def location(name):
             if name not in k.operand_types: return None
             match k.operand_types[name].type:
                 case 'UImm' | 'SImm': return 'const', env[name]
                 case _: return schedule.operand_location(arch, d, name)
-        fields = [int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT),
-                  env.get(("Pg", "not"), 0), len(dests)]
-        operands = [location("Pg")]
-        extra = [str(self.unsupported_scope(arch))]
-        return "{" + ", ".join([*map(str, fields), *map(operand, operands), "nullptr", f"D{i}" if dests else "nullptr", json.dumps(self.unsupported(arch)) if self.unsupported(arch) else "nullptr", *extra]) + "}"
+        return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT),
+                env.get(("Pg", "not"), 0), operand(location("Pg")), self.error,
+                self.unsupported(arch), self.unsupported_scope(arch))
+
+    def info(self, arch, i, dests=()):
+        exit_, collective, negate, guard, error, unsupported, scope = self.facts(arch)
+        kind, file, index, span, value = guard
+        constant = f"UINT64_C({value:#x})" if kind == 1 else "0"
+        op = f"{{{kind}, {file}, {index}, {span}, {constant}}}"
+        fields = [exit_, collective, negate, len(dests), op, json.dumps(error) if error else "nullptr",
+                  f"D{i}" if dests else "nullptr", json.dumps(unsupported) if unsupported else "nullptr", scope]
+        return "{" + ", ".join(map(str, fields)) + "}"
