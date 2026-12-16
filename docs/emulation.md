@@ -39,8 +39,14 @@ A launch uses one scheduler invocation regardless of host worker count; independ
 can execute concurrently. Memory resets for each request.
 
 This stronger visibility model does not validate CUDA weak-memory protocols or GPU residency
-requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. Other atomics,
-MMIO and external/system scope accesses remain rejected. BREAK and BMOV remain rejected.
+requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. On SM75, launch scope
+also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`. The caller must isolate
+the buffers from host, peer GPU and other launch accesses and keep the bytes read by
+`LDG.CONSTANT` unchanged throughout the launch. The emulator uses ordinary global memory
+without simulating non-coherent caches or checking that read-only assumption. CUDA 13.0.88
+ptxas emitted these three forms for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`
+respectively when targeting SM75. Other atomics, MMIO and other external/system scope
+accesses remain rejected. BREAK and BMOV remain rejected.
 Other unsupported instructions retain their runtime errors; synchronization context
 flags cannot enable rejected ordering operations. Polling may exhaust the per-thread instruction
 limit; when no warp can progress the scheduler reports `no thread can proceed` instead.
