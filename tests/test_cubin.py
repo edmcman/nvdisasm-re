@@ -69,7 +69,8 @@ def test_launch_layout_unknown():
         launch.kernel_request(dict(name='k',arch='SM107',code=b'',constants={},parameter_base=0,parameter_size=0,parameters=[]),[],[],1,1,{})
 
 
-def test_direct_device_call(tmp_path):
+@pytest.mark.parametrize("sm,relocation,base", [(89, 58, 0x123400100000), (100, 75, 0x123456789abc00)])
+def test_direct_device_call(tmp_path, sm, relocation, base):
     import subprocess
     from sass import launch, paths
     from sass.emulate import reference
@@ -78,20 +79,23 @@ def test_direct_device_call(tmp_path):
     if reason := missing(paths.PTXAS): pytest.skip(reason)
     source = (paths.ROOT / 'tests/kernels/lepc.ptx').read_text()
     ptx, obj = tmp_path / 'direct.ptx', tmp_path / 'direct.o'
-    ptx.write_text(source.replace('ptr, (), proto', 'anchor, ()'))
-    subprocess.run([paths.PTXAS, '-arch=sm_89', '-c', '-pic=false', ptx, '-o', obj], check=True)
+    source = source.replace('ptr, (), proto', 'anchor, ()')
+    if relocation == 75:
+        # Taking the helper address on SM100 requires separate relocations.
+        source = source.replace('sub.u64 delta, value, ptr;', 'mov.u64 delta, value;')
+    ptx.write_text(source)
+    subprocess.run([paths.PTXAS, f'-arch=sm_{sm}', '-c', '-pic=false', ptx, '-o', obj], check=True)
     data = obj.read_bytes()
-    base = 0x123400100000
     image = cubin.kernel_image(data, 'lepc_anchor', base=base)
-    call, = [r for r in image['relocations'] if r['type'] == 58]
+    call, = [r for r in image['relocations'] if r['type'] == relocation]
     helper = len(cubin.text_sections(data)['.text.lepc_anchor'])
     output = dict(address=0x200000000, size=8, stride=8)
     request = launch.kernel_request(image, [0, output['address']], [], 1, 1, output)
-    result = reference.run_kernel(request, 'SM89')
+    result = reference.run_kernel(request, image['arch'])
     assert result.get('exit') == 'EXIT', result
     assert {helper, call['offset'] + 16} <= set(result['visited'])
-    # The PTX subtracts the helper pointer from its return value.
-    assert result['outputs'] == [(0x1122334455667788 - base - helper).to_bytes(8, 'little').hex()]
+    expected = 0x1122334455667788 - (base + helper if relocation == 58 else 0)
+    assert result['outputs'] == [expected.to_bytes(8, 'little').hex()]
 
 
 def test_transitive_code_relocations():
