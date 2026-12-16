@@ -42,6 +42,9 @@ def expected(g, d, optimized=False, ignore=()):
     """md register cells (reads, writes) of decoded instruction d; `ignore` names operands whose reads to skip."""
     reads, writes = set(), set()
     unused=set(ignore)
+    if optimized and d.klass.name == 'yield_inst_':
+        # The scheduler hint has no modeled effect, so its operand drops out.
+        unused.add('Pp')
     ofmt = d.klass.operand_types.get('ofmt')
     formats = g.arch.enums.get(ofmt.type, {}) if ofmt else {}
     half_f32_result = (d.klass.mnemonic == 'HADD2' and
@@ -111,7 +114,12 @@ def expected(g, d, optimized=False, ignore=()):
         for role in o['role']:
             if role=='read' and o['name'] in unused:continue
             needed=cells
-            if optimized and role=='read' and span==1 and half_f32_result:
+            if (optimized and role == 'read' and d.klass.name in ('fhadd__RR', 'fhfma__RRR')
+                    and o['name'] in ('Ra', 'Rb')):
+                selector = 'extract_a' if o['name'] == 'Ra' else 'extract_b'
+                if d.env[selector] == g.arch.enums[d.klass.operand_types[selector].type]['H0']:
+                    needed = set(range(base + size * index, base + size * index + 2))
+            elif optimized and role=='read' and span==1 and half_f32_result:
                 # HADD2.F32 widens only its low result lane. H1_H0 and H0_H0
                 # select the low half directly; H1_H1 selects the high half
                 # through a word shift. Low-half reads remain two bytes even
