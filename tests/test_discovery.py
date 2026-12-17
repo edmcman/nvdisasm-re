@@ -531,3 +531,25 @@ def test_cli_links_device_call(tmp_path, capsys):
     assert [write["hex"] for write in case["writes"]] == ["8877665544332211"]
     discover_cli.main([str(obj), "--replay", str(saved)])
     assert "replayed" in capsys.readouterr().err
+
+
+def test_merge_dependencies():
+    from random import Random
+    rng = Random(42)
+    for count in (0, 1, 4, 32, 256):
+        sources = set()
+        covered = {}
+        for _ in range(count):
+            key = rng.choice(('mem', 'arg')), rng.randrange(4)
+            start = rng.randrange(64)
+            stop = start + rng.randrange(1, 9)
+            sources.add(discovery_trace.Source(*key, start, stop))
+            covered.setdefault(key, set()).update(range(start, stop))
+        expected = set()
+        for key, offsets in covered.items():
+            for start in offsets:
+                if start - 1 in offsets: continue
+                stop = start + 1
+                while stop in offsets: stop += 1
+                expected.add(discovery_trace.Source(*key, start, stop))
+        assert discovery_trace.merged(sources) == expected

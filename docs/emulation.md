@@ -1186,6 +1186,18 @@ from vector loads, adjacent 32-bit fields and split pointer reads. Arithmetic us
 compact dependency sets while retaining byte slices for extracts. Global accesses
 record PC, lane, address, width and direction.
 
+Dependency tracking performance (2026-12-17). Sampling 24 active Vine workers with
+`uvx py-spy` put about one third of generation samples in range merging in one pass.
+The observer now groups slices by origin before sorting. For example, a sum of values
+from 64 distinct load addresses needs no interval sorting. Slices from one load
+still coalesce only when adjacent or overlapping. A microbenchmark merging 64
+distinct memory origins took 23 ms for 1,562 calls, down from 215 ms.
+
+On the SM100 BERT TVM `fused_matmul3_add2_add1_kernel` with grid (1,2,1) and
+block (8,16,1), the first 150,000 lane steps took 30.24 s versus 36.48 s before
+the change, with peak RSS about 408 MiB in both runs. This measures a generation
+prefix under concurrent load. It excludes the rest of the launch and strict replay.
+
 Address faults, memory/instruction budgets, inactive paths and confirmed assertions
 feed a deterministic candidate queue. Repairs accumulate on the current candidate,
 combined repairs take priority and duplicate candidates are discarded. Discovery can:

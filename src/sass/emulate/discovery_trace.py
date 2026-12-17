@@ -25,13 +25,35 @@ class Source:
             case _: return f"{self.kind}{self.index}"
 
 
+EMPTY = frozenset()
+
+
 def merged(sources):
+    sources = frozenset(sources)
+    if len(sources) < 2: return sources
+    groups = {}
+    for s in sources:
+        key = s.kind, s.index
+        previous = groups.get(key)
+        match previous:
+            case None: groups[key] = s
+            case list(): previous.append(s)
+            case _: groups[key] = [previous, s]
+    if len(groups) == len(sources): return sources
     result = []
-    for s in sorted(sources):
-        if result and (result[-1].kind, result[-1].index) == (s.kind, s.index) and s.start <= result[-1].stop:
-            p = result.pop()
-            result.append(Source(s.kind, s.index, p.start, max(p.stop, s.stop)))
-        else: result.append(s)
+    for group in groups.values():
+        if isinstance(group, Source):
+            result.append(group)
+            continue
+        group.sort(key=lambda s: s.start)
+        current = group[0]
+        for s in group[1:]:
+            if current.stop < s.start:
+                result.append(current)
+                current = s
+            elif current.stop < s.stop:
+                current = Source(s.kind, s.index, current.start, s.stop)
+        result.append(current)
     return frozenset(result)
 
 
@@ -48,8 +70,10 @@ def arithmetic_roles(expr):
                  for node in bitvec.leaves(expr, op))
 
 
-def elements(file, index, count):
-    return ((file, i) for i in range(index, index + count))
+@lru_cache(maxsize=2048)
+def register_keys(location):
+    file, index, count = location
+    return tuple((file, i) for i in range(index, index + count))
 
 
 def word(seed, address, pattern):
@@ -122,8 +146,9 @@ class Trace:
     def access(self, lane, address, size, write, sources):
         pc = lane.pc() - lane.kernel.base
         self.accesses[pc, lane.index, address, size, write] += 1
-        self.addresses.update(self.use(sources, "address"))
-        self.widths.update((s.start, s.stop-s.start) for s in merged(sources) if s.kind == "mem")
+        dependencies = self.use(sources, "address")
+        self.addresses.update(dependencies)
+        self.widths.update((s.start, s.stop-s.start) for s in dependencies if s.kind == "mem")
         span = range(address, address + size)
         if not any(lo <= address and address + size <= hi for lo, hi in self.regions):
             self.failure = ("address", sources)
@@ -139,7 +164,7 @@ class Trace:
             missing = next((a for a in span if a not in ram), None)
             if missing is not None: raise ValueError(f"missing initial byte at {missing:#x}")
             return
-        group = tuple(sorted(merged(sources)))
+        group = tuple(sorted(dependencies))
         record = pc, address, size, group
         for a in span:
             if a not in ram:
@@ -160,7 +185,9 @@ class Observer:
     def joined(self, index):
         if index not in self.compact:
             parts = self.temps.get(index, ())
-            self.compact[index] = parts[0] if parts and all(p is parts[0] for p in parts) else merged(frozenset().union(*parts))
+            self.compact[index] = (
+                parts[0] if parts and parts.count(parts[0]) == len(parts)
+                else merged(EMPTY.union(*dict.fromkeys(parts))))
         return self.compact[index]
 
     def assign(self, target, parts):
@@ -175,17 +202,22 @@ class Observer:
     def indexed(self, expr): return any(i in self.index_temps for i in inputs(expr))
 
     def parts(self, expr):
-        if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (frozenset(),))
+        if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (EMPTY,))
         n = max(1, (expr.w + 7)//8)
         match expr.op, expr.args:
-            case "temp", _: return self.temps.get(ordered.temp_index(expr), (frozenset(),)*n)
+            case "temp", _: return self.temps.get(ordered.temp_index(expr), (EMPTY,)*n)
             case "extract", (value, hi, lo) if lo % 8 == 0:
                 return self.parts(value)[lo//8:hi//8+1]
             case "concat", args: return tuple(s for a in reversed(args) for s in self.parts(a))
-            case "zext", (value,): return self.parts(value) + (frozenset(),)*(n-len(self.parts(value)))
-            case "const", _: return (frozenset(),)*n
+            case "zext", (value,):
+                parts = self.parts(value)
+                return parts + (EMPTY,)*(n-len(parts))
+            case "const", _: return (EMPTY,)*n
             case _:
-                tags = frozenset().union(*(self.joined(i) for i in inputs(expr)))
+                match inputs(expr):
+                    case (): return (EMPTY,)*n
+                    case (i,): tags = self.joined(i)
+                    case indices: tags = EMPTY.union(*map(self.joined, indices))
                 if self.trace.has_assertions and any(s.kind == 'assert' for s in tags): tags = frozenset(s for s in tags if s.kind != 'assert')
                 return (tags,)*n
 
@@ -207,11 +239,16 @@ class Observer:
                 if self.indexed(expr): self.index_temps.add(ordered.temp_index(target))
                 for role, expression in arithmetic_roles(expr):
                     if role != 'count' or self.indexed(expression): trace.use(self.sources(expression), role)
+            case ordered.ReadRegister(target, (file, index, 1)) if target.w != 64:
+                key = file, index
+                self.assign(target, self.regs.get(key, (EMPTY,)*max(1, target.w//8)))
+                if key in self.index_regs or file == 'SR' and index in self.lane.kernel.thread_registers:
+                    self.index_temps.add(ordered.temp_index(target))
             case ordered.ReadRegister(target, location):
-                parts = tuple(s for k in elements(*location)
-                    for s in self.regs.get(k, (frozenset(),)*max(1, target.w//8//location[2])))
+                parts = tuple(s for k in register_keys(location)
+                    for s in self.regs.get(k, (EMPTY,)*max(1, target.w//8//location[2])))
                 self.assign(target, parts)
-                if any(k in self.index_regs or k[0] == 'SR' and k[1] in self.lane.kernel.thread_registers for k in elements(*location)):
+                if any(k in self.index_regs or k[0] == 'SR' and k[1] in self.lane.kernel.thread_registers for k in register_keys(location)):
                     self.index_temps.add(ordered.temp_index(target))
                 if target.w == 64:
                     trace.fields.update(s for s in merged(frozenset().union(*parts)) if s.kind == 'arg' and s.stop-s.start == 8)
@@ -219,9 +256,11 @@ class Observer:
                 parts = self.parts(expr)
                 count = max(1, len(parts)//location[2])
                 if self.flow: parts = tuple(tags | self.flow for tags in parts)
-                self.regs.update((k, parts[j*count:(j+1)*count]) for j, k in enumerate(elements(*location)))
-                for key in elements(*location):
-                    if self.indexed(expr): self.index_regs.add(key)
+                indexed = self.indexed(expr)
+                keys = register_keys(location)
+                for j, key in enumerate(keys):
+                    self.regs[key] = parts if len(keys) == 1 else parts[j*count:(j+1)*count]
+                    if indexed: self.index_regs.add(key)
                     else: self.index_regs.discard(key)
             case ordered.Special(spec, args, results):
                 tags = frozenset().union(*map(self.sources, args))
