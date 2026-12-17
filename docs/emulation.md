@@ -1151,3 +1151,20 @@ finish prerequisite grids and supply their resulting memory before executing
 a dependent launch; the built-in scheduler does not run several dependent
 grids concurrently. Standalone Python evaluation also records a `grid_wait`
 event, and an explicit `sass_grid_wait` runtime handler may provide acquisition.
+
+### Discovery replay for #164–#167 (2026-12-17)
+
+With the semantics applied to discovery revision d9ed37d, all 19 reported
+launches reproduced their read ranges, write ranges and final bytes in
+strict replay using the manifests' grid and block dimensions.
+
+| Form | Architecture | Manifest ordinals |
+| --- | --- | --- |
+| LDG.U.128 | SM75 | ResNet18 11, 18, 25 |
+| UIADD3.64 | SM120 and SM121 | ResNet18 5, 8, 12, 15, 19, 22 on each |
+| STG.256 | SM121 | Conv2d-1x1 0 and Depthwise-Pointwise 2 |
+| LDG.256 | SM121 | ResNet18 11 and 18 |
+
+SM121 uses the SM120 description. Replay tests emulator consistency.
+The additional SM75 Conv1d-s2-p1 launch (ordinal 1) passed LDG.U.128
+at 0x100 and stopped at `ULDC UR4, c[0x3][UR4]` at 0x3c0.

@@ -1012,11 +1012,17 @@ These are backend checks; instruction-form evidence remains separate.
   per label made SM86 exceed 16 MiB.
 - F2F/F2I/I2F/FRND with a half/byte source read only that slice (checked by `part_selector` in
   `tests/harness/dataflow.py`, used by `test_pcode_dataflow`).
-- .FTZ flushes a denormal input (FRND, F2I; SM89). F2F .FTZ and its BF16/E8M7/E6M9 formats are
-  unmodelled except F2F.FTZ.F64.F32 (2026-10-29): an F32 subnormal becomes signed
-  zero before exact widening. Normal inputs are unchanged; NaNs keep the source
+- .FTZ flushes a denormal input (FRND, F2I; SM89). F2F.FTZ.F64.F32 turns an F32
+  subnormal into signed zero before exact widening (2026-10-29). Normal inputs are unchanged; NaNs keep the source
   register's sign and aligned payload, quieted, ignoring absolute/negate.
-  Other FTZ directions retain explicit opaque guards.
+  F2F models FTZ for F64.F32 and BF16.F32. Other BF16 pairs and the E8M7/E6M9 pairs remain opaque.
+- Scalar F2F.BF16.F32 (2026-12-17) rounds once in RN/RZ/RM/RP in both lowerings.
+  It writes the BF16 encoding to Rd[15:0] and clears Rd[31:16]. FTZ flushes an
+  F32 subnormal input to signed zero. Absolute and negate apply before rounding,
+  and all input NaNs produce 0x7fff. The machine descriptions expose register,
+  uniform register and immediate forms across SM75–SM120, plus constant and
+  indexed constant forms through SM90. See the SM89 validation in
+  [hardware-facts.md](hardware-facts.md).
 - NaN results follow SM89: FRND F32 gives 0x7fffffff, F64 keeps the quieted sign/payload. F2F
   canonicalizes NaNs between F16 and F32; other pairs (F16/F64, F32/F64) keep the register's quieted
   sign/payload, ignoring -/|.| (shared GPU probes 2026-10-16). I2F's 64-bit immediate is the high word of
@@ -1264,9 +1270,10 @@ Family `families/memory.py` (Phase 6b).
   descriptor (SM89 GPU); the runtime rejects range-form descriptors (bit 59), whose traps are
   unpredictable.
 - SM75 LDS's `.U` sizes (`LDS.U`, `.U.64`, `.U.128`, `.U.S8`, ...) are the plain accesses: ptxas 13.4
-  gives every sm_75 shared load `.U`, per-thread addresses included (2026-10-24; no SM75 GPU). SM75's other
-  accesses have a `.U.128` size too (`SIZE3` code 7, beside `.128`); ptxas never emits it (not even for a
-  warp-uniform address), so it stays opaque.
+  gives every sm_75 shared load `.U`, per-thread addresses included (2026-10-24; no SM75 GPU). SM75 LDG.U.128 uses the
+  encoded lane address and the ordinary 16-byte path. The md gives four registers
+  and the compiler corpus uses uniform addresses. Divergent addresses remain
+  unverified. Other SIZE3 U.128 opcodes remain opaque.
 - `sp2` (`.LTC64B`/`.LTC128B`/`.LTC256B` on LD/LDG, an L2 prefetch-size hint) is ignored: it doesn't
   change the value (2026-10-24).
 - A load's `Pnz` input zero-fills (`Rd = Pnz ? mem : 0`, SM89 GPU). The md also writes `Pnz`, and the
@@ -2069,11 +2076,18 @@ limited to SM89 plain LEPC and SM90 plain/immediate LEPC.
 
 ## Discovery launch forms (2026-12-16)
 
-The SM120 immediate IADD.64 and UIADD3.64 forms sign-extend the immediate
-and discard carry outputs only when their destinations are PT or UPT.
+SM120 immediate IADD.64 sign-extends its immediate and requires discarded carries.
+UIADD3.64 uses the IADD3 sum with 64-bit terms, sign-extending Sb before
+addition. Plain negation contributes the complement plus one, retaining
+the carry for zero. X uses complement and two carry inputs. UPu and UPv
+test the 2^64 and 2^65 thresholds respectively. UPu wins aliases.
 The signed immediate ISETP.S64 comparison uses the same extension.
-For LDG.256 with two destinations, Rd2 receives the low-address 16 bytes
-and Rd receives the following 16 bytes. RPCMOV.32 reads and writes the low
+For descriptor LDG.256 and STG.256, each mask bit selects a 32-bit
+word in address order. Each half packs its selected words consecutively.
+Rd and Rb cover the low half, Rd2 and Rb2 the high half. LDG prints Rd2
+first. A false Pnz zeroes the packed destinations without reading memory.
+The PTX sink rule and sm_120 compiler trace establish selected-word reads
+(see [the ptxas notes](../research/ptxas/ptxas-finalizer-notes.md)). RPCMOV.32 reads and writes the low
 and high halves of a per-lane return PC independently. This models explicit
 transfers only. Implicit call-stack behavior is outside that model.
 
@@ -2086,5 +2100,4 @@ For a uniform-predicate BRA.U with unchanged branch depth, combine UPq with
 a vote over the executing lanes' Pp. Apply each predicate's negation before
 combining them. ALL requires every participating lane, ANY requires at least
 one. The latter interpretation follows the USEL label and is inferred.
-The STG.256 descriptor form with both sources RZ clears the 32-bit words
-selected by word_mask. Packed nonzero sources remain unresolved.
+STG.256 leaves excluded words untouched. RZ supplies zeros for its half.

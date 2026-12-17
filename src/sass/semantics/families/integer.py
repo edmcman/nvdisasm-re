@@ -4,29 +4,25 @@ from sass.semantics.family import definition, family, helper, unmodelled
 
 
 def addend(i, names, v, x):
-    """A 32-bit term of a carry-producing sum, zero-extended to 64 bits: negated (plain form) or
-    inverted (.X form) when its operand is; a negated 0 still carries 2^32."""
-    w = zext(v, 64)
+    w = zext(v, 2 * v.w)
     if not (i.operand_inverted if x else i.operand_negated)(names): return w
-    return w ^ 0xffffffff if x else (w ^ 0xffffffff) + 1
+    inverted = w ^ ((1 << v.w) - 1)
+    return inverted if x else inverted + 1  # Negated zero still carries.
 
 
-@family('UIADD3.64', classes=lambda k: k.name == 'uiadd3_64__URsIUR_RIR')
-def uniform_wide_add(i):
-    if not (i.is_true('UPu') and i.is_true('UPv')): unmodelled('wide carry outputs')
-    return i.assign_from_inputs(URd=i.value('URa') + sext(i.imm('Sb'), 64) + i.value('URc'))
-
-
-@family('IADD3', 'UIADD3')
+@family('IADD3', 'UIADD3', 'UIADD3.64')
 def iadd3(i):
-    """Rd = Ra + Rb + Rc, with carries at 2^32 (Pu) and 2^33 (Pv); .X adds carry-ins Pp and Pq.
-    Plain IADD3 can negate a source, IADD3.X invert one (the md forbids modifying both Ra and Rb)."""
+    """Add three words and optional carry inputs, reporting both carry thresholds."""
     x = i.has_operand('X')
-    term = lambda names: addend(i, names, i.value(names, modifiers=False), x)
+    bits = i.width('Rd')
+    def term(names):
+        value = i.value(names, modifiers=False)
+        if value.w < bits: value = sext(value, bits)
+        return addend(i, names, value, x)
     total = term('Ra') + term('Rb|Sb') + term('Rc|Sc')
-    if x: total = total + zext(i.pred('Pp'), 64) + zext(i.pred('Pq'), 64)
-    return i.assign_from_inputs(Rd=trunc(total, 32), Pu=total >= 1 << 32, Pv=total >= 1 << 33,
-                   order=('Pv', 'Pu'))  # aliased Pu/Pv: Pu wins (SM89)
+    if x: total = total + zext(i.pred('Pp'), total.w) + zext(i.pred('Pq'), total.w)
+    return i.assign_from_inputs(Rd=trunc(total, bits), Pu=total >= 1 << bits, Pv=total >= 2 << bits,
+                                order=('Pv', 'Pu'))
 
 
 CW = {'W': 'wrap', 'C': 'clamp'}   # .W/.C: a count wrapped or clamped to the width

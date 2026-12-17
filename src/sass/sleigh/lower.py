@@ -124,6 +124,7 @@ class Symbolic(Instruction):
         return cases[0][1] if len(cases) == 1 or cases[0][1] is cases[-1][1] else sel((key,), cases, v.w)
 
     def span(self, name):
+        if self.b.spans.get(name) == 0: return 0
         v = self.b.outputs.get(name) or self.b.values.get(name)
         return v.size // nbytes(ELEMENT[REG_TYPES[self.atom(name).type]])
 
@@ -212,9 +213,16 @@ def bit_slice(b, name, offset, width):
     from sass.decode import ir
     source = b.g.source(b.k, name)
     if source[0] != "field" or source[2] != 1: raise TypeError(f"{name}: bit slices require an unscaled field")
-    (hi, lo), = source[1].ranges
-    if offset + width > hi - lo + 1: raise ValueError(f"{name}: bit slice outside encoded field")
-    return ir.Field("", ((lo + offset + width - 1, lo + offset),))
+    field = source[1]
+    if offset + width > field.width: raise ValueError(f"{name}: bit slice outside encoded field")
+    ranges = []
+    end = field.width
+    for hi, lo in field.ranges:
+        start = end - (hi - lo + 1)
+        left, right = max(start, offset), min(end, offset + width)
+        if left < right: ranges.append((lo + right - start - 1, lo + left - start))
+        end = start
+    return ir.Field("", tuple(ranges))
 
 
 def constant_slices(b, e):

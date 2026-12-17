@@ -238,7 +238,7 @@ def collective(c,k,form):
 def access(c,k,form):
     from tests.harness.autocases import Inputs,Unsupported
     widths={'U8':1,'S8':1,'U16':2,'S16':2,'32':4,'64':8,'128':16}
-    # SM75 LDS's .U sizes are the plain accesses (only LDS: the family leaves SIZE3's .U.128 opaque).
+    if c.arch == 'SM75' and k.mnemonic == 'LDG': widths['U.128'] = 16
     if k.mnemonic=='LDS':widths|={'U':4,**{'U.'+n:v for n,v in widths.items()}}
     dual = k.name in ('ldg_256_memdesc__Ra64', 'stg_256_memdesc__Ra64')
     label = '256' if dual else form.get('sz')
@@ -250,10 +250,15 @@ def access(c,k,form):
     if not dual and {'Rd2','Rb2'}.intersection(k.operand_types):
         raise Unsupported('unresolved dual memory registers')
     size=widths[label];load=k.mnemonic.startswith('LD')
-    for index,value in enumerate(autocase_profiles.PROFILES['remaining_forms']['words']):
+    masks = (0xff, 0x55, 0x8b, 0x0a, 0xb0, 0, 0x81, 0xff, 0x55)
+    inputs = masks if dual else autocase_profiles.PROFILES['remaining_forms']['words']
+    for sample,value in enumerate(inputs):
+        index = sample % 3
         if size > 4:
             value = autocase_profiles.PROFILES['remaining_forms']['wide_words'][index] & ((1 << (size * 8)) - 1)
-        if dual: value |= (value ^ ((1 << 128) - 1)) << 128
+        if dual:
+            mask = masks[sample]
+            value = int.from_bytes(bytes(range(32)), 'little')
         s=Inputs(c,k,form);base=0x100;offset=(-16,0,16)[index] * (2 if dual else 1)
         explicit32 = 'input_reg_sz_32_dist' in k.operand_types
         if explicit32 and form.get('e') == 'E': base = (0x100, 0xfffffff0, 0x10)[index]
@@ -285,11 +290,13 @@ def access(c,k,form):
             result=memory.constant(data,label.removeprefix('U.').startswith('S'))
             dest=ra if index==1 else 8
             if dual:
-                s.fields['Rd'] = dest + 4
-            expected[s.output(('Rd2' if dual else 'Rd',),dest)]=result&0xffffffff
-            for j in range(1,max(1,size//4)):expected['R'+str(dest+j)]=result>>(32*j)&0xffffffff
+                s.fields.update(Rd=dest if mask & 15 else 255, Rd2=dest+4 if mask >> 4 else 255, word_mask=mask)
+                expected = memory.packed_load(data, mask, (dest, dest+4))
+            else:
+                expected[s.output(('Rd',),dest)]=result&0xffffffff
+                for j in range(1,max(1,size//4)):expected['R'+str(dest+j)]=result>>(32*j)&0xffffffff
             if 'Pnz' in k.operand_types:
-                pred=index%2;s.predicate(('Pnz',),pred,1)
+                pred=int(sample != 6) if dual else index%2;s.predicate(('Pnz',),pred,1)
                 expected['P1']=pred
                 if not (pred ^ (form.get('Pnz@not')=='set')):
                     for n in list(expected):
@@ -305,10 +312,12 @@ def access(c,k,form):
                         if n.startswith('R'):s.registers[n]=expected[n]=0xdeadbeef
                     expected[f'P{pu}']=memory.load_predicate(1,False)
         elif dual:
-            mask = (0xff, 0x55, 0x80)[index]
-            s.fields.update(Rb=255, Rb2=255, word_mask=mask)
+            zero = sample == 7
+            s.fields.update(Rb=8 if mask & 15 and not zero else 255, Rb2=12 if mask >> 4 and not zero else 255, word_mask=mask)
+            s.registers.update({f'R{j}':j for j in range(8,16)})
             s.memory.append(dict(space=space,address=address,hex='ff'*size))
-            expected['__memory']=''.join('00000000' if mask >> j & 1 else 'ffffffff' for j in range(8))
+            halves = ((0,)*4,)*2 if zero else (range(8,12), range(12,16))
+            expected['__memory'] = memory.packed_store(bytes([255])*size, mask, halves)
             extras['observe_memory']=[dict(space=space,address=address,size=size)]
         else:
             s.operand(('Rb',),value,4 if size==16 else 6,size=size)
@@ -316,6 +325,14 @@ def access(c,k,form):
                 s.registers.update({f'R{s.fields["Rb"]+j}': value >> (32*j) & 0xffffffff for j in range(4)})
             expected['__memory']=data.hex()
             extras['observe_memory']=[dict(space=space,address=address,size=size)]
+        if dual and sample == 8:
+            s.fields['Pg'] = 2
+            s.registers['P2'] = 0
+            if load:
+                for n in expected:
+                    if n.startswith('R'): s.registers[n] = expected[n] = 0xdeadbeef
+            else:
+                expected['__memory'] = 'ff' * size
         # Exact named runtime effects are legitimate native memory operations.
         effects=['sass_memory_order']+(['sass_memory_descriptor'] if 'memoryDescriptor' in k.operand_types else [])
         expected['__events']=1

@@ -257,3 +257,10 @@ def same_fp8(got, want, fmt):
     """Equal high halves, and each low FP8 byte equal or both NaN (NaN signs are not compared)."""
     nan = lambda v: decode(fmt, v)[0] == "nan"
     return got >> 16 == want >> 16 and all(g == w or nan(g) and nan(w) for g, w in ((got >> s & 0xff, want >> s & 0xff) for s in (0, 8)))
+
+
+def scalar_f32_to_bf16(bits, rnd, ftz):
+    """SM89 scalar F2F: signed input flush, canonical NaN, zero-extended result."""
+    if ftz and bits & 0x7fffffff < 0x00800000:
+        bits &= 0x80000000
+    return narrow(bits, "F32", "BF16", rnd, satfinite=False)

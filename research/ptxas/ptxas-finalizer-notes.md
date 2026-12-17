@@ -1311,3 +1311,32 @@ its retained `debug/tooling/capture.cpp` copies dimensions, shared bytes and
 stream from `cuLaunchKernelEx` without recording `config->attrs`. These records
 therefore do not establish whether programmatic launch dependencies were enabled.
 ACQBULK's presence alone does not supply a prerequisite-launch relationship.
+
+### Masked global vectors and uniform addresses (2026-12-17)
+
+CUDA 13.0.88 ptxas (SHA256
+`daba837a68265cae38c832d13399b61dab811891de9b8914defddef143b849f2`),
+PTX 9.0, default optimization. With two .u64 pointer parameters loaded
+into a and b, sm_120 compiled
+
+```
+ld.global.v8.b32 {r0,_,r1,_,r2,_,r3,_},[a];
+st.global.v4.b32 [b],{r0,r1,r2,r3};
+```
+
+to `LDG.E.ENL2.256 R10, R8, desc[UR4][R2.64], 0x55` followed by
+`STG.E.128 desc[UR4][R4.64], R8`. Moving the alternating holes to
+the store produced `LDG.E.128 R8, desc[UR4][R2.64]` and
+`STG.E.ENL2.256 desc[UR4][R4.64], R8, R10, 0x55`.
+The retained probes are `tests/ptx/ld/masked_load_sm120.ptx` and
+`tests/ptx/ld/masked_store_sm120.ptx`.
+[PTX ld](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-ld)
+excludes the sink positions from reads. This establishes the logical
+access model independently of cache-line traffic.
+
+On sm_75, using v4 on both sides produced `LDG.E.128.SYS R4, [UR4]`.
+A uniform pointer alone does not force U.128. In the IREE ResNet18
+dispatch 25 cubin, 0xf0 computes c[0][0x168] + CTAID.X * 0x400 in
+R2:R3. The copies at 0x110 and 0x120 form R26:R27. The U.128 load at
+0x150 adds 0x70. FFMAs at 0x390, 0x3d0, 0x3e0 and 0x430 consume
+R15, R14, R13 and R12 respectively. The address is uniform within a CTA.
