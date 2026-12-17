@@ -1297,9 +1297,7 @@ their allocation; classifications and frozen inputs/outputs were unchanged. The 
 full runs also preserve every verified case's frozen arguments, allocations and RAM
 reads/writes from the preceding full run.
 
-`research/discovery_sample.py JOBS.json OUTPUT [--approximate]` repeats the experiment
-from a retained job list containing `id`, `path`, `name`, `grid` and `block`. Local cases,
-per-launch results, summaries, profiles and comparisons are under
+Local cases, per-launch results, summaries, profiles and comparisons are under
 `.cache/discovery-plan/`; corpus binaries and generated cases are not committed.
 
 ### Initial discovery sample (2026-12-15)
