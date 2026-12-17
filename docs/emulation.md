@@ -1136,7 +1136,7 @@ the batch with nonzero status. Earlier successful records remain in the file.
   one integer with a zero upper word. Wider loads retain individual word values until
   address provenance identifies index slices. Bytes already read or written are preserved
   across overlapping accesses within an attempt.
-- `--max-attempts` defaults to 256, `--max-steps` to 10,000 instructions per thread,
+- `--max-attempts` defaults to 256, `--max-steps` to 200,000 instructions per thread,
   and `--max-memory` to 1 MiB of distinct global bytes touched, counting reads and writes
   together. Python lane state, tracking and compilation consume additional host memory.
   Start with small launches. Use the same or a larger memory budget for replay.
@@ -1168,6 +1168,33 @@ The Python keyword arguments `arguments={index: integer}`, `pointers`, `scalars`
 request for a known output layout. Saved argument strings are little-endian hex payloads.
 The case includes the code SHA-256, architecture, allocation intervals, initial RAM
 regions, coalesced read ranges, final bytes of every written range and generation statistics.
+
+### Instruction budget (2026-12-17)
+
+The default instruction budget increased from 10,000 to 200,000 per thread after
+investigating VINE discovery failures. Static instruction counts omit repeated loop
+bodies. In the SM100 BERT TVM FP16 production kernel
+`fused_matmul3_add2_add1_kernel`, `BRA.U` at offset `0x1670` returns to `0x2e0`.
+The 314-instruction body runs 32 times: `UR4` starts at zero, increments by one,
+and is compared with `0x20`. Including 46 setup and 50 final instructions gives
+10,144 per thread. The old limit stops at offset `0x10a0` on the last iteration,
+matching the reported failure. One complete 128-thread block generated and passed
+strict replay with an explicit 11,000 budget: 1,298,432 completed instructions,
+without argument or memory repairs.
+
+The SM100 ResNet18 TVM FP32 production kernel `fused_conv2d1_add_relu1_kernel`
+branches from `0x21a0` to `0x360`. Its counter starts at one, increments by `0x10`,
+and stops at `0x241`, requiring 36 iterations of a body containing up to 485
+instructions. Other inspected ResNet loops reach 288 iterations of a 500-instruction
+body, approximately 144,000 instructions before setup and finalization. The new
+finite budget covers these bounds. Empty `steps dependencies []` is expected when
+the loop bound is an instruction immediate rather than an input dependency.
+
+The scheduler counts completed instructions, including predicated-off instructions;
+suspension and polling do not add completed steps. Its counting and resumption
+behavior is unchanged. Explicit `max_steps` / `--max-steps` values still take
+precedence. Replay retains the budget recorded in `stats.max_steps` unless explicitly
+overridden; existing cases are not migrated to the new default.
 
 ### Block selection and replay
 

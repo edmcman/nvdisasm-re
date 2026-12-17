@@ -10,7 +10,7 @@ from sass.emulate import callbacks, discovery_trace
 
 MAX_BLOCKS = 8
 MAX_MEMORY = 1 << 20
-MAX_STEPS = 10000
+MAX_STEPS = 200000
 MAX_ATTEMPTS = 256
 WINDOW = 1 << 30
 CODE_BASE = 0x100000

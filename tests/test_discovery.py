@@ -145,12 +145,44 @@ def test_limits(times3):
         discovery.generate(times3, grid=1, block=1, pointers=[0], scalars=[0])
 
 
+@pytest.fixture(params=[2, 3333])
+def counted_loop(request):
+    iterations = request.param
+    body = f"""UMOV UR4, URZ;
+again:
+UIADD3 UR4, UPT, UPT, UR4, 1, URZ;
+UISETP.NE.AND UP0, UPT, UR4, {iterations}, UPT;
+BRA.U UP0, again;
+STG.E [R8.64], R0;"""
+    image = cubin.kernel_image(assemble_cubin(program(body)), "k")
+    return image, 8 + 3 * iterations
+
+
+def test_bounded_loop_budget(counted_loop):
+    image, steps = counted_loop
+    case = discovery.generate(image, grid=1, block=2)
+    assert case.status == "verified"
+    assert case.stats["max_steps"] == discovery.MAX_STEPS == 200000
+    assert case.stats["steps"] == 2 * steps
+    assert words(case.writes) == [0, 1]
+    assert discovery.generate(image, grid=1, block=2, max_steps=steps).stats["steps"] == 2 * steps
+    assert discovery.replay(image, case, max_steps=steps)["steps"] == 2 * steps
+    saved = dict(case.json(), stats=dict(case.stats, max_steps=steps - 1))
+    with pytest.raises(RuntimeError, match=f"instruction limit \\({steps - 1}\\)"):
+        discovery.replay(image, saved)
+    assert discovery.replay(image, saved, max_steps=steps)["steps"] == 2 * steps
+    for limit in {steps - 1, min(10000, steps - 1)}:
+        with pytest.raises(RuntimeError, match=f"instruction limit \\({limit}\\)"):
+            discovery.generate(image, grid=1, block=2, max_steps=limit)
+
+
 def test_cli(tmp_path, capsys):
     path = tmp_path / "cases.jsonl"
     discover_cli.main([str(SOURCE), "--kernel", "times3", "--grid", "1,2", "--block", "2,1,1",
                        "--count", "2", "--arg", "0=0x40000000", "--pointer", "0", "-o", str(path)])
     records = list(map(json.loads, path.read_text().splitlines()))
     assert [r["seed"] for r in records] == [0, 1]
+    assert records[0]["stats"]["max_steps"] == discovery.MAX_STEPS
     assert records[0]["memory"][0]["address"] == 0x40000000
     discover_cli.main([str(SOURCE), "--replay", str(path)])
     assert capsys.readouterr().err.count("replayed") == 2
@@ -159,7 +191,9 @@ def test_cli(tmp_path, capsys):
     args = [str(data), "--grid", "1", "--block", "1"]
     discover_cli.main(args)
     assert json.loads(capsys.readouterr().out)["kernel"] == "k"
-    for options, status in ((["--max-memory", "1"], 1), (["--block", "0"], 2)):
+    discover_cli.main(args + ["--max-steps", "7"])
+    assert json.loads(capsys.readouterr().out)["stats"]["max_steps"] == 7
+    for options, status in ((["--max-memory", "1"], 1), (["--max-steps", "6"], 1), (["--block", "0"], 2)):
         with pytest.raises(SystemExit) as error: discover_cli.main(args + options)
         assert error.value.code == status
 
