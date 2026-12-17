@@ -1169,6 +1169,40 @@ request for a known output layout. Saved argument strings are little-endian hex 
 The case includes the code SHA-256, architecture, allocation intervals, initial RAM
 regions, coalesced read ranges, final bytes of every written range and generation statistics.
 
+### Block selection and replay
+
+As of 2026-12-17, `--max-blocks N` (Python `max_blocks=8`) takes a positive integer.
+Set it to at least the grid's block count for a complete launch. Complete cases retain
+version 1. Larger grids produce version 2 cases with the original dimensions and an
+ordered `block_ids` list. Block IDs are flattened with X varying fastest. For B blocks
+and N samples, sample i uses floor(i × (B − 1) / (N − 1)). A single sample uses block 0.
+Replay follows the saved list. Use `discovery.replay` for sampled cases because
+`case.request` only supports complete launches.
+
+Each attempt executes one whole block at a time in selection order. Threads see the
+original IDs and launch constants. Global memory and its dependencies persist between
+blocks. Shared memory, warp collectives and barriers are local to each block. This
+schedule cannot model cooperative grid or cluster synchronization. Inter-block races
+can also give different results under the ordinary emulator's interleaved schedule.
+
+`stats.sampled` distinguishes sampled from complete verification independently of
+`status` and `stats.approximations`. Counts appear in `stats.blocks`, `stats.total_blocks`,
+`stats.threads` and `stats.total_threads`. Strict replay checks observed reads and final
+writes for participating blocks only. It provides no hardware validation or coverage
+of skipped blocks. RAM records remain sparse. Their size can grow with distinct accesses.
+
+On 2026-12-17, both SM80 Vine `fused_conv2d_add_kernel` jobs passed strict sampled
+replay on the first attempt with seed 0. Each process ran under a 2 GiB address-space
+limit. GNU time measured startup, cubin loading, generation and replay together.
+
+| Vine job | Blocks | Threads | Wall time | Peak RSS |
+|---|---:|---:|---:|---:|
+| 1212 | 8 / 65,536 | 2,048 / 16,777,216 | 9.62 s | 366,520 KiB |
+| 1240 | 8 / 8,192 | 2,048 / 2,097,152 | 9.30 s | 366,148 KiB |
+
+Both executed 84,014 instruction steps per launch and touched 600 distinct global
+bytes. The eightfold difference in grid size had little effect on peak memory here.
+
 ### How discovery works
 
 The first attempt assigns each eight-byte argument a separate 1 GiB sparse address

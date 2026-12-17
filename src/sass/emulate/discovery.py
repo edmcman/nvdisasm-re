@@ -6,13 +6,21 @@ from hashlib import sha256
 from itertools import count, groupby
 from math import prod
 from sass import launch
-from sass.emulate import discovery_trace, schedule
+from sass.emulate import callbacks, discovery_trace
 
+MAX_BLOCKS = 8
 MAX_MEMORY = 1 << 20
 MAX_STEPS = 10000
 MAX_ATTEMPTS = 256
 WINDOW = 1 << 30
 CODE_BASE = 0x100000
+
+
+def select_blocks(total, limit):
+    if type(limit) is not int or limit <= 0: raise ValueError("max_blocks must be a positive integer")
+    if total <= limit: return None
+    if limit == 1: return [0]
+    return [i * (total - 1) // (limit - 1) for i in range(limit)]
 
 
 @dataclass
@@ -31,14 +39,30 @@ class Case:
     seed: int
     stats: dict
     status: str = "verified"
+    block_ids: list[int] | None = None
 
     def __post_init__(self):
+        self.blocks()
         if self.status not in ('verified', 'unverified'): raise ValueError('invalid discovery verification status')
 
-    def json(self): return asdict(self)
+    def blocks(self):
+        total, ids = prod(self.grid), self.block_ids
+        if self.version == 1 and ids is None: return range(total)
+        if (self.version != 2 or not isinstance(ids, list) or not 0 < len(ids) < total
+                or any(type(i) is not int or not 0 <= i < total for i in ids) or len(set(ids)) != len(ids)):
+            raise ValueError("invalid discovery case version or block selection")
+        return ids
+
+    def json(self):
+        record = asdict(self)
+        if self.version == 1: del record["block_ids"]
+        return record
 
     def request(self, image, output=None):
-        if self.version != 1: raise ValueError("unsupported discovery case version")
+        if self.version != 1 or self.block_ids is not None: raise ValueError("sampled cases require discovery.replay")
+        return self._request(image, output)
+
+    def _request(self, image, output):
         if (self.kernel, self.arch, self.fingerprint) != identity(image): raise ValueError("kernel fingerprint mismatch")
         return launch.kernel_request(image, [bytes.fromhex(a) for a in self.arguments], self.memory,
                                      grid=self.grid, block=self.block, output=output)
@@ -56,10 +80,10 @@ def ranges(addresses, memory=None):
 
 
 def execute(image, case, trace, steps):
-    request = case.request(image, dict(address=0, size=0))
+    request = case._request(image, dict(address=0, size=0))
     request["kernel"]["max_steps"] = steps
     kernel = discovery_trace.Kernel(request, image["arch"], trace)
-    result = schedule.run_kernel(request, kernel, image["arch"])
+    result = callbacks.run(request, kernel, image["arch"], block_ids=case.blocks())
     return result, list(ranges(trace.reads)), list(ranges(trace.writes, kernel.global_memory))
 
 
@@ -197,8 +221,9 @@ def generator(seed, pattern, repairs):
 
 
 def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars=(), pattern="small",
-             max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False):
+             max_blocks=MAX_BLOCKS, max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False):
     grid, block, threads = launch.geometry(grid=grid, block=block)
+    ids = select_blocks(prod(grid), max_blocks)
     if pattern not in ("small", "random", "boundary"): raise ValueError(f"unknown pattern {pattern}")
     if min(max_steps, max_memory, max_attempts) <= 0: raise ValueError("budgets must be positive")
     sizes = [p["size"] for p in image["parameters"]]
@@ -225,15 +250,14 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
         attempt = len(failures)
         if report: report(f"attempt {attempt + 1} arguments {[v.hex() for v in candidate.arguments]}, repairs {candidate.repairs}")
         allocations = list(regions(candidate, len(image["code"])))
-        case = Case(1, *identity(image), list(grid), list(block), [p.hex() for p in candidate.arguments],
-                    allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=list(failures)))
+        case = Case(2 if ids else 1, *identity(image), list(grid), list(block), [p.hex() for p in candidate.arguments],
+                    allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=list(failures)), block_ids=ids)
         trace = discovery_trace.Trace(image, allocations, max_memory,
                                       generator(seed, pattern, candidate.repairs), approximate=approximate)
         try:
             result, case.reads, case.writes = execute(image, case, trace, max_steps)
             if not trace.accesses:
-                decision = trace.decisions.get(min(trace.decisions), {}) if trace.decisions else {}
-                trace.failure = ("inactive", decision.get('sources', trace.control))
+                trace.failure = ("inactive", trace.first_decision[1] if trace.first_decision else trace.control)
                 raise ValueError("no global memory activity")
         except (RuntimeError, ValueError) as error:
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)
@@ -248,7 +272,8 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
             continue
         finally: remember(trace)
         case.memory = list(ranges(trace.initial, trace.initial))
-        case.stats.update(steps=result["steps"], visited=result["visited"], accesses=trace.accesses.total(),
+        case.stats.update(sampled=ids is not None, blocks=len(case.blocks()), total_blocks=prod(grid), threads=result["threads"], total_threads=threads,
+                          steps=result["steps"], visited=result["visited"], accesses=trace.accesses,
                           branch_outcomes=len(trace.branches), initial_bytes=len(trace.initial), touched_bytes=trace.used,
                           address_inputs=trace.labels(trace.addresses), control_inputs=trace.labels(trace.control),
                           stored_inputs=trace.labels(trace.stored), inferred_widths=[dict(address=a, width=w) for a,w in sorted(widths)],

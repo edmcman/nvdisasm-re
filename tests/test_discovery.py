@@ -32,9 +32,9 @@ EXIT;
 .endkernel"""
 
 
-def generate(body, extra="", shared="", **options):
+def generate(body, extra="", shared="", grid=1, **options):
     image = cubin.kernel_image(assemble_cubin(program(body, extra, shared)), "k")
-    return discovery.generate(image, grid=1, block=2, **options)
+    return discovery.generate(image, grid=grid, block=2, **options)
 
 
 def words(regions):
@@ -197,19 +197,20 @@ STG.E [R8.64], R10;''', pattern='random')
         assert data[8:16] != bytes(8)
 
 
-def test_repairs_across_buffer_preserve_data():
+@pytest.mark.parametrize("grid", [1, 10])
+def test_repairs_across_buffer_preserve_data(grid):
     body = '''LDG.E R5, [R2.64];
 IMAD.WIDE.U32 R6, R5, R11, c[0][$output];
 LDG.E R10, [R6.64];
 STG.E [R8.64], R10;'''
-    a = generate(body, pattern='random', seed=17)
-    b = generate(body, pattern='random', seed=17)
+    a = generate(body, grid=grid, pattern='random', seed=17)
+    b = generate(body, grid=grid, pattern='random', seed=17)
     assert a == b
     assert a.stats['attempts'] == 2
     assert len(a.stats['repairs']) == 1
     assert words(a.memory)[:2] == [0, 0]
     assert words(a.memory)[-1] != 0
-    fixed = generate(body, pattern='random', seed=17, arguments={0: 0x40000000, 1: 0x80000000})
+    fixed = generate(body, grid=grid, pattern='random', seed=17, arguments={0: 0x40000000, 1: 0x80000000})
     assert list(map(lambda s: int.from_bytes(bytes.fromhex(s), 'little'), fixed.arguments)) == [0x40000000, 0x80000000]
 
 
@@ -279,9 +280,10 @@ EXIT;''', '.param n, 4, 4')), 'k')
     return image
 
 
-def test_assertion_refinement():
+@pytest.mark.parametrize("grid", [1, 10])
+def test_assertion_refinement(grid):
     image = assertion_image()
-    case = discovery.generate(image, grid=1, block=2)
+    case = discovery.generate(image, grid=grid, block=2)
     assert case.stats['attempts'] == 2
     assert case.stats['assertions'][0]['symbol'] == '__assertfail'
     assert case.stats['assertions'][0]['dependencies'] == ['arg2']
@@ -307,7 +309,8 @@ def test_ordinary_call_keeps_emulator_error(symbol, overwritten, addend):
 
 
 @pytest.mark.parametrize('affects', ['address', 'control', 'stored'])
-def test_approximation_provenance(affects):
+@pytest.mark.parametrize("grid", [1, 10])
+def test_approximation_provenance(affects, grid):
     tail = dict(address='''F2I.U32.TRUNC.NTZ R6, R5;
 IMAD.WIDE.U32 R6, R6, R11, c[0][$input];
 LDG.E R5, [R6.64];
@@ -316,7 +319,7 @@ STG.E [R8.64], R5;''', control='''FSETP.GE.AND P0, PT, R5, RZ, PT;
     body = f'MOV R5, 0x40000000; MUFU.LG2 R5, R5;\n{tail}'
     with pytest.raises(RuntimeError, match='MUFU approximation is unresolved'):
         generate(body)
-    case = generate(body, approximate=True)
+    case = generate(body, grid=grid, approximate=True)
     assert case.status == 'unverified'
     record, = case.stats['approximations']
     assert record['operation'] == 'MUFU.LG2'
@@ -553,3 +556,86 @@ def test_merge_dependencies():
                 while stop in offsets: stop += 1
                 expected.add(discovery_trace.Source(*key, start, stop))
         assert discovery_trace.merged(sources) == expected
+
+
+@pytest.mark.parametrize("total,limit,ids", [(2, 3, None), (3, 3, None), (4, 1, [0]), (10, 3, [0, 4, 9])])
+def test_block_selection(times3, total, limit, ids):
+    case = discovery.generate(times3, grid=total, block=3, max_blocks=limit)
+    assert case.block_ids == ids
+    assert case.version == (2 if ids else 1)
+    assert ("block_ids" in case.json()) == bool(ids)
+    expected = ids or list(range(total))
+    assert case.stats["threads"] == discovery.replay(times3, json.loads(json.dumps(case.json())))["threads"] == 3 * len(expected)
+    assert case.stats["total_threads"] == total * 3
+    assert words(case.writes) == [3*x + 1 for x in words(case.memory)]
+    if ids:
+        assert [m["address"] for m in case.memory] == [(1 << 32) + i * 12 for i in ids]
+        with pytest.raises(ValueError, match="sampled"): case.request(times3)
+
+
+def test_invalid_blocks(times3):
+    for limit in (0, -1, True, 1.5):
+        with pytest.raises(ValueError, match="max_blocks"):
+            discovery.generate(times3, grid=3, block=1, max_blocks=limit)
+    case = discovery.generate(times3, grid=10, block=1)
+    assert case.block_ids == [0, 1, 2, 3, 5, 6, 7, 9]
+    for ids in (None, [], [0, 0], [10], [-1], [True], [0.0], "1", list(range(10))):
+        with pytest.raises(ValueError, match="selection"): discovery.replay(times3, dict(case.json(), block_ids=ids))
+
+
+def test_sampled_geometry():
+    body = """S2R R4, SR_CTAID.X;
+S2R R5, SR_CTAID.Y;
+S2R R6, SR_CTAID.Z;
+IMAD R5, R6, c[0][0x10], R5;
+IMAD R4, R5, c[0][0xc], R4;
+IMAD R4, R4, c[0][0], R0;
+IMAD.WIDE.U32 R8, R4, R11, c[0][$output];
+MOV R5, c[0][0xc];
+IMAD R5, R5, c[0][0], R4;
+STG.E [R8.64], R5;"""
+    image = cubin.kernel_image(assemble_cubin(program(body)), "k")
+    case = discovery.generate(image, grid=(3, 2, 2), block=2, max_blocks=4)
+    assert words(case.writes) == [6 + i for i in (0, 1, 6, 7, 14, 15, 22, 23)]
+
+
+def test_sampled_communication():
+    body = """LDG.E R5, [R2.64];
+IADD3 R5, R5, 1, RZ;
+STG.E [R2.64], R5;
+SHFL.IDX PT, R6, R5, 0x1, 0x1f;
+STS [RZ], R6;
+BAR.SYNC 0;
+LDS R7, [RZ];
+STG.E [R8.64], R7;"""
+    image = cubin.kernel_image(assemble_cubin(program(body, shared=".shared 4")), "k")
+    case = discovery.generate(image, grid=100, block=2, max_blocks=3)
+    x, y = words(case.memory)
+    assert words(case.writes) == [x+3, y+3, y+3, y+3]
+
+
+def test_sampled_residency(times3, monkeypatch):
+    from weakref import WeakSet
+    live, starts = WeakSet(), []
+    group = discovery_trace.Kernel.group
+
+    def track(self, threads, scope):
+        lanes = group(self, threads, scope)
+        assert not live
+        live.update(lanes)
+        starts.append(threads.start)
+        return lanes
+
+    monkeypatch.setattr(discovery_trace.Kernel, "group", track)
+    case = discovery.generate(times3, grid=65536, block=4)
+    assert starts == [4 * i for i in case.block_ids] * 2
+
+
+def test_sampled_cli(tmp_path, capsys):
+    path = tmp_path / "sample.jsonl"
+    discover_cli.main([str(SOURCE), "--kernel", "times3", "--grid", "10", "--block", "3",
+                       "--max-blocks", "2", "-o", str(path)])
+    discover_cli.main([str(SOURCE), "--replay", str(path)])
+    log = capsys.readouterr().err
+    assert log.count("2/10 blocks, 6/30 threads, strict sampled replay passed") == 2
+    assert json.loads(path.read_text())["stats"]["sampled"]

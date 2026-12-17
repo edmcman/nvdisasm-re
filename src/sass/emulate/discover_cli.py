@@ -1,6 +1,7 @@
 """Generate or replay concrete kernel inputs on the reference emulator."""
 import argparse, json, struct, sys
 from contextlib import nullcontext
+from math import prod
 from pathlib import Path
 from sass import launch
 from sass.assemble import assemble_cubin
@@ -36,6 +37,8 @@ def main(argv=None):
         parser.add_argument("--" + hint, action="append", type=int, default=[], metavar="INDEX")
     parser.add_argument("--pattern", choices=("small", "random", "boundary"), default="small")
     parser.add_argument("--max-attempts", type=positive, default=discovery.MAX_ATTEMPTS)
+    parser.add_argument("--max-blocks", type=positive, default=discovery.MAX_BLOCKS,
+                        help="maximum complete blocks to execute during generation (default %(default)s)")
     parser.add_argument("--max-steps", type=positive)
     parser.add_argument("--max-memory", type=positive, default=discovery.MAX_MEMORY, help="distinct global bytes")
     parser.add_argument("--replay", type=Path, metavar="FILE")
@@ -51,6 +54,13 @@ def main(argv=None):
 
     def log(message): print(message, file=sys.stderr)
 
+    def summary(case, verified):
+        n, total, size = len(case.blocks()), prod(case.grid), prod(case.block)
+        scope = "sampled" if case.block_ids else "complete"
+        verification = f"strict {scope} replay passed" if verified else "approximate"
+        return (f"{case.kernel} seed {case.seed} {scope}, {n}/{total} blocks, "
+                f"{n * size}/{total * size} threads, {verification}")
+
     try:
         data = assemble_cubin(args.file.read_text()) if args.file.suffix == ".sass" else args.file.read_bytes()
         if not cubin.is_elf(data): raise ValueError("expected a CUDA cubin or .sass source")
@@ -63,7 +73,7 @@ def main(argv=None):
                     image = cubin.kernel_image(data, args.kernel or case.kernel)
                     result = discovery.replay(image, case, max_steps=args.max_steps, max_memory=args.max_memory)
                     count += 1
-                    log(f"{case.kernel} seed {case.seed} replayed {result['steps']} steps")
+                    log(f"{summary(case, True)}, replayed {result['steps']} steps")
                 if not count: raise ValueError("empty replay file")
             return
         name = args.kernel
@@ -76,12 +86,12 @@ def main(argv=None):
             for seed in range(args.seed, args.seed + args.count):
                 case = discovery.generate(image, grid=args.grid, block=args.block, seed=seed,
                                           arguments=args.arg, pointers=args.pointer, scalars=args.scalar,
-                                          pattern=args.pattern, max_attempts=args.max_attempts,
+                                          pattern=args.pattern, max_blocks=args.max_blocks, max_attempts=args.max_attempts,
                                           max_steps=args.max_steps or discovery.MAX_STEPS,
                                           max_memory=args.max_memory, report=log if args.verbose else None,
                                           approximate=args.approximate)
                 print(json.dumps(case.json()), file=dest, flush=True)
-                log(f"{name} seed {seed} {case.status} in {case.stats['attempts']} attempts, "
+                log(f"{summary(case, case.status == 'verified')}, {case.status} in {case.stats['attempts']} attempts, "
                     f"{case.stats['steps']} steps, {case.stats['initial_bytes']} input bytes, "
                     f"{len(case.stats['repairs'])} memory repairs, {len(case.stats['argument_repairs'])} argument repairs")
     except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError, struct.error) as error:

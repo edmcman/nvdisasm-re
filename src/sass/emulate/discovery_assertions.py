@@ -40,12 +40,10 @@ def check(lane, decoded):
     if not trace.direct_assertions and not any(s.kind == 'assert' for tags in lane.state.observe.regs.values() for group in tags for s in group): return
     target = assertion_call(lane, decoded)
     if target is None: return
-    decision = trace.decisions.get(lane.index, {})
-    sources = decision.get('sources', frozenset())
-    branch = decision.get('pc')
+    branch, sources = lane.state.observe.decision or (None, frozenset())
     instruction = pydecode.decode(lane.kernel.arch, lane.kernel.code[branch:branch+16], branch) if branch is not None else None
     predicate = f"P{instruction.env['Pg']}" if instruction and 'Pg' in instruction.env else None
     trace.assertions.append(dict(pc=lane.pc()-lane.kernel.base, call_pc=target, lane=lane.index, predicate=predicate,
-                                 branch=decision.get('pc'), dependencies=trace.labels(sources), symbol='__assertfail'))
+                                 branch=branch, dependencies=trace.labels(sources), symbol='__assertfail'))
     trace.failure = 'assertion', sources
-    raise schedule.Fault(f"confirmed device assertion __assertfail at {target:#x}, branch {decision.get('pc')}, dependencies {trace.labels(sources)}")
+    raise schedule.Fault(f"confirmed device assertion __assertfail at {target:#x}, branch {branch}, dependencies {trace.labels(sources)}")

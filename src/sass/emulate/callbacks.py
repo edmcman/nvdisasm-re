@@ -38,9 +38,9 @@ class Program(kernel.Kernel):
         self.initialize(SCHEDULER, arch, code, base, ctypes.c_uint64(base), ctypes.c_uint64(count),
                         ctypes.cast(info, ctypes.POINTER(Info)))
 
-    def run(self, request, *, step_lane):
+    def run(self, request, *, step_lane, block_ids=None):
         if not step_lane: raise ValueError("callback scheduler requires a lane step")
-        return super().run(request, step_lane=step_lane)
+        return super().run(request, step_lane=step_lane, block_ids=block_ids)
 
 
 @cache
@@ -53,7 +53,7 @@ def register(name):
     return machine.FILES[file], int(index)
 
 
-def run(request, engine, arch):
+def run(request, engine, arch, *, block_ids=None):
     spec = request['kernel']
     scope, _ = schedule.options(spec)
     _, base, count, block, _ = schedule.launch(spec)
@@ -131,7 +131,7 @@ def run(request, engine, arch):
             ctypes.memmove(message, data, len(data))
             return kernel.STEP_FAULT
 
-    response = program.run(dict(request, kernel=dict(spec, trace=False)), step_lane=step)
+    response = program.run(dict(request, kernel=dict(spec, trace=False)), step_lane=step, block_ids=block_ids)
     if spec.get('trace'): response['trace'] = trace
     if width:
         address, stride = int(out['address']), int(out.get('stride', 4))

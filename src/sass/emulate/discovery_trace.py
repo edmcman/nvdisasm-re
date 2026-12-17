@@ -91,7 +91,7 @@ class Trace:
         self.initial, self.reads, self.writes = {}, set(), set()
         self.used = 0
         self.control, self.addresses, self.stored = set(), set(), set()
-        self.accesses, self.branches = Counter(), Counter()
+        self.accesses, self.branches = 0, Counter()
         self.failure = None
         self.global_tags, self.loads = {}, {}
         self.roles = defaultdict(set)
@@ -101,7 +101,7 @@ class Trace:
         self.parameters = {image["parameter_base"] + p["offset"] + j: frozenset((Source("arg", i, j, j+1),))
                            for i, p in enumerate(image["parameters"]) for j in range(p["size"])}
         self.approximate, self.approximations = approximate, {}
-        self.assertions, self.decisions = [], {}
+        self.assertions, self.first_decision = [], None
         self.direct_assertions = set()
         self.has_assertions = any(r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
         self.tracking = generate is not None or approximate or self.has_assertions
@@ -145,7 +145,7 @@ class Trace:
 
     def access(self, lane, address, size, write, sources):
         pc = lane.pc() - lane.kernel.base
-        self.accesses[pc, lane.index, address, size, write] += 1
+        self.accesses += 1
         dependencies = self.use(sources, "address")
         self.addresses.update(dependencies)
         self.widths.update((s.start, s.stop-s.start) for s in dependencies if s.kind == "mem")
@@ -179,7 +179,7 @@ class Observer:
         self.lane, self.trace = proxy(lane), trace
         self.tags = dict(ram=trace.global_tags, shared=shared, localmem={}, cbank=trace.parameters)
         self.regs, self.temps, self.compact = {}, {}, {}
-        self.frame = None
+        self.frame = self.decision = None
         self.index_regs, self.index_temps, self.flow = set(), set(), frozenset()
 
     def joined(self, index):
@@ -277,7 +277,10 @@ class Observer:
                 self.flow |= frozenset(s for s in sources if s.kind == 'approx')
                 pc = self.lane.pc() - self.lane.kernel.base
                 trace.branches[pc, frame.position, bool(value(condition))] += 1
-                if sources: trace.decisions[self.lane.index] = dict(pc=pc, dependencies=trace.labels(sources), sources=sources)
+                if sources:
+                    self.decision = pc, sources
+                    if trace.first_decision is None or self.lane.index <= trace.first_decision[0]:
+                        trace.first_decision = self.lane.index, sources
             case ordered.Transfer(_, target):
                 trace.control.update(trace.use(self.sources(target), "control"))
             case ordered.ReadMemory(expr, space, address) | ordered.WriteMemory(space, address, expr):
@@ -335,4 +338,5 @@ class Lane(reference.Lane):
     def step(self, decoded, context):
         from sass.emulate import discovery_assertions
         discovery_assertions.check(self, decoded)
-        return super().step(decoded, context)
+        try: return super().step(decoded, context)
+        finally: self.kernel.runtime.context = {}  # Async state holds a reference to this lane.

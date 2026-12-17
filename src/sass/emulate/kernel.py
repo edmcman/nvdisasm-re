@@ -82,7 +82,7 @@ class Kernel(machine.Library):
                             writes={f"{file}{n}": values[j] for j, (file, n) in enumerate(dests)}))
         return out
 
-    def run(self, request, workers=None, step_lane=None):
+    def run(self, request, workers=None, step_lane=None, block_ids=None):
         """The response to a kernel request; raises with the scheduler's message on failure."""
         kernel = request["kernel"]; code, base, count, block, max_steps = schedule.launch(kernel)
         name, out = kernel.get("name"), request["output"]
@@ -115,6 +115,16 @@ class Kernel(machine.Library):
 
         parts = []
         try:
+            if block_ids is not None:
+                if not step_lane or size or traced or scope != "launch":
+                    raise ValueError("block selection requires discovery callbacks")
+                steps, visited = 0, set()
+                for j in block_ids:
+                    result, _, flags, _ = part((j * block, (j + 1) * block))
+                    if result.outcome != DONE: raise RuntimeError(self.message(result, name, max_steps))
+                    steps += result.steps
+                    visited.update(16 * i for i, flag in enumerate(flags) if flag)
+                return dict(outputs=[], threads=len(block_ids) * block, steps=steps, visited=sorted(visited), exit="EXIT")
             if chunks == 1: parts = [part(bounds[0])]
             else:
                 with ThreadPoolExecutor(workers or os.cpu_count()) as pool: parts = list(pool.map(part, bounds))
