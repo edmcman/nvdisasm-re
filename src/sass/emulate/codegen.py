@@ -101,7 +101,7 @@ class Instruction(metadata.Instruction):
         return super().info(arch, i, destinations(self.semantics) if self.semantics else ())
 
 
-def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=False):
+def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None):
     """(source, instructions): a library whose `sass_run(launch, result)` runs `code` (at `base`) in
     model 1 or 2 (include/sass/run.hpp)."""
     instructions = [Instruction(arch, code[i:i + 16], base + i, fp) for i in range(0, len(code), 16)]
@@ -133,6 +133,7 @@ def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=
             bodies.append(ordinary_bodies[i])
         if dests := destinations(ins.semantics):
             tables.append(f"static const uint32_t D{i}[] = {{{', '.join(str(FILE_IDS[f] << 16 | n) for f, n in dests)}}};")
+    if fusion is None: fusion = instrumentation is None
     blocks, sizes = fusion_blocks(instructions, ordinary_bodies, arch) if fusion else ([], [])
     if blocks: bodies += blocks
     count = len(instructions)

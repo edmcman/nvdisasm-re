@@ -219,7 +219,9 @@ retain inline expansion unless given a definition-use collector.
 
 ### Native instrumentation and fusion
 
-Pass `fusion=True` to `kernel.Kernel` to combine up to sixteen consecutive
+`kernel.Kernel` and `codegen.kernel` enable fusion by default when no instrumentation
+is supplied. Pass `fusion=False` to disable it or `fusion=True` to opt in with
+instrumentation. Fusion combines up to sixteen consecutive
 register instructions for one warp in launch scope. Memory accesses, control
 transfers and synchronization end a sequence. Tracing and short instruction
 budgets retain single stepping. With fusion enabled, hooks can observe several
