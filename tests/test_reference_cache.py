@@ -56,3 +56,16 @@ def test_callback_caches_locations_but_reads_each_lane():
     result = reference.run_kernel(request, "SM89")
     assert {s["thread"]: s["writes"] for s in result["trace"] if s["pc"] == 32} == {
         0: {}, 1: {"R1": 1}, 2: {"R1": 2}}
+
+
+def test_callback_retirement_preserves_steps_and_empty_outputs():
+    from sass.assemble import assemble_instruction
+    code = b"".join(assemble_instruction("SM89", text) for text in (
+        "S2R R0, SR_CTAID.X", "ISETP.EQ.U32.AND P0, PT, R0, RZ, PT",
+        "@P0 EXIT", "NOP", "EXIT"))
+    for order in ("round_robin", "reverse", "seeded"):
+        spec = dict(code=code.hex(), threads=6, block=2, scope="launch", schedule=order)
+        result = reference.run_kernel(dict(kernel=spec, output=dict(address=0, size=0)), "SM89")
+        assert result["steps"] == 2 * 3 + 4 * 5
+        assert result["outputs"] == [""] * 6
+        assert result["visited"] == list(range(0, len(code), 16))
