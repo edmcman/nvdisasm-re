@@ -3,7 +3,7 @@ import ctypes, json
 from collections import Counter
 from functools import cache
 from math import prod
-from sass.emulate import codegen, discovery_dependencies, discovery_instrument, discovery_trace, kernel
+from sass.emulate import codegen, discovery_instrument, discovery_trace, kernel
 
 
 ABI = r'''
@@ -54,8 +54,8 @@ void sass_discovery_repair(sass::discovery::State *state, uint32_t offset, uint3
 void sass_discovery_repair_source(sass::discovery::State *state, uint32_t kind, uint64_t index, uint64_t start, uint64_t stop) {
   state->repairs.back().group.push_back({kind,index,start,stop});
 }
-const char *sass_discovery_dependencies(sass::discovery::State *state) {
-  state->report = state->dependencies.json();
+const char *sass_discovery_dependencies(sass::discovery::State *state, bool failed) {
+  state->report = state->dependencies.json(failed);
   return state->report.c_str();
 }
 uint32_t sass_run(const sass::Launch *launch, sass::Result *result, sass::discovery::State *state) {
@@ -108,7 +108,7 @@ class Program(kernel.Kernel):
         lib.sass_discovery_parameter.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_uint32, ctypes.c_uint32]
         lib.sass_discovery_repair.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 3), *([ctypes.c_uint64] * 3)]
         lib.sass_discovery_repair_source.argtypes = [ctypes.c_void_p, ctypes.c_uint32, *([ctypes.c_uint64] * 3)]
-        lib.sass_discovery_dependencies.argtypes = [ctypes.c_void_p]
+        lib.sass_discovery_dependencies.argtypes = [ctypes.c_void_p, ctypes.c_bool]
         lib.sass_discovery_dependencies.restype = ctypes.c_char_p
 
     def execute(self, image, request, case, trace):
@@ -136,10 +136,12 @@ class Program(kernel.Kernel):
                 if region['space'] != 'ram': raise ValueError('native discovery requires global initial memory')
                 data = bytes.fromhex(region['hex'])
                 self.lib.sass_discovery_seed(state, region['address'], data, len(data))
+            result = None
             try:
                 result = self.run(request, block_ids=case.blocks(), run_args=(state,))
             finally:
-                if trace.tracking: dependencies(self.lib.sass_discovery_dependencies(state), trace, self.base)
+                if trace.tracking:
+                    dependencies(self.lib.sass_discovery_dependencies(state, result is None), trace, self.base)
             records = (Byte * self.lib.sass_discovery_bytes(state, None, 0))()
             self.lib.sass_discovery_bytes(state, records, len(records))
             stats = (ctypes.c_uint64 * 3)()
@@ -166,23 +168,18 @@ def execute(image, request, case, trace):
 
 def dependencies(data, trace, base):
     report = json.loads(data)
-    pool = discovery_dependencies.Pool()
-    pool.nodes = report['nodes']
-    for i, node in enumerate(pool.nodes):
-        if len(node) == 4:
-            kind, index, start, stop = node
-            source = discovery_trace.Source(('arg', 'mem')[kind], index, start, stop)
-            pool.resolved[i] = frozenset((source,))
-    resolve = pool.resolve
-    trace.addresses, trace.control, trace.stored, failure, decision = map(resolve, report['roots'])
-    for index, mask in report['roles']:
+    def source(row):
+        kind, index, start, stop = row
+        return discovery_trace.Source(('arg', 'mem')[kind], index, start, stop)
+    def sources(rows): return frozenset(map(source, rows))
+    trace.addresses, trace.control, trace.stored, failure, decision = map(sources, report['roots'])
+    for row, mask in report['roles']:
+        roles = trace.roles[source(row)]
         for role, name in enumerate(('address', 'control', 'stored', 'stride', 'offset', 'count')):
-            if mask >> role & 1: trace.use(resolve(index), name)
-    for index, whole in report['fields']:
-        trace.fields.update(s for s in resolve(index) if not whole or s.kind == 'arg' and s.stop-s.start == 8)
-    for index in report['widths']:
-        trace.widths.update((s.start, s.stop-s.start) for s in resolve(index) if s.kind == 'mem')
-    trace.loads = {a: (pc-base, start, size, tuple(sorted(resolve(group))))
-                   for a, pc, start, size, group in report['loads']}
+            if mask >> role & 1: roles.add(name)
+    trace.fields.update(map(source, report['fields']))
+    trace.widths.update(map(tuple, report['widths']))
+    for row, pc, start, size, group in report['repairs']:
+        trace.repair_loads[source(row)].add((pc-base, start, size, tuple(map(source, group))))
     if report['failure_kind']: trace.failure = ('address' if report['failure_kind'] == 1 else 'budget', failure)
     if decision: trace.first_decision = report['first_lane'], decision

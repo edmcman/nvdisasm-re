@@ -92,6 +92,7 @@ class Trace:
         self.accesses, self.branches = 0, Counter()
         self.failure = None
         self.global_tags, self.loads = {}, {}
+        self.repair_loads = defaultdict(set)
         self.roles = defaultdict(set)
         self.widths = set()
         self.fields = set()

@@ -179,7 +179,8 @@ def refinements(candidate, trace, fixed, threads, block):
     repairs = list(candidate.repairs)
     for source in sorted(discovery_trace.merged(sources)):
         if source.kind != 'mem': continue
-        records = {trace.loads[a] for a in range(source.start, source.stop) if a in trace.loads}
+        records = trace.repair_loads[source] if trace.native else {
+            trace.loads[a] for a in range(source.start, source.stop) if a in trace.loads}
         for pc, start, size, group in sorted(records):
             lo, hi = max(start, source.start), min(start+size, source.stop)
             if lo < hi:

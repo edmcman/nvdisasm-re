@@ -117,6 +117,43 @@ def test_native_provenance(body, extra, shared, pattern):
     discovery.replay(image, actual)
 
 
+@pytest.fixture
+def dependency_reports(monkeypatch):
+    reports = []
+    decode = discovery_native.dependencies
+
+    def capture(data, trace, base):
+        reports.append(json.loads(data))
+        decode(data, trace, base)
+
+    monkeypatch.setattr(discovery_native, 'dependencies', capture)
+    return reports
+
+
+def test_budget_report_excludes_unrelated_loads(dependency_reports):
+    image = cubin.kernel_image(assemble_cubin(program('LDG.E R5, [R2.64]; STG.E [R8.64], R5;')), 'k')
+    with pytest.raises(RuntimeError, match="budget dependencies .*arg1"):
+        discovery.generate(image, grid=1, block=32, max_memory=128, max_attempts=1)
+    report, = dependency_reports
+    assert 'nodes' not in report and 'loads' not in report
+    assert report['repairs'] == []
+
+
+def test_control_load_only_exported_for_repair(dependency_reports):
+    image = cubin.kernel_image(assemble_cubin(program('''LDG.E R5, [R2.64];
+ISETP.NE.U32.AND P0, PT, R5, 0, PT;
+again: @P0 BRA again;
+STG.E [R8.64], R5;''')), 'k')
+    options = dict(grid=1, block=1, max_steps=20, pattern='random', provenance=True)
+    expected = discovery.generate(image, **options, native=False)
+    actual = discovery.generate(image, **options)
+    assert actual.stats['engine'] == 'native'
+    assert comparable(actual) == comparable(expected)
+    failed, succeeded = dependency_reports
+    assert len(failed['repairs']) == 1
+    assert succeeded['repairs'] == []
+
+
 def test_native_structured_provenance():
     image = structured_image()
     expected = discovery.generate(image, grid=10, block=2, provenance=True, native=False)

@@ -1230,9 +1230,11 @@ A failed speculative execution restarts the same candidate with full provenance;
 the restart consumes no additional attempt and adds no failure to the repair history.
 Full provenance also uses generated C++ where supported. Arithmetic propagates interned
 integer IDs for lazy unions; extracts, concatenation and memory retain byte slices.
-Python resolves the reported dependency graph for repairs and diagnostics. Global
-memory dependency roots are compacted between sampled blocks; lane and shared-memory
-dependency state is released there. The reference observer uses the same lazy-ID
+C++ resolves the graph and reports source ranges, argument roles and fields,
+inferred widths and the loads relevant to repairs. The graph and per-byte load
+map stay in C++. Between sampled blocks the runtime compacts global memory
+dependency roots and releases lane and shared-memory dependency state.
+The reference observer uses the same lazy-ID
 strategy. Assertion recognition and approximate execution retain the reference path.
 Unsupported native forms also fall back to reference execution.
 
@@ -1503,3 +1505,28 @@ as a scalar succeeded. These tiny launches measure feasibility only.
 Times include replay with cached compiled scheduler libraries in one Python process.
 The first entry includes initial decoder setup. Peak process RSS was 362 MiB.
 Text slots include padding. Access counts refer to the successful discovery attempt.
+
+### Discovery memory budget on TVM ResNet18 (2026-12-17)
+
+SM100 production FP32 artifact `5b95a5698ee8`, launch 19
+(`fused_conv2d9_relu4_kernel`), runs all eight blocks of grid (1, 8, 1)
+with block (8, 16, 1). The host wrapper declares FP32 tensors and
+`device/module-000.cu` orders the pointers as output, input, weights.
+Each block reads 64 output channels of weights (294,912 floats).
+Even one block exceeds the default 1 MiB.
+
+Native discovery with a 12 MiB limit verified replay on attempt one with
+no repairs. The two reads covered 8,192 bytes at `0x200000000` (1×512×2×2)
+and 9,437,184 bytes at `0x300000000` (512×512×3×3). The write covered
+8,192 bytes at `0x100000000` (1×512×2×2), totaling 9,453,568 distinct
+bytes. Both 1 and 4 MiB failed at `0xe30` on arg2. Refinements can
+reinterpret a presumed pointer as a scalar when multiple arguments
+contribute addresses. Zeroing arg2 leaves the weight offset `0x48000`
+outside allocations. This secondary failure says nothing about the
+validity of the original pointer.
+
+With the 1 MiB limit and one attempt, resolving dependencies in C++ reduced
+the failure report from 137,911,742 to 231 bytes and process peak RSS from
+2.79 to 0.94 GiB on this launch. The failure still identified thread 56,
+PC `0xe30` and arg2. These are single-process measurements. Native tracking
+still retains the per-byte graph during execution.

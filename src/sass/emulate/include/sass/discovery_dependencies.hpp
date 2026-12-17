@@ -70,7 +70,12 @@ struct Dependencies {
     std::map<uint32_t,Parts> temps;
     std::map<uint64_t,Id> local;
   };
-  struct Load { uint64_t pc, start; uint32_t size; Id group; };
+  struct Load {
+    uint64_t pc, start;
+    uint32_t size;
+    Id group;
+    auto operator<=>(const Load &) const = default;
+  };
   Pool pool;
   std::map<const Thread *,Lane> lanes;
   std::map<uint64_t,Id> global, parameters, shared;
@@ -160,28 +165,66 @@ struct Dependencies {
     failure = remap(failure); first_decision = remap(first_decision);
     lanes.clear(); shared.clear(); pool = std::move(next);
   }
-  std::string json() const {
+  std::string json(bool failed) const {
     std::ostringstream out;
-    out << "{\"nodes\":[";
-    for (size_t i = 0; i < pool.nodes.size(); ++i) {
-      if (i) out << ',';
-      const auto &n = pool.nodes[i];
-      if (n.leaf) out << '[' << n.source.kind << ',' << n.source.index << ',' << n.source.start << ',' << n.source.stop << ']';
-      else out << '[' << n.a << ',' << n.b << ']';
+    const auto source = [&](const Source &s) {
+      out << '[' << s.kind << ',' << s.index << ',' << s.start << ',' << s.stop << ']';
+    };
+    const auto array = [&](const auto &items, auto emit) {
+      out << '[';
+      bool first = true;
+      for (const auto &item : items) {
+        if (!first) out << ',';
+        first = false;
+        emit(item);
+      }
+      out << ']';
+    };
+    const auto controls = pool.resolve(control), failures = pool.resolve(failure);
+    out << "{\"roots\":[";
+    array(pool.resolve(addresses),source); out << ',';
+    array(controls,source); out << ',';
+    array(pool.resolve(stored),source); out << ',';
+    array(failures,source); out << ',';
+    array(pool.resolve(first_decision),source);
+    out << "],\"first_lane\":" << first_lane << ",\"failure_kind\":" << failure_kind;
+
+    std::map<Source,uint32_t> arguments;
+    for (auto [id,mask] : roles)
+      for (auto s : pool.resolve(id)) if (!s.kind) arguments[s] |= mask;
+    out << ",\"roles\":";
+    array(arguments,[&](const auto &entry) {
+      out << '['; source(entry.first); out << ',' << entry.second << ']';
+    });
+    std::set<Source> argument_fields;
+    for (auto [id,whole] : fields)
+      for (auto s : pool.resolve(id))
+        if (!s.kind && (!whole || s.stop-s.start == 8)) argument_fields.insert(s);
+    out << ",\"fields\":";
+    array(argument_fields,source);
+    std::set<std::pair<uint64_t,uint64_t>> spans;
+    for (auto id : widths)
+      for (auto s : pool.resolve(id)) if (s.kind) spans.emplace(s.start,s.stop-s.start);
+    out << ",\"widths\":";
+    array(spans,[&](auto span) { out << '[' << span.first << ',' << span.second << ']'; });
+
+    // Instruction limits use control dependencies. Inactive launches have no loads.
+    out << ",\"repairs\":[";
+    bool first = true;
+    if (failed) for (auto s : failure_kind ? failures : controls) {
+      if (!s.kind) continue;
+      std::set<Load> records;
+      for (auto it = loads.lower_bound(s.start); it != loads.end() && it->first < s.stop; ++it)
+        records.insert(it->second);
+      for (auto load : records) {
+        if (!first) out << ',';
+        first = false;
+        out << '['; source(s);
+        out << ',' << load.pc << ',' << load.start << ',' << load.size << ',';
+        array(pool.resolve(load.group),source); out << ']';
+      }
     }
-    out << "],\"roles\":["; bool first = true;
-    for (auto [id,roles] : roles) { if (!first) out << ','; first = false; out << '[' << id << ',' << roles << ']'; }
-    out << "],\"fields\":["; first = true;
-    for (auto [id,whole] : fields) { if (!first) out << ','; first = false; out << '[' << id << ',' << whole << ']'; }
-    out << "],\"widths\":["; first = true;
-    for (Id id : widths) { if (!first) out << ','; first = false; out << id; }
-    out << "],\"loads\":["; first = true;
-    for (auto [address,load] : loads) {
-      if (!first) out << ','; first = false;
-      out << '[' << address << ',' << load.pc << ',' << load.start << ',' << load.size << ',' << load.group << ']';
-    }
-    out << "],\"roots\":[" << addresses << ',' << control << ',' << stored << ',' << failure << ',' << first_decision
-        << "],\"first_lane\":" << first_lane << ",\"failure_kind\":" << failure_kind << '}';
+    out << "]}";
     return out.str();
   }
 };
