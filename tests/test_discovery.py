@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from sass.assemble import assemble_cubin
 from sass.decode import cubin
-from sass.emulate import discover_cli, discovery, kernel
+from sass.emulate import discover_cli, discovery, discovery_trace, kernel
 
 pytestmark = pytest.mark.native
 SOURCE = Path("examples/emulator/times3.sass")
@@ -211,6 +211,18 @@ STG.E [R8.64], R10;'''
     assert words(a.memory)[-1] != 0
     fixed = generate(body, pattern='random', seed=17, arguments={0: 0x40000000, 1: 0x80000000})
     assert list(map(lambda s: int.from_bytes(bytes.fromhex(s), 'little'), fixed.arguments)) == [0x40000000, 0x80000000]
+
+
+def test_pointer_windows():
+    def field(start, width=8):
+        return discovery_trace.Source('arg', 0, start, start+width)
+
+    sources = {field(i, 4) for i in range(48, 64, 4)} | {field(80, 4)}
+    windows = discovery.pointer_windows(sources, [152], set(), set())
+    assert windows == [field(48), field(56), *(field(i) for i in range(49, 56))]
+    assert discovery.pointer_windows(sources, [152], set(), {field(48)}) == [field(56)]
+    assert not discovery.pointer_windows(sources, [152], {0}, set())
+    assert discovery.pointer_windows({field(i, 1) for i in range(3, 11)}, [16], set(), set()) == [field(3)]
 
 
 def structured_image(split=False):

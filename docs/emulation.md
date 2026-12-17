@@ -1195,7 +1195,10 @@ combined repairs take priority and duplicate candidates are discarded. Discovery
 - try aligned byte offsets, including separate 4 KiB regions for multiple offsets,
   together with bounded control values and small strides;
 - initialize observed count fields from launch geometry and try bounded flag values;
-- allocate distinct sparse regions for embedded eight-byte address bases;
+- try each eight-byte window in contiguous argument bytes contributing to the
+  faulting address, starting with naturally aligned windows. Each candidate gets
+  a sparse allocation and leaves existing pointer fields intact. This handles
+  split loads such as the cuBLAS GEMV pointer at bytes 48–55 in the DLRM case;
 - reinterpret ambiguous whole eight-byte arguments as scalars.
 
 Argument changes replace individual fields and leave unrelated bytes intact. Explicit

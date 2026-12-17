@@ -119,15 +119,22 @@ def regions(candidate, code_size):
         yield [base, end]
 
 
-def embedded_addresses(candidate, fields):
-    occupied = [(field_value(candidate, s), field_value(candidate, s)+WINDOW) for s in candidate.pointers]
+def overlaps_pointer(field, pointers):
+    return any(p.index == field.index and p.start < field.stop and field.start < p.stop for p in pointers)
+
+
+def pointer_windows(sources, sizes, fixed, pointers):
+    windows = (discovery_trace.Source('arg', s.index, start, start+8)
+               for s in sorted(discovery_trace.merged(sources))
+               if s.kind == 'arg' and s.index not in fixed and sizes[s.index] > 8
+               for start in range(s.start, s.stop-7))
+    return sorted((w for w in windows if not overlaps_pointer(w, pointers)), key=lambda w: bool(w.start % 8))
+
+
+def embedded_address(candidate):
+    occupied = [field_value(candidate, s) for s in candidate.pointers]
     slots = count((len(candidate.arguments)+len(candidate.pointers)+1) << 32, 1 << 32)
-    result = {}
-    for field in sorted(fields):
-        base = next(b for b in slots if all(b+WINDOW <= lo or hi <= b for lo, hi in occupied))
-        result[field] = base
-        occupied.append((base, base+WINDOW))
-    return result
+    return next(b for b in slots if all(abs(b-a) >= WINDOW for a in occupied))
 
 
 def refinements(candidate, trace, fixed, threads, block):
@@ -145,19 +152,16 @@ def refinements(candidate, trace, fixed, threads, block):
                 repairs.append(Repair(pc, lo-start, hi-lo, group=group, size=size, base=base))
     repaired = candidate.change({}, repairs=repairs)
     ambiguous = affected & candidate.pointers
-    scalar = affected - candidate.pointers
-    # A by-value field spanning two words can be an embedded address base.
-    embedded = {s for s in scalar if s.stop-s.start == 8 and len(candidate.arguments[s.index]) > 8 and
-                not any("stride" in trace.roles[r] for r in trace.roles if r.kind == "arg" and r.index == s.index and s.start <= r.start and r.stop <= s.stop)}
-    if kind == 'address' and embedded:
-        changes = embedded_addresses(candidate, embedded)
-        yield repaired.change(changes, pointers=candidate.pointers | embedded)
+    scalar = {s for s in affected if not overlaps_pointer(s, candidate.pointers)}
+    if kind == 'address':
+        for field in pointer_windows(sources, trace.sizes, fixed, candidate.pointers):
+            yield repaired.change({field: embedded_address(candidate)}, pointers=candidate.pointers | {field})
     address_fields = trace.fields_in(trace.addresses)
     strides = {s for s in scalar if any('stride' in uses and r.kind == 'arg' and r.index == s.index and
                s.start <= r.start and r.stop <= s.stop for r, uses in trace.roles.items())}
-    offsets = sorted((scalar-embedded-strides) & address_fields)
+    offsets = sorted((scalar-strides) & address_fields)
     controls = {s for s in trace.fields_in(trace.control) if s.kind == 'arg' and
-                s.index not in fixed and s not in candidate.pointers and s not in offsets}
+                s.index not in fixed and not overlaps_pointer(s, candidate.pointers) and s not in offsets}
     if kind in ('address', 'budget') and offsets:
         for count in (2, 1, threads):
             changes = {s: j*4096 for j, s in enumerate(offsets)}
