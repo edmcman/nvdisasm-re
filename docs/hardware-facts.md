@@ -1512,3 +1512,23 @@ to `F2FP.BF16.F32.PACK_AB` with a zero first source on SM89 and SM120. The
 SM120 vine-corpus BERT softmax cubin instead contains `F2F.BF16.F32 R3, R3`
 at 0x180 and subsequently shifts that result left 16 bits to form an F32 value.
 The corpus cubin establishes the scalar encoding and its consumer on SM120.
+
+### SM89 wide uniform addition and packed memory (2026-12-17)
+
+On the RTX 4070 Laptop GPU, 445 autocase observations matched the
+references for UIADD3.64 and the descriptor LDG/STG.256 classes.
+The add cases included plain and X, register and signed immediate,
+negated and inverted sources, carry aliases and disabled guards.
+With bytes 0 through 31 and mask 0x55, LDG into printed R4, R8
+returned words 0 and 2 in R8:R9 and words 4 and 6 in R4:R5.
+STG from R8, R12 containing their register indices left the odd
+words unchanged and wrote 8, 9, 12, 13 to the even words.
+
+CUDA 13.0 Compute Sanitizer initcheck reported zero errors with
+all words initialized, with excluded word 1 missing, and even with
+selected word 0 missing. Memcheck likewise reported zero errors with
+32, 28 and 24 bytes allocated although selected word 6 needs 28 bytes.
+Neither experiment establishes masked read behavior. The logical access
+rule comes from PTX and the compiler trace in
+[the ptxas notes](../research/ptxas/ptxas-finalizer-notes.md).
+No SM75 or SM120 hardware was used.

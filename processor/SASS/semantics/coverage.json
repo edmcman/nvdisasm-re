@@ -333,8 +333,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -360,7 +360,8 @@
         "reference": 28
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "ptxas": 1,
@@ -746,9 +747,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -907,9 +907,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -998,8 +997,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -1174,9 +1172,9 @@
       }
     },
     "evidence": {
-      "none": 13,
+      "none": 11,
       "ptxas": 15,
-      "reference": 555
+      "reference": 560
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1285,9 +1283,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -1579,8 +1574,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -1605,7 +1599,7 @@
         "reference": 2
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "ptxas": 1,
@@ -1981,9 +1975,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -2227,8 +2220,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -2622,9 +2614,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -2790,8 +2781,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -2884,9 +2874,9 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 395,
-      "partially native": 143,
+      "native": 420,
+      "opaque": 392,
+      "partially native": 141,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -3225,8 +3215,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -3252,7 +3242,8 @@
         "reference": 28
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "ptxas": 1,
@@ -3638,9 +3629,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -3799,9 +3789,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -3890,8 +3879,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -4066,9 +4054,9 @@
       }
     },
     "evidence": {
-      "none": 13,
+      "none": 11,
       "ptxas": 15,
-      "reference": 555
+      "reference": 560
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4177,9 +4165,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -4471,8 +4456,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -4497,7 +4481,7 @@
         "reference": 2
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "ptxas": 1,
@@ -4873,9 +4857,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -5119,8 +5102,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -5514,9 +5496,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -5682,8 +5663,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -5776,9 +5756,9 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 395,
-      "partially native": 143,
+      "native": 420,
+      "opaque": 392,
+      "partially native": 141,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -6100,8 +6080,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -6126,7 +6106,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -6470,9 +6451,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -6618,9 +6598,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -6709,8 +6688,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -6860,8 +6838,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 545
+      "none": 11,
+      "reference": 550
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6952,9 +6930,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -7232,8 +7207,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -7257,7 +7231,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -7593,9 +7567,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -7827,8 +7800,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -8196,9 +8168,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -8364,8 +8335,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -8458,9 +8428,9 @@
       }
     },
     "status": {
-      "native": 412,
-      "opaque": 346,
-      "partially native": 121,
+      "native": 417,
+      "opaque": 343,
+      "partially native": 119,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -8782,8 +8752,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -8808,7 +8778,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -9152,9 +9123,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -9300,9 +9270,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -9391,8 +9360,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -9542,8 +9510,8 @@
       }
     },
     "evidence": {
-      "none": 13,
-      "reference": 545
+      "none": 11,
+      "reference": 550
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9634,9 +9602,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -9914,8 +9879,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -9939,7 +9903,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -10275,9 +10239,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -10509,8 +10472,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -10878,9 +10840,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -11046,8 +11007,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -11140,9 +11100,9 @@
       }
     },
     "status": {
-      "native": 412,
-      "opaque": 346,
-      "partially native": 121,
+      "native": 417,
+      "opaque": 343,
+      "partially native": 119,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -11476,8 +11436,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -11502,7 +11462,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -11884,9 +11845,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -12045,9 +12005,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -12136,8 +12095,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -12306,8 +12264,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 570
+      "none": 14,
+      "reference": 575
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12416,9 +12374,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -12706,8 +12661,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -12731,7 +12685,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -13102,9 +13056,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -13348,8 +13301,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -13737,9 +13689,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -13905,8 +13856,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -13999,9 +13949,9 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 388,
-      "partially native": 143,
+      "native": 420,
+      "opaque": 385,
+      "partially native": 141,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -14335,8 +14285,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -14361,7 +14311,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -14743,9 +14694,8 @@
         "opaque": 29
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -14904,9 +14854,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -14995,8 +14944,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -15165,8 +15113,8 @@
       }
     },
     "evidence": {
-      "none": 16,
-      "reference": 570
+      "none": 14,
+      "reference": 575
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -15275,9 +15223,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -15565,8 +15510,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -15590,7 +15534,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -15961,9 +15905,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -16207,8 +16150,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -16596,9 +16538,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -16764,8 +16705,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -16858,9 +16798,9 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 388,
-      "partially native": 143,
+      "native": 420,
+      "opaque": 385,
+      "partially native": 141,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -17209,8 +17149,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -17235,7 +17175,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -17597,9 +17538,8 @@
         "opaque": 41
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -17740,9 +17680,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -17804,8 +17743,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -17968,8 +17906,8 @@
       }
     },
     "evidence": {
-      "none": 17,
-      "reference": 595
+      "none": 15,
+      "reference": 600
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -18098,9 +18036,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -18401,8 +18336,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -18426,7 +18360,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -18776,9 +18710,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -18977,8 +18910,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -19363,9 +19295,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -19531,8 +19462,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -19625,9 +19555,9 @@
       }
     },
     "status": {
-      "native": 410,
-      "opaque": 332,
-      "partially native": 174,
+      "native": 415,
+      "opaque": 329,
+      "partially native": 172,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -19976,8 +19906,8 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "reference": 953
       },
       "STL": {
         "reference": 168
@@ -20002,7 +19932,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -20364,9 +20295,8 @@
         "opaque": 41
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3456,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -20507,9 +20437,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -20571,8 +20500,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -20735,8 +20663,8 @@
       }
     },
     "evidence": {
-      "none": 17,
-      "reference": 595
+      "none": 15,
+      "reference": 600
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20865,9 +20793,6 @@
       "stg_256_uniform__RaRZ": "dual registers",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "up2ur__URb": "register mask",
       "uplop3_lut_2out_1reg__URURUR": "outside implemented operation families",
       "uplop3_lut_2out_2reg__URURUR": "outside implemented operation families",
@@ -21168,8 +21093,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
-        "reference": 5
+        "reference": 6
       },
       "STL": {
         "reference": 4
@@ -21193,7 +21117,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -21543,9 +21467,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -21744,8 +21667,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -22130,9 +22052,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 3,
-        "partially native": 1
+        "native": 6,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -22298,8 +22219,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -22392,9 +22312,9 @@
       }
     },
     "status": {
-      "native": 410,
-      "opaque": 332,
-      "partially native": 174,
+      "native": 415,
+      "opaque": 329,
+      "partially native": 172,
       "partially primitive": 7,
       "primitive": 21
     }
@@ -22609,7 +22529,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 21391,
+        "none": 21390,
+        "ptxas": 1,
         "reference": 1265
       },
       "LDGDEPBAR": {
@@ -22715,8 +22636,9 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "ptxas": 1,
+        "reference": 952
       },
       "STL": {
         "reference": 168
@@ -22780,7 +22702,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 78
@@ -23135,9 +23058,8 @@
         "opaque": 41
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3840,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3840
       },
       "LDGDEPBAR": {
         "native": 1
@@ -23289,9 +23211,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -23433,8 +23354,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 78
@@ -23580,8 +23500,9 @@
       }
     },
     "evidence": {
-      "none": 17,
-      "reference": 604
+      "none": 15,
+      "ptxas": 2,
+      "reference": 607
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -23700,9 +23621,6 @@
       "ufrnd__bf16_URb": "BF16",
       "ufrnd__f16_I": "F16",
       "ufrnd__f16_URb": "F16",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uimnmx_64__URIR_URsIUR": "Pu/Pv/Pq predicates",
       "uimnmx_64__UUU_URURUR": "Pu/Pv/Pq predicates",
       "uimnmx__URIR_URsIUR": "Pu/Pv/Pq predicates",
@@ -23894,7 +23812,8 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 6
+        "ptxas": 1,
+        "reference": 5
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -23988,7 +23907,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
+        "ptxas": 1,
         "reference": 5
       },
       "STL": {
@@ -24045,7 +23964,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 14
@@ -24393,9 +24312,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 7,
-        "partially native": 1
+        "native": 6,
+        "opaque": 7
       },
       "LDGDEPBAR": {
         "native": 1
@@ -24687,8 +24605,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 14
@@ -25054,9 +24971,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 7,
-        "partially native": 1
+        "native": 6,
+        "opaque": 7
       },
       "LDGDEPBAR": {
         "native": 1
@@ -25225,8 +25141,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -25320,9 +25235,9 @@
       }
     },
     "status": {
-      "native": 466,
-      "opaque": 394,
-      "partially native": 130,
+      "native": 471,
+      "opaque": 391,
+      "partially native": 128,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -25537,7 +25452,8 @@
         "reference": 7
       },
       "LDG": {
-        "none": 21391,
+        "none": 21390,
+        "ptxas": 1,
         "reference": 1265
       },
       "LDGDEPBAR": {
@@ -25643,8 +25559,9 @@
         "reference": 872
       },
       "STG": {
-        "none": 1953,
-        "reference": 879
+        "none": 1879,
+        "ptxas": 1,
+        "reference": 952
       },
       "STL": {
         "reference": 168
@@ -25708,7 +25625,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 78
@@ -26063,9 +25981,8 @@
         "opaque": 41
       },
       "LDG": {
-        "native": 21504,
-        "opaque": 3840,
-        "partially native": 1152
+        "native": 22656,
+        "opaque": 3840
       },
       "LDGDEPBAR": {
         "native": 1
@@ -26217,9 +26134,8 @@
         "opaque": 6
       },
       "STG": {
-        "native": 2688,
-        "opaque": 1656,
-        "partially native": 144
+        "native": 2832,
+        "opaque": 1656
       },
       "STL": {
         "native": 168
@@ -26361,8 +26277,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 78
@@ -26508,8 +26423,9 @@
       }
     },
     "evidence": {
-      "none": 17,
-      "reference": 604
+      "none": 15,
+      "ptxas": 2,
+      "reference": 607
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -26628,9 +26544,6 @@
       "ufrnd__bf16_URb": "BF16",
       "ufrnd__f16_I": "F16",
       "ufrnd__f16_URb": "F16",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uimnmx_64__URIR_URsIUR": "Pu/Pv/Pq predicates",
       "uimnmx_64__UUU_URURUR": "Pu/Pv/Pq predicates",
       "uimnmx__URIR_URsIUR": "Pu/Pv/Pq predicates",
@@ -26822,7 +26735,8 @@
         "reference": 1
       },
       "LDG": {
-        "reference": 6
+        "ptxas": 1,
+        "reference": 5
       },
       "LDGDEPBAR": {
         "reference": 1
@@ -26916,7 +26830,7 @@
         "reference": 5
       },
       "STG": {
-        "none": 1,
+        "ptxas": 1,
         "reference": 5
       },
       "STL": {
@@ -26973,7 +26887,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 14
@@ -27321,9 +27235,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 7,
-        "partially native": 1
+        "native": 6,
+        "opaque": 7
       },
       "LDGDEPBAR": {
         "native": 1
@@ -27615,8 +27528,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 14
@@ -27982,9 +27894,8 @@
         "partially native": 1
       },
       "LDG": {
-        "native": 5,
-        "opaque": 7,
-        "partially native": 1
+        "native": 6,
+        "opaque": 7
       },
       "LDGDEPBAR": {
         "native": 1
@@ -28153,8 +28064,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -28248,9 +28158,9 @@
       }
     },
     "status": {
-      "native": 466,
-      "opaque": 394,
-      "partially native": 130,
+      "native": 471,
+      "opaque": 391,
+      "partially native": 128,
       "partially primitive": 7,
       "primitive": 18
     }
@@ -28444,8 +28354,8 @@
         "reference": 12
       },
       "LDG": {
-        "none": 71589,
-        "reference": 987
+        "none": 81839,
+        "reference": 1105
       },
       "LDL": {
         "reference": 126
@@ -28553,7 +28463,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -28851,8 +28762,8 @@
         "opaque": 48
       },
       "LDG": {
-        "native": 72576,
-        "opaque": 93312
+        "native": 82944,
+        "opaque": 82944
       },
       "LDL": {
         "native": 126
@@ -29029,8 +28940,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -29127,9 +29037,9 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 10,
       "ptxas": 9,
-      "reference": 605
+      "reference": 609
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -29207,9 +29117,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -29482,7 +29389,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -29770,8 +29677,8 @@
         "partially native": 2
       },
       "LDG": {
-        "opaque": 5,
-        "partially native": 5
+        "native": 5,
+        "opaque": 5
       },
       "LDL": {
         "native": 3
@@ -29943,8 +29850,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -30253,8 +30159,8 @@
         "absent": 0
       },
       "LDG": {
-        "opaque": 5,
-        "partially native": 5
+        "native": 5,
+        "opaque": 5
       },
       "LDGDEPBAR": {
         "absent": 0
@@ -30414,8 +30320,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -30509,9 +30414,9 @@
       }
     },
     "status": {
-      "native": 492,
-      "opaque": 278,
-      "partially native": 105,
+      "native": 501,
+      "opaque": 275,
+      "partially native": 99,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -30705,8 +30610,8 @@
         "reference": 12
       },
       "LDG": {
-        "none": 71589,
-        "reference": 987
+        "none": 81839,
+        "reference": 1105
       },
       "LDL": {
         "reference": 126
@@ -30814,7 +30719,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -31112,8 +31018,8 @@
         "opaque": 48
       },
       "LDG": {
-        "native": 72576,
-        "opaque": 93312
+        "native": 82944,
+        "opaque": 82944
       },
       "LDL": {
         "native": 126
@@ -31290,8 +31196,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -31388,9 +31293,9 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 10,
       "ptxas": 9,
-      "reference": 605
+      "reference": 609
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -31468,9 +31373,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -31743,7 +31645,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -32031,8 +31933,8 @@
         "partially native": 2
       },
       "LDG": {
-        "opaque": 5,
-        "partially native": 5
+        "native": 5,
+        "opaque": 5
       },
       "LDL": {
         "native": 3
@@ -32204,8 +32106,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -32514,8 +32415,8 @@
         "absent": 0
       },
       "LDG": {
-        "opaque": 5,
-        "partially native": 5
+        "native": 5,
+        "opaque": 5
       },
       "LDGDEPBAR": {
         "absent": 0
@@ -32675,8 +32576,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -32770,9 +32670,9 @@
       }
     },
     "status": {
-      "native": 492,
-      "opaque": 278,
-      "partially native": 105,
+      "native": 501,
+      "opaque": 275,
+      "partially native": 99,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -33091,7 +32991,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -33597,8 +33498,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -33680,9 +33580,9 @@
       }
     },
     "evidence": {
-      "none": 9,
+      "none": 8,
       "ptxas": 1,
-      "reference": 667
+      "reference": 671
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -33752,9 +33652,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -34036,7 +33933,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -34527,8 +34424,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -34983,8 +34879,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -35078,9 +34973,9 @@
       }
     },
     "status": {
-      "native": 533,
-      "opaque": 290,
-      "partially native": 115,
+      "native": 537,
+      "opaque": 287,
+      "partially native": 114,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -35399,7 +35294,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -35904,8 +35800,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -35987,9 +35882,9 @@
       }
     },
     "evidence": {
-      "none": 9,
+      "none": 8,
       "ptxas": 1,
-      "reference": 667
+      "reference": 671
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -36059,9 +35954,6 @@
       "rpcmov_dstPc_URb_": "outside implemented operation families",
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -36343,7 +36235,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -36835,8 +36727,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -37292,8 +37183,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -37387,9 +37277,9 @@
       }
     },
     "status": {
-      "native": 550,
-      "opaque": 290,
-      "partially native": 98,
+      "native": 554,
+      "opaque": 287,
+      "partially native": 97,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -37716,7 +37606,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -38236,8 +38127,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -38340,8 +38230,8 @@
       }
     },
     "evidence": {
-      "none": 7,
-      "reference": 699
+      "none": 6,
+      "reference": 703
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -38407,9 +38297,6 @@
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -38698,7 +38585,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -39203,8 +39090,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -39682,8 +39568,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -39777,9 +39662,9 @@
       }
     },
     "status": {
-      "native": 554,
-      "opaque": 298,
-      "partially native": 123,
+      "native": 558,
+      "opaque": 295,
+      "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -40106,7 +39991,8 @@
         "reference": 32
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "reference": 54
@@ -40626,8 +40512,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -40730,8 +40615,8 @@
       }
     },
     "evidence": {
-      "none": 7,
-      "reference": 699
+      "none": 6,
+      "reference": 703
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -40797,9 +40682,6 @@
       "rpcmov_dstPc_const_": "outside implemented operation families",
       "rpcmov_dstPc_imm_": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -41088,7 +40970,7 @@
         "reference": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "reference": 10
@@ -41593,8 +41475,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -42072,8 +41953,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -42167,9 +42047,9 @@
       }
     },
     "status": {
-      "native": 554,
-      "opaque": 298,
-      "partially native": 123,
+      "native": 558,
+      "opaque": 295,
+      "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -42388,9 +42268,9 @@
         "reference": 5
       },
       "LDG": {
-        "gpu": 809,
+        "gpu": 944,
         "none": 30375,
-        "reference": 688
+        "reference": 553
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -42498,8 +42378,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 622,
-        "none": 2924,
+        "gpu": 700,
+        "none": 2846,
         "reference": 438
       },
       "STL": {
@@ -42524,7 +42404,8 @@
         "none": 18
       },
       "UIADD3.64": {
-        "none": 4
+        "gpu": 31,
+        "none": 19
       },
       "UIMAD": {
         "gpu": 54
@@ -42849,9 +42730,8 @@
         "opaque": 48
       },
       "LDG": {
-        "native": 29568,
-        "opaque": 3456,
-        "partially native": 2304
+        "native": 31872,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -42989,9 +42869,8 @@
         "opaque": 1344
       },
       "STG": {
-        "native": 3696,
-        "opaque": 432,
-        "partially native": 288
+        "native": 3984,
+        "opaque": 432
       },
       "STL": {
         "native": 210
@@ -43052,8 +42931,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -43156,10 +43034,10 @@
       }
     },
     "evidence": {
-      "gpu": 648,
-      "none": 19,
+      "gpu": 654,
+      "none": 17,
       "ptxas": 4,
-      "reference": 66
+      "reference": 65
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -43242,9 +43120,6 @@
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -43426,8 +43301,8 @@
         "gpu": 2
       },
       "LDG": {
-        "gpu": 4,
-        "reference": 3
+        "gpu": 5,
+        "reference": 2
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -43523,8 +43398,7 @@
         "reference": 1
       },
       "STG": {
-        "gpu": 4,
-        "none": 1,
+        "gpu": 5,
         "reference": 2
       },
       "STL": {
@@ -43548,7 +43422,7 @@
         "gpu": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "gpu": 4
       },
       "UIMAD": {
         "gpu": 10
@@ -43862,9 +43736,8 @@
         "partially native": 2
       },
       "LDG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -43998,9 +43871,8 @@
         "partially native": 4
       },
       "STG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "STL": {
         "native": 4
@@ -44061,8 +43933,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -44378,9 +44249,8 @@
         "absent": 0
       },
       "LDG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -44487,9 +44357,8 @@
         "partially native": 4
       },
       "STG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "STL": {
         "native": 4
@@ -44544,8 +44413,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -44639,9 +44507,9 @@
       }
     },
     "status": {
-      "native": 582,
-      "opaque": 317,
-      "partially native": 126,
+      "native": 588,
+      "opaque": 314,
+      "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -44861,9 +44729,9 @@
         "reference": 5
       },
       "LDG": {
-        "gpu": 809,
+        "gpu": 944,
         "none": 30375,
-        "reference": 688
+        "reference": 553
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -44971,8 +44839,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 622,
-        "none": 2924,
+        "gpu": 700,
+        "none": 2846,
         "reference": 438
       },
       "STL": {
@@ -44997,7 +44865,8 @@
         "none": 18
       },
       "UIADD3.64": {
-        "none": 4
+        "gpu": 31,
+        "none": 19
       },
       "UIMAD": {
         "gpu": 54
@@ -45322,9 +45191,8 @@
         "opaque": 48
       },
       "LDG": {
-        "native": 29568,
-        "opaque": 3456,
-        "partially native": 2304
+        "native": 31872,
+        "opaque": 3456
       },
       "LDGDEPBAR": {
         "native": 1
@@ -45462,9 +45330,8 @@
         "opaque": 1344
       },
       "STG": {
-        "native": 3696,
-        "opaque": 432,
-        "partially native": 288
+        "native": 3984,
+        "opaque": 432
       },
       "STL": {
         "native": 210
@@ -45525,8 +45392,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -45629,10 +45495,10 @@
       }
     },
     "evidence": {
-      "gpu": 648,
-      "none": 19,
+      "gpu": 654,
+      "none": 17,
       "ptxas": 4,
-      "reference": 66
+      "reference": 65
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -45715,9 +45581,6 @@
       "stg_256_uniform__Ra64": "dual registers",
       "stg_256_uniform__RaRZ": "dual registers",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -45899,8 +45762,8 @@
         "gpu": 2
       },
       "LDG": {
-        "gpu": 4,
-        "reference": 3
+        "gpu": 5,
+        "reference": 2
       },
       "LDGDEPBAR": {
         "ptxas": 1
@@ -45996,8 +45859,7 @@
         "reference": 1
       },
       "STG": {
-        "gpu": 4,
-        "none": 1,
+        "gpu": 5,
         "reference": 2
       },
       "STL": {
@@ -46021,7 +45883,7 @@
         "gpu": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "gpu": 4
       },
       "UIMAD": {
         "gpu": 10
@@ -46335,9 +46197,8 @@
         "partially native": 2
       },
       "LDG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -46471,9 +46332,8 @@
         "partially native": 4
       },
       "STG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "STL": {
         "native": 4
@@ -46534,8 +46394,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -46851,9 +46710,8 @@
         "absent": 0
       },
       "LDG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "LDGDEPBAR": {
         "native": 1
@@ -46960,9 +46818,8 @@
         "partially native": 4
       },
       "STG": {
-        "native": 6,
-        "opaque": 3,
-        "partially native": 1
+        "native": 7,
+        "opaque": 3
       },
       "STL": {
         "native": 4
@@ -47017,8 +46874,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -47112,9 +46968,9 @@
       }
     },
     "status": {
-      "native": 582,
-      "opaque": 317,
-      "partially native": 126,
+      "native": 588,
+      "opaque": 314,
+      "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
     }
@@ -47479,7 +47335,8 @@
         "none": 18
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "gpu": 54
@@ -48076,8 +47933,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -48219,9 +48075,9 @@
     },
     "evidence": {
       "gpu": 599,
-      "none": 30,
+      "none": 29,
       "ptxas": 1,
-      "reference": 142
+      "reference": 146
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -48300,9 +48156,6 @@
       "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -48629,7 +48482,7 @@
         "gpu": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "gpu": 10
@@ -49212,8 +49065,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -49733,8 +49585,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -49829,9 +49680,9 @@
       }
     },
     "status": {
-      "native": 605,
-      "opaque": 401,
-      "partially native": 137,
+      "native": 609,
+      "opaque": 398,
+      "partially native": 136,
       "partially primitive": 9,
       "primitive": 21
     }
@@ -50196,7 +50047,8 @@
         "none": 18
       },
       "UIADD3.64": {
-        "none": 4
+        "none": 19,
+        "reference": 31
       },
       "UIMAD": {
         "gpu": 54
@@ -50793,8 +50645,7 @@
         "native": 50
       },
       "UIADD3.64": {
-        "opaque": 46,
-        "partially native": 4
+        "native": 50
       },
       "UIMAD": {
         "native": 54
@@ -50936,9 +50787,9 @@
     },
     "evidence": {
       "gpu": 599,
-      "none": 30,
+      "none": 29,
       "ptxas": 1,
-      "reference": 142
+      "reference": 146
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -51017,9 +50868,6 @@
       "rpcmov_dstPc_imm_": "outside implemented operation families",
       "stsm__UR_sI_R": "outside implemented operation families",
       "uf2fp_merge_c__URURI": "immediate C without extract: which half is kept",
-      "uiadd3_64__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URURUR_URURUR": "outside implemented operation families",
-      "uiadd3_64_x__URsIUR_RIR": "outside implemented operation families",
       "uldc_const__RCxR": "operand form",
       "uldc_imm_": "operand form",
       "uldc_ur_offs_": "operand form",
@@ -51346,7 +51194,7 @@
         "gpu": 4
       },
       "UIADD3.64": {
-        "none": 1
+        "reference": 4
       },
       "UIMAD": {
         "gpu": 10
@@ -51929,8 +51777,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIMAD": {
         "native": 10
@@ -52450,8 +52297,7 @@
         "native": 4
       },
       "UIADD3.64": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 4
       },
       "UIDP": {
         "absent": 0
@@ -52546,9 +52392,9 @@
       }
     },
     "status": {
-      "native": 605,
-      "opaque": 401,
-      "partially native": 137,
+      "native": 609,
+      "opaque": 398,
+      "partially native": 136,
       "partially primitive": 9,
       "primitive": 21
     }

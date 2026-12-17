@@ -9283,10 +9283,16 @@
 "INT_EQUAL": 1
 },
 "ldg_256_memdesc__Ra64": {
-"CALLOTHER": 3,
-"CBRANCH": 1,
+"BOOL_NEGATE": 4,
+"BRANCH": 2,
+"CALLOTHER": 4,
+"CBRANCH": 3,
+"COPY": 7,
+"INT_ADD": 4,
+"INT_AND": 1,
 "INT_EQUAL": 1,
-"SUBPIECE": 3
+"INT_SEXT": 2,
+"LOAD": 2
 },
 "ldg_256_uniform__Ra32": {
 "CALLOTHER": 3,
@@ -11939,9 +11945,13 @@
 "STORE": 3
 },
 "stg_256_memdesc__Ra64": {
-"CALLOTHER": 3,
+"CALLOTHER": 4,
 "CBRANCH": 1,
-"INT_NOTEQUAL": 1
+"INT_ADD": 7,
+"INT_NOTEQUAL": 1,
+"INT_RIGHT": 4,
+"INT_SEXT": 1,
+"STORE": 6
 },
 "stg_256_uniform__Ra32": {
 "CALLOTHER": 3,
@@ -12730,26 +12740,53 @@
 "uiadd3_64__URURUR_URURUR": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"COPY": 1,
+"INT_ADD": 3,
 "INT_EQUAL": 1,
-"SUBPIECE": 3
+"INT_LEFT": 2,
+"INT_LESSEQUAL": 2,
+"INT_NEGATE": 1,
+"INT_OR": 2,
+"INT_ZEXT": 8
 },
 "uiadd3_64__URsIUR_RIR": {
-"CALLOTHER": 2,
-"CBRANCH": 1,
-"INT_EQUAL": 1,
-"SUBPIECE": 3
-},
-"uiadd3_64_x__URURUR_URURUR": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"COPY": 1,
+"INT_ADD": 3,
 "INT_EQUAL": 1,
-"SUBPIECE": 3
+"INT_LEFT": 2,
+"INT_LESSEQUAL": 2,
+"INT_NEGATE": 1,
+"INT_OR": 2,
+"INT_SEXT": 1,
+"INT_ZEXT": 8
+},
+"uiadd3_64_x__URURUR_URURUR": {
+"BOOL_NEGATE": 1,
+"CALLOTHER": 1,
+"CBRANCH": 1,
+"COPY": 1,
+"INT_ADD": 4,
+"INT_EQUAL": 1,
+"INT_LEFT": 2,
+"INT_LESSEQUAL": 2,
+"INT_NEGATE": 2,
+"INT_OR": 2,
+"INT_ZEXT": 9
 },
 "uiadd3_64_x__URsIUR_RIR": {
 "CALLOTHER": 1,
 "CBRANCH": 1,
+"COPY": 1,
+"INT_ADD": 4,
 "INT_EQUAL": 1,
-"SUBPIECE": 3
+"INT_LEFT": 2,
+"INT_LESSEQUAL": 2,
+"INT_NEGATE": 1,
+"INT_OR": 2,
+"INT_SEXT": 1,
+"INT_ZEXT": 9
 },
 "uiadd3__URURUR_URURUR": {
 "CALLOTHER": 1,

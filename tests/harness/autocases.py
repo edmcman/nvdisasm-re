@@ -15,7 +15,7 @@ from tests.harness import autocase_profiles, autocase_extended, autocase_convers
 PLANS = ROOT / 'tests/cases/generated'
 OPS = {'BREV', 'POPC', 'FLO', 'UFLO', 'SGXT', 'PRMT', 'UPRMT', 'IABS', 'MOV', 'UMOV', 'BMSK', 'UBREV', 'UPOPC', 'USGXT'}
 INTEGER_OPS = {'ISETP', 'UISETP', 'IMNMX', 'SEL', 'USEL', 'IDP', 'SHF', 'USHF', 'LOP3', 'ULOP3'}
-CARRY_OPS = {'IADD3', 'UIADD3', 'LEA', 'ULEA', 'IMAD', 'UIMAD'}
+CARRY_OPS = {'IADD3', 'UIADD3', 'UIADD3.64', 'LEA', 'ULEA', 'IMAD', 'UIMAD'}
 INTEGER_OPS |= CARRY_OPS
 PACKED_OPS = {'VIMNMX', 'VISET', 'VIADDMNMX', 'VIMNMX3'}
 INTEGER_OPS |= PACKED_OPS
@@ -354,7 +354,8 @@ def operand_sizes(arch):
 
 
 def carry_cases(c, k, form, profiles):
-    op = k.mnemonic.lstrip('U')
+    wide = k.mnemonic == 'UIADD3.64'
+    op = k.mnemonic.lstrip('U').removesuffix('.64')
     a_name, b_name, c_name = source(k, 'Ra', 'URa'), source(k, 'Sb', 'Rb', 'URb'), source(k, 'Sc', 'Rc', 'URc')
     p, q = source(k, 'Pp', 'UPp'), source(k, 'Pq', 'UPq')
     extended = 'X' in k.operand_types
@@ -384,9 +385,14 @@ def carry_cases(c, k, form, profiles):
             shifts = (j % 8,) if spec.get('shifts') == 'index8' else spec.get('shifts', (0, 1, 5, 31))
             for shift in (shifts if op == 'LEA' else (0,)):
                 s = Inputs(c, k, form)
-                s.operand((a_name,), a, 4); s.operand((b_name,), b, 6)
+                size = 8 if wide else 4
+                if wide:
+                    a, acc = a * 0x100000001, acc * 0x100000001
+                    b = integer.sext(b, 32) & ((1 << 64) - 1) if b_name == 'Sb' else b * 0x100000001
+                s.operand((a_name,), a, 4, size=size)
+                s.operand((b_name,), b, 6, size=size)
                 if c_name and (op != 'LEA' or form['hilo'] == 'HI' and form.get('sx32') != 'SX32'):
-                    s.operand((c_name,), acc, 8, size=c_width // 8 if op == 'IMAD' else 4)
+                    s.operand((c_name,), acc, 8, size=c_width // 8 if op == 'IMAD' else size)
                 effective = []
                 for n, value, reg in ((p, pred, 0), (q, prior, 1)):
                     if n:
@@ -394,7 +400,7 @@ def carry_cases(c, k, form, profiles):
                         effective.append(value ^ (form.get(n + '@not') == 'set'))
                     else: effective.append(0)
                 flips = tuple(form.get(n + suffix) == 'set' for n in operands)
-                if op == 'IADD3': result, pu, pv = integer.iadd3(a, b, acc, flips, extended, *effective)
+                if op == 'IADD3': result, pu, pv = integer.iadd3(a, b, acc, flips, extended, *effective, bits=size*8)
                 elif op == 'LEA':
                     s.fields['scaleU5'] = shift
                     result, pu = integer.lea(a, b, acc, shift, form['hilo']=='HI', form.get('sx32')=='SX32', flips, extended, effective[0])
@@ -402,11 +408,21 @@ def carry_cases(c, k, form, profiles):
                     result, pu = integer.imad(a,b,acc,mode,form['fmt']=='S32',flips[0] and not extended,flips[0] and extended,effective[0],addend_width=c_width)
                 rd = (4, 6, 8, 2)[index % 4]
                 expected = {s.output(('Rd','URd'),rd):result & 0xffffffff}
-                if op == 'IMAD' and mode == 'WIDE':
+                if wide or op == 'IMAD' and mode == 'WIDE':
                     expected[('UR' if k.mnemonic.startswith('U') else 'R') + str(rd+1)] = result >> 32
                 if pu is not None and source(k, 'Pu','UPu'): expected[s.output(('Pu','UPu'),0)] = pu
                 if op == 'IADD3' and source(k, 'Pv','UPv'): expected[s.output(('Pv','UPv'),1)] = pv
                 s.add(expected, form, imad_alias=op == 'IMAD')
+                if wide and pu != pv:
+                    s.fields['UPv'] = 0
+                    s.add({n:v for n,v in expected.items() if n != 'UP1'}, form)
+                if wide and index == 0:
+                    s.fields.update(UPg=2, URc='URZ', UPu='UPT', UPv='UPT')
+                    s.registers.update(UP2=0)
+                    s.add({n:s.registers[n] for n in ('UR4', 'UR5')}, form)
+                    s.fields['UPg'] = 'UPT'
+                    result = integer.iadd3(a, b, 0, flips, extended, *effective, bits=64)[0]
+                    s.add({'UR4':result & 0xffffffff, 'UR5':result >> 32}, form)
                 index += 1
     return c
 

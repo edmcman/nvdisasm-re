@@ -154,7 +154,7 @@ def names(op, cls, form):
     if op=='FCHK': return ['floating_forms','fchk_boundaries']
     if op in autocase_extended.FLOAT_OPS: return ['floating_forms']
     if op in ('IMAD','UIMAD'): out = ['arithmetic_edges','imad_forms']
-    elif op in ('IADD3','UIADD3','LEA','ULEA'): out = ['arithmetic_edges']
+    elif op in ('IADD3','UIADD3','UIADD3.64','LEA','ULEA'): out = ['arithmetic_edges']
     elif op in ('LOP3', 'ULOP3'): out = ['logic_domain', 'logic_edges']
     elif op == 'VIADDMNMX': out = ['integer_edges', 'packed_add_minmax']
     elif op == 'VIMNMX3': out = ['integer_edges', 'packed_minmax3']

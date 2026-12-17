@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 9425933,
-    "unresolved_semantics": 8767543,
-    "requirements": 181891,
-    "generated": 14776,
-    "covered_requirements": 161365,
-    "blocked": 20526,
+    "unresolved_semantics": 8766197,
+    "requirements": 182003,
+    "generated": 14881,
+    "covered_requirements": 161910,
+    "blocked": 20093,
     "manual": 0
   },
   "gaps": [
@@ -2290,11 +2290,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "ldg_256_memdesc__Ra64",
-      "count": 1152,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "ldg_256_uniform__Ra32",
       "count": 1152,
       "reason": "unresolved semantics"
@@ -2887,17 +2882,8 @@
     },
     {
       "cls": "stg_256_memdesc__Ra64",
-      "count": 198,
+      "count": 54,
       "reason": "unresolved semantics"
-    },
-    {
-      "cls": "stg_256_memdesc__Ra64",
-      "count": 429,
-      "reason": "no usable reference/operand adapter",
-      "unit": "interactions",
-      "attempts": {
-        "neutral memory profile needs an issued nonzero access": 144
-      }
     },
     {
       "cls": "stg_256_uniform__Ra32",
@@ -3247,32 +3233,6 @@
     {
       "cls": "ugetnextworkid_",
       "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URURUR_URURUR",
-      "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "partial operand adapter unavailable",
-      "unit": "interactions"
-    },
-    {
-      "cls": "uiadd3_64_x__URURUR_URURUR",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64_x__URsIUR_RIR",
-      "count": 16,
       "reason": "unresolved semantics"
     },
     {
