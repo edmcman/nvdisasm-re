@@ -82,17 +82,28 @@ def ranges(addresses, memory=None):
 def execute(image, case, trace, steps):
     request = case._request(image, dict(address=0, size=0))
     request["kernel"]["max_steps"] = steps
+    if getattr(trace, 'native', False):
+        from sass.emulate import discovery_native
+        result, memory = discovery_native.execute(image, request, case, trace)
+        return result, list(ranges(trace.reads)), list(ranges(trace.writes, memory))
     kernel = discovery_trace.Kernel(request, image["arch"], trace)
     result = callbacks.run(request, kernel, image["arch"], block_ids=case.blocks())
     return result, list(ranges(trace.reads)), list(ranges(trace.writes, kernel.global_memory))
 
 
-def replay(image, case, *, max_steps=None, max_memory=MAX_MEMORY):
+def replay(image, case, *, max_steps=None, max_memory=MAX_MEMORY, native=False, fusion=True):
     if isinstance(case, dict): case = Case(**case)
     if sum(len(m["hex"]) // 2 for m in case.memory) > max_memory:
         raise ValueError("initial memory exceeds global memory budget")
     trace = discovery_trace.Trace(image, case.allocations, max_memory)
-    result, reads, writes = execute(image, case, trace, max_steps or case.stats["max_steps"])
+    trace.native = native and not trace.has_assertions
+    trace.fusion = fusion
+    steps = max_steps or case.stats["max_steps"]
+    try: result, reads, writes = execute(image, case, trace, steps)
+    except (RuntimeError, ValueError, NotImplementedError):
+        if not trace.native: raise
+        trace = discovery_trace.Trace(image, case.allocations, max_memory)
+        result, reads, writes = execute(image, case, trace, steps)
     if reads != case.reads: raise ValueError("replay read ranges differ")
     if writes != case.writes: raise ValueError("replay written ranges or final bytes differ")
     return result
@@ -217,11 +228,13 @@ def generator(seed, pattern, repairs):
             offset = a-start
             return word(start) >> (8*offset) & 255
         return word(a & ~3) >> (8*(a%4)) & 255
+    byte.repairs = repairs
+    byte.pattern = pattern
     return byte
 
 
 def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars=(), pattern="small",
-             max_blocks=MAX_BLOCKS, max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False):
+             max_blocks=MAX_BLOCKS, max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False, provenance=False, native=True, fusion=True):
     grid, block, threads = launch.geometry(grid=grid, block=block)
     ids = select_blocks(prod(grid), max_blocks)
     if pattern not in ("small", "random", "boundary"): raise ValueError(f"unknown pattern {pattern}")
@@ -238,6 +251,8 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
     values = [arguments.get(i, (i + 1) << 32 if i in ptrs else
               min(threads, 16, (1 << (8*n)) - 1) if n <= 8 else 0) for i, n in enumerate(sizes)]
     first = Candidate(tuple(launch.serialize_arguments(sizes, values)), frozenset(Source('arg', i, 0, 8) for i in ptrs))
+    tracking = provenance or approximate or report is not None or any(
+        r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
     queue, seen, failures = deque([first]), {first}, []
     widths, roles, assertions = set(), defaultdict(set), []
     def remember(trace):
@@ -253,13 +268,23 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
         case = Case(2 if ids else 1, *identity(image), list(grid), list(block), [p.hex() for p in candidate.arguments],
                     allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=list(failures)), block_ids=ids)
         trace = discovery_trace.Trace(image, allocations, max_memory,
-                                      generator(seed, pattern, candidate.repairs), approximate=approximate)
+                                      generator(seed, pattern, candidate.repairs), approximate=approximate, provenance=tracking)
+        trace.native = native and not approximate and not trace.has_assertions
+        trace.fusion = fusion
         try:
             result, case.reads, case.writes = execute(image, case, trace, max_steps)
             if not trace.accesses:
                 trace.failure = ("inactive", trace.first_decision[1] if trace.first_decision else trace.control)
                 raise ValueError("no global memory activity")
-        except (RuntimeError, ValueError) as error:
+        except (RuntimeError, ValueError, NotImplementedError) as error:
+            if trace.native and tracking and trace.failure is None and "instruction limit" not in str(error):
+                native = False
+                queue.appendleft(candidate)
+                continue
+            if not tracking:
+                tracking = True
+                queue.appendleft(candidate)
+                continue
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)
             if trace.failure is None: raise
             kind, sources = trace.failure
@@ -273,7 +298,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
         finally: remember(trace)
         case.memory = list(ranges(trace.initial, trace.initial))
         case.stats.update(sampled=ids is not None, blocks=len(case.blocks()), total_blocks=prod(grid), threads=result["threads"], total_threads=threads,
-                          steps=result["steps"], visited=result["visited"], accesses=trace.accesses,
+                          provenance=trace.tracking, engine="native" if trace.native else "reference", steps=result["steps"], visited=result["visited"], accesses=trace.accesses,
                           branch_outcomes=len(trace.branches), initial_bytes=len(trace.initial), touched_bytes=trace.used,
                           address_inputs=trace.labels(trace.addresses), control_inputs=trace.labels(trace.control),
                           stored_inputs=trace.labels(trace.stored), inferred_widths=[dict(address=a, width=w) for a,w in sorted(widths)],
@@ -285,7 +310,10 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
                                             first.arguments[s.index][s.start:s.stop] != candidate.arguments[s.index][s.start:s.stop]],
                           assertions=assertions,
                           approximations=[dict(r, affects=sorted(r['affects'])) for _, r in sorted(trace.approximations.items())])
-        try: replay(image, case, max_memory=max_memory)
+        if not trace.tracking:
+            for key in ('address_inputs', 'control_inputs', 'stored_inputs', 'inferred_widths', 'argument_roles'):
+                del case.stats[key]
+        try: replay(image, case, max_memory=max_memory, native=trace.native, fusion=fusion)
         except RuntimeError as error:
             if not case.stats['approximations'] or not discovery_trace.unresolved_approximation(str(error)): raise
             case.status = 'unverified'

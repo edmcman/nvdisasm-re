@@ -1154,7 +1154,7 @@ event, and an explicit `sass_grid_wait` runtime handler may provide acquisition.
 
 Added 2026-12-15. Given a kernel and a known grid and block, `sass-discover` searches
 for inputs that produce global memory activity and finish within the execution budgets.
-Strict discovery emits cases only after successful reference replay. Opt-in approximate
+Strict discovery emits cases only after successful strict replay. Opt-in approximate
 discovery can also emit explicitly unverified candidates.
 This requires the emulator's C++ compiler and no GPU.
 
@@ -1188,6 +1188,8 @@ the batch with nonzero status. Earlier successful records remain in the file.
   share the normal output stream. An unverified record includes `stats.approximations`
   and `stats.verification_error`. `--replay` always runs strictly, including when given
   `--approximate` or an unverified record. Version-1 records without status mean verified.
+- `--provenance` collects full byte dependencies. It is also enabled by verbose diagnostics,
+  approximation and assertion-bearing kernels, and after a failed speculative attempt.
 - `--verbose` reports byte-field dependencies, argument roles, repairs and assertion
   diagnostics. Normal stderr summaries include verification status and repair counts.
 
@@ -1205,11 +1207,66 @@ discovery.replay(image, case.json())
 ```
 
 The Python keyword arguments `arguments={index: integer}`, `pointers`, `scalars`, `pattern`,
-`max_attempts`, `max_steps`, `max_memory` and `approximate=False` correspond to the CLI options. Pass
+`max_attempts`, `max_steps`, `max_memory`, `provenance=False` and `approximate=False` correspond to the CLI options. Pass
 `report=print` for diagnostics. `case.request(image, output)` creates a normal launch
 request for a known output layout. Saved argument strings are little-endian hex payloads.
 The case includes the code SHA-256, architecture, allocation intervals, initial RAM
 regions, coalesced read ranges, final bytes of every written range and generation statistics.
+
+### Native discovery and instrumentation (2026-12-17)
+
+The default first candidate runs without byte dependencies on the native emulator.
+C++ performs instruction execution, allocation checks, input initialization, access
+tracking and branch counting. Input bytes use the same BLAKE2s-derived words as the
+reference engine; overlapping loads and writes preserve already initialized bytes.
+Sparse 256-byte pages carry initialized, initial-input, read and written bitmaps.
+Default generation and strict replay share one compiled library and the existing disk cache.
+Replay uses fresh state with initialization disabled, and compares read ranges and
+final written bytes. There are no Python callbacks in the native execution loop.
+
+A failed speculative execution restarts the same candidate with full provenance;
+the restart consumes no additional attempt and adds no failure to the repair history.
+Full provenance also uses generated C++ where supported. Arithmetic propagates interned
+integer IDs for lazy unions; extracts, concatenation and memory retain byte slices.
+Python resolves the reported dependency graph for repairs and diagnostics. Global
+memory dependency roots are compacted between sampled blocks; lane and shared-memory
+dependency state is released there. The reference observer uses the same lazy-ID
+strategy. Assertion recognition and approximate execution retain the reference path.
+Unsupported native forms also fall back to reference execution.
+
+`stats.provenance` records whether dependency tracking ran, and `stats.engine` records
+the successful generation engine. Without provenance, dependency statistics
+(`address_inputs`, `control_inputs`, `stored_inputs`, `argument_roles`, `inferred_widths`)
+are absent. Arguments, memory, accesses, branches, step counts, visited PCs, repairs and
+verification remain available. Saved case versions and the replay format are unchanged.
+
+`discovery.generate(..., native=False)` selects reference execution. Public
+`discovery.replay(image, case)` defaults to independent reference replay;
+`native=True` requests native replay with reference fallback for unsupported forms.
+Native-generated cases are checked against independent Python replay in the differential
+suite and the VINE benchmarks.
+
+Register-only sequences of up to sixteen instructions are fused for untracked,
+single-warp discovery launches. Memory operations, transfers, synchronization,
+collectives, suspending operations and potentially faulting primitives end a sequence.
+The scheduler disables fusion for multiple warps, multiple concurrently resident
+blocks, traces, suspended lanes and any active lane lacking the budget for the whole
+sequence. It retains individual instruction counts, visited PCs and fault positions.
+`fusion=False` disables this optimization. Full-provenance fusion remains disabled
+because its performance has not been established.
+
+On the two-block VINE BERT FP16 benchmark (2,596,864 lane instructions), generation
+and strict replay took 558.13 s with eager reference tracking and 137.94 s with lazy
+reference tracking. Native compilation took 5.57 s separately. Two warm native runs
+took 0.486 and 0.482 s including replay. This multi-warp workload cannot use fusion.
+A separate pinned CPU comparison against the earlier native implementation measured
+101.1 to 104.1 ms for generation and 95.2 to 98.2 ms for replay. We accepted that
+roughly 3% overhead for the shared scheduler.
+
+The isolated fusion benchmark ran a single warp through 2,000 iterations with
+sixteen consecutive IADD3 operations per iteration. Median warm time across five
+runs fell from 33.72 to 7.25 ms with identical generated cases. This measures a
+register-heavy loop and does not predict the gain on memory-heavy kernels.
 
 ### Instruction budget (2026-12-17)
 
@@ -1277,7 +1334,7 @@ bytes. The eightfold difference in grid size had little effect on peak memory he
 The first attempt assigns each eight-byte argument a separate 1 GiB sparse address
 range starting at a multiple of 4 GiB. Smaller scalars start at the smaller of 16 and
 the launch thread count. Larger by-value parameters start as zero-filled byte arrays.
-The reference engine runs with launch scope and the usual round-robin schedule. Only
+The common scheduler runs with launch scope and the usual round-robin schedule. Only
 bytes read before a write enter the initial state; sparse allocations do not eagerly
 allocate their virtual extent.
 

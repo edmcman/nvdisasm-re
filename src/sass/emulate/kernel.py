@@ -82,7 +82,7 @@ class Kernel(machine.Library):
                             writes={f"{file}{n}": values[j] for j, (file, n) in enumerate(dests)}))
         return out
 
-    def run(self, request, workers=None, step_lane=None, block_ids=None):
+    def run(self, request, workers=None, step_lane=None, block_ids=None, run_args=None):
         """The response to a kernel request; raises with the scheduler's message on failure."""
         kernel = request["kernel"]; code, base, count, block, max_steps = schedule.launch(kernel)
         name, out = kernel.get("name"), request["output"]
@@ -110,14 +110,14 @@ class Kernel(machine.Library):
             run = Launch(first, last, block, max_steps, traced, image, seeds, len(named),
                             (ctypes.c_uint32 * 3)(*dims), (ctypes.c_uint32 * 3)(*grid), indices("TID"), indices("CTAID"), sr["SR_LANEID"], {"thread": 0, "block": 1, "launch": 2}[scope], int(reverse),
                             ctypes.pointer(env), count, address, size, stride, outputs, visited, trace, step_lane or Step())
-            self.lib.sass_run(ctypes.byref(run), ctypes.byref(result), *self.run_args)
+            self.lib.sass_run(ctypes.byref(run), ctypes.byref(result), *(self.run_args if run_args is None else run_args))
             return result, bytes(outputs)[:(last - first) * size], bytes(visited), trace
 
         parts = []
         try:
             if block_ids is not None:
-                if not step_lane or size or traced or scope != "launch":
-                    raise ValueError("block selection requires discovery callbacks")
+                if not (step_lane or getattr(self, "block_selection", False)) or size or traced or scope != "launch":
+                    raise ValueError("block selection requires a launch-scoped executor with no outputs or trace")
                 steps, visited = 0, set()
                 for j in block_ids:
                     result, _, flags, _ = part((j * block, (j + 1) * block))

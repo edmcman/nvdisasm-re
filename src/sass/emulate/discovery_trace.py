@@ -5,7 +5,7 @@ from functools import lru_cache
 from hashlib import blake2s
 from weakref import proxy
 from sass.decode import ir
-from sass.emulate import reference
+from sass.emulate import discovery_dependencies, reference
 from sass.semantics import bitvec, ordered
 
 
@@ -23,9 +23,6 @@ class Source:
                 return name if self.start == 0 and self.stop == sizes[self.index] <= 8 else f"{name}[{self.start}:{self.stop}]"
             case "mem": return f"mem{self.start:#x}[{self.stop-self.start}]"
             case _: return f"{self.kind}{self.index}"
-
-
-EMPTY = frozenset()
 
 
 def merged(sources):
@@ -86,7 +83,8 @@ def word(seed, address, pattern):
 
 
 class Trace:
-    def __init__(self, image, regions, limit, generate=None, approximate=False):
+    def __init__(self, image, regions, limit, generate=None, approximate=False, provenance=True):
+        self.pool = discovery_dependencies.Pool()
         self.regions, self.limit, self.generate = regions, limit, generate
         self.initial, self.reads, self.writes = {}, set(), set()
         self.used = 0
@@ -104,7 +102,7 @@ class Trace:
         self.assertions, self.first_decision = [], None
         self.direct_assertions = set()
         self.has_assertions = any(r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
-        self.tracking = generate is not None or approximate or self.has_assertions
+        self.tracking = generate is not None and provenance or approximate or self.has_assertions
         for i, relocation in enumerate(image.get('relocations', ())):
             section = relocation['section']
             if relocation['symbol'] != '__assertfail' or relocation.get('addend', 0): continue
@@ -115,6 +113,8 @@ class Trace:
             if owner and owner != image['name']: continue
             address = (int(bank) << 32) + relocation['offset']
             self.parameters.update((address+j, frozenset((Source('assert', i, j, j+1),))) for j in range(8))
+
+        self.parameters = {a: self.pool.collect(tags) for a, tags in self.parameters.items()}
 
     def fields_in(self, sources):
         result = set()
@@ -160,7 +160,7 @@ class Trace:
         (self.writes if write else self.reads).update(span)
         if write: return
         ram = lane.state.memory["ram"]
-        if not self.tracking:
+        if self.generate is None and not self.tracking:
             missing = next((a for a in span if a not in ram), None)
             if missing is not None: raise ValueError(f"missing initial byte at {missing:#x}")
             return
@@ -170,13 +170,14 @@ class Trace:
             if a not in ram:
                 if self.generate is None: raise ValueError(f"missing initial byte at {a:#x}")
                 ram[a] = self.initial[a] = self.generate(a, pc, address, size, group)
-                self.loads[a] = record
-            if a not in self.global_tags: self.global_tags[a] = frozenset((Source("mem", address, a, a+1),))
+                if self.tracking: self.loads[a] = record
+            if self.tracking and a not in self.global_tags: self.global_tags[a] = self.pool.source(Source("mem", address, a, a+1))
 
 
 class Observer:
     def __init__(self, lane, trace, shared):
         self.lane, self.trace = proxy(lane), trace
+        self.pool = trace.pool
         self.tags = dict(ram=trace.global_tags, shared=shared, localmem={}, cbank=trace.parameters)
         self.regs, self.temps, self.compact = {}, {}, {}
         self.frame = self.decision = None
@@ -187,7 +188,7 @@ class Observer:
             parts = self.temps.get(index, ())
             self.compact[index] = (
                 parts[0] if parts and parts.count(parts[0]) == len(parts)
-                else merged(EMPTY.union(*dict.fromkeys(parts))))
+                else self.pool.union(*parts))
         return self.compact[index]
 
     def assign(self, target, parts):
@@ -196,35 +197,39 @@ class Observer:
         self.compact.pop(index, None)
 
     def sources(self, expr):
-        if isinstance(expr, ordered.Handle) or expr.op == 'temp': return self.joined(ordered.temp_index(expr))
-        return frozenset().union(*self.parts(expr))
+        if isinstance(expr, ordered.Handle) or expr.op == 'temp': return self.pool.resolve(self.joined(ordered.temp_index(expr)))
+        return self.pool.resolve(self.pool.union(*self.parts(expr)))
 
     def indexed(self, expr): return not self.index_temps.isdisjoint(inputs(expr))
 
     def parts(self, expr):
-        if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (EMPTY,))
+        if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (0,))
         n = max(1, (expr.w + 7)//8)
         match expr.op, expr.args:
-            case "temp", _: return self.temps.get(ordered.temp_index(expr), (EMPTY,)*n)
+            case "temp", _: return self.temps.get(ordered.temp_index(expr), (0,)*n)
             case "extract", (value, hi, lo) if lo % 8 == 0:
                 return self.parts(value)[lo//8:hi//8+1]
             case "concat", args: return tuple(s for a in reversed(args) for s in self.parts(a))
             case "zext", (value,):
                 parts = self.parts(value)
-                return parts + (EMPTY,)*(n-len(parts))
-            case "const", _: return (EMPTY,)*n
+                return parts + (0,)*(n-len(parts))
+            case "const", _: return (0,)*n
             case _:
                 match inputs(expr):
-                    case (): return (EMPTY,)*n
+                    case (): return (0,)*n
                     case (i,): tags = self.joined(i)
-                    case indices: tags = EMPTY.union(*map(self.joined, indices))
-                if self.trace.has_assertions and any(s.kind == 'assert' for s in tags): tags = frozenset(s for s in tags if s.kind != 'assert')
+                    case indices: tags = self.pool.union(*map(self.joined, indices))
+                if self.trace.has_assertions:
+                    tags = self.pool.collect(s for s in self.pool.resolve(tags) if s.kind != 'assert')
                 return (tags,)*n
 
     def __call__(self, frame, statement, value):
         trace = self.trace
         if not trace.tracking:
             match statement:
+                case ordered.Branch(condition):
+                    pc = self.lane.pc() - self.lane.kernel.base
+                    trace.branches[pc, frame.position, bool(value(condition))] += 1
                 case ordered.ReadMemory(expr, 'ram', address) | ordered.WriteMemory('ram', address, expr):
                     trace.access(self.lane, value(address), expr.w//8, isinstance(statement, ordered.WriteMemory), frozenset())
             return
@@ -241,21 +246,21 @@ class Observer:
                     if role != 'count' or self.indexed(expression): trace.use(self.sources(expression), role)
             case ordered.ReadRegister(target, (file, index, 1)) if target.w != 64:
                 key = file, index
-                self.assign(target, self.regs.get(key, (EMPTY,)*max(1, target.w//8)))
+                self.assign(target, self.regs.get(key, (0,)*max(1, target.w//8)))
                 if key in self.index_regs or file == 'SR' and index in self.lane.kernel.thread_registers:
                     self.index_temps.add(ordered.temp_index(target))
             case ordered.ReadRegister(target, location):
                 parts = tuple(s for k in register_keys(location)
-                    for s in self.regs.get(k, (EMPTY,)*max(1, target.w//8//location[2])))
+                    for s in self.regs.get(k, (0,)*max(1, target.w//8//location[2])))
                 self.assign(target, parts)
                 if any(k in self.index_regs or k[0] == 'SR' and k[1] in self.lane.kernel.thread_registers for k in register_keys(location)):
                     self.index_temps.add(ordered.temp_index(target))
                 if target.w == 64:
-                    trace.fields.update(s for s in merged(frozenset().union(*parts)) if s.kind == 'arg' and s.stop-s.start == 8)
+                    trace.fields.update(s for s in self.pool.resolve(self.pool.union(*parts)) if s.kind == 'arg' and s.stop-s.start == 8)
             case ordered.WriteRegister(location, expr):
                 parts = self.parts(expr)
                 count = max(1, len(parts)//location[2])
-                if self.flow: parts = tuple(tags | self.flow for tags in parts)
+                if self.flow: parts = tuple(self.pool.union(tags, self.pool.collect(self.flow)) for tags in parts)
                 indexed = self.indexed(expr)
                 keys = register_keys(location)
                 if len(keys) == 1: self.regs[keys[0]] = parts
@@ -270,7 +275,7 @@ class Observer:
                 runtime.outputs = results
                 runtime.dependencies = tags
                 for result in results:
-                    self.assign(result, (tags,)*max(1, result.w//8) if not isinstance(result, ordered.Handle) else (tags,))
+                    self.assign(result, (self.pool.collect(tags),)*max(1, result.w//8) if not isinstance(result, ordered.Handle) else (self.pool.collect(tags),))
             case ordered.Branch(condition):
                 sources = self.sources(condition)
                 trace.control.update(trace.use(sources, "control"))
@@ -293,12 +298,12 @@ class Observer:
                     sources = self.sources(expr) | self.flow
                     if space == "ram": trace.stored.update(trace.use(sources, "stored"))
                     parts = self.parts(expr)
-                    tags.update(zip(span, (dependencies | self.flow for dependencies in parts) if self.flow else parts))
+                    tags.update(zip(span, (self.pool.union(dependencies, self.pool.collect(self.flow)) for dependencies in parts) if self.flow else parts))
                 else:
-                    if space == 'cbank': trace.fields.update(merged(frozenset().union(*(tags.get(a, ()) for a in span))))
+                    if space == 'cbank': trace.fields.update(self.pool.resolve(self.pool.union(*(tags.get(a, 0) for a in span))))
                     indirect = frozenset(s for s in self.sources(address) if s.kind == 'approx') | self.flow
-                    parts = tuple(tags.get(a, frozenset()) for a in span)
-                    self.assign(expr, tuple(dependencies | indirect for dependencies in parts) if indirect else parts)
+                    parts = tuple(tags.get(a, 0) for a in span)
+                    self.assign(expr, tuple(self.pool.union(dependencies, self.pool.collect(indirect)) for dependencies in parts) if indirect else parts)
 
 
 class Kernel(reference.Kernel):
@@ -320,6 +325,13 @@ class Kernel(reference.Kernel):
 
     def group(self, threads, scope):
         lanes = super().group(threads, scope)
+        if self.trace.tracking:
+            previous, pool = self.trace.pool, discovery_dependencies.Pool()
+            roots = set(self.trace.global_tags.values()) | set(self.trace.parameters.values())
+            remap = {index: pool.collect(previous.resolve(index)) for index in roots}
+            self.trace.global_tags = {a: remap[index] for a, index in self.trace.global_tags.items()}
+            self.trace.parameters = {a: remap[index] for a, index in self.trace.parameters.items()}
+            self.trace.pool = pool
         shared = {}
         for lane in lanes:
             lane.__class__ = Lane

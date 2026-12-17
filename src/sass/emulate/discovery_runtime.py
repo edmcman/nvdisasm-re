@@ -36,7 +36,7 @@ class Runtime(runtime.Runtime):
         self.trace.approximations.setdefault(key, dict(operation='MUFU.'+operation.upper(), pc=pc, affects=set()))
         tags = self.dependencies | {Source('approx', key, 0, 1)}
         for target in self.outputs:
-            observer.assign(target, (frozenset(tags),)*max(1, target.w//8))
+            observer.assign(target, (observer.pool.collect(tags),)*max(1, target.w//8))
         return fp32(operation, args[0])
 
 

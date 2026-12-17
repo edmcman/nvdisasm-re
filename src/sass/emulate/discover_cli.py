@@ -1,4 +1,4 @@
-"""Generate or replay concrete kernel inputs on the reference emulator."""
+"""Generate or replay concrete kernel inputs with bounded global memory."""
 import argparse, json, struct, sys
 from contextlib import nullcontext
 from math import prod
@@ -42,6 +42,7 @@ def main(argv=None):
     parser.add_argument("--max-steps", type=positive)
     parser.add_argument("--max-memory", type=positive, default=discovery.MAX_MEMORY, help="distinct global bytes")
     parser.add_argument("--replay", type=Path, metavar="FILE")
+    parser.add_argument("--provenance", action="store_true", help="collect full input dependencies")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--approximate", action="store_true", help="allow discovery-only FP32 MUFU approximations")
     parser.add_argument("-o", "--output", type=Path)
@@ -89,7 +90,7 @@ def main(argv=None):
                                           pattern=args.pattern, max_blocks=args.max_blocks, max_attempts=args.max_attempts,
                                           max_steps=args.max_steps or discovery.MAX_STEPS,
                                           max_memory=args.max_memory, report=log if args.verbose else None,
-                                          approximate=args.approximate)
+                                          approximate=args.approximate, provenance=args.provenance)
                 print(json.dumps(case.json()), file=dest, flush=True)
                 log(f"{summary(case, case.status == 'verified')}, {case.status} in {case.stats['attempts']} attempts, "
                     f"{case.stats['steps']} steps, {case.stats['initial_bytes']} input bytes, "

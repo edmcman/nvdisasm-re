@@ -33,6 +33,7 @@ EXIT;
 
 
 def generate(body, extra="", shared="", grid=1, **options):
+    options.setdefault("provenance", True)
     image = cubin.kernel_image(assemble_cubin(program(body, extra, shared)), "k")
     return discovery.generate(image, grid=grid, block=2, **options)
 
@@ -42,8 +43,8 @@ def words(regions):
 
 
 def test_replay(times3):
-    case = discovery.generate(times3, grid=2, block=3, seed=42)
-    assert case == discovery.generate(times3, grid=2, block=3, seed=42)
+    case = discovery.generate(times3, grid=2, block=3, seed=42, provenance=True)
+    assert case == discovery.generate(times3, grid=2, block=3, seed=42, provenance=True)
     assert case.stats["address_inputs"] == ["arg0", "arg1"]
     assert words(case.writes) == [3*x + 1 for x in words(case.memory)]
     assert case.stats["initial_bytes"] == 24
@@ -661,7 +662,7 @@ def test_sampled_residency(times3, monkeypatch):
         return lanes
 
     monkeypatch.setattr(discovery_trace.Kernel, "group", track)
-    case = discovery.generate(times3, grid=65536, block=4)
+    case = discovery.generate(times3, grid=65536, block=4, native=False)
     assert starts == [4 * i for i in case.block_ids] * 2
 
 
