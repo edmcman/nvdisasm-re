@@ -47,25 +47,37 @@ class Program(kernel.Kernel):
 def compiled(arch, code, base): return Program(arch, code, base)
 
 
+@cache
+def register(name):
+    file, index = re.fullmatch(r"(UR|UP|R|P)(\d+)", name).groups()
+    return machine.FILES[file], int(index)
+
+
 def run(request, engine, arch):
     spec = request['kernel']
     scope, _ = schedule.options(spec)
     _, base, count, block, _ = schedule.launch(spec)
-    lanes = []
-    for first in range(0, count, block if scope != 'thread' else 1):
-        indices = range(first, min(first + (block if scope != 'thread' else 1), count))
-        group = engine.group(indices, scope)
-        for index, lane in zip(indices, group):
-            for name, value in schedule.seeds(spec, index, block).items(): lane.seed(name, value)
-        lanes.extend(group)
+    out = request['output']
+    width = int(out.get('size', 4))
+    unit = block if scope != 'thread' else 1
+    lanes = {}
+
+    def start_group(index):
+        first = index - index % unit
+        indices = range(first, min(first + unit, count))
+        for i, lane in zip(indices, engine.group(indices, scope)):
+            for name, value in schedule.seeds(spec, i, block).items(): lane.seed(name, value)
+            lanes[i] = lane
+
     program = compiled(arch, bytes.fromhex(spec['code']), base)
     trace = []
     async_states = {}
-    predication = {}
+    predication, guards = {}, {}
 
     @kernel.Step
     def step(index, thread, warp, message, size, progressed):
         try:
+            if index not in lanes: start_group(index)
             lane = lanes[index]
             w = warp.contents
             context = dict(request.get('context', {}))
@@ -85,27 +97,34 @@ def run(request, engine, arch):
                                        operand_groups={name: [list(row)[:w.groups.contents.spans[j]] for row in w.groups.contents.words[j]]
                                                        for j, name in enumerate(primitive.OPERAND_GROUPS)
                                                        if w.groups and w.groups.contents.spans[j]})
-            decoded = program.instructions[(thread.contents.pc - base) // 16].decoded
+            t = thread.contents
+            pc = t.pc
+            decoded = program.instructions[(pc - base) // 16].decoded
             if decoded.klass.mnemonic == 'CCTL': context['cache'] = machine.Cache(program.lib, w.cache)
-            pc = thread.contents.pc
             if index not in predication:
-                predication[index] = "Pg" not in decoded.klass.operand_types or \
-                                    schedule.operand(arch, lane, decoded, "Pg") ^ decoded.env.get(("Pg", "not"), 0)
+                if pc not in guards:
+                    if "Pg" in decoded.klass.operand_types:
+                        guards[pc] = schedule.operand_location(arch, decoded, "Pg"), decoded.env.get(("Pg", "not"), 0)
+                    else: guards[pc] = ("const", 1), 0
+                location, negate = guards[pc]
+                predication[index] = schedule.read_operand(lane, location) ^ negate
             taken = predication[index]
             status = lane.step(decoded, context)
             if status == ordered.Status.FAULT: raise schedule.Fault("instruction fault")
             if status not in (None, ordered.Status.COMPLETE, ordered.Status.SUSPENDED):
                 raise schedule.Fault("invalid instruction status")
             progressed[0] = int(getattr(lane, "progressed", True))
-            t = thread.contents
             t.pc = lane.pc()
             writes = lane.writes(pc) if taken else {}
             if status != ordered.Status.SUSPENDED and spec.get("trace") and index < int(spec.get("trace_threads", 1)):
                 trace.append(dict(thread=index, pc=pc - base, text=decoded.text, writes=writes))
             for name, value in writes.items():
-                file, i = re.fullmatch(r"(UR|UP|R|P)(\d+)", name).groups()
-                getattr(t, machine.FILES[file])[int(i)] = value
-            if status != ordered.Status.SUSPENDED: del predication[index]
+                file, i = register(name)
+                getattr(t, file)[i] = value
+            if status != ordered.Status.SUSPENDED:
+                del predication[index]
+                if not width and not t.pc:
+                    del lanes[index], async_states[index]
             return kernel.STEP_SUSPENDED if status == ordered.Status.SUSPENDED else kernel.STEP_COMPLETE
         except Exception as error:
             data = str(error).encode()[:size - 1] + b'\0'
@@ -114,7 +133,7 @@ def run(request, engine, arch):
 
     response = program.run(dict(request, kernel=dict(spec, trace=False)), step_lane=step)
     if spec.get('trace'): response['trace'] = trace
-    out = request['output']
-    response['outputs'] = [engine.output(lane, int(out['address']) + i * int(out.get('stride', 4)), int(out.get('size', 4))).hex()
-                           for i, lane in enumerate(lanes)]
+    if width:
+        address, stride = int(out['address']), int(out.get('stride', 4))
+        response['outputs'] = [engine.output(lanes[i], address + i * stride, width).hex() for i in range(count)]
     return response

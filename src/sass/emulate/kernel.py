@@ -122,7 +122,7 @@ class Kernel(machine.Library):
                 raise RuntimeError(self.message(min(failed, key=lambda r: r.group), name, max_steps))
             data = b"".join(o for _, o, _, _ in parts)
             visited = sorted(16 * i for i in range(len(code) // 16) if any(v[i] for _, _, v, _ in parts))
-            response = dict(outputs=[data[i * size:(i + 1) * size].hex() for i in range(count)], threads=count,
+            response = dict(outputs=[data[i * size:(i + 1) * size].hex() for i in range(count)] if size else [""] * count, threads=count,
                             steps=sum(r.steps for r, _, _, _ in parts), visited=visited, exit="EXIT")
             if traced: response["trace"] = [s for _, _, _, t in parts for s in self.steps(t)]
             return response
