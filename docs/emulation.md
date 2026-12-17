@@ -217,6 +217,48 @@ to expand definitions inline for comparison or troubleshooting. `machine.Fragmen
 and `kernel.Kernel` expose the same option. Direct `cxx.instruction` and `cxx.Lower`
 retain inline expansion unless given a definition-use collector.
 
+### Native instrumentation and fusion
+
+Pass `fusion=True` to `kernel.Kernel` to combine up to sixteen consecutive
+register instructions for one warp in launch scope. Memory accesses, control
+transfers and synchronization end a sequence. Tracing and short instruction
+budgets retain single stepping. With fusion enabled, hooks can observe several
+instructions for one lane before the next lane starts. Leave fusion disabled
+when hooks depend on the order of events across lanes.
+
+Instrumentation is supplied at compilation time:
+
+```python
+from sass.emulate import kernel
+from sass.semantics import ordered
+
+class CountStores:
+    preamble = '#include "store_counter.hpp"\n'
+    headers = (header_path,)
+
+    def declarations(self, types, suspends):
+        return []
+
+    def before(self, statement, position, lower, target, value):
+        if isinstance(statement, ordered.WriteMemory):
+            lower.emit('count_store();')
+
+engine = kernel.Kernel(arch, code, base, instrumentation=CountStores())
+```
+
+`preamble` supplies C++ declarations or includes. `headers` explicitly lists all
+external headers, including transitive dependencies: their parent directories enter
+the include path and their paths and contents enter the compilation-cache key.
+`declarations(types, suspends)` emits function-local C++; `before(...)` emits C++ at an
+ordered statement's execution position. `lower` is the C++ expression emitter;
+`target` names an ordered result and `value` lowers an operand. These Python methods
+run during code generation, and their emitted C++ runs during execution. Resumable
+operations can execute a hook again when polled.
+
+For direct source generation, pass the same object to
+`codegen.kernel(..., instrumentation=hooks)` and its headers to
+`build.library(source, stem, headers=hooks.headers)` when compiling that source.
+
 ## Primitives and floating point
 
 The runtime primitives (`sass.semantics.primitive`) are what the IR cannot express: other lanes'

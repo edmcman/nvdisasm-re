@@ -27,8 +27,8 @@ def compiler():
 def flags(): return [*os.environ.get("SASS_CXXFLAGS", "").split(), *FLAGS]
 
 
-def path(source, stem):
-    key = hashlib.sha256(b"\0".join([source.encode(), *(p.read_bytes() for p in SOURCES), compiler().encode(), *map(str.encode, flags())]))
+def path(source, stem, headers=()):
+    key = hashlib.sha256(b"\0".join([source.encode(), *(p.read_bytes() for p in SOURCES), *(str(p.absolute()).encode() + b"\0" + p.read_bytes() for p in headers), compiler().encode(), *map(str.encode, flags())]))
     return CACHE / "emulate" / f"{stem}-{key.hexdigest()[:16]}.so"
 
 
@@ -58,16 +58,18 @@ def check_fp_control(lib):
                            "the loading process must clear them before loading the runtime")
 
 
-def library(source, stem):
+def library(source, stem, headers=()):
     """The loaded shared library compiled from C++ `source` (which may include `sass/...` headers)."""
+    headers = tuple(Path(p) for p in headers)
     source += FP_CONTROL_SOURCE
-    out = path(source, stem)
+    out = path(source, stem, headers)
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
             cpp, so = Path(tmp, f"{stem}.cpp"), Path(tmp, f"{stem}.so")
             cpp.write_text(source)
-            subprocess.run([CXX, *flags(), "-I", str(INCLUDE), "-o", str(so), str(cpp)], check=True)
+            subprocess.run([CXX, *flags(), "-I", str(INCLUDE),
+                            *(arg for parent in dict.fromkeys(p.absolute().parent for p in headers) for arg in ("-I", str(parent))), "-o", str(so), str(cpp)], check=True)
             os.replace(so, out)
     lib = ctypes.CDLL(str(out))
     check_fp_control(lib)

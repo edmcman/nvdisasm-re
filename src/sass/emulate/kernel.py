@@ -43,13 +43,13 @@ def location(arch, name):
 
 
 class Kernel(machine.Library):
-    def __init__(self, arch, code, base, fp="exact", definition_calls=True):
+    def __init__(self, arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=False):
         from sass.emulate import codegen
-        source, self.instructions = codegen.kernel(arch, code, base, fp, definition_calls)
-        self.initialize(source, arch, code, base)
+        source, self.instructions = codegen.kernel(arch, code, base, fp, definition_calls, instrumentation, fusion)
+        self.initialize(source, arch, code, base, headers=getattr(instrumentation, "headers", ()))
 
-    def initialize(self, source, arch, code, base, *args):
-        super().__init__(source, "kernel")
+    def initialize(self, source, arch, code, base, *args, headers=()):
+        super().__init__(source, "kernel", headers)
         self.arch, self.code, self.base = arch, code, base
         self.run_args = args
         lib = self.lib

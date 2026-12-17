@@ -254,8 +254,8 @@ def primitive_space(space): return {"global": 1, "shared": 2, "local": 4, "share
 class Library:
     """A compiled generated library and its memory entry points."""
 
-    def __init__(self, source, stem):
-        self.lib = lib = build.library(source, stem)
+    def __init__(self, source, stem, headers=()):
+        self.lib = lib = build.library(source, stem, headers)
         lib.sass_memory_new.restype, lib.sass_memory_new.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
         lib.sass_memory_free.argtypes = [ctypes.c_void_p]
         lib.sass_memory_write.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64, ctypes.c_char_p, ctypes.c_size_t]

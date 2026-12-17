@@ -22,7 +22,7 @@ def requirements(body):
             any(operation.suspends for operation in operations))
 
 
-def function(body, name, next_pc=0, arch="SM89", definition_uses=None, *, runtime=True):
+def function(body, name, next_pc=0, arch="SM89", definition_uses=None, *, runtime=True, instrumentation=None):
     types, code = ordered.prepare(body)
     if width := max((type_ for type_ in types.values() if isinstance(type_, int) and type_ > cxx.WIDEST), default=0):
         raise NotImplementedError(f"{width}-bit temporary (values hold at most {cxx.WIDEST} bits)")
@@ -42,6 +42,8 @@ def function(body, name, next_pc=0, arch="SM89", definition_uses=None, *, runtim
     prefix = "static" if runtime else "SASS_HD static"
     complete = "return sass::ordered::Complete;" if runtime else "return;"
     lines = [f"{prefix} {returns} {name}({arguments}) {{", "auto &t = c.t;", *locals_]
+    if instrumentation:
+        lines += instrumentation.declarations(types, suspends)
     if not runtime and any(isinstance(s, ordered.Boundary) for s in code): lines.append("sass::Atomic atomic(c);")
     if suspends:
         lines += ["if (f.status != sass::ordered::Suspended) return f.status;", f"f.values.resize({len(retained)});",
@@ -68,6 +70,8 @@ def function(body, name, next_pc=0, arch="SM89", definition_uses=None, *, runtim
         lower = low()
         lines.append(f"ordered_{position}: {{")
         value = lambda e: target(e) if isinstance(e, ordered.Handle) else lower.value(e)
+        if instrumentation:
+            instrumentation.before(statement, position, lower, target, value)
         match statement:
             case ordered.Move(destination, expr): lower.emit(f"{target(destination)} = {value(expr)};")
             case ordered.ReadRegister(destination, location):
