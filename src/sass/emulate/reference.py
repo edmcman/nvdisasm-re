@@ -29,6 +29,7 @@ class Kernel:
         self.block = schedule.launch(kernel)[3]
         self.arch, self.fp, self.runtime, self.lifted = arch, fp, Runtime(int(arch[2:])), {}
         self.global_memory = None
+        self.destinations = {}
         self.memory = request.get("memory", []) + [dict(space="ram", address=self.base, hex=self.code.hex())]
 
     def lift(self, pc):
@@ -90,8 +91,12 @@ class Lane:
         return status
 
     def writes(self, pc):
-        return {f"{file}{index + k}": self.state.read(file, index + k, 1)
-                for file, index, count in self.kernel.lift(pc).written_locations() if file in TRACED for k in range(count)}
+        destinations = self.kernel.destinations
+        if pc not in destinations:
+            destinations[pc] = tuple((f"{file}{i}", file, i)
+                                     for file, index, count in self.kernel.lift(pc).written_locations()
+                                     if file in TRACED for i in range(index, index + count))
+        return {name: self.state.read(file, i, 1) for name, file, i in destinations[pc]}
 
 
 def run_kernel(request, arch, fp="exact"):

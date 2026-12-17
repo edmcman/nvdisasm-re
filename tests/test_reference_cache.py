@@ -44,3 +44,15 @@ def test_callback_scheduler_reuses_library_across_programs():
         request = dict(kernel=dict(code=words.hex(), address=address, threads=1), output=dict(address=0x3000))
         result = reference.run_kernel(request, "SM89")
         assert result["visited"] == list(range(0, len(words), 16))
+
+
+def test_callback_caches_locations_but_reads_each_lane():
+    from sass.assemble import assemble_instruction
+    code = b"".join(assemble_instruction("SM89", text) for text in (
+        "S2R R0, SR_TID.X", "ISETP.EQ.U32.AND P0, PT, R0, RZ, PT",
+        "@!P0 MOV R1, R0", "EXIT"))
+    request = dict(kernel=dict(code=code.hex(), threads=3, block=3, scope="launch",
+                               trace=True, trace_threads=3), output=dict(address=0x3000))
+    result = reference.run_kernel(request, "SM89")
+    assert {s["thread"]: s["writes"] for s in result["trace"] if s["pc"] == 32} == {
+        0: {}, 1: {"R1": 1}, 2: {"R1": 2}}

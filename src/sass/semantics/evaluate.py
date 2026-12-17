@@ -23,10 +23,14 @@ class State:
 
     def read(self, file, index, count):
         e = ELEMENT[file]
+        if count == 1: return self.regs.get((file, index), 0) & mask(e)
         return sum((self.regs.get((file, index + j), 0) & mask(e)) << (e * j) for j in range(count))
 
     def write(self, file, index, count, value):
         e = ELEMENT[file]
+        if count == 1:
+            self.regs[file, index] = value & mask(e)
+            return
         for j in range(count): self.regs[file, index + j] = value >> (e * j) & mask(e)
 
     def load(self, space, address, width):

@@ -1198,6 +1198,15 @@ block (8,16,1), the first 150,000 lane steps took 30.24 s versus 36.48 s before
 the change, with peak RSS about 408 MiB in both runs. This measures a generation
 prefix under concurrent load. It excludes the rest of the launch and strict replay.
 
+A second pass on 2026-12-17 cached predicate and destination locations across
+lanes, kept predicate values local to each suspended instruction, and specialized
+single-register accesses. Compared with `619f4a7` on the same CPU core, the
+150,000-step prefix above fell from 27.49 to 24.46 s. Ten smaller Vine launches
+(IDs 0, 34, 37–40 and 106–109 in the local run) took 6.68 CPU seconds on a warm
+second pass, down from 8.33 s. Generation accounted for 3.97 s and strict replay
+for 2.71 s, previously 4.89 s and 3.44 s. These are single paired measurements
+under concurrent load.
+
 Address faults, memory/instruction budgets, inactive paths and confirmed assertions
 feed a deterministic candidate queue. Repairs accumulate on the current candidate,
 combined repairs take priority and duplicate candidates are discarded. Discovery can:

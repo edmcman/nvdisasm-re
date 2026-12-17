@@ -46,14 +46,14 @@ def merged(sources):
             result.append(group)
             continue
         group.sort(key=lambda s: s.start)
-        current = group[0]
+        first = group[0]
+        start, stop = first.start, first.stop
         for s in group[1:]:
-            if current.stop < s.start:
-                result.append(current)
-                current = s
-            elif current.stop < s.stop:
-                current = Source(s.kind, s.index, current.start, s.stop)
-        result.append(current)
+            if stop < s.start:
+                result.append(Source(first.kind, first.index, start, stop))
+                start = s.start
+            stop = max(stop, s.stop)
+        result.append(Source(first.kind, first.index, start, stop))
     return frozenset(result)
 
 
@@ -199,7 +199,7 @@ class Observer:
         if isinstance(expr, ordered.Handle) or expr.op == 'temp': return self.joined(ordered.temp_index(expr))
         return frozenset().union(*self.parts(expr))
 
-    def indexed(self, expr): return any(i in self.index_temps for i in inputs(expr))
+    def indexed(self, expr): return not self.index_temps.isdisjoint(inputs(expr))
 
     def parts(self, expr):
         if isinstance(expr, ordered.Handle): return self.temps.get(expr.index, (EMPTY,))
@@ -258,10 +258,11 @@ class Observer:
                 if self.flow: parts = tuple(tags | self.flow for tags in parts)
                 indexed = self.indexed(expr)
                 keys = register_keys(location)
-                for j, key in enumerate(keys):
-                    self.regs[key] = parts if len(keys) == 1 else parts[j*count:(j+1)*count]
-                    if indexed: self.index_regs.add(key)
-                    else: self.index_regs.discard(key)
+                if len(keys) == 1: self.regs[keys[0]] = parts
+                else:
+                    for j, key in enumerate(keys): self.regs[key] = parts[j*count:(j+1)*count]
+                if indexed: self.index_regs.update(keys)
+                else: self.index_regs.difference_update(keys)
             case ordered.Special(spec, args, results):
                 tags = frozenset().union(*map(self.sources, args))
                 runtime = self.lane.kernel.runtime
@@ -306,11 +307,11 @@ class Kernel(reference.Kernel):
         self.runtime = discovery_runtime.Runtime(int(arch[2:]), trace)
 
     def lift(self, pc):
-        from dataclasses import replace
-        from sass.emulate import discovery_runtime
         if pc not in self.lifted:
             semantics = super().lift(pc)
             if self.trace.approximate and semantics.body is not None:
+                from dataclasses import replace
+                from sass.emulate import discovery_runtime
                 self.lifted[pc] = replace(semantics, body=discovery_runtime.lower(semantics.body))
         return self.lifted[pc]
 

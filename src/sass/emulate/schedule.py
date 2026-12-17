@@ -67,8 +67,13 @@ def operand_location(arch, d, name):
 
 def operand(arch, lane, d, name):
     """A decoded register operand's value in a lane."""
-    match operand_location(arch, d, name):
+    return read_operand(lane, operand_location(arch, d, name))
+
+
+def read_operand(lane, location):
+    match location:
         case 'const', value: return value
+        case file, index, 1: return lane.read(file, index)
         case file, index, span: return sum(lane.read(file, index + k) << 8 * REG_FILES[file][1] * k for k in range(span))
 
 
