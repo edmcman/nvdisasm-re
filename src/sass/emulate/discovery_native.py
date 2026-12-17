@@ -166,13 +166,14 @@ def execute(image, request, case, trace):
 
 def dependencies(data, trace, base):
     report = json.loads(data)
-    pool, ids = discovery_dependencies.Pool(), [0]
-    for node in report['nodes'][1:]:
-        match node:
-            case [a, b]: ids.append(pool.union(ids[a], ids[b]))
-            case [kind, index, start, stop]:
-                ids.append(pool.source(discovery_trace.Source(('arg', 'mem')[kind], index, start, stop)))
-    resolve = lambda index: pool.resolve(ids[index])
+    pool = discovery_dependencies.Pool()
+    pool.nodes = report['nodes']
+    for i, node in enumerate(pool.nodes):
+        if len(node) == 4:
+            kind, index, start, stop = node
+            source = discovery_trace.Source(('arg', 'mem')[kind], index, start, stop)
+            pool.resolved[i] = frozenset((source,))
+    resolve = pool.resolve
     trace.addresses, trace.control, trace.stored, failure, decision = map(resolve, report['roots'])
     for index, mask in report['roles']:
         for role, name in enumerate(('address', 'control', 'stored', 'stride', 'offset', 'count')):
