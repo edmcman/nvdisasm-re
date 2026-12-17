@@ -1494,3 +1494,21 @@ Using CUDA 13.0.88, a PTX kernel computed `vote.sync.any.pred` and
 ALL in bit 1. For SM90 and SM120, ptxas compiled explicit votes followed
 by bra or bra.uni to separate VOTE and branch instructions. This experiment
 does not establish the fused BRA.U.ANY encoding's hardware behavior.
+
+
+## Scalar F2F.BF16.F32 (2026-12-17)
+
+On the SM89 GeForce RTX 4070 Laptop GPU, 5,256 distinct autocases agreed with
+an independent exact-rational reference using `device_cases.observe`. The
+matrix covers register, uniform register, immediate, constant-bank and indexed
+constant-bank sources, RN/RZ/RM/RP, FTZ, applicable absolute and negate flags,
+and both aliased and separate destinations. The planned conversion GPU suite
+passed 3,979 runnable scenarios. It records 72 scalar BF16.F32 observations.
+The output is a zero-extended BF16 value. FTZ flushes F32 subnormals to signed
+zero before rounding, and both quiet and signaling NaNs produce 0x7fff.
+
+CUDA 13.0.88 ptxas lowered a load, scalar `cvt.rn.bf16.f32`, and 16-bit store
+to `F2FP.BF16.F32.PACK_AB` with a zero first source on SM89 and SM120. The
+SM120 vine-corpus BERT softmax cubin instead contains `F2F.BF16.F32 R3, R3`
+at 0x180 and subsequently shifts that result left 16 bits to form an F32 value.
+The corpus cubin establishes the scalar encoding and its consumer on SM120.

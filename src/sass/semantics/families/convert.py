@@ -247,7 +247,7 @@ def i2f(i):
 
 @helper
 def with_nan(r, x, raw, src, dst):
-    """r, or for a NaN x F2F's NaN: canonical between F16 and F32, else raw's sign and payload, quieted."""
+    """r, or for a NaN x F2F's NaN: canonical between F32 and F16/BF16, else raw's sign and payload, quieted."""
     s, d = FORMATS[src], FORMATS[dst]
     nan = const((1 << (d.width - 1)) - 1, d.width) if {s.width, d.width} == {16, 32} else quiet(raw, src, dst)
     return nan if is_nan(x, src) else r
@@ -264,8 +264,8 @@ def cvt_name(a):
 
 @definition(cvt_name)
 def converted(src, dst, rn, rz, rp, rm, x, raw=None):
-    """PTX cvt between F16, F32 and F64 with the GPU's NaN, rounded once (narrowing) or exact
-    (widening); a NaN gives the canonical NaN between F16 and F32, else the source register's sign
+    """PTX cvt between supported formats with the GPU's NaN, rounded once (narrowing) or exact
+    (widening); a NaN gives the canonical NaN between F32 and F16/BF16, else the source register's sign
     and payload, quieted.
 
     raw: that register, when it isn't x (a modified source)."""
@@ -281,18 +281,20 @@ def f2f(i):
     """Rd = Rb converted between F16, F32 and F64, rounded once in rnd's mode (narrowing); a NaN
     is canonicalized for F16/F32 conversions, otherwise keeps the register's quieted sign/payload, ignoring -/|.| (SM89 GPU).
     The readable lowering rounds to nearest.
-    .FTZ flushes an F32 input when widening to F64 (SM89); other .FTZ directions
-    and the BF16/E8M7/E6M9 formats are unmodelled."""
+    .FTZ flushes an F32 input when widening to F64 (SM89); other .FTZ directions except BF16.F32
+    and the remaining BF16/E8M7/E6M9 pairs are unmodelled. Scalar BF16.F32 uses
+    bit-exact rounding in both lowerings, canonical NaNs, and signed input flush under .FTZ."""
     dst, src = str(i.select_fork("dstfmt.srcfmt")).split(".")
-    if src not in FLOATS.values() or dst not in FLOATS.values(): unmodelled(f"{dst}.{src}")
+    bf16 = (src, dst) == ("F32", "BF16")
+    if not bf16 and (src not in FLOATS.values() or dst not in FLOATS.values()): unmodelled(f"{dst}.{src}")
     ftz = i.select_fork("ftz") == "FTZ"
-    if ftz and (src, dst) != ("F32", "F64"): unmodelled("uninvestigated FTZ direction")
+    if ftz and not bf16 and (src, dst) != ("F32", "F64"): unmodelled("uninvestigated FTZ direction")
     s, d = FORMATS[src], FORMATS[dst]
     x = source(i, "Rb|Sb", s.width)
     if ftz: x = flushed(x)
     r = rounding(i)
     raw = source(i, "Rb|Sb", s.width, modified=False)
-    if readable(i): r = with_nan(fconv(x, d.width), x, raw, src, dst)
+    if readable(i) and not bf16: r = with_nan(fconv(x, d.width), x, raw, src, dst)
     else:   # a widening is exact, its mode moot; the canonical NaN reads no register
         exact, canonical = d.width > s.width, {s.width, d.width} == {16, 32}
         r = converted(src, dst, *(fpformat.rounding("RN") if exact else r), x, None if canonical or raw is x else raw)

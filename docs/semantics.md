@@ -1012,11 +1012,17 @@ These are backend checks; instruction-form evidence remains separate.
   per label made SM86 exceed 16 MiB.
 - F2F/F2I/I2F/FRND with a half/byte source read only that slice (checked by `part_selector` in
   `tests/harness/dataflow.py`, used by `test_pcode_dataflow`).
-- .FTZ flushes a denormal input (FRND, F2I; SM89). F2F .FTZ and its BF16/E8M7/E6M9 formats are
-  unmodelled except F2F.FTZ.F64.F32 (2026-10-29): an F32 subnormal becomes signed
-  zero before exact widening. Normal inputs are unchanged; NaNs keep the source
+- .FTZ flushes a denormal input (FRND, F2I; SM89). F2F.FTZ.F64.F32 turns an F32
+  subnormal into signed zero before exact widening (2026-10-29). Normal inputs are unchanged; NaNs keep the source
   register's sign and aligned payload, quieted, ignoring absolute/negate.
-  Other FTZ directions retain explicit opaque guards.
+  F2F models FTZ for F64.F32 and BF16.F32. Other BF16 pairs and the E8M7/E6M9 pairs remain opaque.
+- Scalar F2F.BF16.F32 (2026-12-17) rounds once in RN/RZ/RM/RP in both lowerings.
+  It writes the BF16 encoding to Rd[15:0] and clears Rd[31:16]. FTZ flushes an
+  F32 subnormal input to signed zero. Absolute and negate apply before rounding,
+  and all input NaNs produce 0x7fff. The machine descriptions expose register,
+  uniform register and immediate forms across SM75–SM120, plus constant and
+  indexed constant forms through SM90. See the SM89 validation in
+  [hardware-facts.md](hardware-facts.md).
 - NaN results follow SM89: FRND F32 gives 0x7fffffff, F64 keeps the quieted sign/payload. F2F
   canonicalizes NaNs between F16 and F32; other pairs (F16/F64, F32/F64) keep the register's quieted
   sign/payload, ignoring -/|.| (shared GPU probes 2026-10-16). I2F's 64-bit immediate is the high word of
