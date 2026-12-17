@@ -301,6 +301,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       std::vector<Lane> lanes;
       std::vector<std::vector<Lane *>> warps;
       Coordination coordination;
+      bool retired = false;
     };
     Memory global; global.base = l.image;
     const uint64_t n = (l.last - l.first + l.block - 1) / l.block;
@@ -313,8 +314,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       else if (l.reverse > 1) std::shuffle(indices.begin(), indices.end(), random);
       return indices;
     };
-    for (uint64_t j = 0; j < n; ++j) {
-      auto &b = blocks[j];
+    const auto start_block = [&](Block &b, uint64_t j) {
       b.memory.base = l.image;
       b.memory.global = l.scope == 2 ? &global : nullptr;
       const uint64_t first = l.first + j * l.block;
@@ -326,13 +326,25 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
         if (k % 32 == 0) b.warps.emplace_back();
         b.warps.back().push_back(&b.lanes[k]);
       }
-    }
+    };
     for (;;) {
       bool any = false, alive = false;
       for (size_t j : order(n)) {
         auto &b = blocks[j];
-        group = b.lanes.front().index;
-        if (std::none_of(b.lanes.begin(), b.lanes.end(), [](const Lane &u) { return u.live(); })) continue;
+        group = l.first + j * l.block;
+        if (b.retired) continue;
+        if (b.lanes.empty()) start_block(b, j);
+        else if (std::none_of(b.lanes.begin(), b.lanes.end(), [](const Lane &u) { return u.live(); })) {
+          // Without output reads, valid exits need no state at finalization.
+          if constexpr (Callbacks) if (!l.out_size && std::all_of(b.lanes.begin(), b.lanes.end(),
+              [&](const Lane &u) { return p.info[(u.last - p.base) >> 4].exit; })) {
+            for (const Lane &u : b.lanes) r.steps += u.steps;
+            b.warps.clear();
+            std::vector<Lane>().swap(b.lanes);
+            b.retired = true;
+          }
+          continue;
+        }
         alive = true;
         for (size_t index : order(b.warps.size())) {
           bool moved;
@@ -346,6 +358,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       if (!any) return stop(Stuck, group, 0);
     }
     for (auto &b : blocks) {
+      if (b.retired) continue;
       std::vector<Lane *> all;
       for (auto &u : b.lanes) all.push_back(&u);
       if (uint32_t s = finish(all, [](Lane &, void *m) -> Memory & { return *static_cast<Memory *>(m); }, &b.memory)) return s;
