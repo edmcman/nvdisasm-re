@@ -31,14 +31,14 @@ class Definitions:
         return "".join(self.functions[use] + "\n" for use in sorted(self.functions))
 
 
-def compiled(arch, semantics, decoded, function, functions=None):
+def compiled(arch, semantics, decoded, function, functions=None, instrumentation=None):
     """The C++ function executing one instruction; an IR form the lowering lacks becomes its fault."""
     try:
         uses = None if functions is None else set()
         needs_runtime, resumable = ordered.requirements(semantics.body) if semantics.body is not None else (False, False)
         if needs_runtime:
             inner = function + "_ordered"
-            body = ordered.function(semantics.body, inner, semantics.addr + 16, arch, uses) + f"""
+            body = ordered.function(semantics.body, inner, semantics.addr + 16, arch, uses, instrumentation=instrumentation) + f"""
 SASS_HD static void {function}(sass::Ctx &c) {{
   sass::ordered::SchedulerRuntime runtime;
   {'sass::ordered::Frame frame;' if resumable else ''}
@@ -49,7 +49,7 @@ SASS_HD static void {function}(sass::Ctx &c) {{
   if (status == sass::ordered::Suspended) throw sass::Fault{{"explicit context cannot complete the ordered operation"}};
 }}
 """
-        else: body = cxx.instruction(semantics, function, decoded, uses)
+        else: body = cxx.instruction(semantics, function, decoded, uses, instrumentation)
         if functions is not None: functions.add(uses)
         return body
     except (NotImplementedError, ValueError) as error:
@@ -101,7 +101,7 @@ class Instruction(metadata.Instruction):
         return super().info(arch, i, destinations(self.semantics) if self.semantics else ())
 
 
-def kernel(arch, code, base, fp="exact", definition_calls=True):
+def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None):
     """(source, instructions): a library whose `sass_run(launch, result)` runs `code` (at `base`) in
     model 1 or 2 (include/sass/run.hpp)."""
     instructions = [Instruction(arch, code[i:i + 16], base + i, fp) for i in range(0, len(code), 16)]
@@ -115,6 +115,7 @@ def kernel(arch, code, base, fp="exact", definition_calls=True):
                               if isinstance(statement, sass.semantics.ordered.Special))
     bodies, tables, runtime_functions, resumable = [], [], set(), set()
     functions = Definitions() if definition_calls else None
+    ordinary_bodies = {}
     for i, ins in enumerate(instructions):
         if ins.decoded is None: bodies.append(f"SASS_HD static void i{i}(sass::Ctx &) {{}}"); continue
         semantics = replace(ins.semantics, body=ordered.without_deferred_waits(ins.semantics.body)) \
@@ -122,14 +123,19 @@ def kernel(arch, code, base, fp="exact", definition_calls=True):
         needs_runtime, suspends = ordered.requirements(semantics.body) if semantics.body is not None else (False, False)
         if needs_runtime:
             uses = set() if functions is not None else None
-            bodies.append(ordered.function(semantics.body, f"r{i}", semantics.addr + 16, arch, uses))
+            bodies.append(ordered.function(semantics.body, f"r{i}", semantics.addr + 16, arch, uses, instrumentation=instrumentation))
             if functions is not None: functions.add(uses)
             bodies.append(f"SASS_HD static void i{i}(sass::Ctx &) {{}}")
             runtime_functions.add(i)
             if suspends: resumable.add(i)
-        else: bodies.append(compiled(arch, semantics, ins.decoded, f"i{i}", functions))
+        else:
+            ordinary_bodies[i] = compiled(arch, semantics, ins.decoded, f"i{i}", functions, instrumentation)
+            bodies.append(ordinary_bodies[i])
         if dests := destinations(ins.semantics):
             tables.append(f"static const uint32_t D{i}[] = {{{', '.join(str(FILE_IDS[f] << 16 | n) for f, n in dests)}}};")
+    if fusion is None: fusion = instrumentation is None
+    blocks, sizes = fusion_blocks(instructions, ordinary_bodies, arch) if fusion else ([], [])
+    if blocks: bodies += blocks
     count = len(instructions)
     ordered_table = (f'static const sass::OrderedStep ORDERED[] = '
                      f'{{{", ".join(f"r{i}" if i in resumable else "nullptr" for i in range(count))}}};\n'
@@ -138,15 +144,46 @@ def kernel(arch, code, base, fp="exact", definition_calls=True):
     ordinary_table = (f'static const sass::OrderedOrdinaryStep ORDINARY[] = '
                       f'{{{", ".join(f"r{i}" if i in ordinary else "nullptr" for i in range(count))}}};\n'
                       if ordinary else "")
-    source = PRELUDE + '#include "sass/run.hpp"\n' + (functions.source() if functions is not None else "") + "\n".join(bodies + tables) + f"""
+    block_tables = (f'static const uint32_t BLOCK_SIZES[] = {{{", ".join(map(str, sizes))}}};\n'
+                    f'static void (*const BLOCKS[])(sass::Ctx &) = '
+                    f'{{{", ".join(f"b{i}" if size > 1 else "nullptr" for i, size in enumerate(sizes))}}};\n') if blocks else ""
+    source = PRELUDE + (instrumentation.preamble if instrumentation else '') + '#include "sass/run.hpp"\n' + (functions.source() if functions is not None else "") + "\n".join(bodies + tables) + f"""
 static void (*const CODE[])(sass::Ctx &) = {{{", ".join(f"i{i}" for i in range(count))}}};
 {ordered_table}
 {ordinary_table}
+{block_tables}
 static const sass::Info INFO[] = {{{", ".join(ins.info(arch, i) for i, ins in enumerate(instructions))}}};
-static const sass::Program PROGRAM{{UINT64_C({base:#x}), {count}, CODE, INFO, {'ORDERED' if resumable else 'nullptr'}, {'ORDINARY' if ordinary else 'nullptr'}}};
-extern "C" uint32_t sass_run(const sass::Launch *launch, sass::Result *result) {{
+static const sass::Program PROGRAM{{UINT64_C({base:#x}), {count}, CODE, INFO, {'ORDERED' if resumable else 'nullptr'}, {'ORDINARY' if ordinary else 'nullptr'}, {'BLOCK_SIZES' if blocks else 'nullptr'}, {'BLOCKS' if blocks else 'nullptr'}}};
+extern "C" uint32_t sass_run_memory(const sass::Launch *launch, sass::Result *result, sass::Memory *global) {{
   if (launch->step_lane) return sass::run<false, true>(PROGRAM, *launch, *result);
-  return sass::run<{str(bool(runtime_functions)).lower()}, false, {str(bool(resumable)).lower()}>(PROGRAM, *launch, *result);
+  return sass::run<{str(bool(runtime_functions)).lower()}, false, {str(bool(resumable)).lower()}>(PROGRAM, *launch, *result, global);
 }}
 """
+    source += """
+extern "C" uint32_t sass_run(const sass::Launch *launch, sass::Result *result) {
+  return sass_run_memory(launch, result, nullptr);
+}
+"""
     return source, instructions
+
+
+def fusion_blocks(instructions, bodies, arch):
+    def safe(i, ins):
+        if i not in bodies or not ins.semantics or ins.semantics.body is None: return False
+        exit_, collective, _, _, error, unsupported, _ = ins.facts(arch)
+        if exit_ or collective or error or unsupported: return False
+        lower = cxx.Lower(arch)
+        for statement in sass.semantics.ordered.linearize(ins.semantics.body):
+            match statement:
+                case sass.semantics.ordered.Move(_, expr) | sass.semantics.ordered.WriteRegister(_, expr) | sass.semantics.ordered.Branch(expr):
+                    if lower.lazy(expr): return False
+                case sass.semantics.ordered.ReadRegister() | sass.semantics.ordered.Jump(): pass
+                case _: return False
+        return 'throw' not in bodies[i]
+
+    lengths = [0] * len(instructions)
+    for i in reversed(range(len(instructions))):
+        if safe(i, instructions[i]): lengths[i] = min(16, 1 + (lengths[i+1] if i+1 < len(lengths) else 0))
+    blocks = [f'static void b{i}(sass::Ctx &c) {{ ' + ' '.join(f'i{j}(c);' for j in range(i,i+size)) + ' }'
+              for i,size in enumerate(lengths) if size > 1]
+    return blocks, lengths

@@ -171,7 +171,7 @@ class Lower:
         else: self.emit(f"throw sass::Fault{{{string(name)}}};")
 
 
-def instruction(semantics, function, decoded, definition_uses=None):
+def instruction(semantics, function, decoded, definition_uses=None, instrumentation=None):
     """C++ `static void function(sass::Ctx &c)` executing `semantics` (status opaque: its fault).
     With a use collector, call defined operators; otherwise expand them inline."""
     head = f"SASS_HD static void {function}(sass::Ctx &c) {{  // {semantics.text}"
@@ -181,4 +181,4 @@ def instruction(semantics, function, decoded, definition_uses=None):
     if semantics.body is None: raise ValueError("modeled instruction requires an ordered body")
     from sass.emulate import ordered
     return ordered.function(semantics.body, function, semantics.addr + 16,
-                            semantics.arch, definition_uses, runtime=False)
+                            semantics.arch, definition_uses, runtime=False, instrumentation=instrumentation)

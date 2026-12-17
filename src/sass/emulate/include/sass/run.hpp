@@ -34,6 +34,8 @@ struct Program {
   const Info *info;
   const OrderedStep *ordered_code = nullptr;
   const OrderedOrdinaryStep *ordered_ordinary = nullptr;
+  const uint32_t *block_sizes = nullptr;
+  void (*const *blocks)(Ctx &) = nullptr;
 };
 
 struct Seed { uint32_t file, index; uint64_t value; };
@@ -93,6 +95,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
   const Program &p;
   const Launch &l;
   Result &r;
+  Memory *global_memory = nullptr;
   uint64_t group = 0;
   std::conditional_t<NativeRuntime, std::map<uint64_t, ordered::SchedulerRuntime>, std::nullptr_t> runtimes{};
 
@@ -154,7 +157,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     return ordered::Complete;
   }
 
-  uint32_t step(Lane &u, uint64_t pc, uint64_t i, Memory &shared, WarpContext &w, bool &progressed) {
+  uint32_t step(Lane &u, uint64_t pc, uint64_t i, Memory &shared, WarpContext &w, bool &progressed, uint32_t span = 1) {
     w.cache = &(shared.global ? *shared.global : shared).cache;
     if (u.steps >= l.max_steps) return stop(Limited, u.index, pc);
     const Info &info = p.info[i];
@@ -185,7 +188,11 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       if (status != StepComplete) return stop(Faulted, u.index, pc, "invalid instruction status");
     } else try {
       if (w.async_ready) complete_async(c);
-      const auto status = native_step(u, i, c, progressed);
+      const auto status = [&] {
+        if (span == 1) return native_step(u, i, c, progressed);
+        p.blocks[i](c);
+        return ordered::Complete;
+      }();
       if (status == ordered::Faulted) {
         if constexpr (NativeResumption) return stop(Faulted, u.index, pc, u.frame.error.c_str());
         else return stop(Faulted, u.index, pc, "unexpected native runtime fault");
@@ -201,8 +208,9 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       u.suspended = false;
     }
     if (w.coordination && !u.live()) w.coordination->exit(uint32_t(u.index % l.block));
-    u.last = pc;
-    ++u.steps;
+    u.last = pc + 16 * (span - 1);
+    u.steps += span;
+    for (uint32_t k = 1; k < span; ++k) l.visited[i+k] = 1;
     if (traced) {
       l.trace->steps.push_back({u.index, uint32_t(i), taken, uint32_t(l.trace->values.size()), taken ? info.ndests : 0});
       if (taken)
@@ -283,9 +291,15 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       for (Lane *u : warp)
         if (u->live() && std::find(active.begin(), active.end(), u) == active.end()) w.waiting |= 1u << lane_id(*u);
     }
+    uint32_t span = 1;
+    if constexpr (!Callbacks) if (p.block_sizes && p.block_sizes[i] > 1 && !l.trace && l.block <= 32 &&
+                                  l.last-l.first <= 32 && l.scope == 2 &&
+                                  std::all_of(active.begin(),active.end(),[&](const Lane *u) {
+                                    return !u->suspended && u->steps <= l.max_steps && p.block_sizes[i] <= l.max_steps-u->steps;
+                                  })) span = p.block_sizes[i];
     for (Lane *u : active) {
       w.lane = lane_id(*u);
-      if (uint32_t s = step(*u, pc, i, shared, w, moved)) return s;
+      if (uint32_t s = step(*u, pc, i, shared, w, moved, span)) return s;
     }
     if constexpr (Resumption)
       if (!moved && !active.empty()) {
@@ -303,7 +317,9 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       Coordination coordination;
       bool retired = false;
     };
-    Memory global; global.base = l.image;
+    Memory storage;
+    Memory &global = global_memory ? *global_memory : storage;
+    global.base = l.image;
     const uint64_t n = (l.last - l.first + l.block - 1) / l.block;
     std::vector<Block> blocks(n);
     std::mt19937 random(l.reverse > 1 ? l.reverse - 2 : 0);
@@ -369,11 +385,12 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
 };
 
 template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption = NativeRuntime>
-inline uint32_t run(const Program &p, const Launch &l, Result &r) {
+inline uint32_t run(const Program &p, const Launch &l, Result &r, Memory *global = nullptr) {
   if constexpr (Callbacks)
-    if (!l.step_lane) return sass::run<NativeRuntime, false, NativeResumption>(p, l, r);
+    if (!l.step_lane) return sass::run<NativeRuntime, false, NativeResumption>(p, l, r, global);
   r = Result{};
   Run<NativeRuntime, Callbacks, NativeResumption> run{p, l, r};
+  run.global_memory = global;
   return l.scope ? run.blocks() : run.single();
 }
 }  // namespace sass
