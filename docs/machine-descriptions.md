@@ -78,7 +78,7 @@ A list with one record per instruction class:
 - `role` comes from where the connector appears in the latency tables. TRUE columns and
   ANTI rows are reads; TRUE rows, OUTPUT, and ANTI columns are writes.
 - `span` is the number of consecutive registers, `ceil(SIZE/32)`. Some sizes depend on
-  modifiers (LDG `.64`/`.128`, HMMA formats; 4-7% of spans on SM75-SM120, counted 2026-10-22). For those, `span` is the size expression
+  modifiers (LDG `.64`/`.128`, HMMA formats; 4-7% of spans on SM75-SM120). For those, `span` is the size expression
   as a string (`ceil((EXPR)/32)`), which must be evaluated against the instruction's decoded
   modifiers (`src/sass/md/expression.py`). `role` and `span` are `null` for operands that no
   latency table names.

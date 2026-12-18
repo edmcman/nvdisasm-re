@@ -7,7 +7,7 @@
 
 ## The nvdisasm oracle
 - `nvdisasm -b SMxx raw.bin` decodes raw 128-bit words (~70k/s). One illegal word fails the batch (rc=1, empty stdout), but stderr lists every bad address; drop them and rerun. Branch targets are absolute, so results depend on the word's address in the batch (recorded). Ambiguous encodings can abort with `nvdisasm fatal : More than one pattern matched ... at address` (also parsed).
-- Some decodable words print blank (JSON shows `opcode:""`): GATHER/SCATTER/`__HIR*`/PAUSE/E6M9 and others. Cause not found (`docs/open.md`); treated as status `blank`.
+- Some decodable words print blank (JSON shows `opcode:""`): GATHER/SCATTER/`__HIR*`/PAUSE/E6M9 and others. The cause is open (`docs/open.md`); they are treated as status `blank`.
 
 ## Matching
 - Opcode (`BITS_13_91_91_11_0`, ranges concatenated MSB first) + literal `=N` fields; `=*N` and unlisted bits are ignored. `=*X` operands (and the arguments of starred tables `=*T(a,b)`, which still decode) must hold a valid enum value or the class does not match (this separates classes sharing an opcode, e.g. NonZeroRegister vs ZeroRegister); plain `=X` operands out of their enum print `???N`. Tables decode by inverse lookup (first row wins; no row = illegal). Multi-field `ConstBankAddress2` stores offset/4; `IDENTICAL(a,b)` puts one field in both.
@@ -19,6 +19,6 @@
 - Defaults are compared by value and omitted (`UImm(n/d*)` and `/PRINT` always print); a default operand that carries a modifier still prints (`[RZ.X8+UR4]`); `e_desc` (bit 101) off hides `desc[URx]`.
 - Floats: `%.20e` if |x|>=1e9 else `%.20g`; `+INF`/`-QNAN`/`+SNAN`/`-0.0` with a trailing space (`+QNAN .H1`).
 - Flags `-|..|` wrap an operand plus directly following modifiers, but not those after a `{/REUSE}` group; a `c[..][..]` bank followed by a modifier prints as `c[b] [o].MOD`; adjacent operands without a literal are space-separated (`RET.REL R2 -0x1240`).
-- FORMAT-only operands (2026-10-15): SM100/101/103/120 `txq_urc_` prints `tid8` as an integer even though ENCODING has no source for it. The decoder renders an absent integer as zero; assembly accepts only that zero and rejects nonzero values rather than silently dropping a requested operand.
+- FORMAT-only operands: SM100/101/103/120 `txq_urc_` prints `tid8` as an integer even though ENCODING has no source for it. The decoder renders an absent integer as zero; assembly accepts only that zero and rejects nonzero values rather than silently dropping a requested operand.
 
 The assembler and cubin writer are in [assembling.md](assembling.md).
