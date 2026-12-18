@@ -28,6 +28,9 @@ struct Thread {
 
 // Sparse pages over an optional read-only base image (copied on first write).
 struct Memory {
+#ifdef SASS_ASSERTIONS
+  std::array<uint8_t,2048> assertion_bytes{};
+#endif
   Memory() = default;
   Memory(const Memory &) = delete;
   Memory &operator=(const Memory &) = delete;

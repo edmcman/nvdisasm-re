@@ -101,7 +101,7 @@ class Instruction(metadata.Instruction):
         return super().info(arch, i, destinations(self.semantics) if self.semantics else ())
 
 
-def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None):
+def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None, assertions=()):
     """(source, instructions): a library whose `sass_run(launch, result)` runs `code` (at `base`) in
     model 1 or 2 (include/sass/run.hpp)."""
     instructions = [Instruction(arch, code[i:i + 16], base + i, fp) for i in range(0, len(code), 16)]
@@ -115,9 +115,14 @@ def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=
                               if isinstance(statement, sass.semantics.ordered.Special))
     bodies, tables, runtime_functions, resumable = [], [], set(), set()
     functions = Definitions() if definition_calls else None
+    if fusion is None: fusion = instrumentation is None
+    if assertions:
+        from sass.emulate import assertion_instrument
+        instrumentation = assertion_instrument.Assertions(assertions, instrumentation)
     ordinary_bodies = {}
     for i, ins in enumerate(instructions):
         if ins.decoded is None: bodies.append(f"SASS_HD static void i{i}(sass::Ctx &) {{}}"); continue
+        if assertions: instrumentation.select(instructions, i)
         semantics = replace(ins.semantics, body=ordered.without_deferred_waits(ins.semantics.body)) \
             if empty_deferred else ins.semantics
         needs_runtime, suspends = ordered.requirements(semantics.body) if semantics.body is not None else (False, False)
@@ -133,7 +138,6 @@ def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=
             bodies.append(ordinary_bodies[i])
         if dests := destinations(ins.semantics):
             tables.append(f"static const uint32_t D{i}[] = {{{', '.join(str(FILE_IDS[f] << 16 | n) for f, n in dests)}}};")
-    if fusion is None: fusion = instrumentation is None
     blocks, sizes = fusion_blocks(instructions, ordinary_bodies, arch) if fusion else ([], [])
     if blocks: bodies += blocks
     count = len(instructions)
@@ -147,7 +151,7 @@ def kernel(arch, code, base, fp="exact", definition_calls=True, instrumentation=
     block_tables = (f'static const uint32_t BLOCK_SIZES[] = {{{", ".join(map(str, sizes))}}};\n'
                     f'static void (*const BLOCKS[])(sass::Ctx &) = '
                     f'{{{", ".join(f"b{i}" if size > 1 else "nullptr" for i, size in enumerate(sizes))}}};\n') if blocks else ""
-    source = PRELUDE + (instrumentation.preamble if instrumentation else '') + '#include "sass/run.hpp"\n' + (functions.source() if functions is not None else "") + "\n".join(bodies + tables) + f"""
+    source = ("#define SASS_ASSERTIONS\n" if assertions else "") + PRELUDE + (instrumentation.preamble if instrumentation else '') + '#include "sass/run.hpp"\n' + (functions.source() if functions is not None else "") + "\n".join(bodies + tables) + f"""
 static void (*const CODE[])(sass::Ctx &) = {{{", ".join(f"i{i}" for i in range(count))}}};
 {ordered_table}
 {ordinary_table}

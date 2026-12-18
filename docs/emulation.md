@@ -30,6 +30,25 @@ return addresses. Pass a custom base before creating the launch request so
 the PC and relocated addresses agree. Use `base=None` to inspect the original
 entry bytes, as GPU fixture fingerprints do.
 
+### Native device assertions
+
+`launch.kernel_request` includes an optional `kernel.assertions` pair of lists
+for zero-addend `__assertfail` references. The first holds direct call offsets
+(relocations 58 and 75), including the offsets of linked sections. The second
+holds constant-bank pointer addresses (relocation 2), encoded as
+`(bank << 32) + offset`. An undefined direct assertion target can stay unlinked.
+
+The native executor checks both instruction and call predicates. It recognizes
+direct targets and constant-bank pointers, including pointers copied through
+registers. A register call requires all eight pointer bytes in order and a
+zero displacement. Arithmetic and overwrites clear the affected tags.
+
+At `LEPC` the generator looks ahead at most 24 instructions for an unconditional
+call with a stable target. Conditional calls are checked at the call itself.
+A confirmed assertion stops execution and reports the kernel, thread, setup
+offset and call offset. The metadata participates in the compilation cache key.
+Kernels without it incur no runtime checks or tag storage.
+
 ## Whole-kernel requests
 
 A kernel request (`sass.launch.kernel_request`) gets the same response from every engine:

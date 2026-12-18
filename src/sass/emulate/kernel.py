@@ -43,9 +43,10 @@ def location(arch, name):
 
 
 class Kernel(machine.Library):
-    def __init__(self, arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None):
+    def __init__(self, arch, code, base, fp="exact", definition_calls=True, instrumentation=None, fusion=None, *, assertions=()):
+        self.assertions, self.fp = assertions, fp
         from sass.emulate import codegen
-        source, self.instructions = codegen.kernel(arch, code, base, fp, definition_calls, instrumentation, fusion)
+        source, self.instructions = codegen.kernel(arch, code, base, fp, definition_calls, instrumentation, fusion, assertions)
         self.initialize(source, arch, code, base, headers=getattr(instrumentation, "headers", ()))
 
     def initialize(self, source, arch, code, base, *args, headers=()):
@@ -85,6 +86,9 @@ class Kernel(machine.Library):
     def run(self, request, workers=None, step_lane=None):
         """The response to a kernel request; raises with the scheduler's message on failure."""
         kernel = request["kernel"]; code, base, count, block, max_steps = schedule.launch(kernel)
+        metadata_key = assertion_key(request)
+        if not step_lane and metadata_key != self.assertions:
+            return compiled(self.arch, code, base, self.fp, metadata_key).run(request, workers, step_lane)
         name, out = kernel.get("name"), request["output"]
         scope, reverse = schedule.options(kernel)
         interacting = scope != "thread"
@@ -133,12 +137,16 @@ class Kernel(machine.Library):
 
 
 @cache
-def compiled(arch, code, base, fp): return Kernel(arch, code, base, fp)
+def compiled(arch, code, base, fp, assertions=()): return Kernel(arch, code, base, fp, assertions=assertions)
+
+
+def assertion_key(request):
+    return tuple(tuple(map(int, values)) for values in request["kernel"].get("assertions", ()))
 
 
 def key(request, arch, fp):
     kernel = request["kernel"]
-    return arch, bytes.fromhex(kernel["code"]), int(kernel.get("address", 0x100000)), fp
+    return arch, bytes.fromhex(kernel["code"]), int(kernel.get("address", 0x100000)), fp, assertion_key(request)
 
 
 def run_kernel(request, arch, fp="exact"):
