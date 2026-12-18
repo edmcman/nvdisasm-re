@@ -103,7 +103,7 @@ uv run sass-discover examples/emulator/times3.sass --kernel times3 --grid 2 --bl
 uv run sass-discover examples/emulator/times3.sass --replay cases.jsonl
 ```
 
-See [input discovery](docs/emulation.md#dynamic-input-discovery) for argument hints,
+See [input discovery](docs/discovery.md) for argument hints,
 memory limits, the Python API and the limits of synthetic inputs.
 
 ## Assembler (`src/sass/assemble/`)
