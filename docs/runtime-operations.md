@@ -71,6 +71,8 @@ Arguments and results are bit vectors of the stated width or typed opaque handle
 | `convergence_arrive_reconvergent` | bits32 | convergence_ticket | convergence | convergence, ticket | no | Arrive at an explicit RECONVERGENT convergence ID. The current coordinator preserves the ordinary BSYNC membership rules for this encoded mode. |
 | `convergence_ack_enter_mode` | bits32, bits32, bits64 | — | environment | events | no | Request standalone BSSY acknowledgement with the explicitly encoded reliability mode, convergence ID and target. |
 | `convergence_ack_wait_mode` | bits32, bits32 | — | environment | events | no | Request standalone BSYNC acknowledgement with the explicitly encoded reliability mode and convergence ID. |
+| `rpc_read` | bits32 | bits32 | rpc | — | no | Read the selected half of the lane's return PC. |
+| `rpc_write` | bits32, bits32 | — | — | rpc | no | Replace the selected half of the lane's return PC. |
 | `convergence_break` | bits32 | — | environment | convergence, events | no | Request the standalone environment to break from the explicit convergence ID. |
 | `convergence_state_read` | bits32 | bits32 | environment | events | no | Read the explicit convergence-state selector from the standalone environment. |
 | `convergence_state_read_clear` | bits32 | bits32 | environment | convergence, events | no | Read and clear the explicit convergence-state selector in the standalone environment. |
@@ -80,6 +82,7 @@ Arguments and results are bit vectors of the stated width or typed opaque handle
 | `convergence_state_write` | bits32, bits32, bits32 | — | environment | convergence, events | no | Write the captured value to the explicit convergence-state selector with the explicit predicate-quad mode in the standalone environment. |
 | `convergence_barrier_write` | bits32, bits32, bits32 | — | environment | convergence, events | no | Write the explicit source barrier to the explicit convergence-state selector with the explicit predicate-quad mode in the standalone environment. |
 | `dependency_wait` | bits6 | — | dependencies, async | async, shared | no | Complete work in the explicitly encoded dependency slots synchronously in the CPU model. |
+| `grid_wait` | — | — | grid_dependencies | memory_order | no | Wait for all prerequisite grids to complete and make their memory operations visible to this grid. |
 | `memory_fence` | bits32, bits32 | — | — | memory_order | no | Apply the explicitly selected fence semantics and memory scope. |
 | `memory_order_1` | bits32 | — | — | memory_order | no | Validate the class and its encoded memory controls. |
 | `memory_order_2` | bits32, bits32 | — | — | memory_order | no | Validate the class and its encoded memory controls. |
