@@ -38,7 +38,11 @@ decoder. Labels can be bare, `$loop`, or nvdisasm's `` `(loop) `` spelling.
 The alternate spelling `BRA -0x10.REL` takes a displacement instead of an address.
 
 Registers, guards, modifiers, memory operands, and alternate forms follow the
-selected machine description. Spelling accepted on SM89 need not work on SM100:
+selected machine description. `sass.assemble` inverts the md FORMAT renderer and
+validates the selected class directly. ALTERNATE syntax may encode into canonical
+non-ALTERNATE forms, so the assembler does not require the decoder to select the
+input class, which would reject valid syntax. Inverse tables must match exactly,
+and overlapping fields must agree. Spelling accepted on SM89 need not work on SM100:
 some newer IADD3 forms require explicit predicate outputs, and constant operands
 use different instructions. Invalid combinations, out-of-range values, and
 misaligned operands fail; values are never truncated or approximated by a nearby
@@ -51,9 +55,9 @@ SM75 has no `[Ra.64]` operand, because `.E` alone selects a 64-bit address
 (`LDG.E R2, [R4]`, printed `LDG.E.SYS`). On SM80 and later, `[Ra.64]` is the
 memory-descriptor form (`desc[UR][Ra.64]` with the descriptor omitted). It
 exists for LDG, STG, LD, ST, RED and non-CAS ATOM/ATOMG, but not for
-ATOM.CAS/ATOMG.CAS, which take `[Ra]` (2026-10-28). Integer immediates accept
-only integer syntax, so an unsupported `.64` suffix is reported as a syntax
-mismatch. It is no longer misread as an offset.
+ATOM.CAS/ATOMG.CAS, which take `[Ra]`. Integer immediates accept only integer
+syntax, so an unsupported `.64` suffix is reported as a syntax mismatch rather
+than read as an offset.
 
 Floating immediates accept decimals, signed `INF`, `QNAN`, and `SNAN`, or raw hex
 bits. Decimals round to the selected immediate format. F64 immediates store only
@@ -81,6 +85,9 @@ Names include `usched_info` (wait/group behavior), `batch_t`, `req_bit_set`
 operands require labels; integer operands accept decimal or hex. Unknown names,
 duplicate assignments, and illegal combinations fail.
 
+Controls and their defaults come from the md's `$(...)$` groups, including the
+scheduling and reuse tables. Starred numeric fields such as `src_rel_sb=*7` are
+ignored when decoding but take their stated initialization when assembling.
 Unspecified controls use machine-description defaults, including `7` for unused
 scoreboard fields. These are encoding defaults, **not a dependency-safe schedule**.
 Default `DRAIN` conflicts with `.reuse` in many forms; select a compatible mode
@@ -125,10 +132,19 @@ multiples without moving source instructions or labels.
 | SM101 | `0x380` | SM110, CUDA 13's renamed target |
 | SM107 | Unestablished | Raw output only |
 
-Profiles were checked against CUDA 13.0.88 toolchain output on 2026-10-15. Only SM89
-native cubins have hardware execution verification. Other targets have structural
-and disassembly validation, which does not establish every instruction or
-specialized kernel feature on those GPUs.
+The profiles were established from CUDA 13.0.88 toolchain output (SM110 uses the
+SM101 md). The SM89 loader rejected an ELF that nvdisasm and cuobjdump could read
+until the writer emitted a paired `.note.nv.tkinfo` and a linked `.note.nv.cuinfo`.
+For the SM90+ ABI-v8 profiles, nvdisasm 13.4 requires a `.nv.compat` section
+(type `0x70000086`), even with native `.text` and no `.nv.merc.*` intermediate
+sections. Its attribute stream describes the ISA class and the Mercury major/minor
+version separately from the per-kernel `.nv.info`; the writer emits these records
+with opportunistic/fastpath finalization disabled. SM107's cubin ABI is
+unestablished, although its raw encoding is supported.
+
+Only SM89 native cubins have hardware execution verification. Other targets have
+structural and disassembly validation, which does not establish every instruction
+or specialized kernel feature on those GPUs.
 
 Device functions, calls/returns, external symbols, linking/relocations, local-stack
 declarations, specialized tensor/cluster launch metadata, and CuAssembler's ELF
@@ -164,9 +180,3 @@ Tests round-trip sampled legal forms and explicit controls on every machine
 description, compare independent nvdisasm output, check ELF and parameter metadata,
 and execute native SM89 cubins without compiled templates, including three-dimensional
 grid launches. CTAID.Z reads set the corresponding CUDA launch metadata flag.
-
-## Design notes
-
-- Assembly (2026-10-15): `sass.assemble` inverts the FORMAT renderer and validates the selected class directly. ALTERNATE syntax may encode into canonical non-ALTERNATE forms, so requiring the decoder to select the input class would reject valid syntax. Inverse tables must match exactly, and overlapping fields must agree. Starred numeric fields such as `src_rel_sb=*7` are ignored for decoding but need their stated initialization during assembly. Controls/defaults come from the `$(...)$` groups, including scheduling/reuse tables.
-- Native cubin probes (2026-10-15, CUDA 13.0.88): parameter bases are `0x160` on SM75/80/86/89, `0x210` on SM90, and `0x380` on SM100/103/110/120 (SM110 uses the SM101 md). The SM89 loader rejected an ELF readable by nvdisasm/cuobjdump until paired `.note.nv.tkinfo` and linked `.note.nv.cuinfo` were emitted. The writer identifies its tool as `sass-assemble`. SM107's cubin ABI remains unestablished, although its raw encoding is supported.
-- SM90+ compatibility (2026-10-15): nvdisasm 13.4 requires `.nv.compat` for these ABI-v8 profiles, even with native `.text` and no `.nv.merc.*` intermediate sections. Its section type is `0x70000086`; the attribute stream describes the ISA class and Mercury major/minor version separately from per-kernel `.nv.info`. The native writer emits these records with opportunistic/fastpath finalization disabled.

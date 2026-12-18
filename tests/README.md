@@ -3,7 +3,8 @@
 Each test checks one artifact against one oracle, so a failure points at one component. Tests are
 grouped by what they need to run; markers say only that: `ghidra` (compiled SLEIGH languages and
 Ghidra's pyghidra venv), `gpu` (an SM89 or SM90 device), `native` (the C++ emulator),
-`native_full` (complete C++ input enumerations), and `k` (K Framework 7.1.337).
+`native_full` (complete C++ input enumerations), and `k` (K Framework 7.1.337). The design
+decisions behind the harness are in [`docs/testing.md`](../docs/testing.md).
 
 - [Running](#running): commands, options, what to run when, cost
 - [Suites](#suites): what each test file checks, and against what
@@ -12,7 +13,8 @@ Ghidra's pyghidra venv), `gpu` (an SM89 or SM90 device), `native` (the C++ emula
 - [Sampling](#sampling): how `--sample` selects shared cases
 - [Hardware evidence and probes](#hardware-evidence-and-probes)
 - [Disassembly corpora and results](#disassembly-corpora-and-results), [Ratchets](#ratchets),
-  [Caches](#caches), [Prerequisites](#prerequisites)
+  [Focused validation commands](#focused-validation-commands), [Caches](#caches),
+  [Prerequisites](#prerequisites)
 
 ## Running
 
@@ -23,8 +25,8 @@ uv run sass-build-languages                            # before the Ghidra tests
 uv run pytest -m ghidra --arch all --fp all            # Ghidra tests
 uv run pytest -m gpu --require-gpu                     # GPU tests (outside the sandbox)
 uv run pytest -m native --arch SM89,SM90               # the native emulator: C++ runtime, generated code, kernels
-nice uv run pytest -m native_full -s                  # complete C++ enumerations, with benchmark progress
-nice uv run pytest -m k --arch SM89,SM90 --fp all       # execute and prove the handwritten K IR model
+nice uv run pytest -m native_full -s                   # complete C++ enumerations, with benchmark progress
+nice uv run pytest -m k --arch SM89,SM90 --fp all      # execute and prove the handwritten K IR model
 ```
 
 | Option | Meaning |
@@ -37,6 +39,12 @@ nice uv run pytest -m k --arch SM89,SM90 --fp all       # execute and prove the 
 | `--update-baseline` | accept current results into the [ratchet](#ratchets) baselines |
 | `--full` | `test_pydecode_disassembly` and `test_ghidra_disassembly` on the whole real corpus instead of a sample |
 | `--require-gpu` | fail instead of skipping without an SM89 or SM90 device |
+
+Without `-m`, pytest deselects the `ghidra`, `gpu`, `native`, `native_full` and `k` tests.
+`native_full` is a separate marker: `-m native` omits it, and marker selection matches whole names,
+so `-m native_full` does not trigger the expensive native-emulator collection. `--exhaustive` and
+shared-case sampling do not affect it; complete backend enumerations always enumerate their full
+domains.
 
 ### What to run when
 
@@ -52,106 +60,83 @@ an RTX 4070 selects SM89. An explicit architecture list must include the detecte
 device; only its architecture runs on hardware. CPU-only tests still default to SM89.
 Both shared cases and compiled whole-kernel fixtures use the selected architecture.
 Whole-kernel Ghidra tests support `--arch SM89,SM90 --fp all` without a GPU.
-Explicit `--arch` selection also limits numeric-definition discovery and the
-barrier, async, cache and matrix runtime checks. Without that option, these
-checks retain their full architecture domains; `--arch all` runs every domain.
 The MUFU sample fixtures compare the same 1,462 recorded inputs per operation on
 both devices; their GPU pass records remain architecture-specific.
 
+Explicit `--arch` selection also limits numeric-definition discovery and the barrier, async,
+cache and matrix runtime checks, and SM89-only matrix checks take their architecture as a
+parameter, so an SM90 selection skips all 152 of them. Without `--arch`, these checks keep their
+full architecture domains (discovery covers all twenty architecture/lowering variants); `--arch
+all` runs every domain. Two discovery-contract tests check both the default domain and explicit
+subsets.
+
 CI (`.github/workflows/ci.yml`) runs the Python and Ghidra tests on every architecture and lowering
 for every push and pull request (the Ghidra tests on a stock Ghidra 12.2, building each
-architecture's languages first), and fails when a generated plan (`tests.autocases --check`) or the committed
-coverage and evidence are stale.
+architecture's languages first), and fails when a generated plan (`tests.autocases --check`) or the
+committed coverage and evidence are stale. It runs `test_lifted_semantics.py` in its own pytest
+invocation and distributes the remaining default Python tests by file with
+`pytest -n 4 --dist loadfile --ignore=tests/test_lifted_semantics.py`. Use a plain pytest
+invocation for the lifted-semantics, Ghidra and native suites: lifted and native collection already
+use process pools that xdist workers would repeat, and the Ghidra suite manages its own JVM
+workers. [`docs/testing.md`](../docs/testing.md#ci) has CI's caching and job timings.
 
 The K semantics CI job is opt-in. In GitHub's **Actions → CI → Run workflow**, select the
 branch and enable **Run K semantics tests and publish the formal definition**, or run
 `gh workflow run ci.yml --ref main -f run_k_tests=true`. This runs normal CI plus the K
 tests, example proofs and formal-definition artifact generation. Pushes, pull requests
-and manual runs with the checkbox left off skip the K job.
+and manual runs with the checkbox left off skip the K job. Locally, the K tests need `kompile`
+on `PATH` (or in `$SASS_K_BIN`), or `SASS_K_CONTAINER=nvdisasm-re-k:7.1.337` to run K in the
+pinned container.
 
 ### Cost
 
-The ordered-body feasibility checks (2026-11-05) run independently of opcode
-family migration:
-
-```sh
-nice uv run pytest tests/test_ordered.py tests/test_ordered_formal.py
-nice uv run pytest tests/test_ordered_native.py tests/test_ordered_schedule.py -m native
-nice uv run pytest tests/test_ordered_ghidra.py -m ghidra
-SASS_K_CONTAINER=nvdisasm-re-k:7.1.337 nice uv run pytest tests/test_ordered_formal.py -m k
-nice uv run python -m tests.harness.ordered_perf
-```
-
-Python/export checks take under a second, native checks about one second with
-the small gate library, and the isolated Ghidra language compile/emulation/
-decompiler checks take about seven seconds for both FP modes. The combined
-Python/export/native/scheduler checks passed 64 tests in 0.93 seconds with warm
-caches. Five ordered and existing K contract/branch checks took 26 seconds with
-the pinned container already present.
-
-Rough wall times and peak memory (summed PSS) on a 32-core, 93 GiB machine with other work running
-(2026-10-16):
+Rough wall times and peak memory (summed PSS) on a 32-core, 93 GiB machine, usually with other
+work running. Rows marked *contended* overlapped other suites; treat them as upper bounds. Planner,
+evidence-refresh and definition-discovery phase measurements are in
+[`docs/testing.md`](../docs/testing.md#measurements).
 
 | Run | Time | Memory |
 |---|---|---|
-| Python tests, SM89 | 25 s | 10 GiB |
-| Definition discovery, all 10 architectures and both FP modes (2026-10-27) | 111 s; 893 signatures from manual and generated cases | |
-| Four regular backend files plus structural checks, GCC (2026-10-27) | 157 s, 509 tests; includes discovery | |
-| Same regular checks, Clang (2026-10-27) | 222 s with full enumeration also running; 509 tests | |
-| Definition CUDA and existing FP backend checks, SM89 (2026-10-27) | 254 s with full enumeration also running; 3 tests, 893 discovered signatures | |
-| Complete C++ enumerations, all-architecture inventory (2026-10-27) | 608 s, 15 tests; 563 domains, 878,099,506,688 comparisons | |
-| `test_emulate_cases.py`, SM89 (2026-10-23) | 2 minutes cold (a C++ library per shard), seconds cached | |
-| `test_kernels_native.py`, SM89 and SM90 (2026-10-23) | 4 minutes cold (about 1,000 kernels compile), under a minute cached | |
-| N7 focused native checks, 529 tests (2026-10-27) | 55 s without competing test jobs; generated-function discovery 13 s | |
-| Combined N6/N7 regular checks, 696 tests (2026-10-27) | 187 s; all-architecture manual/generated discovery 122 s | |
-| Combined N6/N7 softfloat integration/random-IR/examples, 26 tests (2026-10-27) | 16 s with warm caches | |
-| N7 softfloat integration/random-IR/examples, 22 tests (2026-10-27) | 21 s without competing test jobs | |
-| Native shared cases, kernels and equivalence, SM89/SM90 and both FP modes, 5,102 tests (2026-10-27) | 4 min 39 s with cold host/generated-call libraries; kernel execution/compilation phase 212 s | |
-| Python tests, every architecture and lowering | 3 minutes | 13 GiB (25 GiB with `--exhaustive`) |
-| language build (about 17 compilers at once) | 1.75 minutes | 27 GiB |
-| Ghidra tests, all languages | 8 minutes cold, 2.5 minutes cached (mostly building the cases); 2 hours cold for `--arch all --fp all` (2.2 million selected cases, load 55-85 from two other suites, 2026-10-22) | 25 GiB |
-| GPU tests | 15 s | |
-| K IR execution/proof tests, SM89/SM90 and both FP modes (2026-10-26) | about 4 minutes with base definitions cached; LLVM/Haskell compilation adds a cold setup cost | |
+| Python tests, SM89 | 25 s (October 2026 workload, see below) | 10 GiB |
+| Python tests, every architecture and lowering | 3 minutes (October 2026 workload) | 13 GiB (25 GiB with `--exhaustive`) |
+| `test_lifted_semantics.py`, every architecture and lowering (streamed) | 19 minutes | 14 GiB |
+| Full default Python run, November 2026 workload | 2,768 s; 15,759 tests, 973,986 selected shared cases | |
+| Definition discovery, all 10 architectures and both FP modes | about 303 s with dense BF16 HMMA ([measurements](../docs/testing.md#measurements)) | |
+| Definition-function checks, four backend files plus structural checks, all architectures | 157 s with GCC 11.4, 222 s with Clang 14 (contended); 509 tests, measured when discovery took 111 s | |
+| Definition CUDA and FP backend checks, SM89 GPU | 254 s (contended, partially cached); 3 tests, 893 discovered signatures | |
+| Complete C++ enumerations (`-m native_full`), all-architecture inventory | 608 s with Clang (contended, partially cached); 15 tests, 563 domains, 878,099,506,688 comparisons | |
+| `test_emulate_cases.py`, SM89 | 2 minutes cold (a C++ library per shard), seconds cached | |
+| `test_kernels_native.py`, SM89 and SM90 | 4 minutes cold (about 1,000 kernels compile), under a minute cached | |
+| Native backend suite (first command in [Floating-point backends](#floating-point-backends)) | 187 s, 696 tests; all-architecture discovery 122 s | |
+| Native shared cases, kernels and equivalence, SM89/SM90 and both FP modes | 4 min 39 s with cold host/generated-call libraries (kernel phase 212 s); 5,102 tests | |
+| Softfloat override (third command in [Floating-point backends](#floating-point-backends)) | 16 s warm, 26 tests | |
+| `sass-refresh-coverage` (manifests, evidence, committed reports) | about 10 minutes; 13-22 minutes when competing with other jobs | |
+| Language build, all twenty languages | 254 s ([`docs/sleigh.md`](../docs/sleigh.md)) | 27 GiB with about 17 compilers at once |
+| Ghidra tests, all languages | 8 minutes cold, 2.5 minutes cached (mostly building the cases); 2 hours cold for `--arch all --fp all` (2.2 million selected cases, load 55–85 from two other suites) | 25 GiB |
+| Ghidra matrix family, all twenty languages | about 15 minutes cold (180,000 shared cases, 120 whole-kernel fixtures, full dataflow) | |
+| Ghidra control family, all twenty languages | 75 s with populated caches (1,466 tests, 6,580 shared cases); about 17 minutes cold (contended) | |
+| GPU tests | 15 s (October 2026 workload); the selected SM89 suite took 222 s contended, including CPU case preparation | |
+| `test_gpu_observations.py` | about 20 s per architecture | |
+| K IR execution/proof tests, SM89/SM90 and both FP modes | about 4 minutes with base definitions cached; LLVM/Haskell compilation adds a cold setup cost | |
+| [Ordered-body checks](#ordered-body-and-synchronization-checks) | Python/export under a second; native about 1 s; isolated Ghidra about 7 s for both FP modes; K about 26 s with the container present | |
 
-These historical timings precede the current shared-case workload. The
-[2026-10-26 partial-form report](../docs/partial-form-planning-2026-10-26.md)
-records affected-family validation and an isolated planner/evidence comparison.
-The selected SM89 GPU suite took 222 seconds alongside two software suites;
-that includes CPU case preparation and is not an isolated hardware timing.
-
-The ordered-IR source-frozen full Python run (2026-11-06) passed 15,759 tests
-with two skips and 973,986 selected shared cases in 2,768 seconds. Profiling
-identified shared-case preparation, all-language definition discovery, and cold
-native matrix/synchronization library rebuilds. This records that run's scope
-and costs; it does not replace the historical timing baselines.
-
-After the constant LOP3 dependency and half-FMA `.RELU` fixes, focused working-source
-checks passed 252 tests in 12.6 seconds. Affected-family Python checks passed
-2,760 tests over 209,634 shared cases in 94.6 seconds; native checks on SM89/SM90
-and both modes passed 708 tests in 75.7 seconds. Existing SM89 hardware cases for
-the same families passed 12,412 scenarios (174 test items) in 64 seconds, with
-two scenarios remaining emulator-only. These are regression checks, not new
-opcode-discovery evidence.
+The 25 s, 3-minute and 15 s rows precede the current shared-case workload (fp32 alone has about
+680,000 cases per language). The November full Python run spent most of its time in shared-case
+preparation, all-language definition discovery and cold native matrix/synchronization library
+rebuilds.
 
 Ghidra results are cached per program by the sources it imports (`ghidra_bridge.sources`), so an
 edit elsewhere in `src/sass` keeps them. Generator modules (families, operations, operands,
 lowering, build) reach Ghidra only through the compiled language, so editing them recomputes only
 languages whose `.sla` changes; `test_ghidra_bridge` checks the emulator never loads them.
 
-Since 2026-10-20 the fp32 family alone has about 680,000 cases per language. `test_lifted_semantics`
-used to build every selected language's cases in the pytest process and fork its pool from it: the
-fp32 family on every architecture and lowering made a 12.5 GB parent, and its 32 copy-on-write
-workers exhausted 93 GiB. It now streams instead: shards of about 1,000 planned forms (plus each
-family's manual cases) are generated, judged and discarded inside `forkserver` workers, one pool per
-architecture, and only per-class summaries come back (`tests.cases.stream`/`shards`). That run takes
-19 minutes and 14 GiB, mostly the workers' bounded lift caches. A script that starts these pools
-needs an `if __name__ == "__main__":` guard, since `forkserver` workers re-import `__main__`.
-
-CI runs `test_lifted_semantics.py` in its own pytest invocation and distributes the remaining
-default Python tests by file with `pytest -n 4 --dist loadfile --ignore=tests/test_lifted_semantics.py`.
-Use a regular pytest invocation for the lifted-semantics, Ghidra, and native suites. Lifted
-and native collection already use process pools that xdist workers would repeat. The Ghidra
-suite manages its own JVM workers.
+`test_lifted_semantics` streams its cases instead of building them in the pytest process: shards of
+about 1,000 planned forms (plus each family's manual cases) are generated, judged and discarded
+inside `forkserver` workers, one pool per architecture, and only per-class summaries come back
+(`tests.cases.stream`/`shards`). Building every selected language's cases in the parent made a
+12.5 GB process whose 32 copy-on-write workers exhausted 93 GiB. The streamed run's 14 GiB is mostly
+the workers' bounded lift caches. A script that starts these pools needs an
+`if __name__ == "__main__":` guard, since `forkserver` workers re-import `__main__`.
 
 ## Suites
 
@@ -186,6 +171,10 @@ libraries), so `test_pydecode_disassembly` checks synthetic and mutated words on
 | `test_k_export.py` | does the K export preserve executable IR and identify its assumptions? | formal exporter and package data | explicit structures and decoder |
 | `test_k_semantics.py` (`-m k`) | do the handwritten K rules execute the IR correctly and prove their example claims? | K bitvectors, IEEE arithmetic and state transitions | Python evaluator, shared cases, passing and deliberately false claims |
 | `test_coverage_comment.py` | does CI's PR coverage comment compare and post correctly? | `.github/scripts/coverage_comment.py` | mocked GitHub API |
+
+To check that every distinct instruction in an external cubin tree has non-opaque semantics, run
+`SASS_CUBIN_CORPUS=/path/to/tree nice uv run pytest -q tests/test_external_cubins.py`. This checks
+lift availability, not execution correctness, and excludes text-only listings.
 
 ### Ghidra tests: `uv run pytest -m ghidra`
 
@@ -242,8 +231,11 @@ The CUDA and patched whole-kernel fixtures (`test_refs_on_gpu.py`) are integrati
 cover address setup, constants, memory operations, predication, loops and cooperative blocks, and
 run both on hardware and in Ghidra (`test_fixtures_emulated.py`).
 
-The backend tests preserve shared instruction evidence cases and do not create GPU opcode
-evidence. For the focused A.4 backend checks, use:
+### Floating-point backends
+
+The backend tests check the C++ floating-point backends and preserve the shared instruction
+evidence cases; they create no GPU opcode evidence. See
+[backend requirements](../docs/emulation.md#floating-point-backends).
 
 ```sh
 nice uv run pytest -m native tests/test_emulate_fp.py tests/test_fp_backends.py
@@ -260,39 +252,15 @@ Scaled-product cases move exact products across overflow, normal/subnormal and
 zero-rounding boundaries, including extreme signed-int scales. The CUDA smoke kernel
 instantiates every template and checks device selection even with `SASS_FP_SOFT` defined;
 its exhaustive corpus includes the same half conversion boundaries and a larger half FMA
-sample; its build flags retain subnormals and disable contraction. Host environment tests isolate
-floating-point control-register (MXCSR or FPCR) mutation and caller rounding-mode checks in subprocesses, preserving the pytest process.
-See [backend requirements](../docs/emulation.md#floating-point-backends-2026-10-27).
+sample; its build flags retain subnormals and disable contraction. Host environment tests
+isolate floating-point control-register (MXCSR or FPCR) mutation and caller rounding-mode checks
+in subprocesses, preserving the pytest process. The CUDA backend has been verified on SM89; SM90
+CUDA verification is separate.
 
-On 2026-10-27, the initial exhaustive backend, generated-operator, primitives,
-examples and selected FP64 SM89/SM90 native-emulator run passed 472 tests in 109 s
-from a cold worktree cache. After removing the accelerated backends' softfloat dependencies,
-Clang's complete exhaustive operator/environment checks passed 488 tests in 82 s.
-After the final host tiny-result optimization, exhaustive scaled-product, multiply, FMA
-and rounding checks passed 343 tests in 35 s; explicitly selecting `CXX=g++` passed
-513 default-corpus backend, generated-operator, primitives and example tests in 39 s.
-The two exhaustive CUDA selector configurations passed on SM89 in 46 s, including
-compilation; the final focused selector checks passed in 10 s. The default compiler
-in this checkout was Clang, so GCC must be selected explicitly to reproduce its run.
-These results validate the backend operators; CUDA verification on SM90 remains separate.
-
-N7 validation (2026-10-27) switches the native default to the host backend and generated
-operator calls. Before integrating N6's expanded inventory, the focused suite below passed
-529 tests in 55 s without competing test jobs.
-The same run took 180 s alongside cold kernel compilation: discovery alone rose from 13 s
-to 55 s and returned to 13 s in the quiet repeat. This is compilation contention, not a new
-validation baseline. The SM89/SM90 shared-case, whole-kernel and equivalence run passed
-5,102 tests in 279 s in both FP modes, including cooperative fixtures and expected faults.
-The softfloat override passed 22 integration, random-IR and example tests in 21 s without
-competing test jobs (84 s alongside cold kernel compilation). Definition and generated-function
-structural checks passed 159 tests in 20 s, including the 13 s manual-case discovery phase.
-After integrating N6, the combined regular suite passed 696 tests in 187 s. Its discovery
-took 122 s because it includes generated cases on all ten architectures and both FP modes,
-rather than the earlier manual-only SM89 inventory. The shared helper explicitly selects
-each backend, and the complete-domain runner includes both backend headers; a regular
-regression compiles that runner and checks its first and last FP16 arithmetic/conversion chunks.
-The softfloat override passed 26 integration, random-IR and example checks in 16 s with warm
-caches after the combined run.
+The native emulator defaults to the host backend and generated operator calls. These commands run
+the backend, generated-operator, primitives and example tests; the shared-case, whole-kernel and
+equivalence tests on both GPU architectures and lowerings (including cooperative fixtures and
+expected faults); and the softfloat override:
 
 ```sh
 nice uv run pytest -m native tests/test_native_definitions.py tests/test_fp_backends.py \
@@ -304,77 +272,22 @@ SASS_CXXFLAGS=-DSASS_FP_SOFT nice uv run pytest -m native tests/test_native_defi
     tests/test_emulate_ops.py tests/test_examples.py
 ```
 
+Discovery in the first command includes generated cases on all ten architectures and both FP
+modes. Concurrent kernel compilation slows it markedly (discovery once rose from 13 s to 55 s), so
+time it without competing jobs. The default compiler is `clang++` when present; select GCC with
+`CXX=g++`.
+
 Backend-selection tests run isolated subprocesses with the actual default or environment
 override, check the selected namespace and strict flags, and verify distinct cache paths.
 `native.fp` remains explicitly bound to softfloat. `definition_calls=False` on the generators
-or their `Fragments`/`Kernel` wrappers selects inline expansion.
+or their `Fragments`/`Kernel` wrappers selects inline expansion. The shared helper explicitly
+selects each backend, and the complete-domain runner includes both backend headers; a regular
+regression compiles that runner and checks its first and last FP16 arithmetic/conversion chunks.
 The reproducible four-way benchmark is
 [`research/native_backend_benchmark.py`](../research/native_backend_benchmark.py);
 its methodology and recorded results are in [emulation.md](../docs/emulation.md).
 
-### Generated definitions and complete C++ enumerations (2026-10-27)
-
-Definition discovery streams manual and generated shared cases on every architecture in
-`sass.sleigh.build.ARCHES`: SM75, SM80, SM86, SM89, SM90, SM100, SM101, SM103, SM107
-and SM120, in both exact and readable modes, always at the existing default sample. Workers
-deduplicate words within each shard and return a representative instruction and result
-width for each label/signature. The parent lifts representatives to register expansions,
-checks widths across streams, and discovers once per test session. Structural tests check
-label grammar, parameter expansion and purity, retaining rejection, overload and wide-value
-regressions. The ordinary backend corpus includes signed zeros, exceptional values,
-subnormals, conversion midpoints, cancellation, arithmetic ties and seeded random tuples.
-Softfloat functions compare with Python `evaluate`; host and CUDA functions compare with
-the compiled softfloat functions. Compilation batches contain at most 48 definitions.
-CUDA dispatch sizes rows to the batch's argument count and carries every operand/result
-as two 64-bit limbs, including a five-argument regression with two 128-bit inputs.
-
-On 2026-11-04, isolated `test_real_expansions_accept_parameters` runs took 324 seconds
-before packed F16 HMMA outputs and 378 seconds afterward. Discovery setup accounts for
-323 and 377 seconds respectively; parameter validation itself takes under a second.
-The additional output form and boundary profiles explain the 17% increase. Matrix-only
-discovery on SM89/SM90 increased from 21–22 seconds to 28–30 seconds. Running full
-discovery alongside coverage refresh and Ghidra took 607 seconds; that contended run
-is not the standalone timing baseline.
-
-Adding packed `1688` forms took 465 seconds for discovery and under a second for
-parameter validation, with YOLO replay briefly running alongside it. An isolated
-SM89 phase comparison against the pushed commit found no regression on the same
-7,108 cases: 28.0 seconds before, 27.4 seconds afterward. The expanded 9,964-case
-profile took 38.7 seconds: generation increased from 13.9 to 19.0 seconds, lifting
-from 14.1 to 19.6 seconds, and definition traversal remained below 0.05 seconds.
-Use roughly eight minutes for the expanded full discovery; the 465-second
-measurement is not an isolated all-architecture baseline.
-
-The E6M9 extension (2026-11-04) passed 216 matrix/generator checks in 557 seconds
-and 82 native checks in 233 seconds while rebuilding native fragments, languages
-and case plans. Those contended measurements are not new standalone baselines.
-A quiet comparison on the same 9,964 cases took 40.6 seconds on `4e99cda` and
-40.0 seconds afterward. The expanded 11,844-case profile took 55.7 seconds:
-generation 28.7 seconds, lifting 26.9 seconds, and traversal under 0.1 seconds.
-Real parameter discovery and validation took 511 seconds. Matrix-only validation
-in all twenty Ghidra languages took 866 seconds, including 180,000 shared cases,
-120 whole-kernel fixture tests and full dataflow checks. Plan about fifteen minutes
-for that run; its earlier 8–10 minute estimate was too low.
-
-The B2R extension (2026-11-04) passed 1,414 lifted checks and 6,236 shared control
-cases in 16 seconds. The broader Python/native barrier, reconvergence and matrix
-run took 710 seconds; six async schedule checks took 200 seconds. All-architecture
-exact/readable Ghidra control validation took 1,021 seconds, passing 2,008 tests and
-6,336 shared cases before updating twenty WARP-mask operation-count baselines.
-These runs overlapped other validation and are not isolated timing baselines.
-Plan about 2–4 minutes for the focused final barrier Ghidra checks and about
-twenty minutes for the broader control run.
-
-The final barrier Ghidra and coverage checks took 323 seconds after changing the
-ABI snapshot flag: callback libraries rebuilt, and definition discovery competed
-for CPU time. Allow 6–8 minutes with those cold libraries and concurrent discovery.
-The twenty operation-count checks passed without updates in nine seconds.
-
-Repeated reduction kernels revealed unnecessary barrier snapshots in ordinary
-instructions. Snapshots now occur only for B2R BAR readers. On identical requests,
-with CPU affinity fixed and process CPU time measured, 100 Python repetitions took
-29.01 seconds before and 29.53 afterward; 1,000 native repetitions took 1.68 and
-1.46 seconds. Competing jobs explained the larger initial wall-clock difference.
+### Generated definitions and complete C++ enumerations
 
 ```sh
 nice uv run pytest tests/test_definition_functions.py
@@ -384,11 +297,20 @@ nice uv run pytest -m gpu --require-gpu tests/test_definition_functions.py tests
 nice uv run pytest -m native_full -s
 ```
 
-`native_full` is registered separately and excluded by default; `-m native` also omits
-it. Marker selection matches whole names so `-m native_full` does not trigger expensive
-native-emulator collection. There is no new CLI option. `--exhaustive` and shared-case
-sampling retain their existing meanings; complete backend enumerations always enumerate
-their full domains.
+Definition discovery streams manual and generated shared cases on every architecture in
+`sass.sleigh.build.ARCHES`: SM75, SM80, SM86, SM89, SM90, SM100, SM101, SM103, SM107
+and SM120, in both exact and readable modes, always at the existing default sample. Workers
+deduplicate words within each shard and return a representative instruction and result
+width for each label/signature. The parent lifts representatives to register expansions,
+checks widths across streams, and discovers once per test session, even when the C++ libraries
+are cached. Discovery setup dominates `test_real_expansions_accept_parameters`; parameter
+validation itself takes under a second. Structural tests check label grammar, parameter expansion
+and purity, retaining rejection, overload and wide-value regressions. The ordinary backend corpus
+includes signed zeros, exceptional values, subnormals, conversion midpoints, cancellation,
+arithmetic ties and seeded random tuples. Softfloat functions compare with Python `evaluate`; host
+and CUDA functions compare with the compiled softfloat functions. Compilation batches contain at
+most 48 definitions. CUDA dispatch sizes rows to the batch's argument count and carries every
+operand/result as two 64-bit limbs, including a five-argument regression with two 128-bit inputs.
 
 The full suite compares all 2³² FP16 operand pairs for add and multiply in RN/RZ/RP/RM,
 all 2¹⁶ FP16 encodings widened to FP32 and FP64, all 2³² FP32 encodings narrowed to FP16
@@ -400,46 +322,71 @@ its exact count and both domain endpoints; failures report the operation/mode, s
 input tuple and both results, including high limbs.
 
 Before the remaining chunks start, the full runner benchmarks non-overlapping chunks spread
-across the domain at the same concurrency used by the full enumeration. It reports the
-measured estimate and completed count/time with `-s`. The initial single-thread estimate
-divided by 32 overestimated scaling on the 24-core/32-thread hybrid CPU; the parallel
-benchmark avoids that assumption. Volatile local results keep each comparison observable,
-including when the generated integer bodies are identical, so the compiler cannot replace
-enumeration with a proof of equality.
+across the domain at the same concurrency used by the full enumeration, and reports the measured
+estimate and completed count/time with `-s`. A single-thread estimate divided by the thread count
+overestimated scaling on the 24-core/32-thread hybrid CPU; the parallel benchmark avoids that
+assumption. Representative chunk benchmarks predict about 8–10 s for complete FP16
+arithmetic/min/max domains and about 1–2 s for simple integer domains, and completed timings stay
+near them. Volatile local results keep each comparison observable, including when the generated
+integer bodies are identical, so the compiler cannot replace enumeration with a proof of equality.
 
-These tests establish backend implementation agreement. SM89 CUDA results validate these
-generated functions on SM89; they do not add instruction-form GPU evidence on other
-architectures. Autocase plans, references, sampling rules and opcode evidence are unchanged.
+Compilation caches are keyed by the source, headers, compiler identity and flags. A fresh Clang
+compile/load of the representative FP16-add enumeration library took 0.6854 s; loading it from
+cache took 0.0005 s. Enumeration results are not cached: every invocation compares the complete
+input domains again.
 
-The all-architecture regular run used `-m 'not gpu and not native_full'` on those same four
-files to include the structural checks as well: GCC 11.4 passed 509 tests in 156.98 s,
-Clang 14 passed 509 in 221.87 s. Discovery took 111.43/110.23 s respectively. Clang shared
-the CPU with full enumeration; its generated softfloat/host checks took 39.92/29.60 s,
-versus GCC's 21.49/10.20 s. This timing difference includes contention and new compilation
-and is not an isolated compiler-performance comparison.
+These tests establish backend implementation agreement. SM89 CUDA results validate the generated
+functions on SM89; they add no instruction-form GPU evidence on other architectures, and
+autocase plans, references, sampling rules and opcode evidence do not depend on them.
 
-The expanded CUDA run passed all 893 discovered signatures plus the synthetic arity/width
-regressions on SM89, alongside both existing FP CUDA backend configurations: 3 tests in
-254.22 s. Discovery took 192.45 s while full enumeration competed for CPU; generated
-function compilation and execution took 40.14 s. Earlier batches were cached, while the
-additional architectures introduced new batches. This is a partially cached timing.
+### Ordered-body and synchronization checks
 
-The complete all-architecture suite passed 15 tests in 607.61 s with Clang: 563 domains
-(14 direct FP domains and 549 generated definitions), totaling 878,099,506,688 comparisons.
-Discovery took 119.19 s; generated-definition enumeration and compilation took 401.86 s.
-This used cached libraries from the earlier four-architecture inventory and compiled the
-additional batches, while the regular Clang and CUDA checks overlapped parts of the run.
-The earlier four-architecture full run completed 240 domains and 627,069,557,760
-comparisons in 398.62 s. Expanding discovery added 323 eligible domains; the longer
-run reflects that extra work and concurrent validation. Representative parallel chunk
-benchmarks predicted about 8–10 s for complete FP16 arithmetic/min/max domains and
-about 1–2 s for simple integer domains; completed timings stayed near those estimates.
+The ordered-body checks run independently of opcode families:
 
-Compilation caches are keyed by the source, headers, compiler identity and flags. A fresh
-Clang compile/load of the representative FP16-add enumeration library took 0.6854 s;
-loading that same library from cache took 0.0005 s. Enumeration results are not cached:
-every invocation compares the complete input domains again. Discovery also runs once in
-each pytest session even when the C++ libraries are cached.
+```sh
+nice uv run pytest tests/test_ordered.py tests/test_ordered_formal.py
+nice uv run pytest tests/test_ordered_native.py tests/test_ordered_schedule.py -m native
+nice uv run pytest tests/test_ordered_ghidra.py -m ghidra
+SASS_K_CONTAINER=nvdisasm-re-k:7.1.337 nice uv run pytest tests/test_ordered_formal.py -m k
+nice uv run python -m tests.harness.ordered_perf
+```
+
+`test_ordered_ghidra.py` compiles an isolated Ghidra language of ordered forms and runs it
+through emulation and the decompiler in both FP modes. Cooperative and scheduler tests run on
+SM89/SM90 under round-robin, reverse and seeded schedules. What they cover:
+
+- **Block barriers:** the C++ coordinator's reductions, ID reuse, invalid counts and arrivals,
+  ticket ownership, publication, and old tickets preserving newer deferred state; scheduler cases
+  check effects before suspension, instruction counts, two-warp explicit counts, deferred waits
+  after releasing the ticket handle, and completion after a peer executes EXIT. Reconvergence
+  checks cover deferred BAR before legacy BSSY, independent counted/deferred barriers and fault
+  diagnostics.
+- **Shared runtime state** across ordinary and resumable instructions: a two-instruction regression
+  arrives in one instruction and waits at a later PC, comparing native and Python traces under all
+  three schedules. Explicit ticket release preserves arrivals and pending waits while invalidating
+  later handle use; Python and C++ reject wrong-type handles. Typed native capture bindings have
+  malformed-reply and suspension regressions.
+- **Snapshots:** word-group snapshots of one, two and four words, retained generations, copied
+  standalone contexts, invalid participant/word indices and released handles. Partial
+  deferred-barrier fixtures exercise SHFL/MATCH/REDUX; they check the software model and make no
+  hardware claim about partially predicated barriers.
+- **DEPBAR:** every encoded slot, counts 0/1/2/63, four masks, copy order, and preservation of an
+  earlier write when an invalid slot faults. Mask-only DEPBAR expects one wait userop and `.LE`
+  two, within the eight-operation bound.
+- **BREAK/BMOV, BSSY/BSYNC, WARPSYNC:** native checks preserve BREAK/BMOV inputs, state-read values,
+  events and disabled predicates; type checks enumerate every normal WARPSYNC, convergence and
+  environment class in all twenty languages.
+- **Definition inspection** runs against ordered captures and statements: pure display inspection
+  rejects stateful bodies and reads after writes, and SHFL is inspected as separate ordered
+  operations.
+- **Partial deferred BAR then BRA.DIV/.CONV:** two synthetic 32-thread fixtures, matching the SM89
+  observation in [`docs/hardware-facts.md`](../docs/hardware-facts.md) (lane groups are not split).
+- **Formal:** export checks on all architectures and K execution/contract checks on SM89 in both
+  modes; the worked example supplies explicit completion responses for deferred-barrier waits, its
+  generated reachability claims pass and deliberately false claims fail.
+
+Native scheduler comparisons, profiles and the open whole-kernel performance regressions are in
+[`docs/emulation.md`](../docs/emulation.md).
 
 ## Writing tests
 
@@ -454,8 +401,8 @@ Single-instruction cases for `test_lifted_semantics`, `test_pcode_semantics` and
 `c.add(cls, fields, registers, expected, ...)` describes one instruction of md class `cls` with
 operand `fields` (encoded by `c.complete()`, which the loader `cases.emulator_cases` runs on
 the selected cases; an expected value may be `Later(fn, *args)`, computed there too, so a sweep
-computes references only for the cases it keeps), seeds `registers`, and checks `expected`; classes the architecture lacks are skipped.
-Helpers in `harness/case.py`:
+computes references only for the cases it keeps), seeds `registers`, and checks `expected`;
+classes the architecture lacks are skipped. Helpers in `harness/case.py`:
 
 - `put`: place an operand value in a register, immediate or constant bank
 - `cx_source`: a bindless `cx[URx][...]` source, with its header in a uniform register pair and
@@ -465,8 +412,8 @@ Helpers in `harness/case.py`:
   validity filtering
 
 Expectation keys are documented in `harness/checks.py`: plain keys are observed registers;
-`__native`, `__max_ops`, `__counter`, `__memory`, `__events`, `__fp8_nan`, `__opaque` and `error`
-are checks.
+`__native`, `__max_ops`, `__userops`, `__counter`, `__memory`, `__events`, `__fp8_nan`, `__opaque`
+and `error` are checks.
 
 Ordinary scalar cases automatically run on the GPU:
 
@@ -492,8 +439,8 @@ has `id` (`Case.id`), `arch`, `fp`, `family`, `class`, the case's request keys (
 `pydecode.decode(arch, bytes.fromhex(word))`; its class is the line's, except generated
 `imad__RsIR_RIR` words that print as their `IMAD.MOV`/`IMAD.IADD` alias (`imad_pseudo__RsIR_RIR`).
 `--generated` adds the saved plan's generated cases, built in sharded workers like the streamed
-suites. SM80 at the default sample: 15,325 manual cases (10 s), or 123,644 with `--generated` (26 s,
-2.5 MB gzipped; 2026-10-23).
+suites. SM80 at the default sample (October 2026): 15,325 manual cases (10 s), or 123,644 with
+`--generated` (26 s, 2.5 MB gzipped).
 
 ### GPU fixtures: `gpu_fixtures()`
 
@@ -536,7 +483,7 @@ block as one (`cases/threads.py`, `kernels/threads_semantics.cu`):
 require complete CUDA blocks, including blocks with a partial final warp. Geometry and
 argument validation precede allocation. `launch_parts` supplies seven positional
 items; `request` forwards `grid` separately. Explicit grid geometry enters the fixture
-fingerprint, while existing default fingerprints retain their format.
+fingerprint, while default fingerprints keep their format.
 
 `kernels/launch_geometry.cu`, `harness/launch_geometry.py` and the independent
 `refs/launch.py` cover 2D/3D coordinates and dimensions, lane IDs, and four-block
@@ -544,6 +491,10 @@ cooperative launches with block sizes 1, 17, 33 and 45. `ptxas` removes a conver
 `__syncwarp` as NOP; the fixture replaces that NOP with WARPSYNC to exercise the
 scheduler and hardware barrier. `test_launch.py` checks the Python engine and validation;
 `test_launch_backends.py` runs the same references in native/Ghidra and on the GPU.
+
+Cross-block fixtures (such as the cache-invalidation ones in `test_cache_control.py`) require
+launch scope. Their outputs are compared exactly, without timing or polling-count expectations;
+a readiness counter orders cache warm-up before the producer's release handoff.
 
 This is one legal interleaving, not the hardware scheduler: it gives the right answer for
 correctly synchronized kernels, but doesn't by itself show that a barrier is enforced (see
@@ -555,8 +506,8 @@ package.
 References in `refs/` are independent of the code under test: they may import only
 `sass.semantics.fp.softfloat` from `sass/` (`test_refs.py` enforces this). Every random block draws
 from its own named `random.Random`, so cases are reproducible and adding one block doesn't shift
-another. To derive a reference from hardware, see
-[Hardware evidence and probes](#hardware-evidence-and-probes).
+another. Random-tree constants in the native operator tests get enough bits to hold their values.
+To derive a reference from hardware, see [Hardware evidence and probes](#hardware-evidence-and-probes).
 
 ### Comparison tolerances
 
@@ -570,14 +521,8 @@ underflow (fp16/32/64) only on its exact signature.
 
 ## Generated shared cases
 
-ACQBULK's `grid_dependencies` adapter (2026-12-15) covers its operand-free
-form on SM90 and later, active and inverted predication, completed prerequisites,
-and explicit pending-prerequisite errors. Sampling retains both enabled and
-disabled paths. `tests/ptx/acqbulk/` establishes the `griddepcontrol.wait`
-compiler mapping and rejects a bulk-wait interpretation. Its SM90 standalone
-fixture is available for GPU validation; local SM89 hardware cannot run it.
-Concurrent dependent-grid scheduling and memory visibility are outside the CPU
-runtime's single-launch contract.
+The design and per-area gaps are in [`docs/testing.md`](../docs/testing.md#generated-shared-cases);
+this section is the how-to.
 
 ### Running the planner
 
@@ -594,9 +539,10 @@ not change the class's support classification. If manifests are missing, first
 run `uv run sass-build-languages SM89 --fp exact --generate-only --coverage`. The committed
 `cases/generated/SMxx.gaps.json` are `--report` outputs.
 
-On SM89 (2026-10-24) the manifest takes 35 s and the planner 3 min 5 s on one core: 80% of that is checking
+On SM89 the manifest takes 35 s and the planner 3 min 5 s on one core: 80% of that is checking
 1.15M candidate words by encoding and decoding each (`harness/autocases.checked_word`). All ten
-architectures take about 35 minutes.
+architectures take about 35 minutes serially; `sass-refresh-coverage` plans them in parallel
+([measurements](../docs/testing.md#measurements)).
 
 - `--manifest-dir DIR` selects another manifest directory.
 - Omit `--write` for a dry run.
@@ -607,7 +553,7 @@ architectures take about 35 minutes.
 Plans are committed for all ten supported architectures; regenerate each affected plan. After
 changing a plan or adapter, run the shared Python, Ghidra and GPU tests and
 `uv run sass-refresh-coverage`. Generating a plan gives no GPU evidence; only an actual passing
-hardware run does.
+hardware run does. The committed plans have GPU runs on SM89 and, sampled, on SM90 (H100 NVL).
 
 ### Plans, profiles and retained cases
 
@@ -621,28 +567,22 @@ no varying modifiers still has one anchor requirement.
 The variants added by I2I.SAT, SM75 LDS.U and LD/LDG prefetch hints use the normal
 three-way policy. Tests require each new size, source/destination form and prefetch
 label to have generated coverage. LDG profiles observe the predicate result,
-including an old true output and an alias with the zero-fill input. Ordinary
-completed loads clear that output (SM89 probes, 2026-10-25). Dual register forms
-and reserved memory controls remain explicit adapter gaps. The normal planner also targets
-declared operand rows in partially native forms, including aligned SM75 LDS.U pairs/quads.
+including an old true output and an alias with the zero-fill input; ordinary
+completed loads clear that output (SM89 probes). Dual register forms
+and reserved memory controls remain explicit adapter gaps.
 
-Partial-form planning (2026-10-26, #80): `harness/autocase_partial.py` declares eligible
-operand rows. They include aligned memory pairs/quads and constant loads, full-mask MOV,
-PT/UPT predicate-discarding FLO/UFLO, R2UR, ordinary IADD, VABSDIFF4 and VIMNMX, HADD2 F32
-widening, and supported HFMA2/HFMA2.MMA literal arithmetic. Actual words keep inspected
+`harness/autocase_partial.py` declares the operand rows the planner targets in partially native
+forms (#80). They include aligned memory pairs/quads (including SM75 LDS.U) and constant loads,
+full-mask MOV, PT/UPT predicate-discarding FLO/UFLO, R2UR, ordinary IADD, VABSDIFF4 and VIMNMX,
+HADD2 F32 widening, and supported HFMA2/HFMA2.MMA literal arithmetic. Actual words keep inspected
 native/effect guards; an opaque fallback cannot pass. Unresolved rows remain adapter gaps.
-The generated wide-memory profiles contain distinct high words. Migrated ordinary manual
-cases are removed; focused cost, constant-predicate, window/descriptor and fallback regressions
+The generated wide-memory profiles contain distinct high words. Ordinary manual cases these rows
+generate are removed; focused cost, constant-predicate, window/descriptor and fallback regressions
 remain. `PYTHONPATH=src:. python research/partial_form_audit.py` reports every partial native
 class's selected forms and blockers. Modifier combinations decoded from one table field remain
 correlated, so encoding aliases cannot inflate the inventory or receive false provenance.
 
-Verification update (2026-10-25): the regenerated plans and aligned memory
-profiles were rerun on SM89. On 2026-10-28 the sampled SM90 GPU suite reran
-the current selection on an H100 NVL. Relative to the previous recorded evidence,
-865 additional LD modifier combinations gained GPU evidence.
-
-Scheduling and reuse fields remain excluded by the modifier inventory. Memory hints and
+Scheduling and reuse fields are excluded by the modifier inventory. Memory hints and
 consistency qualifiers stay in the generated suite. Family-local `modifier_roles` declarations
 classify a field as `value`, `hint` or `effect`; undeclared fields are `value`. The first selected
 form for each value projection gets full input profiles; further hint/effect variants get minimal
@@ -673,11 +613,11 @@ can satisfy interaction requirements through declared operand rows; missing adap
 construction remain explicit gaps. These counts do not measure all input values or prove correct
 behavior.
 
-The coverage page and PR comment retain their existing class and complete-form evidence sections,
-cards, filters and diagrams. Three-way selection does not add a separate coverage metric.
-Only positive reference checks enter `verification_forms`; raw exact-form evidence, including
-error/fallback checks, remains available for provenance. Only recorded exact forms contribute to
-the report's evidence counts; unknown evidence settings are never filled with modifier defaults.
+The coverage page and PR comment show class and complete-form evidence; three-way selection adds
+no separate coverage metric. Only positive reference checks enter `verification_forms`; raw
+exact-form evidence, including error/fallback checks, remains available for provenance. Only
+recorded exact forms contribute to the report's evidence counts; unknown evidence settings are
+never filled with modifier defaults.
 
 ### Integer adapters (`harness/autocases.py`)
 
@@ -696,23 +636,23 @@ architecture.
   cost stays retained.
 - **BMSK** profiles preserve the complete 0..33 position/width domain and seeded edge pairs. Its
   manual cases retain descriptor bounds, unusual headers, special registers and guard behavior.
-- **IABS** profiles include the signed minimum and the former random inputs.
+- **IABS** profiles include the signed minimum and seeded random inputs.
 - **MOV/UMOV** register-pair profiles verify both words; UMOV retains explicit p-code cost tests.
   Partial MOV classes use the full pixel mask; other masks retain opaque regressions.
 - **PRMT/UPRMT** zero registers and p-code costs stay retained; hand-calculated PRMT examples also
   check the reference directly in `test_refs.py`.
 - **FLO/UFLO** discard unresolved predicate outputs with PT/UPT in generated cases.
 - **IMNMX** outputs that are opaque on newer architectures stay retained.
-- **Packed min/max and comparison** profiles preserve the former seeded lane patterns. They
+- **Packed min/max and comparison** profiles keep seeded lane patterns. They
   exercise every supported lane width, signedness, comparison, predicate inversion and RELU form,
   with destination aliases. Three-input profiles also exercise modular lane addition, B-source
   negation, three-way min/max and aliases with each source. VIMNMX forms with unresolved predicate
   outputs use PT-only generated rows; constant predicate inputs retain focused regressions.
 - **LOP3/ULOP3** profiles cover all 256 truth tables with all eight Boolean input combinations
   packed into each byte. Edge and seeded profiles check zero/nonzero predicate results, POR/PAND,
-  predicate inversion, register aliases and the former manual selector/random corpora. Constant
+  predicate inversion, register aliases and seeded selector/random corpora. Constant
   PT/UPT inputs and the XOR p-code cost contract remain explicit manual regressions.
-- **Arithmetic** profiles preserve seeded carry vectors, LEA shifts, wide IMAD addends and dense
+- **Arithmetic** profiles keep seeded carry vectors, LEA shifts, wide IMAD addends and dense
   negation boundaries. References retain the carry from ordinary negation and distinguish .X
   complement/carry inputs. The IMAD immediate adapter explicitly recognizes its printing alias
   while retaining strict checks for all other class/form changes; printing-only alternate plan rows
@@ -726,23 +666,21 @@ FSET/FSETP/UFSETP/DSETP, FCHK, FRND/UFRND, PLOP3/UPLOP3 and P2R/R2P/UP2UR.
 
 - Floating profiles include signed zeros, subnormal, finite, infinity and NaN inputs. Arithmetic
   skips undefined NaN payload comparisons and the documented Ghidra RN underflow band, matching the
-  existing reference policy. Readable formulas have separate expectations.
+  reference policy. Readable formulas have separate expectations.
 - Source modifiers, including combinations of absolute and negate on every source, are supported
   for FADD/UFADD, FMUL/UFMUL, FFMA/UFFMA, FSET, FSETP/UFSETP, FMNMX, FSEL/UFSEL, FRND/UFRND, FCHK,
   DSETP and DADD/DMUL/DFMA. Their profiles add negative infinity/NaN, signed subnormals and values
-  outside the saturation interval. A passing SM89 fp32 GPU run on 2026-10-20 supplies the hardware
+  outside the saturation interval. A passing SM89 fp32 GPU run (October 2026) supplies the hardware
   evidence for the fp32 source-modifier forms.
 - FMUL/FFMA `.FMZ` uses the `refs.float.fmz` reference and FMNMX.XORSIGN the encoded-sign
   `fmnmx_xorsign`, both from SM89 probes (`research/fmz_xorsign/`); a dense FMZ zero/Inf/NaN factor
   corpus stays manual.
 - FMNMX3 source-sign modifiers remain an explicit gap with a retained manual numerical corpus.
-- The named `fchk_boundaries` profile preserves the old manual FCHK exponent/seed corpus, so
-  ordinary manual FCHK cases are removed; fixtures retain the identical full 1,792-pair corpus.
+- The named `fchk_boundaries` profile holds the FCHK exponent/seed corpus, so there are no
+  ordinary manual FCHK cases; fixtures retain the identical full 1,792-pair corpus.
 - Manual numerical sweeps remain where they cover denser seeded inputs, exponent boundaries,
-  exceptional results and costs absent from the form profiles. Basic arithmetic examples, ordinary
-  FSET predicate/source-form sweeps and uniform arithmetic immediate examples are removed where
-  generated profiles cover them. Constant PT/UPT, same-source/output aliases and p-code-cost checks
-  remain explicit.
+  exceptional results and costs absent from the form profiles. Constant PT/UPT, same-source/output
+  aliases and p-code-cost checks remain explicit.
 - Predicate profiles exercise all eight LUT inputs and masked transfers.
 
 ### Memory, warp and system adapters (`harness/autocase_remaining.py`)
@@ -755,9 +693,6 @@ Scalar FP32 SIN/COS use `mufu_sincos`, scalar FP32 and FP16 SQRT/EX2 use `mufu_r
 and supported RCP/RSQ forms use `mufu_reciprocal`. Unresolved operations have
 diagnostic error contracts and receive no numerical coverage.
 
-I2I uses the `integer_narrowing` profile in `autocase_integer_extra.py`: all
-available register, uniform, immediate, constant and CX sources, all four saturated
-destination formats, boundary neighbours and register aliasing.
 Memory profiles retain the size, address, ordering, cache and prefetch modifiers;
 SM75 LDS's `.U` sizes use the same independent load reference as their plain sizes.
 128-bit operands use aligned register groups, including the aliasing scenario.
@@ -786,14 +721,22 @@ remain marked as primitive checks rather than native Python value validation.
 
 | Module | Operations | Family |
 |---|---|---|
-| `harness/autocase_integer_extra.py` | IADD (including SM120 register-pair .64 with Pu=PT), VIADD, UVIMNMX, UI2IP, MOV64IUR | `int_alu`, `int_simd`, `conversions` |
+| `harness/autocase_integer_extra.py` | IADD (including SM120 register-pair .64 with Pu=PT), VIADD, UVIMNMX, UI2IP, MOV64IUR; I2I (`integer_narrowing` profile: all available register, uniform, immediate, constant and CX sources, all four saturated destination formats, boundary neighbours and register aliasing) | `int_alu`, `int_simd`, `conversions` |
 | `harness/autocase_conversions.py` | F2I/UF2I, I2F/I2FP/UI2F/UI2FP, F2F | `conversions` |
 | `harness/autocase_packed_fp.py` | F2IP/I2IP; HADD2/HMUL2/HFMA2/HMNMX2/HSET2/HSETP2 (HSET2/HSETP2 inputs from `autocase_half_profiles.py`'s audited table, `harness/data/half_comparison_inputs.json`) | `conversions`, `fp16` |
 | `harness/autocase_wide_fp.py` | FADD2/FMUL2/FFMA2; F2FP/UF2FP | `fp32x2`, `f2fp` |
 | `harness/autocase_mixed_fp.py` | FHADD2/FHMUL2/FHFMA2 | `fp32x2` |
 | `harness/autocase_system.py` | LDC/LDCU/ULDC, QSPC; S2R/CS2R/S2UR; BRA/CALL/RET/EXIT/NOP | `memory`, `control` |
+| `harness/autocase_atomic.py` | ATOMG, RED, REDG | `atomic` |
+| `harness/autocase_matrix.py` | LDSM, STSM, HMMA | `matrix` |
+| `harness/autocase_effects.py` | B2R, MEMBAR, CCTL, ERRBAR, YIELD; LDGSTS, LDGDEPBAR, DEPBAR; ACQBULK | `control`, `asynchronous`, `grid_dependencies` |
 
-Their scope and remaining gaps are summarized per batch in [`docs/testing.md`](../docs/testing.md#generated-shared-cases).
+ACQBULK's `grid_dependencies` adapter covers its operand-free form on SM90 and later, active and
+inverted predication, completed prerequisites, and explicit pending-prerequisite errors. Sampling
+retains both enabled and disabled paths. `tests/ptx/acqbulk/` establishes the `griddepcontrol.wait`
+compiler mapping and rejects a bulk-wait interpretation. Its SM90 standalone fixture is available
+for GPU validation; SM89 hardware cannot run it. Concurrent dependent-grid scheduling and memory
+visibility are outside the CPU runtime's single-launch contract.
 
 ## Sampling
 
@@ -801,7 +744,8 @@ Their scope and remaining gaps are summarized per batch in [`docs/testing.md`](.
 runner and `python -m tests.semantics`. Values are integers from 0 through 100; `--exhaustive`
 aliases 100. It does not sample whole-kernel fixtures or the separate disassembly corpus (`--full`).
 It also does not expand a three-way plan into every full modifier combination: 100% expands the
-declared input corpus, and neutral variants retain their minimal declared corpus.
+declared input corpus, and neutral variants retain their minimal declared corpus. The policy behind
+it is in [`docs/testing.md`](../docs/testing.md#case-selection-and-sampling).
 
 **0% (the default)** keeps, for each available form, its lowest stable hash-ranked scenario.
 Additional representatives preserve lifted-emulator and SM89/SM90 GPU eligibility when necessary.
@@ -809,8 +753,8 @@ Additional representatives preserve lifted-emulator and SM89/SM90 GPU eligibilit
 a retained function contains an entire sweep, so retained corpora must stay small. `@anchored`
 suites (`harness/manual.py`) retain only their anchors, the indices of each sweep (`part.sweep(k, n)`)
 near 0, n/2 and n on the all-register class (`__RRR`, `__URURUR`); the rest of their corpus is sampled like other cases
-and runs complete at 100%. Thus minimal is a coverage floor, not exactly one case per form. Existing
-unsupported legal forms remain gaps.
+and runs complete at 100%. Thus minimal is a coverage floor, not exactly one case per form.
+Unsupported legal forms remain gaps.
 
 **Intermediate percentages** admit additional input identities below a fixed SHA-256 threshold.
 Generated identities use operand fields and seeded state, so ranking needs no encoding; manual
@@ -856,12 +800,12 @@ inputs, setup, scheduling, capture layout, launch shape), never its expectation 
 so changing a reference, an expectation or `device_cases.compare` re-judges the recorded
 observations without a GPU. The first line holds the format version and the device table; every
 other line is `[key, device index, "observed" | "inferred", [hex value or null]]`, sorted.
-`inferred` observations were reconstructed from the pass fingerprints they replaced (2026-10-23,
-`docs/testing.md`); `null` is an unknown capture. A GPU run replaces its device's observation of
-each probe it ran; errors and unrun scenarios keep what was recorded. Nothing prunes observations
-automatically, since they cannot be re-recorded without the GPU:
-`python -m tests.harness.device_evidence unmatched` reports those no current scenario runs (at
-`--sample 100`), and `prune` removes them.
+`inferred` observations were reconstructed from the pass fingerprints they replaced
+([`docs/testing.md`](../docs/testing.md#shared-cases-on-the-gpu)); `null` is an unknown capture. A
+GPU run replaces its device's observation of each probe it ran; errors and unrun scenarios keep what
+was recorded. Nothing prunes observations automatically, since they cannot be re-recorded without
+the GPU: `python -m tests.harness.device_evidence unmatched` reports those no current scenario runs
+(at `--sample 100`), and `prune` removes them.
 
 A scenario's verdict (`device_evidence.judge`) is `fail` when a recorded capture disagrees with
 its current expectation on any device, `pass` when one observation agrees in every compared
@@ -872,11 +816,10 @@ and whole-kernel data-path slicing, so new or changed cases leave only their own
 until a GPU run. It prints each `fail` as a hardware disagreement and writes the verdict counts per
 family, which `sass-coverage` commits as `processor/SASS/semantics/gpu_verdicts.json`: a change to
 a comparison, expectation or reference shows there as flipped verdicts. `test_gpu_observations.py`
-(default suite, about 20 s per architecture) fails on any disagreement for the selected `--arch`
-and `--family`. Evidence refresh needs neither a GPU nor Ghidra and does not execute recorded
-observations. The families' cases are classified, keyed and judged shard by shard
-(`harness/device_evidence.py` `summaries`, over `harness/sharded.py`); reference evidence streams
-the same shards on every core.
+(default suite) fails on any disagreement for the selected `--arch` and `--family`. Evidence
+refresh needs neither a GPU nor Ghidra and does not execute recorded observations. The families'
+cases are classified, keyed and judged shard by shard (`harness/device_evidence.py` `summaries`,
+over `harness/sharded.py`); reference evidence streams the same shards on every core.
 
 ### Raw single-instruction probes
 
@@ -905,10 +848,6 @@ both fixture tests.
 
 ## Disassembly corpora and results
 
-To check that every distinct instruction in an external cubin tree has non-opaque
-semantics, run `SASS_CUBIN_CORPUS=/path/to/tree nice uv run pytest -q tests/test_external_cubins.py`.
-This checks lift availability, not execution correctness, and excludes text-only listings.
-
 The disassembly tests use `nvdisasm -b SMxx` as an oracle over three corpora:
 
 - **real**: every instruction in the cubins inside the CUDA libraries (`cuobjdump -xelf` of
@@ -921,23 +860,28 @@ uv run sass-compare-pydecode SM89 real 0       # pydecode vs nvdisasm (0 = whole
 uv run sass-compare-ghidra SM89 synthetic 0    # Ghidra (generated SLEIGH) vs pydecode
 ```
 
-Current results (CUDA 13.4 `nvdisasm`):
+Results (CUDA 13.4 `nvdisasm`):
 
 - pydecode matches `nvdisasm` on every real word for all eight architectures that have cubins
   (about 38M words), and on all synthetic and mutated words except 17 SM75 HMMA words. Some valid
   encodings print as blank lines in `nvdisasm`; the cause is still unknown, so those are excluded
   from the counts.
 - The generated SLEIGH matches pydecode on every SM75 and SM89 word in all three corpora. The other
-  architectures are still being run.
+  architectures have not been run on the whole corpora.
 
 ## Ratchets
 
 `test_pydecode_disassembly`, `test_ghidra_disassembly` and `test_pcode_dataflow` compare against
 committed baselines in `baseline/`: a class that regresses fails, and a newly passing class is
 reported until accepted with `--update-baseline`. Review the diff of any baseline update; op-count
-increases (`pcode_<variant>.json`) should come only from classes the change touched.
+increases (`pcode_<variant>.json`) should come only from classes the change touched. The twenty
+op-count ratchets alone (`-k pcode_ops`) take under ten seconds.
 
-The 2026-11-04 cache-control changes were checked with:
+## Focused validation commands
+
+Cache control and the families it touches, on every language, then on the GPU (`test_cache_control.py`'s
+direct cache-profile checks cover every retained input beyond the planner's interaction coverage;
+its cooperative tests run two blocks under round-robin, reverse and seeded launch schedules):
 
 ```sh
 nice uv run pytest tests/test_cache_control.py tests/test_ghidra_bridge.py tests/test_pcode_semantics.py tests/test_pcode_dataflow.py --family control --family conversions --family f2fp -m ghidra --arch all --fp all -q
@@ -947,315 +891,29 @@ nice uv run pytest tests/test_cache_control.py -m gpu --require-gpu -q
 nice uv run pytest tests/test_cases_on_gpu.py tests/test_refs_on_gpu.py --family memory --family atomic --family asynchronous -m gpu --require-gpu -q
 ```
 
-The first command took 681 seconds alongside coverage refresh, passing 4,508
-tests and 191,390 shared cases; only the twenty operation-count ratchets needed
-their reviewed CCTL/conversion changes. The second passed all twenty ratchets
-in six seconds. The GPU commands took 25, nine and 52 seconds respectively.
-These contended measurements are validation records, not timing baselines.
-The direct cache-profile checks cover every retained input beyond the
-planner's interaction coverage; cooperative tests exercise two blocks under
-round-robin, reverse and seeded launch schedules.
-
-The subsequent D.IVALL validation uses the same cache-profile and GPU commands,
-plus this focused all-language check:
+The first command took about 11 minutes alongside a coverage refresh (4,508 tests, 191,390 shared
+cases); the GPU commands take about 25, 10 and 50 seconds on SM89. The control family alone on
+every language:
 
 ```sh
 nice uv run pytest tests/test_cache_control.py tests/test_pcode_semantics.py tests/test_pcode_dataflow.py --family control -m ghidra --arch all --fp all -q
 ```
 
-The final uninterrupted run passed 1,509 tests and 6,580 shared control cases in
-51 seconds with populated caches. All operation-count baselines passed without
-updates. The finalized source check passed 66 tests in 113 seconds alongside
-coverage work; the exhaustive control GPU suite passed 160 tests in 14 seconds.
-Cross-block invalidation fixtures require launch scope. Their readiness counter
-orders cache warm-up before the producer's release handoff; all outputs are
-compared exactly, without timing or polling-count expectations.
+passes 1,509 tests and 6,580 shared control cases in about 51 seconds with populated caches; the
+exhaustive control GPU suite takes about 14 seconds.
 
-The CI architecture-selection fix was checked with:
+The architecture-scoped runtime modules, as one CI architecture job runs them:
 
 ```sh
 nice uv run pytest tests/test_definition_functions.py tests/test_barrier_result.py tests/test_asynchronous.py tests/test_cache_control.py tests/test_matrix.py tests/test_evidence.py --arch SM89 --fp all -q
 ```
 
-This passed 128 tests with 173 unselected-architecture skips in 576 seconds,
-including native compilation and cooperative matrix checks. The initial
-2–4 minute estimate omitted most of that work; this is a validation record,
-not a revised timing baseline. Two discovery-contract checks preserve the
-default twenty-variant domain and explicit subsets. Three representative
-matrix checks pass with explicit SM89 parameters; selecting SM90 skips all
-152 SM89-only matrix checks.
+took 576 seconds (128 tests, 173 unselected-architecture skips) including native compilation and
+cooperative matrix checks.
 
-The ordered-capture size fix (2026-11-05; `docs/sleigh.md`) rebuilt all twenty
-languages with zero dead temporaries. The SM89/SM90/SM107 numerical, memory,
-atomic and dataflow run passed 3,528 tests and 246,662 shared cases except four
-dataflow checks: SHF's unused constant-memory high word and LOP3's constant
-predicate result. After those fixes, the focused fp32/dataflow run passed all
-242 tests and 38,383 shared cases in 78 seconds. Existing numerical operation
-limits were unchanged; the per-class p-code dictionaries still require review.
-The isolated exact/readable ordered gate passed in seven seconds. Integer
-checks passed 604 Python tests (17,562 shared cases) in twelve seconds, 604
-native tests in 28 seconds, and 108 GPU tests (3,167 scenarios) in 22 seconds.
-These are validation records, not timing baselines.
-
-The next ordered-body migrations (2026-11-05) cover control transfers, QSPC,
-ELECT, B2R, async-copy issue/commit, pure MUFU, and explicit snapshots for SHFL,
-VOTE/VOTEU, MATCH, and REDUX. Encoded commit slots are explicit IR arguments.
-Focused collective Python/type/form tests passed 163 checks, including 474
-shared instruction cases; later type and retained-wide-snapshot checks passed
-106 checks. Native collective instruction/kernel fixtures passed 224 checks in
-95 seconds. Aliased collective loops and same-site reuse passed 27 native/Python
-checks under all three schedules. All ten ordered K execution checks passed
-in 27 seconds, including production VOTE, MATCH, and REDUX contracts.
-
-All twenty languages compiled below the supported limit with zero dead
-temporaries. Collective Ghidra checks passed 206 tests and 2,272 shared cases in
-108 seconds across all architectures and both modes. GPU regressions passed
-137 tests, including 525 shared scenarios; three emulator-only class checks were skipped.
-Hardware-invalid and unresolved cases retained their emulator-only classification.
-Logs, size measurements, and before/after performance samples are under
-`.cache/ordered-gate/`. The operation-count dictionaries and timing baselines
-have not been updated.
-
-DEPBAR now uses distinct ordered group-count and slot-mask waits (2026-11-05).
-The slot-7 sentinel and combined runtime wait entry point were removed.
-Focused Python/type/control checks passed 145 tests and 1,642 shared cases;
-native wait, kernel, and retained-collective checks passed 343 tests in 80 seconds.
-The wait test covers every encoded slot, counts 0/1/2/63, four masks, copy order,
-and preservation of an earlier write when an invalid slot faults. The corrected
-ordered control and definition-discovery checks passed 120 tests. Definition
-discovery now traverses statement expressions instead of ignoring ordered bodies.
-
-All twenty languages rebuilt with zero dead temporaries; SM90 exact is
-16,192,864 bytes. Ghidra asynchronous checks passed 160 tests and 25,024 shared
-cases across all architectures and both modes in 55 seconds. Separate dataflow
-and collective-loop checks passed eight tests. Mask-only DEPBAR expects one wait
-userop and `.LE` expects two; the existing eight-op bound was retained. Ordered
-K checks passed twelve tests, and five production contracts passed a further
-event-transcript check. GPU checks passed 47 tests and 409 shared scenarios,
-with three emulator-only class checks skipped.
-
-Pinned native scheduler comparisons and `nice uvx py-spy` profiles are recorded
-in `docs/emulation.md`. Collective performance regressions remain unresolved.
-These are verification records; neither timing nor per-class p-code baselines
-were changed. Logs are under `.cache/ordered-gate/depbar-*` and
-`.cache/ordered-gate/collectives-specialized-*`.
-
-The Ghidra execution wrapper now exposes its p-code position to collective
-capture keys. A focused regression interleaves two captures at distinct
-positions and checks separate values and released handles. The combined
-Python/native/real-Ghidra ordered gate and collective-loop run passed 90 tests
-in eleven seconds (`ghidra-capture-position-fixed.log`). Its isolated snapshot
-fixture was updated to the runtime's lane-indexed representation; numerical,
-memory, atomic, suspension, and decompiler checks passed in both modes.
-
-Ordered LDSM/HMMA migration (2026-11-06) passed 47,376 shared lifted cases across
-SM89/SM90 and both modes. Six cooperative Python/native fixture checks passed
-under all three schedules in 262 seconds; native standalone contexts and
-snapshot contracts passed 153 checks in 28 seconds. Word-group snapshots cover
-one, two, and four words, retained generations, copied standalone contexts,
-invalid participant/word indices, and released handles. Eight ordered K checks
-passed in 17 seconds. GPU regressions passed 35 tests and 11,844 scenarios in
-273 seconds.
-
-The first Ghidra run passed all 47,376 shared cases and dataflow checks but failed
-six cooperative fixture checks: immediately completing a capture could enter
-the next capture before Ghidra exposed the fresh instruction frame. Explicitly
-beginning the frame before execution fixed the grouping. The subsequent real
-Ghidra gate and cooperative kernel/matrix run passed twelve checks in 181 seconds,
-including both modes and all three schedules. All twenty languages compiled
-below the size cap with zero dead temporaries.
-
-After typed native snapshot-word reads and resume positions restricted to
-suspending operations, 191 native scheduler/resumption checks passed in
-19 seconds. Pinned alternating comparisons against the original checkout
-returned identical outputs but retained 18–20% matrix overhead. Performance
-remains unresolved; timing and per-class operation-count baselines are unchanged.
-Logs are under `.cache/ordered-gate/matrix-*` and
-`.cache/ordered-gate/native-pause-resumption-tests.log`.
-
-Shared native runtime state now spans ordinary and resumable instructions
-(2026-11-06). The ordinary path allocates no execution frame. A two-instruction
-regression arrives in one instruction and waits at a later PC, compares native
-and Python traces, and checks all three schedules. Explicit ticket release
-preserves arrivals and existing pending waits while invalidating subsequent
-handle use; Python and C++ tests also reject wrong-type handles.
-
-The focused Python/native/export run passed 268 checks in five seconds with warm
-caches. The isolated thirteen-form Ghidra language passed both modes in seven
-seconds, including handle release. All sixteen ordered K execution contracts
-passed in 36 seconds using the documented container, including release after a
-wait and preservation of earlier writes. Logs are under
-`.cache/ordered-gate/shared-runtime-*`; the first K command omitted the container
-setting and failed because `kompile` was absent from PATH.
-
-After removing the concrete-runtime optimization experiment, the retained
-version passed 22 production native checks in 213 seconds. These include all
-cooperative matrix fixtures for SM89/SM90 under three schedules, standalone
-matrix contexts, ordinary runtime sharing, and generated-definition parity.
-Source equality with the saved pre-experiment files was verified. Results are
-in `.cache/ordered-gate/shared-runtime-production-native.log`.
-
-Ordered block-barrier feasibility (2026-11-06) adds separate implicit/counted
-arrival, waiting, deferral, release, and state/result operations backed by one
-C++ coordinator. The Python/native scheduler cases run on SM89/SM90 under
-round-robin, reverse, and seeded schedules. They check effects before suspension,
-instruction counts, two-warp explicit counts, deferred waits after releasing
-the ticket handle, and completion after a peer executes EXIT.
-Coordinator tests cover reductions, ID reuse, invalid counts and arrivals,
-ticket ownership, publication, and old tickets preserving newer deferred state.
-The broader ordered software run passed 453 checks in 51 seconds; six
-ordinary-arrival checks passed in three seconds after extending them to the
-production block-ticket protocol.
-The isolated Ghidra language now has seventeen forms; both modes passed in
-seven seconds, including actual coordinator suspension and deferred waits.
-Its decompressed sizes are 12,438 exact and 12,173 readable bytes. The added
-implicit-arrival/wait, deferred-arrival, deferred-wait, and early-exit forms have
-5, 4, 3, and 9 p-code operations respectively, including 4, 3, 2, and 4 user
-operations. These are isolated gate measurements, not production language sizes.
-Three formal barrier transcripts passed in seven seconds using
-`SASS_K_CONTAINER=nvdisasm-re-k:7.1.337`. Production BAR migration and deferred
-instruction gates remain pending; these checks verify the operation protocol.
-Logs and Ghidra results are under `.cache/ordered-gate/block-coordination-*`.
-
-Production BAR migration (2026-11-06) passed 33 selected SM89 coordinator,
-standalone-read, reduction/state and indirect-branch checks in 311 seconds,
-with cold native libraries. The same barrier/state fixtures passed both Ghidra
-modes on SM89/SM90 under three schedules in 265 seconds. Fifty software
-reconvergence checks passed in 63 seconds, including deferred BAR before
-legacy BSSY, independent counted/deferred barriers, and fault diagnostics.
-The broader ordered run passed 456 checks in 81 seconds. Three additional
-checks verify native memory specialization and rejection of atomic suspension
-before empty-wait elimination. Eleven formal production instruction contracts
-passed in 23 seconds. All 232 control/thread hardware fixtures passed on the
-local SM89 GPU in five seconds, including the added deferred-convergence fixture.
-All twenty languages build below the supported limit with zero dead temporaries;
-SM90 exact is largest at 16,311,101 bytes. Logs are in
-`.cache/ordered-gate/bar-ordered-*`. These cold-run times do not replace existing
-performance baselines; whole-kernel regressions remain under investigation.
-
-Selective LOP3/ULOP3 sharing (2026-11-06) passed fourteen selected SM90 Python
-groups in three seconds, twenty-eight native groups on SM89/SM90 in 24 seconds,
-and twenty-eight Ghidra groups in both modes in 29 seconds. The selected SM89
-hardware group passed in three seconds; four aliased-input formal contracts
-passed in nine seconds. All twenty languages compile with zero dead temporaries;
-SM90 exact is largest at 15,917,261 bytes. Full SM89/SM90 dataflow passes in all
-four variants. Operation-count ratchets still require refactor-wide review,
-and legacy definition-inspection tests still need migration from `.writes`.
-A pre-sharing source snapshot reproduces the same 75 failures in the selected
-legacy definition tests. The focused new definition/merger checks pass.
-The four-LUT native timing comparison retains the original baselines.
-Logs and inspected p-code/decompiler artifacts are under
-`.cache/ordered-gate/lop3-*`.
-
-Direct WARPSYNC migration (2026-11-06) passed 298 SM89/SM90 control checks
-covering 1,344 shared cases in seven seconds. Production Ghidra checks passed
-90 kernels in both modes on SM89/SM90 under three schedules in 41 seconds.
-Fifteen production formal instruction contracts passed in 33 seconds; sixteen
-selected WARPSYNC hardware fixtures passed on the local SM89 GPU in five seconds.
-All twenty languages compile below the unchanged limit with zero dead
-temporaries, with SM90 exact largest at 15,918,723 decompressed bytes.
-
-After retained-wait and coordinator membership optimizations, 335 native
-ordered/runtime/scheduler checks passed in 66 seconds (two Ghidra-marked checks
-skipped in that selection). The Python/cooperative/merger selection passed
-256 checks in 142 seconds with cold rebuilt kernels. Twenty additional checks
-enumerate and type-check every normal WARPSYNC class on ten architectures in
-both modes. Thirty-one coordinator checks and the native ticket-release
-retention check passed in two seconds. Both isolated Ghidra gates passed in
-eight seconds, including WARPSYNC position retention and a preceding write
-executed once. Whole-kernel timing remains about 20% above the pre-WARPSYNC
-control; no timing baseline was changed. Logs are `.cache/ordered-gate/warpsync-*`.
-
-All 342 definition-inspection tests now pass against ordered captures and
-statements in five seconds (2026-11-06). This replaces the unfinished `.writes`
-inspection reported above, including PLOP3 alias cases on all architectures
-and both modes. Pure display inspection rejects stateful bodies and reads
-after writes; SHFL is inspected as separate ordered operations.
-The log is `.cache/ordered-gate/ordered-definition-inspection.log`.
-
-Direct BSSY/BSYNC and BREAK/BMOV migration (2026-11-06) passed 1,468 selected
-Python control groups covering 6,444 shared cases across all architectures and
-both modes in 25 seconds. Sixty checks enumerate and type-check the normal
-WARPSYNC, convergence and environment classes across all twenty languages.
-Thirty-two focused native checks preserve BREAK/BMOV inputs, state-read values,
-events and disabled predicates. Twenty-eight production formal contracts passed
-against the explicit environment in the K 7.1.337 container.
-Focused production Ghidra checks passed 692 SM89 and 680 SM90 shared cases in
-both modes. The broader SM89 run initially had 36 failing pure-p-code
-assertions because the explicit deferred wait is a CALLOTHER. MD-driven
-named-operation contracts now require that exact wait, reject duplicate or
-unknown calls, and add one operation to existing bounded-effect profiles.
-All 252 adapter checks pass in fourteen seconds. The complete control run
-passes 1,666 Python checks (6,444 shared cases) in seventeen seconds and
-1,466 Ghidra checks (6,580 shared cases) in seventy-five seconds across all
-architectures and both modes. The full operation-count review remains open.
-Logs are `.cache/ordered-gate/deferred-wait-*`.
-
-Typed native capture bindings (2026-11-06) pass 465 combined native,
-coordinator and cooperative checks, including 21 malformed-reply and
-suspension regressions, in 227 seconds with rebuilt libraries.
-The broader control/thread hardware selection passes 275 checks with
-69 unsupported or inapplicable skips in 475 seconds. This command also
-selects numerical-definition discovery and CUDA tests; its cost is not
-the earlier warm 241-check fixture selection's five seconds.
-Logs are `.cache/ordered-gate/capture-binding-combined-verification.log`
-and `deferred-wait-contract-hardware.log`.
-
-Partial deferred-barrier capture regressions (2026-11-06) passed eighteen
-SHFL/MATCH/REDUX fixtures across SM89/SM90 and three schedules, plus a coordinator
-query test, in 29 seconds. Definition and merger checks passed all 446 tests
-in 39 seconds. The expanded production Ghidra convergence suite passed 200
-kernels across both architectures, both modes and three schedules in 70 seconds.
-The final native/coordinator/cooperative selection passed 431 checks in
-139 seconds, including compilation of new kernel translation units. All 241
-existing control/thread hardware fixtures passed on the local SM89 GPU in
-five seconds. The partial-barrier fixtures preserve the software model and
-do not claim new hardware verification of partially predicated barriers.
-All twenty languages compile with zero dead temporaries; SM90 exact is largest
-at 15,927,146 bytes. Runtime cache experiments were discarded, and performance
-baselines remain unchanged. Logs are `.cache/ordered-gate/convergence-*` and
-`partial-deferred-*`.
-
-Canonical family interface cleanup (2026-11-06) passed 618 framework, merger,
-definition and formal-export checks in 33 seconds, plus the family return-type
-contract test. Every family now returns an ordered block without a migration flag;
-symbolic operands always use explicit captures. Regenerated SM90 exact source was
-byte-for-byte identical to the source of the compiled language.
-The native fixtures passed all 2,400 random expression cases and 63 definition
-checks; the final warm native/ordered selection passed 172 tests in 3.44 seconds.
-Random-tree constants that exceeded their declared widths now receive
-enough bits to hold the original numbers; all generated numerical inputs and
-random-generator states were compared with the previous fixtures and preserved.
-The assignment benchmark retains the original generated baseline function instead
-of invoking the removed legacy converter: nine alternating runs of 100 million
-assignments gave medians of 0.056509 seconds (baseline) and 0.056613 seconds
-(ordered), ratio 1.00184. This does not close the larger kernel performance
-regressions or establish a new timing baseline.
-Fourteen ordered export checks and three K parameter-execution checks passed;
-parameters are typed consistently, skipped branches need no missing parameter,
-and parameter faults retain earlier writes. Logs are
-`.cache/ordered-gate/canonical-*`.
-
-Canonical formal migration (2026-11-06) passed 65 plain export/publication checks
-across all architectures and 64 K execution/contract checks on SM89 in both FP
-modes. LLVM and Haskell use the same ordered model. The worked example supplies
-explicit completion responses for deferred-barrier waits; all eleven generated
-reachability claims pass, and deliberately false claims still fail. The rebuilt
-PDF contains all 228 rules from the four source modules, the response assumption,
-and the actual prover output. A repeated defined floating comparison exposed
-colliding expression IDs; reuse of its lowered expression now preserves unique
-IDs and the independent DSETP results. Logs are
-`.cache/ordered-gate/formal-canonical-*`.
-
-The two partial deferred-BAR/BRA fixtures (2026-11-06) pass 12 Python/native
-checks across SM89/SM90 and round-robin, reverse and seeded schedules. Production
-Ghidra synchronization checks pass in both FP modes on both architectures.
-Both synthetic 32-thread SM89 fixtures pass hardware regression and have recorded
-fingerprints: DIV is untaken everywhere, CONV is taken everywhere. The original
-emulator's split lane-group results disagree with these GPU observations; the
-ordered body required no change. This does not establish behavior with lanes
-parked at blocking BAR or WARPSYNC, or hardware verification on SM90. Logs are
-`.cache/ordered-gate/deferred-branch-*`.
+The control/thread hardware fixtures (about 240) run on SM89 in about five seconds warm. A
+selection that also includes numerical-definition discovery and the CUDA tests takes about eight
+minutes.
 
 ## Caches
 
@@ -1268,6 +926,7 @@ Everything below lives in `.cache/` and is safe to delete.
 | real-corpus words (`corpus/`) | the cubin set (paths, sizes, mtimes) |
 | Ghidra decode/emulation results (`ghidra/`) | the language's `.sla`, its own `.ldefs` entry and specs, the `src/sass` sources the Ghidra program imports, the Ghidra install and venv paths; then the request |
 | compiled kernels (`kernels/`), block emulator (`java/`), extracted library cubins (`cubins/`) | sources and flags |
+| compiled C++ (`emulate/`) | source, headers, compiler identity and flags |
 
 Ghidra caches single-instruction batches separately from kernels. Changing the scheduler
 metadata invalidates kernel results. Mixed batches use the kernel key. Set
@@ -1287,11 +946,12 @@ many requests reused results.
 | generated languages | `processor/SASS/data/languages` | `SASS_SLEIGH_OUT` |
 | `javac` (cooperative GPU fixtures) | on `PATH` | |
 | a C++20 compiler (the runtime primitives every emulator calls, `sass.emulate`; compiled once into `.cache/emulate`) | `clang++`, else `g++`, on `PATH` | `CXX`, `SASS_CXXFLAGS` |
+| K Framework 7.1.337 (`-m k`) | `kompile` on `PATH` | `SASS_K_BIN`, `SASS_K_CONTAINER` |
 
 Tests that run `nvdisasm`, `nvcc` or `ptxas` skip, with the reason, when the tool is missing
-(`selection.missing`), as on macOS, which has no CUDA toolkit (2026-11-20). Fixture-parameter
-generators check before compiling, so other tests in the same module still run. The x86-64 and
-ARM64 (Apple Silicon) hosts both build the C++ runtime.
+(`selection.missing`), as on macOS, which has no CUDA toolkit. Fixture-parameter generators check
+before compiling, so other tests in the same module still run. The x86-64 and ARM64 (Apple
+Silicon) hosts both build the C++ runtime.
 
 Detailed coverage enumeration is opt-in (`sass-build-languages --coverage`). Normal builds need
 no runtime manifest: primitive calls are explicit in the generated p-code. `sass-refresh-coverage`
