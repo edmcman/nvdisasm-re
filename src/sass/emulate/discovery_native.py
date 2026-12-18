@@ -89,9 +89,10 @@ class Branch(ctypes.Structure):
 class Program(kernel.Kernel):
     block_selection = True
 
-    def __init__(self, arch, code, base, provenance, fusion):
+    def __init__(self, arch, code, base, provenance, fusion, assertions=()):
+        self.assertions = assertions
         hooks = discovery_instrument.Provenance() if provenance else discovery_instrument.Accesses()
-        source, self.instructions = codegen.kernel(arch, code, base, instrumentation=hooks, fusion=fusion)
+        source, self.instructions = codegen.kernel(arch, code, base, instrumentation=hooks, fusion=fusion, assertions=assertions)
         self.initialize(source.replace('uint32_t sass_run(', 'uint32_t sass_native_run(') + ABI,
                         arch, code, base, ctypes.c_void_p())
         lib = self.lib
@@ -136,12 +137,12 @@ class Program(kernel.Kernel):
                 if region['space'] != 'ram': raise ValueError('native discovery requires global initial memory')
                 data = bytes.fromhex(region['hex'])
                 self.lib.sass_discovery_seed(state, region['address'], data, len(data))
-            result = None
             try:
                 result = self.run(request, block_ids=case.blocks(), run_args=(state,))
-            finally:
-                if trace.tracking:
-                    dependencies(self.lib.sass_discovery_dependencies(state, result is None), trace, self.base)
+            except RuntimeError:
+                if trace.tracking: dependencies(self.lib.sass_discovery_dependencies(state, True), trace, self.base)
+                raise
+            if trace.tracking: dependencies(self.lib.sass_discovery_dependencies(state, False), trace, self.base)
             records = (Byte * self.lib.sass_discovery_bytes(state, None, 0))()
             self.lib.sass_discovery_bytes(state, records, len(records))
             stats = (ctypes.c_uint64 * 3)()
@@ -159,11 +160,14 @@ class Program(kernel.Kernel):
 
 
 @cache
-def compiled(arch, code, base, provenance, fusion): return Program(arch, code, base, provenance, fusion)
+def compiled(arch, code, base, provenance, fusion, assertions=()): return Program(arch, code, base, provenance, fusion, assertions)
 
 
 def execute(image, request, case, trace):
-    return compiled(image['arch'], image['code'], int(request['kernel'].get('address', 0x100000)), trace.tracking, getattr(trace, 'fusion', False) and not trace.tracking and prod(case.block) <= 32).execute(image, request, case, trace)
+    fusion = getattr(trace, 'fusion', False) and not trace.tracking and prod(case.block) <= 32
+    base = int(request['kernel'].get('address', 0x100000))
+    program = compiled(image['arch'], image['code'], base, trace.tracking, fusion, kernel.assertion_key(request))
+    return program.execute(image, request, case, trace)
 
 
 def dependencies(data, trace, base):
@@ -181,5 +185,13 @@ def dependencies(data, trace, base):
     trace.widths.update(map(tuple, report['widths']))
     for row, pc, start, size, group in report['repairs']:
         trace.repair_loads[source(row)].add((pc-base, start, size, tuple(map(source, group))))
+    if 'assertion' in report:
+        from sass.emulate import discovery_assertions
+        image = trace.image
+        pc, target, lane, branch = report['assertion']
+        message = discovery_assertions.record(trace, image['arch'], image['code'], pc, target, lane,
+                                               branch-base if failure else None, failure)
+        from sass.emulate import schedule
+        raise RuntimeError(schedule.fault(image['name'], lane, pc, message)) from None
     if report['failure_kind']: trace.failure = ('address' if report['failure_kind'] == 1 else 'budget', failure)
     if decision: trace.first_decision = report['first_lane'], decision

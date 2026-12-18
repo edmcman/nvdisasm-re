@@ -66,6 +66,9 @@ inline Parts concat(std::initializer_list<Parts> parts) {
 }
 struct Dependencies {
   struct Lane {
+#ifdef SASS_ASSERTIONS
+    Id decision = 0; uint64_t branch = 0;
+#endif
     std::map<std::pair<uint32_t,uint32_t>,Parts> regs;
     std::map<uint32_t,Parts> temps;
     std::map<uint64_t,Id> local;
@@ -139,8 +142,19 @@ struct Dependencies {
   void branch(const Ctx &c, Id id) {
     control = pool.join(control,id); use(id,1);
     const uint64_t lane = index(c);
+#ifdef SASS_ASSERTIONS
+    if (id) { auto &l = lanes[&c.t]; l.decision = id; l.branch = c.t.pc; }
+#endif
     if (id && lane <= first_lane) { first_lane = lane; first_decision = id; }
   }
+#ifdef SASS_ASSERTIONS
+  uint64_t setup_pc = 0, call_pc = 0, branch_pc = 0, assertion_lane = 0;
+  void assertion(const Ctx &c, uint64_t pc, uint64_t call) {
+    auto &lane = lanes[&c.t];
+    failure_kind = 3; failure = lane.decision; branch_pc = lane.branch;
+    setup_pc = pc; call_pc = call; assertion_lane = index(c);
+  }
+#endif
   void compact() {
     Pool next;
     std::map<Id,Id> remapped{{0,0}};
@@ -189,6 +203,10 @@ struct Dependencies {
     array(pool.resolve(first_decision),source);
     out << "],\"first_lane\":" << first_lane << ",\"failure_kind\":" << failure_kind;
 
+#ifdef SASS_ASSERTIONS
+    if (failure_kind == 3)
+      out << ",\"assertion\":[" << setup_pc << ',' << call_pc << ',' << assertion_lane << ',' << branch_pc << ']';
+#endif
     std::map<Source,uint32_t> arguments;
     for (auto [id,mask] : roles)
       for (auto s : pool.resolve(id)) if (!s.kind) arguments[s] |= mask;

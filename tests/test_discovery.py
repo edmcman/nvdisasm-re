@@ -293,8 +293,17 @@ def test_structured_fields(split):
         discovery.generate(image, grid=1, block=2, arguments={0: 0})
 
 
-def assertion_image(symbol='__assertfail', condition='NE', overwritten=False, addend=0):
+def patch_call(image, call):
     from sass.assemble import instruction
+    code = bytearray(image['code'])
+    nop = instruction.assemble('SM89', 'NOP')[0]
+    pc = next(i*16 for i,w in enumerate(cubin.words(code)) if w == nop)
+    code[pc:pc+16] = instruction.assemble('SM89', call+';')[0]
+    image['code'] = bytes(code)
+    return pc
+
+
+def assertion_image(symbol='__assertfail', condition='NE', overwritten=False, addend=0):
     image = cubin.kernel_image(assemble_cubin(program(f'''MOV R5, c[0][$n];
 ISETP.{condition}.U32.AND P0, PT, R5, 1, PT;
 @P0 BRA fail;
@@ -307,10 +316,8 @@ LEPC R14;
 {'MOV R2, 0;' if overwritten else ''}
 NOP;
 EXIT;''', '.param n, 4, 4')), 'k')
-    code = bytearray(image['code'])
-    nop = next(i for i,w in enumerate(cubin.words(code)) if instruction.assemble('SM89', 'NOP')[0] == w)
-    code[nop*16:nop*16+16] = instruction.assemble('SM89', 'CALL.ABS.NOINC R2;')[0]
-    image.update(code=bytes(code), constants={**image['constants'], 4: bytes(8)},
+    patch_call(image, 'CALL.ABS.NOINC R2')
+    image.update(constants={**image['constants'], 4: bytes(8)},
                  relocations=[dict(section='.nv.constant4', offset=0, symbol=symbol, type=2, addend=addend)])
     return image
 
@@ -320,6 +327,11 @@ def test_assertion_refinement(grid):
     image = assertion_image()
     case = discovery.generate(image, grid=grid, block=2)
     assert case.stats['attempts'] == 2
+    assert case.stats['engine'] == 'native'
+    reference = discovery.generate(image, grid=grid, block=2, native=False)
+    assert (case.arguments, case.memory, case.writes) == (reference.arguments, reference.memory, reference.writes)
+    for key in ('assertions', 'attempts', 'failures', 'argument_repairs', 'repairs'):
+        assert case.stats[key] == reference.stats[key]
     assert case.stats['assertions'][0]['symbol'] == '__assertfail'
     assert case.stats['assertions'][0]['dependencies'] == ['arg2']
     assert case.stats['assertions'][0]['lane'] == 0
@@ -674,3 +686,73 @@ def test_sampled_cli(tmp_path, capsys):
     log = capsys.readouterr().err
     assert log.count("2/10 blocks, 6/30 threads, strict sampled replay passed") == 2
     assert json.loads(path.read_text())["stats"]["sampled"]
+
+
+def test_resolved_dependency_cache_evicts_without_losing_sources(monkeypatch):
+    from sys import getsizeof
+    from sass.emulate import discovery_dependencies
+
+    sources = [discovery_trace.Source("mem", i, i, i+1) for i in range(8)]
+    pair = frozenset(sources[:2])
+    monkeypatch.setattr(discovery_dependencies, "RESOLVED_CACHE_BYTES", getsizeof(pair))
+    pool = discovery_dependencies.Pool()
+    ids = [pool.source(source) for source in sources]
+    first = pool.union(*ids[:2])
+    second = pool.union(*ids[2:4])
+
+    assert pool.resolve(first) == pair
+    assert pool.resolve(second) == frozenset(sources[2:4])
+    assert first not in pool.resolved
+    assert pool.resolve(pool.union(first, second, *ids[4:])) == frozenset(sources)
+    assert pool.resolve(first) == pair
+    assert list(pool.resolved) == [first]
+
+
+@pytest.mark.parametrize('setup,call,fires', [
+    ('', 'CALL.ABS.NOINC 0x0', True),
+    ('', 'CALL.ABS 0x0', True),
+    ('', 'CALL.ABS.NOINC c[4][0x0]', True),
+    ('BAR.SYNC.DEFER_BLOCKING 0; LDC.64 R6, c[4][RZ];', 'CALL.ABS.NOINC R6', True),
+    ('', '@!P0 CALL.ABS.NOINC 0x0', False),
+    ('MOV R6, R2; MOV R7, R3;', 'CALL.ABS.NOINC R6', True),
+    ('IADD3 R2, R2, 1, RZ;', 'CALL.ABS.NOINC R2', False),
+    ('MOV R3, R2;', 'CALL.ABS.NOINC R2', False),
+])
+def test_native_assertion_calls(setup, call, fires):
+    from sass import launch
+    image = cubin.kernel_image(assemble_cubin(program(f'''
+LDC.64 R2, c[4][RZ];
+ISETP.EQ.U32.AND P0, PT, RZ, RZ, PT;
+{setup}
+NOP;
+EXIT;''')), 'k')
+    image['constants'][4] = bytes(8)
+    pc = patch_call(image, call)
+    location = dict(section='.text.k', offset=pc, type=58) if call.endswith(' 0x0') else dict(section='.nv.constant4', offset=0, type=2)
+    image['relocations'] = [dict(location, symbol='__assertfail')]
+    request = launch.kernel_request(image, [1<<32, 2<<32], [], grid=1, block=1, output=dict(address=0, size=0))
+    result = kernel.run_kernel(request, 'SM89')
+    request['kernel'].pop('assertions')
+    ordinary = kernel.run_kernel(request, 'SM89')
+    assert '__assertfail' not in ordinary.get('error', '')
+    if fires:
+        assert f'thread 0 at {pc:#x}: confirmed device assertion __assertfail' in result['error']
+    else: assert result == ordinary
+
+
+def test_assertion_replay():
+    image = assertion_image()
+    case = discovery.generate(image, grid=1, block=2)
+    case.arguments[2] = '02000000'
+    for native in (True, False):
+        with pytest.raises(RuntimeError, match='thread 0 .*confirmed device assertion __assertfail'):
+            discovery.replay(image, case, native=native)
+
+
+def test_invalid_assertion_relocations():
+    image = assertion_image()
+    valid, = image['relocations']
+    image['relocations'] = [dict(valid, **change) for change in (
+        dict(offset=-1), dict(offset=1), dict(section='.nv.constant4.other'), dict(addend=1),
+        dict(type=56, section='.text.k'), dict(type=58, section='.text.k', offset=3))]
+    assert cubin.assertions(image) == ((), ())

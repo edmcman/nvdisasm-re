@@ -1210,7 +1210,8 @@ the batch with nonzero status. Earlier successful records remain in the file.
   and `stats.verification_error`. `--replay` always runs strictly, including when given
   `--approximate` or an unverified record. Version-1 records without status mean verified.
 - `--provenance` collects full byte dependencies. It is also enabled by verbose diagnostics,
-  approximation and assertion-bearing kernels, and after a failed speculative attempt.
+  approximation and failed speculative attempts. Reference execution also enables it
+  for kernels with assertion references.
 - `--verbose` reports byte-field dependencies, argument roles, repairs and assertion
   diagnostics. Normal stderr summaries include verification status and repair counts.
 
@@ -1254,7 +1255,7 @@ inferred widths and the loads relevant to repairs. The graph and per-byte load
 map stay in C++. Between sampled blocks the runtime compacts global memory
 dependency roots and releases lane and shared-memory dependency state.
 The reference observer uses the same lazy-ID
-strategy. Assertion recognition and approximate execution retain the reference path.
+strategy. Approximate execution uses the reference path.
 Unsupported native forms also fall back to reference execution.
 
 `stats.provenance` records whether dependency tracking ran, and `stats.engine` records
@@ -1413,14 +1414,62 @@ field roles can be ambiguous, and runtime collectives may transfer values withou
 transferring another lane's producing tags. Eight attempts and the original execution
 and memory budgets remain the defaults.
 
-ELF symbol/relocation inspection identifies `__assertfail` references without applying
-relocations or linking device functions. Constant-bank pointer tags follow unmodified
-register copies and slices. At `LEPC` or `CALL`, a scan of at most 24 instructions checks
-for a confirmed assertion call, stopping at unrelated transfers, opaque instructions
-or changes to the target. Discovery rejects the candidate before unsupported call
-setup executes and records the last contributing branch, predicate, dependencies and
-lane. Ambiguous targets and ordinary `LEPC` failures retain their normal errors.
-Exhausted retries retain assertion diagnostics.
+### Native device assertions (2026-12-18)
+
+The optional kernel request field `assertions` holds two lists, code offsets for
+direct calls and constant-bank addresses for function pointers. The loader uses
+zero-addend `__assertfail` relocations of types 58 and 75 in reachable text
+(including the linked section offset) and type 2 in a shared or kernel-owned
+constant bank. An undefined direct assertion target can remain unlinked.
+The metadata participates in the native compilation cache key. Saved discovery
+cases obtain it from the image on replay.
+
+Both engines inspect up to 24 instructions from `LEPC` for a straight-line
+call with a stable target. A conditional call is checked at the call itself.
+The check respects both instruction and call predicates. Native code records
+the byte positions of relocated pointers in each lane's registers. Copies
+and byte-aligned slices preserve positions, arithmetic and overwrites clear
+them, and a register call requires all eight bytes in order with zero offset.
+The checks also cover deferred constant loads. No check or tag storage is
+generated for kernels without metadata. Functions that can raise assertion
+faults end fused sequences.
+
+Ordinary execution and native replay report the thread, setup PC and call PC.
+Speculative discovery restarts a failing candidate with native dependency
+tracking without consuming a repair attempt. The tracked run exports the
+last input-dependent branch and its sources for the failing lane. The Python
+observer independently tracks bytes and branches for reference execution.
+
+The following measurements used the original SM89 VINE cubins and launch
+dimensions, seed 0, default arguments and seven timed repetitions after
+warmup. Discovery includes strict replay. The random cases took two attempts
+on 4588 and three on 3052. Both engines agreed on assertion records, failure
+messages, attempts, repairs, arguments, initial bytes, reads and final writes.
+Restoring the original random word after repair triggered the ordinary and
+replay faults shown below.
+
+| Warm wall time (ms, median) | 4588 (8 × 64) | 3052 (2 × 128) |
+|---|---:|---:|
+| Small-pattern discovery | 85.55 | 54.10 |
+| Ordinary execution, small | 10.53 | 6.23 |
+| Replay, small | 35.34 | 9.70 |
+| Random discovery with repair | 272.93 | 51.32 |
+| Ordinary execution after repair | 19.69 | 3.25 |
+| Replay after repair | 28.22 | 4.98 |
+| Ordinary assertion fault | 6.77 | 2.37 |
+| Replay rejection | 1.89 | 2.00 |
+
+Peak process RSS was 360.2 and 360.3 MiB respectively with cached libraries,
+including decoder and lifter state. Cold generation, compilation and loading
+took 13.5 / 12.4 seconds for ordinary execution, 21.3 / 19.3 seconds for
+speculation and replay, and 72.3 / 50.5 seconds for tracked discovery.
+The two launches ran concurrently with cold regression builds. Compiler CPU
+contention was particularly high during tracked compilation, so these wall
+times describe that run only. Launch 3052 failed at setup `0x590`, call
+`0x600`, from branch `0x160` depending on argument 5 and the word at
+`0x100000100`.
+
+### Approximate execution and strict replay
 
 With approximation enabled, discovery replaces only FP32 EX2, SQRT and LG2 expressions with a
 strict-first provider. The fallback uses host `exp2`, `sqrt` and `log2`, explicit FP32 conversion,
@@ -1432,8 +1481,8 @@ reconvergence. Other MUFU operations and unrelated unsupported instructions rema
 errors. No emulator semantics or numerical tolerances change.
 
 Replay freezes argument and RAM bytes, disables generation and approximations, checks
-read/write ranges and compares final written bytes. Replay skips discovery-only
-provenance work when the image has no assertion references; access checks and instruction
+read/write ranges and compares final written bytes. Native replay skips discovery-only
+provenance work even for kernels with assertion references; access checks and instruction
 execution remain strict. A candidate receives verified
 status only when these checks pass. Only a strict replay failure on unresolved EX2, SQRT or
 LG2 can produce an unverified approximate candidate; other failures and replay
@@ -1549,6 +1598,73 @@ the failure report from 137,911,742 to 231 bytes and process peak RSS from
 2.79 to 0.94 GiB on this launch. The failure still identified thread 56,
 PC `0xe30` and arg2. These are single-process measurements. Native tracking
 still retains the per-byte graph during execution.
+
+### Full VINE run memory and termination (2026-12-18)
+
+The 24-worker corpus runner lost a Python worker to the kernel OOM killer
+at 21:50 on December 17. The victim had 24.7 GiB of anonymous resident
+memory. Several other Python processes in the same OOM snapshot were
+also using multiple GiB. The runner only recorded launch IDs after jobs
+returned, so its checkpoint cannot identify the victim's launch.
+A separate worker-kill reproduction confirmed that Python's
+`multiprocessing.Pool.imap_unordered` replaces the worker but leaves the
+iterator waiting for the lost result.
+
+In an isolated replay of corpus job 1074, a ResNet18 convolution, the
+1 MiB global-memory limit was reached with 16,732,633 native dependency
+nodes, including 15,684,036 interned unions. Before report assembly the
+heap had about 1.93 GiB in live allocations. Python's high-water RSS
+was 2.26 GiB before decoding the 201-byte failure report and did not
+increase during decode. The dependency pool keeps intermediate nodes and
+its union lookup table until compaction at a block boundary or destruction
+of the execution state. Neither allocation is covered by the emulated
+global-memory limit. After three identical jobs in one worker, RSS was
+roughly 1.5 GiB after collection and 351 MiB after returning free allocator
+pages each time. This reproduces substantial per-job graph growth and
+allocator retention without showing cumulative live growth on that input.
+
+Three reduction launches from the overnight run (6411, 14687, 14811)
+reproduced a different allocation spike. Job 14811 returned a
+164,626,698-byte dependency report with 1,048,576 repair rows, 1,048,577
+control roots and 1,048,578 failure roots. Current RSS rose from 1.19 GiB
+before decoding to 2.13 GiB after decoding and 3.05 GiB after building
+Python dependency objects. It peaked at 3.35 GiB over the full run.
+The convolution and reduction profiles explain measured peaks in those
+launches. The overnight worker's 24.7 GiB has yet to be attributed.
+
+The OOM task table narrows the likely workload. Two of the original
+workers (438202 and 438206 in the archived process snapshot) were still
+present at the kill. Two unfinished GEMMs had been dispatched in the
+first wave. The other eight unfinished jobs before the checkpoint
+frontier were identical DLRM embedding-bag launches, dispatched around
+20:04 based on neighboring case timestamps. The task table contains
+eight Python PIDs from 509859 through 510035, including the victim.
+Those PIDs fall between journaled process births at 19:55 and 20:05.
+Fourteen newer Python PIDs are consistent with the remaining 24-worker
+pool slots. This is circumstantial evidence for the embedding-bag
+workload. No historical record maps the victim PID to a launch or
+reports its live heap by allocation type.
+
+An isolated test of the reference interpreter's dependency pool shows
+another growth mechanism. Resolving every prefix of 6,000 distinct byte
+sources retained 18,008,999 set entries across cached resolutions.
+The sets occupied 820 MiB by Python object size, excluding the sources,
+dictionary and graph nodes. The prefix case is quadratic in the number
+of sources even though it uses only 6,000 emulated bytes. The initial
+embedding-bag samples have not shown comparable growth, so this test
+establishes a possible mechanism without attributing the historical
+peak to it. Bounding the resolved-set cache to 16 MiB reduced peak RSS
+on the same prefix test from 853 MiB to 49 MiB. Evicted sets are
+reconstructed from the dependency graph when needed.
+
+The next morning's command-session restart appended 60 results. Its last
+write was at 07:43:55. The replacement Codex process started at 07:43:59
+and Codex recorded a shutdown for the same thread at 07:44:01. The
+journal contains no OOM kill at that time. Command-session teardown is
+the likely cause of the interruption. The runner has no saved exit
+status or signal for that invocation. The new runner uses a separate
+systemd user service and logs worker PIDs and launch IDs before work
+starts.
 
 ### Discovery replay for #164–#167 (2026-12-17)
 

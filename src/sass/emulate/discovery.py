@@ -82,7 +82,7 @@ def ranges(addresses, memory=None):
 def execute(image, case, trace, steps):
     request = case._request(image, dict(address=0, size=0))
     request["kernel"]["max_steps"] = steps
-    if getattr(trace, 'native', False):
+    if trace.native:
         from sass.emulate import discovery_native
         result, memory = discovery_native.execute(image, request, case, trace)
         return result, list(ranges(trace.reads)), list(ranges(trace.writes, memory))
@@ -95,13 +95,12 @@ def replay(image, case, *, max_steps=None, max_memory=MAX_MEMORY, native=False, 
     if isinstance(case, dict): case = Case(**case)
     if sum(len(m["hex"]) // 2 for m in case.memory) > max_memory:
         raise ValueError("initial memory exceeds global memory budget")
-    trace = discovery_trace.Trace(image, case.allocations, max_memory)
-    trace.native = native and not trace.has_assertions
+    trace = discovery_trace.Trace(image, case.allocations, max_memory, native=native)
     trace.fusion = fusion
     steps = max_steps or case.stats["max_steps"]
     try: result, reads, writes = execute(image, case, trace, steps)
-    except (RuntimeError, ValueError, NotImplementedError):
-        if not trace.native: raise
+    except (RuntimeError, ValueError, NotImplementedError) as error:
+        if not trace.native or "confirmed device assertion" in str(error): raise
         trace = discovery_trace.Trace(image, case.allocations, max_memory)
         result, reads, writes = execute(image, case, trace, steps)
     if reads != case.reads: raise ValueError("replay read ranges differ")
@@ -252,8 +251,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
     values = [arguments.get(i, (i + 1) << 32 if i in ptrs else
               min(threads, 16, (1 << (8*n)) - 1) if n <= 8 else 0) for i, n in enumerate(sizes)]
     first = Candidate(tuple(launch.serialize_arguments(sizes, values)), frozenset(Source('arg', i, 0, 8) for i in ptrs))
-    tracking = provenance or approximate or report is not None or any(
-        r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
+    tracking = provenance or approximate or report is not None
     queue, seen, failures = deque([first]), {first}, []
     widths, roles, assertions = set(), defaultdict(set), []
     def remember(trace):
@@ -269,8 +267,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
         case = Case(2 if ids else 1, *identity(image), list(grid), list(block), [p.hex() for p in candidate.arguments],
                     allocations, [], [], [], seed, dict(max_steps=max_steps, attempts=attempt + 1, failures=list(failures)), block_ids=ids)
         trace = discovery_trace.Trace(image, allocations, max_memory,
-                                      generator(seed, pattern, candidate.repairs), approximate=approximate, provenance=tracking)
-        trace.native = native and not approximate and not trace.has_assertions
+                                      generator(seed, pattern, candidate.repairs), approximate=approximate, provenance=tracking, native=native)
         trace.fusion = fusion
         try:
             result, case.reads, case.writes = execute(image, case, trace, max_steps)
@@ -282,8 +279,8 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
                 native = False
                 queue.appendleft(candidate)
                 continue
-            if not tracking:
-                tracking = True
+            tracking = True
+            if not trace.tracking:
                 queue.appendleft(candidate)
                 continue
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)

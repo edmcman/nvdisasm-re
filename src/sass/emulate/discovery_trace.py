@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import blake2s
 from weakref import proxy
-from sass.decode import ir
+from sass.decode import cubin, ir
 from sass.emulate import discovery_dependencies, reference
 from sass.semantics import bitvec, ordered
 
@@ -83,7 +83,8 @@ def word(seed, address, pattern):
 
 
 class Trace:
-    def __init__(self, image, regions, limit, generate=None, approximate=False, provenance=True):
+    def __init__(self, image, regions, limit, generate=None, approximate=False, provenance=True, native=False):
+        self.image = image
         self.pool = discovery_dependencies.Pool()
         self.regions, self.limit, self.generate = regions, limit, generate
         self.initial, self.reads, self.writes = {}, set(), set()
@@ -101,20 +102,13 @@ class Trace:
                            for i, p in enumerate(image["parameters"]) for j in range(p["size"])}
         self.approximate, self.approximations = approximate, {}
         self.assertions, self.first_decision = [], None
-        self.direct_assertions = set()
-        self.has_assertions = any(r['symbol'] == '__assertfail' for r in image.get('relocations', ()))
-        self.tracking = generate is not None and provenance or approximate or self.has_assertions
-        for i, relocation in enumerate(image.get('relocations', ())):
-            section = relocation['section']
-            if relocation['symbol'] != '__assertfail' or relocation.get('addend', 0): continue
-            if section == '.text.'+image['name']:
-                self.direct_assertions.add(relocation['offset'] & ~15)
-            if relocation['type'] != 2 or not section.startswith('.nv.constant'): continue
-            bank, _, owner = section[len('.nv.constant'):].partition('.')
-            if owner and owner != image['name']: continue
-            address = (int(bank) << 32) + relocation['offset']
+        self.native = native and not approximate
+        self.direct_assertions, self.assertion_pointers = cubin.assertions(image)
+        self.has_assertions = bool(self.direct_assertions or self.assertion_pointers)
+        for i, address in enumerate(self.assertion_pointers):
             self.parameters.update((address+j, frozenset((Source('assert', i, j, j+1),))) for j in range(8))
 
+        self.tracking = generate is not None and provenance or approximate or (self.has_assertions and not self.native)
         self.parameters = {a: self.pool.collect(tags) for a, tags in self.parameters.items()}
 
     def fields_in(self, sources):
@@ -208,7 +202,7 @@ class Observer:
         n = max(1, (expr.w + 7)//8)
         match expr.op, expr.args:
             case "temp", _: return self.temps.get(ordered.temp_index(expr), (0,)*n)
-            case "extract", (value, hi, lo) if lo % 8 == 0:
+            case "extract", (value, hi, lo) if lo % 8 == 0 and hi % 8 == 7:
                 return self.parts(value)[lo//8:hi//8+1]
             case "concat", args: return tuple(s for a in reversed(args) for s in self.parts(a))
             case "zext", (value,):

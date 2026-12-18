@@ -1,49 +1,66 @@
 """Bounded recognition of call setup for ELF-confirmed device assertions."""
 from sass.decode import pydecode
 from sass.emulate import schedule
-from sass.emulate.discovery_trace import merged
 
 
-def assertion_call(lane, decoded):
-    if decoded.klass.mnemonic not in ('LEPC', 'CALL'): return None
-    kernel = lane.kernel
-    pc = lane.pc()-kernel.base
-    observer = lane.state.observe
-    clobbered = {decoded.env['Rd'], decoded.env['Rd']+1} if decoded.klass.mnemonic == 'LEPC' else set()
-    for offset in range(pc, min(pc+16*24, len(kernel.code)), 16):
-        instruction = decoded if offset == pc else pydecode.decode(kernel.arch, kernel.code[offset:offset+16], kernel.base+offset)
-        mnemonic = instruction.klass.mnemonic
-        if offset != pc and mnemonic in ('BRA', 'BRX', 'JMP', 'JMX', 'RET', 'EXIT'): return None
-        if mnemonic == 'CALL':
-            if offset in kernel.trace.direct_assertions: return offset
-            if instruction.env.get('Pg', 7) != 7 or 'Ra' not in instruction.env: return None
-            register = instruction.env['Ra']
-            if clobbered & {register, register+1}: return None
-            tags = observer.pool.resolve(observer.pool.union(*(tag for k in (register, register+1) for tag in observer.regs.get(('R', k), ()))))
-            if any(tag.kind == 'assert' and tag.start == 0 and tag.stop == 8 for tag in tags): return offset
-            return None
-        if offset != pc:
-            semantics = kernel.lift(kernel.base+offset)
-            if semantics.status == 'opaque': return None
-            # A later assignment makes the actual call target uncertain at this point.
-            written = {index+k for file,index,count in semantics.written_locations() if file == 'R' for k in range(count)}
-            if any(any(t.kind == 'assert' for tags in observer.regs.get(('R', index), ()) for t in observer.pool.resolve(tags)) for index in written):
-                return None
-    return None
+def guards(decoded):
+    for key in ('Pg', 'Pp'):
+        index = decoded.env.get(key, 7)
+        invert = bool(decoded.env.get((key, 'not'), 0))
+        if index != 7 or invert: yield index, invert
+
+
+def site(pc, size, direct, pointers, decode, lift):
+    written = set()
+    for offset in range(pc, min(pc+16*24, size), 16):
+        ins = decode(offset)
+        if not ins: return
+        match ins.klass.mnemonic:
+            case 'CALL':
+                if offset != pc and any(guards(ins)): return
+                if 'Sa_bank' in ins.env:
+                    if (ins.env['Sa_bank'] << 32) + ins.env['Sa_addr'] in pointers: return offset, None
+                    return
+                if 'Ra' not in ins.env:
+                    if 'Sa' in ins.env and offset in direct: return offset, None
+                    return
+                reg = ins.env['Ra']
+                if reg >= 254 or ins.env.get('Ra_offset', ins.env.get('Sa_offset', 0)) or written.intersection((reg, reg+1)): return
+                return offset, reg
+            case 'BRA' | 'BRX' | 'JMP' | 'JMX' | 'RET' | 'EXIT': return
+        semantics = lift(offset)
+        if semantics.status == 'opaque': return
+        written.update(i+k for f,i,n in semantics.written_locations() if f == 'R' for k in range(n))
+
+
+def record(trace, arch, code, pc, target, lane, branch, sources):
+    instruction = pydecode.decode(arch, code[branch:branch+16], branch) if branch is not None else None
+    predicate = f"P{instruction.env['Pg']}" if instruction and 'Pg' in instruction.env else None
+    trace.assertions.append(dict(pc=pc, call_pc=target, lane=lane, predicate=predicate,
+                                 branch=branch, dependencies=trace.labels(sources), symbol='__assertfail'))
+    trace.failure = 'assertion', sources
+    return f"confirmed device assertion __assertfail at {target:#x}, branch {branch}, dependencies {trace.labels(sources)}"
 
 
 def check(lane, decoded):
     if decoded.klass.mnemonic not in ('LEPC', 'CALL'): return
-    predicate = decoded.env.get('Pg', 7)
-    if predicate != 7 and not (bool(lane.read('P', predicate)) ^ bool(decoded.env.get(('Pg', 'not'), 0))): return
-    trace = lane.kernel.trace
-    if not trace.direct_assertions and not any(s.kind == 'assert' for tags in lane.state.observe.regs.values() for group in tags for s in trace.pool.resolve(group)): return
-    target = assertion_call(lane, decoded)
-    if target is None: return
-    branch, sources = lane.state.observe.decision or (None, frozenset())
-    instruction = pydecode.decode(lane.kernel.arch, lane.kernel.code[branch:branch+16], branch) if branch is not None else None
-    predicate = f"P{instruction.env['Pg']}" if instruction and 'Pg' in instruction.env else None
-    trace.assertions.append(dict(pc=lane.pc()-lane.kernel.base, call_pc=target, lane=lane.index, predicate=predicate,
-                                 branch=branch, dependencies=trace.labels(sources), symbol='__assertfail'))
-    trace.failure = 'assertion', sources
-    raise schedule.Fault(f"confirmed device assertion __assertfail at {target:#x}, branch {branch}, dependencies {trace.labels(sources)}")
+    kernel = lane.kernel
+    trace = kernel.trace
+    if not trace.has_assertions: return
+    if any((i == 7 or bool(lane.read('P', i))) == inv for i, inv in guards(decoded)): return
+    pc = lane.pc()-kernel.base
+    def decode(i):
+        if i == pc: return decoded
+        try: return pydecode.decode(kernel.arch, kernel.code[i:i+16], kernel.base+i)
+        except pydecode.NoMatch: return None
+    call = site(pc, len(kernel.code), trace.direct_assertions, trace.assertion_pointers, decode, lambda i: kernel.lift(kernel.base+i))
+    if not call: return
+    target, reg = call
+    observer = lane.state.observe
+    if reg is not None:
+        for j in range(8):
+            parts = observer.regs.get(('R', reg+j//4), ())
+            if len(parts) != 4 or not any(t.kind == 'assert' and t.start == j and t.stop == j+1
+                                          for t in observer.pool.resolve(parts[j%4])): return
+    branch, sources = observer.decision or (None, frozenset())
+    raise schedule.Fault(record(trace, kernel.arch, kernel.code, pc, target, lane.index, branch, sources))

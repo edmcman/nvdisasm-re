@@ -1,35 +1,6 @@
 """Generate byte tags only for kernels referencing __assertfail."""
+from sass.emulate import discovery_assertions, discovery_instrument
 from sass.semantics import ordered
-
-
-def guards(decoded):
-    for key in ('Pg', 'Pp'):
-        index = decoded.env.get(key, 7)
-        invert = bool(decoded.env.get((key, 'not'), 0))
-        if index != 7 or invert: yield index, invert
-
-
-def site(pc, size, direct, pointers, decode, lift):
-    written = set()
-    for offset in range(pc, min(pc+16*24, size), 16):
-        ins = decode(offset)
-        if not ins: return
-        match ins.klass.mnemonic:
-            case 'CALL':
-                if offset != pc and any(guards(ins)): return
-                if 'Sa_bank' in ins.env:
-                    if (ins.env['Sa_bank'] << 32) + ins.env['Sa_addr'] in pointers: return offset, None
-                    return
-                if 'Ra' not in ins.env:
-                    if 'Sa' in ins.env and offset in direct: return offset, None
-                    return
-                reg = ins.env['Ra']
-                if reg >= 254 or ins.env.get('Ra_offset', ins.env.get('Sa_offset', 0)) or written.intersection((reg, reg+1)): return
-                return offset, reg
-            case 'BRA' | 'BRX' | 'JMP' | 'JMX' | 'RET' | 'EXIT': return
-        semantics = lift(offset)
-        if semantics.status == 'opaque': return
-        written.update(i+k for f,i,n in semantics.written_locations() if f == 'R' for k in range(n))
 
 
 class Assertions:
@@ -37,21 +8,23 @@ class Assertions:
         self.direct, self.pointers = metadata
         self.hooks = hooks
         self.preamble = hooks.preamble if hooks else ''
+        self.tracked = isinstance(hooks, discovery_instrument.Provenance)
 
     def select(self, instructions, i):
         self.check = ''
         decoded = instructions[i].decoded
         if decoded.klass.mnemonic not in ('LEPC', 'CALL'): return
-        call = site(i*16, len(instructions)*16, self.direct, self.pointers,
-                    lambda pc: instructions[pc//16].decoded,
-                    lambda pc: instructions[pc//16].semantics)
+        call = discovery_assertions.site(i*16, len(instructions)*16, self.direct, self.pointers,
+                                         lambda pc: instructions[pc//16].decoded,
+                                         lambda pc: instructions[pc//16].semantics)
         if not call: return
         target, reg = call
         conditions = [f'bool(t.p[{p}]) != {int(inv)}' if p != 7 else 'false'
-                      for p, inv in guards(decoded)]
+                      for p, inv in discovery_assertions.guards(decoded)]
         if reg is not None:
             conditions.extend(f'c.local.assertion_bytes[{reg*4+j}] == {j+1}' for j in range(8))
-        self.check = f'if ({" && ".join(conditions) or "true"}) {{ throw sass::Fault{{"confirmed device assertion __assertfail at {target:#x}"}}; }}'
+        report = f'd.assertion(c, {i*16}, {target});' if self.tracked else ''
+        self.check = f'if ({" && ".join(conditions) or "true"}) {{ {report} throw sass::Fault{{"confirmed device assertion __assertfail at {target:#x}"}}; }}'
 
     def declarations(self, types, suspends):
         lines = self.hooks.declarations(types, suspends) if self.hooks else []

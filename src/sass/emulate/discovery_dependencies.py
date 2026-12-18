@@ -1,16 +1,22 @@
 """Interned byte dependencies; unions are resolved only at observation boundaries."""
+from collections import OrderedDict
+from sys import getsizeof
+
+
+RESOLVED_CACHE_BYTES = 16 << 20
 
 
 class Pool:
     def __init__(self):
-        self.nodes, self.interned, self.resolved = [()], {}, {0: frozenset()}
+        self.nodes, self.interned = [()], {}
+        self.resolved = OrderedDict()
+        self.resolved_bytes = 0
 
     def source(self, source):
         if source not in self.interned:
             index = len(self.nodes)
             self.interned[source] = index
             self.nodes.append(source)
-            self.resolved[index] = frozenset((source,))
         return self.interned[source]
 
     def union(self, *indices):
@@ -32,16 +38,33 @@ class Pool:
         return result
 
     def resolve(self, index):
-        if index not in self.resolved:
-            pending, visited, sources = [index], set(), set()
-            while pending:
-                item = pending.pop()
-                if item in visited: continue
-                visited.add(item)
-                if item in self.resolved: sources.update(self.resolved[item])
-                else: pending.extend(self.nodes[item])
-            from sass.emulate.discovery_trace import merged
-            self.resolved[index] = merged(sources)
-        return self.resolved[index]
+        if not index: return frozenset()
+        if index in self.resolved:
+            self.resolved.move_to_end(index)
+            return self.resolved[index]
+        node = self.nodes[index]
+        if not isinstance(node, tuple): return frozenset((node,))
+        pending, visited, sources = [index], set(), set()
+        while pending:
+            item = pending.pop()
+            if item in visited: continue
+            visited.add(item)
+            if item in self.resolved:
+                self.resolved.move_to_end(item)
+                sources.update(self.resolved[item])
+            elif isinstance(node := self.nodes[item], tuple):
+                pending.extend(node)
+            else:
+                sources.add(node)
+        from sass.emulate.discovery_trace import merged
+        result = merged(sources)
+        size = getsizeof(result)
+        if size <= RESOLVED_CACHE_BYTES:
+            while self.resolved_bytes + size > RESOLVED_CACHE_BYTES:
+                _, evicted = self.resolved.popitem(last=False)
+                self.resolved_bytes -= getsizeof(evicted)
+            self.resolved[index] = result
+            self.resolved_bytes += size
+        return result
 
     def collect(self, sources): return self.union(*(self.source(source) for source in sources))
