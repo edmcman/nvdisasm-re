@@ -72,14 +72,14 @@
   TF32/1684/1688 with F32 accumulators, or F16/1688/16816 with F16 outputs; legacy SM75 HMMA,
   sparse metadata and indexed registers; packed/expanded LDSM; SAFEADD, newer floating atomic
   types/operations and MMIO; BRX depth changes; CCTL operations beyond ordinary D-cache
-  prefetch/priority address forms and D.IVALL; ERRBAR; hardware YIELD timing. B2R reads all three
+  prefetch/priority address forms and D.IVALL; asynchronous fault delivery at ERRBAR; hardware YIELD timing. B2R reads all three
   modes; packed-register BAR producers and overlapping arrival generations remain unresolved.
   MEMBAR's async/MMIO obligations and a complete ordinary-instruction scoreboard model are
   unresolved. `research/additional-opcodes/inventory-current.json` and the per-architecture
   plan-gap reports distinguish implemented forms, references, and evidence. Discovery
   observations are retained without assigning guessed regression expectations.
-- Physical SFU coefficient-table formats, BF16/SIMD MUFU numerical behavior, MUFU.LG2 and
-  MUFU.TANH, packed-register BAR ID/count and BMOV special-state transfers are unresolved
+- Physical SFU coefficient-table formats, BF16/SIMD MUFU numerical behavior, MUFU.LG2,
+  packed-register BAR ID/count and BMOV special-state transfers are unresolved
   (cooperative BMOV supports only reads, copies and mode-0 state writes). SM89 observations do
   not establish SM90 numerical or synchronization behavior.
 - Generic LD/ST model only the CTA's own shared window. On SM90+ the shared window may also hold
@@ -113,7 +113,7 @@
 
 ## Hardware
 
-Open hardware questions (SM75 half forms, MUFU LG2/TANH/BF16/packed EX2, tensor-core sparse and
+Open hardware questions (SM75 half forms, MUFU LG2/BF16/packed EX2, tensor-core sparse and
 other formats, memory-window and descriptor edge cases, BRA.DIV with WARPSYNC/BAR-parked lanes, BRX
 depth forms, the BAR form with both Rb and Rc, YIELD) are listed in
 [hardware-facts.md](hardware-facts.md#open-hardware-questions).

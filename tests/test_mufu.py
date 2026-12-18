@@ -20,14 +20,14 @@ def test_reference_matches_recorded_gpu(op):
     assert [reference(bits, op) for bits in inputs] == outputs[op]
 
 
-@pytest.mark.parametrize('op', ['SIN', 'COS', 'SQRT', 'EX2'])
+@pytest.mark.parametrize('op', ['SIN', 'COS', 'SQRT', 'EX2', 'TANH'])
 def test_runtime_matches_recorded_gpu(op):
     cpu = runtime.Runtime(89)
     inputs, outputs = tests.refs.mufu.samples()
     assert [cpu.call(f'sass_prim_mufu_{op.lower()}', [bits], 4) for bits in inputs] == outputs[op]
 
 
-@pytest.mark.parametrize('name, args', [('mufu_lg2', [0x3e800000]), ('mufu_ex2_packed', [0x3c00, 0]),
+@pytest.mark.parametrize('name, args', [('mufu_tanh', [0x3c00, 0]), ('mufu_lg2', [0x3e800000]), ('mufu_ex2_packed', [0x3c00, 0]),
                                          ('mufu_ex2', [0x3c00, 1]), ('mufu_sqrt', [0x3c00, 1]),
                                          ('mufu_sin', [0x3c00, 0]), ('mufu_rcp', [0x3c00, 1])])
 def test_unresolved_mufu_still_fails(name, args):

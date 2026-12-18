@@ -6,6 +6,7 @@ Reference calculations and operand placement belong to autocases, not these prof
 import itertools
 import random
 from functools import cache
+from tests.refs import mufu
 
 MASK32 = 0xffffffff
 VECTORS = ((0, 0, 0, 0, 0), (0, 0, 1, 0, 1), (0, 0, MASK32, 1, 0), (0, 0, 0x80000000, 1, 1),
@@ -128,6 +129,7 @@ def names(op, cls, form):
     if op in ('ATOMG', 'RED', 'REDG'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM', 'STSM'): return ['matrix_forms']
     if op == 'MUFU' and not autocase_remaining.blocked_reason(op, cls, form):
+        if form.get('mufuop', form.get('op')) == 'TANH': return ['mufu_tanh']
         if form.get('mufuop', form.get('op')) in ('EX2', 'SQRT'): return ['mufu_root_exp']
         return ['mufu_sincos' if form.get('mufuop', form.get('op')) in ('SIN', 'COS') else 'mufu_reciprocal']
     if op in autocase_remaining.OPS: return ['remaining_forms']
@@ -706,3 +708,5 @@ PROFILES['mufu_root_exp'] = {
 PROFILES['program_counter_forms'] = dict(
     addresses=(0x1030, 0x1234fffffff0, 0x432100001000),
     offsets=(0, 1, -1, 16, -32, (1 << 57) - 1, -(1 << 57)))
+
+PROFILES['mufu_tanh'] = dict(words=tuple(mufu.tanh_words()))

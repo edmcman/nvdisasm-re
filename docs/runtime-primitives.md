@@ -192,7 +192,7 @@ snapshot, environment access or suspension. Names: `cos`, `sin`, `ex2`, `lg2`,
 
 | Arguments/result | Implemented | Unresolved |
 | --- | --- | --- |
-| `(x)` → 32-bit | F32 SIN/COS, RCP, RSQ, SQRT, EX2. | LG2, TANH. |
+| `(x)` → 32-bit | F32 SIN/COS, RCP, RSQ, SQRT, EX2, TANH. | LG2. |
 | `(x)` → 32-bit for `rcp64h`/`rsq64h` | The high word of a 64-bit input with a zero low word, returning the high word of the modelled result. | — |
 | `(x, format)` → 16-bit | `format=0` (F16): RCP, RSQ, SQRT, EX2. | `format=1` (BF16), other functions, and `ex2_packed` (the SM103+ SIMD form). |
 
@@ -302,3 +302,11 @@ operations, `sleigh/ordered.py`, `emulate/cxx.py` and
 `emulate/include/sass/{ordered_runtime,coordination,machine,primitives,mufu,async,cache}.hpp`.
 Keep architecture support and hardware evidence separate. A handler override or
 acknowledged standalone event does not establish a cooperative implementation.
+
+## ERRBAR
+
+An enabled ERRBAR invokes the ordered `sass_error_barrier` checkpoint. It records
+an ERRBAR event without changing registers or predicates. Synchronous faults already
+stop execution. A context with `pending_error` set raises an unsupported-semantics
+error at the checkpoint because asynchronous fault delivery is unmodeled.
+A false instruction predicate bypasses the checkpoint.

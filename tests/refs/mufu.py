@@ -186,3 +186,9 @@ def root_exp(bits, op):
     a, b, c = root_exp_table(op)[segment]
     fraction = (a + b * local + c * retained_square(local, 17)) // 2**17
     return (127 + exponent) * 2**23 + fraction
+
+
+@cache
+def tanh_words():
+    data = json.loads(Path(__file__).with_name('tanh.json').read_text())
+    return {int(x, 16): int(y, 16) for x, y in data.items()}

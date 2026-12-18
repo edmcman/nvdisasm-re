@@ -10,13 +10,36 @@ class Relocation(IntEnum):
 
 def is_elf(data): return data[:4] == b"\x7fELF"
 
+def string(table, offset, where):
+    end = table.find(b'\0', offset)
+    if end < 0:
+        raise ValueError(f'{where}: invalid string offset or missing terminator at {offset}')
+    try:
+        return table[offset:end].decode()
+    except UnicodeDecodeError as error:
+        raise ValueError(f'{where}: invalid UTF-8 at string offset {offset}') from error
+
+
+def headers(data):
+    if len(data) < 64: raise ValueError('truncated ELF header')
+    shoff, = struct.unpack_from('<Q', data, 0x28)
+    stride, count, index = struct.unpack_from('<HHH', data, 0x3a)
+    if stride < 64 or shoff + count * stride > len(data) or index >= count:
+        raise ValueError('invalid ELF section header table')
+    rows = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * stride) for i in range(count)]
+    names = rows[index]
+    if names[1] != 3 or names[4] + names[5] > len(data):
+        raise ValueError('invalid section name string table')
+    table = data[names[4]:names[4]+names[5]]
+    return [(string(table, row[0], f'section {i}'), row) for i, row in enumerate(rows)]
+
+
+def is_debug_section(name):
+    return name.startswith(('.debug_', '.nv_debug_', '.zdebug_'))
+
+
 def sections(data):
-    shoff, = struct.unpack_from("<Q", data, 0x28)
-    entsize, num, strndx = struct.unpack_from("<HHH", data, 0x3a)
-    hdrs = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * entsize) for i in range(num)]
-    strtab = hdrs[strndx][4]
-    name = lambda o: data[strtab + o:data.index(b"\0", strtab + o)].decode()
-    return {name(h[0]): data[h[4]:h[4] + h[5]] for h in hdrs if h[1] != 8}  # skip NOBITS
+    return {name: data[h[4]:h[4]+h[5]] for name, h in headers(data) if h[1] != 8}
 
 # Targets nvdisasm decodes with another architecture's md (arch_family_name; docs/nvdisasm-binary.md).
 ALIASES = {"SM87": "SM86", "SM88": "SM86", "SM110": "SM101", "SM121": "SM120"}
@@ -136,24 +159,49 @@ def kernel_image(data,name,*,base=0x100000):
 
 def relocation_metadata(data):
     """Read ELF64 symbol references without applying relocations or linking code."""
-    shoff, = struct.unpack_from('<Q', data, 0x28)
-    entsize, count, strndx = struct.unpack_from('<HHH', data, 0x3a)
-    headers = [struct.unpack_from('<IIQQQQIIQQ', data, shoff+i*entsize) for i in range(count)]
-    names = headers[strndx]
-    strings = data[names[4]:names[4]+names[5]]
-    section_name = lambda index: strings[headers[index][0]:].split(b'\0', 1)[0].decode()
+    rows = headers(data)
+    # nvdisasm uses one file-wide table. nvcc -G can link relocations to .debug_line.
+    symbols = next((h for _, h in reversed(rows) if h[1] in (2, 11) and h[5]), None)
     result = []
-    for h in headers:
+    for name, h in rows:
         if h[1] not in (4, 9): continue
-        symbols = headers[h[6]]
-        strtab = headers[symbols[6]]
-        for pos in range(h[4], h[4]+h[5], h[9] or (24 if h[1] == 4 else 16)):
-            offset, info = struct.unpack_from('<QQ', data, pos)
-            symbol = symbols[4] + (info >> 32)*(symbols[9] or 24)
-            name, flags, _, section, value, size = struct.unpack_from('<IBBHQQ', data, symbol)
-            label = data[strtab[4]+name:strtab[4]+strtab[5]].split(b'\0', 1)[0].decode()
-            result.append(dict(section=section_name(h[7]), offset=offset, type=info & 0xffffffff,
-                               symbol=label, symbol_section=section_name(section) if section < count else '',
-                               value=value, size=size, undefined=section == 0,
-                               addend=struct.unpack_from('<q', data, pos+16)[0] if h[1] == 4 else 0))
+        if not 0 < h[7] < len(rows):
+            raise ValueError(f'{name}: invalid relocation target sh_info {h[7]}')
+        target, section = rows[h[7]]
+        debug = is_debug_section(target) and not section[2] & 6
+        try:
+            records = list(relocation_entries(data, rows, h, target, symbols))
+        except ValueError as error:
+            if debug:
+                continue
+            raise ValueError(f'{name} for {target}: {error}') from error
+        result.extend(records)
     return result
+
+
+def relocation_entries(data, rows, h, target, symbols):
+    def entries(header, size):
+        start, length = header[4:6]
+        if header[9] != size or length % size or start + length > len(data):
+            raise ValueError(f'invalid table extent or entry size (expected {size})')
+        return range(start, start + length, size)
+
+    if symbols is None: raise ValueError('missing symbol table')
+    link = symbols[6]
+    if link >= len(rows) or rows[link][1][1] != 3:
+        raise ValueError(f'symbol table sh_link {link} does not identify a string table')
+    strings = rows[link][1]
+    if strings[4] + strings[5] > len(data): raise ValueError('truncated symbol string table')
+    table = data[strings[4]:strings[4]+strings[5]]
+    positions = entries(symbols, 24)
+    for pos in entries(h, 24 if h[1] == 4 else 16):
+        offset, info = struct.unpack_from('<QQ', data, pos)
+        index = info >> 32
+        if index >= len(positions): raise ValueError(f'invalid symbol index {index}')
+        name, _, _, section, value, size = struct.unpack_from('<IBBHQQ', data, positions[index])
+        if len(rows) <= section < 0xff00: raise ValueError(f'invalid symbol section {section}')
+        yield dict(section=target, offset=offset, type=info & 0xffffffff,
+                   symbol=string(table, name, f'symbol {index}'),
+                   symbol_section=rows[section][0] if section < len(rows) else '',
+                   value=value, size=size, undefined=section == 0,
+                   addend=struct.unpack_from('<q', data, pos+16)[0] if h[1] == 4 else 0)

@@ -1,0 +1,13 @@
+// sass: MUFU.TANH
+.version 8.7
+.target sm_89
+.address_size 64
+.visible .entry tanh_f32(.param .u64 ptr) {
+    .reg .f32 x;
+    .reg .b64 p;
+    ld.param.u64 p, [ptr];
+    ld.global.f32 x, [p];
+    tanh.approx.f32 x, x;
+    st.global.f32 [p], x;
+    ret;
+}

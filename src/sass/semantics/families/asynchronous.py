@@ -26,6 +26,13 @@ def ldgsts(i):
     return i.assign_from_inputs(body, Pnz=i.pred("Pnz", modifiers=False))
 
 
+@family("ERRBAR")
+def error_barrier(i):
+    body = i.body()
+    body.special(ordered.ERROR_BARRIER)
+    return body.block()
+
+
 @family("ACQBULK")
 def acquire_grid(i):
     body = i.body()
