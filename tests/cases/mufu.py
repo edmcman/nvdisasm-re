@@ -31,8 +31,8 @@ def gpu_fixtures(arch="SM89"):
     pad = -len(inputs) % 32  # whole warps: padding threads repeat the first input
     full = [variable_latency_fixture(f"mufu_{op.lower()}", encode("mufu__RRR_RR", Rd=11, Rb=2, mufuop=op, arch=arch),
                                      [(x, 0, 0) for x in inputs + inputs[:1] * pad], outputs[op] + outputs[op][:1] * pad,
-                                     modes=('exact', 'readable') if op in ('SIN', 'COS', 'RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT') else (),
-                                     emulator_same=(lambda got, want: got == want) if op in ('RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT') else None, arch=arch)
+                                     modes=('exact', 'readable') if op in ('SIN', 'COS', 'RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT', 'TANH') else (),
+                                     emulator_same=(lambda got, want: got == want) if op in ('RCP', 'RSQ', 'RCP64H', 'RSQ64H', 'EX2', 'SQRT', 'TANH') else None, arch=arch)
             for op in OPS]
     from tests.harness.autocase_profiles import PROFILES
     from sass.decode import ir

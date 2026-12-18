@@ -1412,7 +1412,13 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   - FP16 reciprocals: a precision-specific model matching every captured SM89 input exactly, including
     subnormals, overflow and RSQ's 15 rounding exceptions.
 
-  LG2, TANH, BF16 EX2/SQRT and packed EX2 remain unresolved; packed lanes use `mufu_ex2_packed` to
+  - FP32 TANH uses a 51-segment quadratic model. For biased exponents 119 through 129,
+    discard respectively 6, 6, 6, 5, 5, 4, 4, 4, 3, 2, 3 low fraction bits. The low 17
+    remaining bits give the local coordinate x. The upper bits select a segment within
+    the exponent. Truncate the Q39 value `(a << 14) + b*x + c*retained_square(x)` to FP32.
+    `research/mufu/tanh_fit.py` recovers the coefficients from SM89 samples.
+
+  LG2, BF16 EX2/SQRT and packed EX2 remain unresolved; packed lanes use `mufu_ex2_packed` to
   keep their error path distinct from scalar EX2. BF16 reciprocals keep an explicit unsupported
   runtime fallback; their format argument is preserved by every backend. The models are generated
   wherever the forms exist in the machine descriptions; the numerical hardware evidence is SM89 (and

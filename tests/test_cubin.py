@@ -128,3 +128,60 @@ def test_invalid_assertion_relocations():
         dict(type=56, section='.text.k'), dict(type=58, section='.text.k', offset=3))]
     image = dict(name='k', code=bytes(32), constants={4: bytes(8)}, relocations=relocations)
     assert cubin.assertions(image) == ((), ())
+
+
+def relocation_image(*, debug_link=9, debug_index=1, link=3, string_link=2, index=1, label=1,
+                     strings=b'\0helper\0', stride=24, symbol_stride=24, target=4, symbol_type=2):
+    data = bytearray(64)
+    data[:6] = b'\x7fELF\x02\x01'
+    data[0x30] = 89
+    names = bytearray(b'\0')
+    headers = [bytes(64), None]
+
+    def add(name, kind, body, link=0, info=0, entry=0, flags=0):
+        headers.append(struct.pack('<IIQQQQIIQQ', len(names), kind, flags, 0, len(data),
+                                   len(body), link, info, 1, entry))
+        names.extend(name.encode() + b'\0')
+        data.extend(body)
+
+    add('.strtab', 3, strings)
+    add('.symtab', symbol_type, bytes(24) + struct.pack('<IBBHQQ', label, 0x12, 0, 5, 0, 16),
+        string_link, 1, symbol_stride)
+    add('.text.kernel', 1, bytes(16), flags=6)
+    add('.text.helper', 1, bytes(16), flags=6)
+    add('.nv.info.kernel', 0x70000000, record(0x0a, struct.pack('<IHH', 0, 0x160, 0)))
+    add('.debug_info', 1, bytes(16))
+    add('.rel.debug_info', 9, struct.pack('<QQ', 0, debug_index << 32 | 2), debug_link, 7, 16)
+    add('.nv.info', 0x70000000, b'\xff' * 48)
+    add('.rela.text.kernel', 4, struct.pack('<QQq', 0, index << 32 | 58, 0), link, target, stride)
+    headers[1] = struct.pack('<IIQQQQIIQQ', len(names), 3, 0, 0, len(data), len(names)+10, 0, 0, 1, 0)
+    data.extend(names + b'.shstrtab\0')
+    struct.pack_into('<Q', data, 0x28, len(data))
+    struct.pack_into('<HHH', data, 0x3a, 64, len(headers), 1)
+    return bytes(data) + b''.join(headers)
+
+
+@pytest.mark.parametrize('link', [0, 3, 7, 9, 99])
+def test_file_wide_relocation_symbols(link):
+    result = cubin.kernel_image(relocation_image(debug_link=link, link=link), 'kernel')
+    assert len(result['code']) == 32
+    assert struct.unpack_from('<Q', result['code'], 4)[0] == 0x100010
+    debug, code = result['relocations']
+    assert debug['section'] == '.debug_info' and debug['symbol'] == 'helper'
+    assert code['section'] == '.text.kernel'
+
+
+def test_unrecoverable_debug_relocation():
+    result = cubin.kernel_image(relocation_image(debug_index=99), 'kernel')
+    assert [r['section'] for r in result['relocations']] == ['.text.kernel']
+
+
+@pytest.mark.parametrize('changes,reason', [
+    (dict(symbol_type=1), 'missing symbol table'),
+    (dict(string_link=9), 'string table'), (dict(index=2), 'symbol index'),
+    (dict(label=8), 'string offset'), (dict(strings=b'\0helper'), 'terminator'),
+    (dict(strings=b'\0\xff\0'), 'UTF-8'), (dict(stride=16), 'entry size'),
+    (dict(symbol_stride=0), 'entry size'), (dict(target=99), 'sh_info')])
+def test_bad_code_relocation(changes, reason):
+    with pytest.raises(ValueError, match=rf'\.rela\.text\.kernel.*{reason}'):
+        cubin.kernel_image(relocation_image(**changes), 'kernel')

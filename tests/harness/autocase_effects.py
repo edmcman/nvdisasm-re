@@ -77,6 +77,18 @@ def generate(c, k, form, profiles):
                            __max_ops=dict(count=12, userops=["sass_cache_control"])), form,
                       observe_memory=[dict(space="ram", address=event["address"], size=128)],
                       hardware=dict(adapter="memory", expected=dict(__memory=payload.hex())))
+        case "ERRBAR":
+            for predicate, invert in product((0, 1), repeat=2):
+                s = Inputs(c, k, form)
+                s.fields.update(Pg=0, **{"Pg@not": invert})
+                s.registers.update(P0=predicate, R8=0x12345678)
+                contract = dict(__userops=["sass_error_barrier"])
+                s.add(s.registers | contract, form, observe=list(s.registers))
+                if c.discovery: continue
+                for pending in (False, True):
+                    expected = barrier.error_barrier(predicate ^ invert, pending)
+                    s.add(expected | contract, form, context=dict(pending_error=pending),
+                          hardware=dict(skip="pending error and checkpoint events are emulator state"))
         case "ACQBULK":
             for predicate, invert, complete in product((0, 1), (0, 1), (False, True)):
                 s = Inputs(c, k, form)

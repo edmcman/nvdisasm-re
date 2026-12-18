@@ -70,7 +70,7 @@ class Fixture:
     def fingerprint(self):
         """What a GPU run checks: the kernel (text, constants, parameters; not the other kernels sharing its cubin), launch, inputs and reference outputs."""
         image = cubin.kernel_image(self.image, self.kernel, base=None)
-        relocations = [r for r in image.pop('relocations', []) if not r['section'].startswith('.debug')]
+        relocations = [r for r in image.pop('relocations', []) if not cubin.is_debug_section(r['section'])]
         if relocations: image['relocations'] = relocations
         launch = (image, self.kernel, self.input_size, self.output_size, self.arguments, self.block, self.expected)
         if self.grid is not None: launch += (self.grid,)

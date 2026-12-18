@@ -17,7 +17,7 @@ FAMILIES['MUFU'] = 'mufu'
 def blocked_reason(op, cls, form):
     if op != 'MUFU': return None
     match form.get('mufuop', form.get('op')), cls.startswith('mufu__'), form.get('fmt', form.get('width', 'F16')):
-        case ('SIN' | 'COS'), True, _: return None
+        case ('SIN' | 'COS' | 'TANH'), True, _: return None
         case ('RCP' | 'RSQ' | 'RCP64H' | 'RSQ64H' | 'EX2' | 'SQRT'), True, _: return None
         case ('RCP' | 'RSQ' | 'EX2' | 'SQRT'), False, 'F16' if cls.startswith('mufu_fp16__'): return None
         case _: return 'MUFU numerical approximation oracle unavailable; generated error contracts are not value coverage'
@@ -28,7 +28,7 @@ def generate(c,k,form,profiles):
     if k.mnemonic == 'MUFU' and not blocked_reason('MUFU', k.name, form):
         match profiles:
             case ['mufu_sincos']: return trigonometric(c, k, form)
-            case ['mufu_reciprocal' | 'mufu_root_exp']: return scalar(c, k, form, profiles[0])
+            case ['mufu_reciprocal' | 'mufu_root_exp' | 'mufu_tanh']: return scalar(c, k, form, profiles[0])
             case _: raise Unsupported('incompatible MUFU profile')
     if profiles != ['remaining_forms']: raise Unsupported('incompatible remaining-operation profile')
     if k.mnemonic in MEMORY: return access(c,k,form)
@@ -84,6 +84,7 @@ def scalar(c, k, form, profile):
         match c.discovery, fmt, profile:
             case True, _, _: expected = {output: 0}
             case _, 'F16', _: expected = {output: mufu.half_outputs(op)[modified]}
+            case _, _, 'mufu_tanh': expected = {output: mufu.tanh_words()[modified]}
             case _, _, 'mufu_root_exp': expected = {output: mufu.root_exp(modified, op)}
             case _: expected = {output: mufu.reciprocal(modified, op, fmt)}
         if not c.discovery: expected['__mufu'] = dict(op=op, fmt=fmt, accuracy='exact')

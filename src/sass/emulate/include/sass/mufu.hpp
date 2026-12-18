@@ -85,15 +85,84 @@ inline int64_t retained_square(uint32_t local, int width) {
   return square;
 }
 
+inline uint32_t normalize(uint64_t accumulator, int fractional) {
+  if (!accumulator) return 0;
+  const int leading = 63 - std::countl_zero(uint64_t(accumulator));
+  const uint64_t significand = leading >= 23 ? uint64_t(accumulator) >> (leading - 23) : uint64_t(accumulator) << (23 - leading);
+  return uint32_t(leading - fractional + 127) << 23 | uint32_t(significand & 0x7fffff);
+}
+
+inline uint32_t tanh32(uint32_t bits) {
+  const uint32_t magnitude = bits & 0x7fffffff, sign = bits ^ magnitude;
+  if (magnitude < 0x3b800000) return bits;
+  if (magnitude >= 0x41000000) return magnitude > 0x7f800000 ? 0x7fffffff : sign | 0x3f800000;
+  static constexpr int64_t coefficients[][3] = {
+    {131072, 16384, -2},
+    {262140, 32766, -12},
+    {524248, 65524, -104},
+    {1048236, 65476, -164},
+    {1571716, 65394, -220},
+    {2094424, 130584, -1272},
+    {3136536, 129952, -1776},
+    {4172596, 129064, -2236},
+    {5200620, 127944, -2704},
+    {6218744, 126592, -3160},
+    {7225152, 125012, -3564},
+    {8218080, 246544, -16552},
+    {10157208, 238240, -19296},
+    {12024448, 228572, -21488},
+    {13809984, 217804, -23152},
+    {15506000, 412568, -98592},
+    {18609312, 362992, -100608},
+    {21312208, 312504, -96608},
+    {23619344, 264088, -88688},
+    {25555088, 219688, -78584},
+    {27155824, 180408, -67824},
+    {28463888, 146536, -57152},
+    {29522280, 118004, -47384},
+    {30371904, 94360, -38736},
+    {31049608, 75040, -31376},
+    {31587440, 59400, -25152},
+    {32012536, 46864, -20072},
+    {32347456, 36874, -15946},
+    {32610690, 28942, -12590},
+    {32817162, 22674, -9898},
+    {32978842, 17746, -7784},
+    {33105314, 13870, -6094},
+    {33204138, 10835, -4776},
+    {33281310, 8457, -3734},
+    {33341530, 6599, -2920},
+    {33388508, 5146, -2278},
+    {33425140, 4012, -1778},
+    {33453696, 3127, -1386},
+    {33475954, 2437, -1082},
+    {33493296, 1899, -842},
+    {33506810, 1479, -654},
+    {33517338, 1152, -508},
+    {33525540, 897, -394},
+    {33532000, 2636, -3504},
+    {33546176, 972, -1296},
+    {33551392, 356, -464},
+    {33553312, 132, -176},
+    {33554024, 48, -64},
+    {33554280, 20, -32},
+    {33554376, 8, -16},
+    {33554408, 4, -8},
+  };
+  static constexpr uint32_t first[] = {0, 1, 2, 3, 5, 7, 11, 15, 19, 27, 43};
+  static constexpr uint32_t shift[] = {6, 6, 6, 5, 5, 4, 4, 4, 3, 2, 3};
+  const uint32_t index = (magnitude >> 23) - 119;
+  const uint32_t offset = (bits & 0x7fffff) >> shift[index], local = offset & 0x1ffff;
+  const auto [a, b, c] = coefficients[first[index] + (offset >> 17)];
+  return sign | normalize((a << 14) + b * local + c * retained_square(local, 17), 39);
+}
+
 // The positive result word at an integer first-quadrant offset in [0, 2^23).
 inline uint32_t reduced_sine(uint32_t offset) {
   const int64_t segment = offset >> 17, local = offset & 0x1ffff, square = retained_square(local, 17);
   const auto [a, b, c] = COEFFICIENTS[segment];
   const int64_t accumulator = (a << 12) + b * local + c * square;
-  if (!accumulator) return 0;
-  const int leading = 63 - std::countl_zero(uint64_t(accumulator));
-  const uint64_t significand = leading >= 23 ? uint64_t(accumulator) >> (leading - 23) : uint64_t(accumulator) << (23 - leading);
-  return uint32_t(leading - 37 + 127) << 23 | uint32_t(significand & 0x7fffff);
+  return normalize(accumulator, 37);
 }
 
 // F32 SIN/COS bits; source modifiers are applied by the caller. The argument is in turns.
