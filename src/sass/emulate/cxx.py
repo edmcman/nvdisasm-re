@@ -177,7 +177,8 @@ def instruction(semantics, function, decoded, definition_uses=None, instrumentat
     head = f"SASS_HD static void {function}(sass::Ctx &c) {{  // {semantics.text}"
     if semantics.status == "opaque":
         stem = "sass_opaque_" + "".join(ch if ch.isalnum() else "_" for ch in decoded.klass.mnemonic)
-        return "\n".join([head, f"  throw sass::Fault{{{string(f'{stem} ({semantics.reason})')}}};", "}"])
+        checks = ["auto &t = c.t;", *instrumentation.declarations({}, False)] if getattr(instrumentation, 'check', '') else []
+        return "\n".join([head, *checks, f"  throw sass::Fault{{{string(f'{stem} ({semantics.reason})')}}};", "}"])
     if semantics.body is None: raise ValueError("modeled instruction requires an ordered body")
     from sass.emulate import ordered
     return ordered.function(semantics.body, function, semantics.addr + 16,

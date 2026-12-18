@@ -109,3 +109,22 @@ def test_transitive_code_relocations():
     for change, reason in [(dict(undefined=True), 'unresolved'), (dict(type=99), 'unsupported')]:
         with pytest.raises(ValueError, match=rf'\.text.b\+0x0: .*for c: {reason}'):
             cubin.linked_code(sections, '.text.a', [links[1], links[0] | change], 0x1000)
+
+
+def test_linked_assertion_offsets():
+    sections = {'.text.a': bytes(32), '.text.b': bytes(16)}
+    link = dict(section='.text.a', offset=0, type=58, symbol='b', symbol_section='.text.b',
+                undefined=False, value=0, addend=0)
+    call = dict(link, section='.text.b', symbol='__assertfail', symbol_section='', undefined=True)
+    links = [link, call]
+    code = cubin.linked_code(sections, '.text.a', links, 0x1000)
+    assert cubin.assertions(dict(name='a', code=code, relocations=links)) == ((32,), ())
+
+
+def test_invalid_assertion_relocations():
+    valid = dict(symbol='__assertfail', type=2, section='.nv.constant4', offset=0)
+    relocations = [dict(valid, **change) for change in (
+        dict(offset=-1), dict(offset=1), dict(section='.nv.constant4.other'), dict(addend=1),
+        dict(type=56, section='.text.k'), dict(type=58, section='.text.k', offset=3))]
+    image = dict(name='k', code=bytes(32), constants={4: bytes(8)}, relocations=relocations)
+    assert cubin.assertions(image) == ((), ())
