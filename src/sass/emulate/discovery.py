@@ -252,7 +252,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
               min(threads, 16, (1 << (8*n)) - 1) if n <= 8 else 0) for i, n in enumerate(sizes)]
     first = Candidate(tuple(launch.serialize_arguments(sizes, values)), frozenset(Source('arg', i, 0, 8) for i in ptrs))
     tracking = provenance or approximate or report is not None
-    queue, seen, failures = deque([first]), {first}, []
+    queue, seen, failures = deque([(first, None)]), {first}, []
     widths, roles, assertions = set(), defaultdict(set), []
     def remember(trace):
         widths.update(trace.widths)
@@ -260,7 +260,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
             for field in trace.fields_in({source}): roles[field.label(sizes)].update(uses)
         assertions.extend(trace.assertions)
     while queue and len(failures) < max_attempts:
-        candidate = queue.popleft()
+        candidate, parent_fault = queue.popleft()
         attempt = len(failures)
         if report: report(f"attempt {attempt + 1} arguments {[v.hex() for v in candidate.arguments]}, repairs {candidate.repairs}")
         allocations = list(regions(candidate, len(image["code"])))
@@ -277,18 +277,25 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
         except (RuntimeError, ValueError, NotImplementedError) as error:
             if trace.native and tracking and trace.failure is None and "instruction limit" not in str(error):
                 native = False
-                queue.appendleft(candidate)
+                queue.appendleft((candidate, parent_fault))
                 continue
             tracking = True
             if not trace.tracking:
-                queue.appendleft(candidate)
+                queue.appendleft((candidate, parent_fault))
                 continue
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)
             if trace.failure is None: raise
             kind, sources = trace.failure
             alternatives = [a for a in dict.fromkeys(refinements(candidate, trace, fixed | arguments.keys(), threads, block)) if a not in seen]
             seen.update(alternatives)
-            queue.extendleft(reversed(alternatives))
+            fault = (str(error), frozenset(sources)) if kind == 'address' else None
+            siblings = []
+            if fault and fault == parent_fault:
+                while queue and queue[0][1] == fault:
+                    siblings.append(queue.popleft())
+            queue.extendleft((a, fault if a.pointers > candidate.pointers else None)
+                             for a in reversed(alternatives))
+            queue.extendleft(reversed(siblings))
             message = f"attempt {attempt + 1}: {error}; {kind} dependencies {trace.labels(sources)}"
             failures.append(message)
             if report: report(message)

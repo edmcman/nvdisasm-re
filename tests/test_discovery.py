@@ -261,6 +261,26 @@ def test_pointer_windows():
     assert discovery.pointer_windows({field(i, 1) for i in range(3, 11)}, [16], set(), set()) == [field(3)]
 
 
+def test_unchanged_fault_tries_sibling_pointer():
+    image = cubin.kernel_image(assemble_cubin('''.target SM89
+.kernel k
+.param params, 32, 8
+.registers 16, 8
+S2R R0, SR_TID.X;
+MOV R2, c[0][$params+16];
+MOV R3, c[0][$params+20];
+IMAD R2, R0, c[0][$params], R2;
+IMAD R3, R0, c[0][$params+4], R3;
+ULDC.64 UR4, c[0][0x118];
+LDG.E R5, [R2.64];
+EXIT;
+.endkernel'''), 'k')
+    case = discovery.generate(image, grid=1, block=2, max_attempts=3)
+    assert case.stats["attempts"] == 3
+    assert len(case.allocations) == 1
+    assert bytes.fromhex(case.arguments[0])[:16] == bytes(16)
+
+
 def structured_image(split=False):
     pointer = 'MOV R2, c[0][$params+8]; MOV R3, c[0][$params+12];' if split else 'ULDC.64 UR2, c[0][$params+8]; MOV R2, UR2; MOV R3, UR3;'
     return cubin.kernel_image(assemble_cubin(f'''.target SM89

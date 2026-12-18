@@ -129,7 +129,9 @@ priority and duplicate candidates are discarded. Discovery can:
 - initialize observed count fields from launch geometry and try bounded flag values;
 - try each eight-byte window in contiguous argument bytes contributing to the
   faulting address, starting with naturally aligned windows. Each candidate gets
-  a sparse allocation and leaves existing pointer fields intact. This handles
+  a sparse allocation and leaves existing pointer fields intact. If the same address
+  error and dependencies recur, try the remaining windows from the original candidate
+  before refining the failed pointer choice further. This handles
   split loads such as the cuBLAS GEMV pointer at bytes 48–55 in the DLRM case;
 - reinterpret ambiguous whole eight-byte arguments as scalars. This also means a valid pointer can
   be zeroed when several arguments contribute to an address: in the TVM ResNet18
