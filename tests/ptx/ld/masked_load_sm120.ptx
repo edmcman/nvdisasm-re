@@ -1,0 +1,13 @@
+// sass: LDG.E.ENL2.256
+.version 9.0
+.target sm_120
+.address_size 64
+.visible .entry masked(.param .u64 src, .param .u64 dst){
+.reg .b64 a,b;
+.reg .b32 r<4>;
+ld.param.u64 a,[src];
+ld.param.u64 b,[dst];
+ld.global.v8.b32 {r0,_,r1,_,r2,_,r3,_},[a];
+st.global.v4.b32 [b],{r0,r1,r2,r3};
+ret;
+}

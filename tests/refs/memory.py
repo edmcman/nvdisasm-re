@@ -82,3 +82,23 @@ def query(address, ranges, space):
 
 def uniform_address(base, bits, uniform, offset=0, stride=1):
     return ((base % (1 << bits)) * stride + uniform + offset) % (1 << 64)
+
+
+def packed_store(data, mask, halves):
+    result = bytearray(data)
+    for half, words in enumerate(halves):
+        source = iter(words)
+        for j in range(4 * half, 4 * half + 4):
+            if mask & (1 << j):
+                result[4*j:4*j+4] = next(source).to_bytes(4, 'little')
+    return result.hex()
+
+
+def packed_load(data, mask, destinations):
+    result = {}
+    for half, base in enumerate(destinations):
+        for j in range(4 * half, 4 * half + 4):
+            if mask & (1 << j):
+                result[f'R{base}'] = int.from_bytes(data[4*j:4*j+4], 'little')
+                base += 1
+    return result

@@ -23,6 +23,25 @@ return addresses. Pass a custom base before creating the launch request so
 the PC and relocated addresses agree. Use `base=None` to inspect the original
 entry bytes, as GPU fixture fingerprints do.
 
+### Native device assertions (2026-12-18)
+
+`launch.kernel_request` includes an optional `kernel.assertions` pair of lists
+for zero-addend `__assertfail` references. The first holds direct call offsets
+(relocations 58 and 75), including the offsets of linked sections. The second
+holds constant-bank pointer addresses (relocation 2), encoded as
+`(bank << 32) + offset`. An undefined direct assertion target can stay unlinked.
+
+The native executor checks both instruction and call predicates. It recognizes
+direct targets and constant-bank pointers, including pointers copied through
+registers. A register call requires all eight pointer bytes in order and a
+zero displacement. Arithmetic and overwrites clear the affected tags.
+
+At `LEPC` the generator looks ahead at most 24 instructions for an unconditional
+call with a stable target. Conditional calls are checked at the call itself.
+A confirmed assertion stops execution and reports the kernel, thread, setup
+offset and call offset. The metadata participates in the compilation cache key.
+Kernels without it incur no runtime checks or tag storage.
+
 ## Whole-kernel requests and the shared scheduler (2026-10-23)
 
 A kernel request (`sass.launch.kernel_request`) gets the same response from every engine:
@@ -1530,3 +1549,20 @@ the failure report from 137,911,742 to 231 bytes and process peak RSS from
 2.79 to 0.94 GiB on this launch. The failure still identified thread 56,
 PC `0xe30` and arg2. These are single-process measurements. Native tracking
 still retains the per-byte graph during execution.
+
+### Discovery replay for #164–#167 (2026-12-17)
+
+With the semantics applied to discovery revision d9ed37d, all 19 reported
+launches reproduced their read ranges, write ranges and final bytes in
+strict replay using the manifests' grid and block dimensions.
+
+| Form | Architecture | Manifest ordinals |
+| --- | --- | --- |
+| LDG.U.128 | SM75 | ResNet18 11, 18, 25 |
+| UIADD3.64 | SM120 and SM121 | ResNet18 5, 8, 12, 15, 19, 22 on each |
+| STG.256 | SM121 | Conv2d-1x1 0 and Depthwise-Pointwise 2 |
+| LDG.256 | SM121 | ResNet18 11 and 18 |
+
+SM121 uses the SM120 description. Replay tests emulator consistency.
+The additional SM75 Conv1d-s2-p1 launch (ordinal 1) passed LDG.U.128
+at 0x100 and stopped at `ULDC UR4, c[0x3][UR4]` at 0x3c0.

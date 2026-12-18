@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 2334287,
-    "unresolved_semantics": 1348754,
-    "requirements": 252109,
-    "generated": 19326,
-    "covered_requirements": 238940,
-    "blocked": 13169,
+    "unresolved_semantics": 1348568,
+    "requirements": 252453,
+    "generated": 19397,
+    "covered_requirements": 239288,
+    "blocked": 13165,
     "manual": 0
   },
   "gaps": [
@@ -603,27 +603,27 @@
     },
     {
       "cls": "f2f_f32_downconvert__RCR_RCR",
-      "count": 80,
+      "count": 48,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RCXR_RCXR",
-      "count": 80,
+      "count": 48,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RIR_RIR",
-      "count": 20,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RRR_RRR",
-      "count": 80,
+      "count": 48,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RUR_RUR",
-      "count": 80,
+      "count": 48,
       "reason": "unresolved semantics"
     },
     {
@@ -3152,32 +3152,6 @@
     {
       "cls": "uflo__URuIUR_URuIR",
       "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URURUR_URURUR",
-      "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "partial operand adapter unavailable",
-      "unit": "interactions"
-    },
-    {
-      "cls": "uiadd3_64_x__URURUR_URURUR",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64_x__URsIUR_RIR",
-      "count": 16,
       "reason": "unresolved semantics"
     },
     {

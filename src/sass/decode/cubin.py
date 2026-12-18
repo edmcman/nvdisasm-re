@@ -62,6 +62,8 @@ def linked_code(image, entry, relocations, base):
                 raise ValueError(f"{where}: invalid instruction offset")
             if kind not in tuple(Relocation):
                 raise ValueError(f"{where}: unsupported code relocation")
+            if r['symbol'] == '__assertfail' and kind in (Relocation.ABS47_34, Relocation.ABS55_16_34) and not r['addend']:
+                if r['undefined']: continue
             if r['undefined'] or not target.startswith('.text.') or not image.get(target):
                 raise ValueError(f"{where}: unresolved code symbol")
             if target not in offsets:
@@ -85,7 +87,27 @@ def linked_code(image, entry, relocations, base):
                         word = (word & ~(mask << bit)) | ((value & mask) << bit)
                         value >>= width
                     code[start:start + 16] = word.to_bytes(16, 'little')
+    for r in relocations:
+        if r['section'] in offsets and r['section'] != entry:
+            r['code_offset'] = offsets[r['section']] + r['offset']
     return bytes(code)
+
+
+def assertions(image):
+    calls, pointers = set(), set()
+    for r in image.get('relocations', ()):
+        if r.get('symbol') != '__assertfail' or r.get('addend', 0): continue
+        section, offset = r['section'], r['offset']
+        if offset < 0: continue
+        if r['type'] in (Relocation.ABS47_34, Relocation.ABS55_16_34):
+            pc = offset if section == '.text.' + image['name'] else r.get('code_offset', -1)
+            if 0 <= pc <= len(image['code'])-16 and pc % 16 == 0: calls.add(pc)
+        if r['type'] == 2 and section.startswith('.nv.constant'):
+            bank, _, owner = section.removeprefix('.nv.constant').partition('.')
+            if not bank.isdecimal() or owner and owner != image['name']: continue
+            if offset+8 <= len(image['constants'].get(int(bank), b'')):
+                pointers.add((int(bank) << 32) + offset)
+    return tuple(sorted(calls)), tuple(sorted(pointers))
 
 
 def kernel_image(data,name,*,base=0x100000):

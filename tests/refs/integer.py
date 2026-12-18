@@ -34,11 +34,12 @@ def iadd64(a, b, negate_a=False, negate_b=False):
     return ((-a if negate_a else a) + (-b if negate_b else b)) % (1 << 64)
 
 
-def iadd3(a, b, c, modifications=(False, False, False), extended=False, p=0, q=0):
+def iadd3(a, b, c, modifications=(False, False, False), extended=False, p=0, q=0, *, bits=32):
     """Unbounded unsigned sum: ordinary negation keeps ~x+1; .X uses ~x and two carry inputs."""
-    total = sum((MASK32 - x + (not extended)) if flip else x
+    mask = (1 << bits) - 1
+    total = sum((mask - x + (not extended)) if flip else x
                 for x, flip in zip((a, b, c), modifications)) + (p + q if extended else 0)
-    return total & MASK32, int(total > MASK32), int(total > 0x1ffffffff)
+    return total & mask, int(total > mask), int(total >= 2 << bits)
 
 
 def lea(a, b, c, shift, high=False, signed_high=False, modifications=(False, False), extended=False, carry_in=0):

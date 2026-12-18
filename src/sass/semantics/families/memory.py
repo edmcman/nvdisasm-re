@@ -14,7 +14,7 @@ SPACES = {"LDG": "ram", "STG": "ram", "LDS": "shared", "STS": "shared", "LDL": "
 WINDOWS = (("shared", "SR_SWINLO", "SR_SWINHI", "SR_SWINSZ"), ("localmem", "SR_LWINLO", "SR_LWINHI", "SR_LWINSZ"))
 SIZES = {"U8": (8, False), "S8": (8, True), "U16": (16, False), "S16": (16, True), "32": (32, False), "64": (64, False), "128": (128, False)}
 # SM75 LDS's .U sizes read what the plain ones do: ptxas 13.4 gives every sm_75 shared load .U, per-thread
-# addresses included. SM75's other accesses' .U.128 (SIZE3) has no such evidence (ptxas never emits it).
+# addresses included.
 UNIFORM_SIZES = {"U": SIZES["32"], **{"U." + n: v for n, v in SIZES.items()}}
 CONTROLS = ("sem", "sco", "cop", "cop2", "private")
 
@@ -31,6 +31,7 @@ def ordering(i):
 def size(i):
     """(bits, signed) of the access, from sz."""
     label = i.select_fork("sz")
+    if i.arch.name == "SM75" and i.opcode == "LDG" and label == "U.128": return SIZES["128"]
     sizes = SIZES | UNIFORM_SIZES if i.opcode == "LDS" else SIZES
     hit = next((v for n, v in sizes.items() if label == n), None)
     if hit is None: unmodelled(f"sz {label}")
@@ -143,24 +144,34 @@ def memory(i):
     if space == "cbank":
         if not i.has_operand("Sa_bank"): unmodelled("bank")
         addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(addr, 32), 64)
-    if i.cls == "stg_256_memdesc__Ra64":
+    if i.cls in ("stg_256_memdesc__Ra64", "ldg_256_memdesc__Ra64"):
         required(i, "sz", "256")
-        if not (i.is_zero("Rb") and i.is_zero("Rb2")): unmodelled("packed store sources")
         body = i.body()
         i.emit_effects(body, effects)
-        addr, mask = body.capture_inputs((addr, i.imm("word_mask")))
-        for j in range(8):
-            write = ordered.WriteMemory(space, addr + 4*j, const(0, 32))
-            body.emit(ordered.If(extract(mask, j, j), ordered.Block((write,))))
+        def addresses(name, half):
+            for rank in range(i.span(name)):
+                offsets = {}
+                for mask in range(16):
+                    selected = [j for j in range(4) if mask >> j & 1]
+                    offsets[mask] = const(16 * half + 4 * (selected[rank] if rank < len(selected) else 0), 64)
+                yield addr + i.select_bits("word_mask", 4 * half, 4, offsets)
+
+        i.ignore("word_mask")
+        if i.opcode == "LDG":
+            enabled = i.pred("Pnz")
+            outputs = {}
+            for half, name in enumerate(("Rd", "Rd2")):
+                words = [load(space, a, 32) for a in addresses(name, half)]
+                if words:
+                    outputs[name] = ite(enabled, concat(*reversed(words)), const(0, 32 * len(words)))
+            return i.assign_from_inputs(body, **outputs, Pnz=i.pred("Pnz", modifiers=False))
+
+        names = ("Rb", "Rb2")
+        addr, *values = body.capture_inputs((addr, *(i.value(n, modifiers=False) if i.span(n) else const(0, 32) for n in names)))
+        for half, (name, value) in enumerate(zip(names, values)):
+            for j, location in enumerate(addresses(name, half)):
+                body.emit(ordered.WriteMemory(space, location, extract(value, 32*j+31, 32*j)))
         return body.block()
-    if i.cls == "ldg_256_memdesc__Ra64":
-        required(i, "sz", "256")
-        body = i.body()
-        i.emit_effects(body, effects)
-        enabled = i.pred("Pnz")
-        def chunk(offset):
-            return ite(enabled, load(space, addr + offset, 128), const(0, 128))
-        return i.assign_from_inputs(body, Rd2=chunk(0), Rd=chunk(16), Pnz=i.pred("Pnz", modifiers=False))
     w, signed = size(i)
     if i.opcode.startswith("LD"):
         if w > i.width("Rd"): unmodelled("size")

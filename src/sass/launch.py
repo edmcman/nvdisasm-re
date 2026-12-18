@@ -107,7 +107,10 @@ def kernel_request(image, arguments, memory, threads=None, block=32, output=None
         offset = image["parameter_base"] + parameter["offset"]
         bank[offset:offset + parameter["size"]] = payload
     constants[0] = bytes(bank)
+    from sass.decode import cubin
+    calls, pointers = cubin.assertions(image)
     return dict(kernel=dict(name=image["name"], code=image["code"].hex(), threads=threads, block_size=prod(block), scope=scope, schedule=schedule,
+                            **(dict(assertions=(calls, pointers)) if calls or pointers else {}),
                             registers=window_registers(), **({"address": image["address"]} if "address" in image else {}),
                             **(dict(grid=grid, block=block) if explicit else
                                                            dict(block=block) if block[1:] != (1, 1) else {})),

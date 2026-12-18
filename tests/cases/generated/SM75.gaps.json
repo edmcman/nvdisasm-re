@@ -1,12 +1,12 @@
 {
   "counts": {
     "legal": 3093438,
-    "unresolved_semantics": 1941651,
-    "requirements": 197681,
+    "unresolved_semantics": 1931097,
+    "requirements": 199083,
     "manual": 0,
-    "blocked": 1156,
-    "covered_requirements": 196525,
-    "generated": 17683
+    "blocked": 1152,
+    "covered_requirements": 197931,
+    "generated": 17872
   },
   "gaps": [
     {
@@ -400,27 +400,27 @@
     },
     {
       "cls": "f2f_f32_downconvert__RCR_RCR",
-      "count": 48,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RCXR_RCXR",
-      "count": 48,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RIR_RIR",
-      "count": 12,
+      "count": 4,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RRR_RRR",
-      "count": 48,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
       "cls": "f2f_f32_downconvert__RUR_RUR",
-      "count": 48,
+      "count": 16,
       "reason": "unresolved semantics"
     },
     {
@@ -1141,31 +1141,6 @@
     {
       "cls": "ldc_ur__URnonRzI",
       "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ldg__sImmOffset",
-      "count": 2304,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ldg__uImmOffset",
-      "count": 2304,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ldg_uniform__Ra32",
-      "count": 2304,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ldg_uniform__Ra64",
-      "count": 1152,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ldg_uniform__RaRZ",
-      "count": 2304,
       "reason": "unresolved semantics"
     },
     {
@@ -2061,32 +2036,6 @@
     {
       "cls": "uflo__URuIUR_URuIR",
       "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URURUR_URURUR",
-      "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64__URsIUR_RIR",
-      "count": 4,
-      "reason": "partial operand adapter unavailable",
-      "unit": "interactions"
-    },
-    {
-      "cls": "uiadd3_64_x__URURUR_URURUR",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uiadd3_64_x__URsIUR_RIR",
-      "count": 16,
       "reason": "unresolved semantics"
     },
     {
