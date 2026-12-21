@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 2334287,
-    "unresolved_semantics": 1348355,
-    "requirements": 252762,
-    "generated": 19563,
-    "covered_requirements": 239634,
-    "blocked": 13128,
+    "unresolved_semantics": 1348345,
+    "requirements": 252772,
+    "generated": 19569,
+    "covered_requirements": 239640,
+    "blocked": 13132,
     "manual": 0
   },
   "gaps": [
@@ -3071,11 +3071,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "uldc_ur_offset_",
-      "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "ulepc__URURUR",
       "count": 1,
       "reason": "unresolved semantics"
@@ -3123,22 +3118,26 @@
     {
       "cls": "usetmaxreg__Ib_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__Ib_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetshmsz__FLUSH",

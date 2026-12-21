@@ -1285,7 +1285,8 @@ Family `families/memory.py`.
 - `i.encoding(name)` passes a selector's raw value (the memory-ordering controls `sass_memory_order`
   validates). `i.special(name, w)` reads the special register a SpecialRegister field selects (SRZ 0).
   `i.special_register(name)` reads a named one (`SR_SWINLO`) whatever the encoding.
-- Families: LDG/STG/LDS/STS/LDL/STL/LDC/LDCU, ULDC c[][] and S2R/CS2R/S2UR (plain copies of named
+- Families: LDG/STG/LDS/STS/LDL/STL/LDC/LDCU, fixed-bank ULDC (immediate or uniform-register
+  indexed on SM75, SM80, SM86, SM89 and SM90) and S2R/CS2R/S2UR (plain copies of named
   special registers; SRZ reads 0). Uniform address parts `Ra_URb`/`Ra_URc` add to the address.
 - Address-register widths: explicit `.U32`/`.64` widths override the md latency span for `Ra`. In
   `[Rn.U32 + URx + imm]`, `.E` makes the uniform component a pair; `Rn` remains one zero-extended

@@ -766,6 +766,15 @@ forms, other shapes and other formats remain opaque.
 
 ### Addressing
 
+- Indexed ULDC on SM89 (RTX 4070 Laptop, driver API 13.2) adds a signed byte displacement
+  to the old uniform register modulo 2³² within the selected constant bank. With UR4 = 0x100,
+  -0x10 selected byte 0xf0. With UR4 = 0xfffffff8, +0x10 selected byte 8 in the same bank.
+  Adding 0x10000 to the base did not alias the low address. U8, S8, U16, S16, 32 and 64
+  all matched the reference for separate and aliased destinations and both UP1 values.
+  The SM75 IREE Conv-GELU-Conv cubin uses both `ULDC UR4, c[0x3][UR4]` and
+  `ULDC UR4, c[0x3][UR4+0x40]`. SM75 through SM90 describe these as `uldc_ur_offset_`
+  with a 16-bit displacement field. CX and bankless forms remain unresolved.
+
 - Implicit memory descriptor forms use ordinary global/local pointers (explicit ones
   [below](#descriptors-and-load-predicates)). Shared-memory X4 addressing scales the base register
   without changing its value.

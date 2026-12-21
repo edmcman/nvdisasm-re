@@ -870,6 +870,14 @@ nice /path/to/yolo-env/bin/python research/yolo_all.py capture /tmp/yolo-capture
 nice uv run python research/yolo_all.py replay /tmp/yolo-capture --max-threads 262144
 ```
 
+### Indexed ULDC discovery replay (#179)
+
+With indexed ULDC applied to discovery revision `f37c236`, strict replay verified
+all eight affected IREE kernels. Each used a 32-thread block and a one-dimensional
+grid. SM75 covered Conv3d-3x3x3 (2048 blocks), ConvTranspose2d (1024), both
+Conv-GELU-Conv convolutions (128 each) and both ResNet-BasicBlock-Sub convolutions
+(512 each). SM80 and SM89 each covered Conv1d-s2-p1 (32 blocks).
+
 ### Discovery launches (#164–#167)
 
 With the semantics applied to discovery revision d9ed37d, all 19 reported

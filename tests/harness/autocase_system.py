@@ -36,23 +36,35 @@ def constants(c,k,form):
             word = spec['wide_words'][j]
         s=autocases.Inputs(c,k,form);bank=spec['banks'][j%2];offset=spec['offsets'][j%2]
         base=0;name=source(k,'Ra','URa')
-        if name:
+        indexed = k.name == 'uldc_ur_offset_'
+        if indexed:
+            base, offset = ((0,16),(0x100,0),(0x100,-16),(0x100,64),(0,32),(0xfffffff8,16))[j]
+            s.fields.update(URa='URZ' if j == 0 else 4, Sa_offset=offset)
+            if j: s.registers['UR4']=base
+            if j in (3,4): s.predicate(('UPg',), int(j == 3), 1)
+        elif name:
             typ=k.operand_types[name].type
             if typ=='ZeroRegister' or name=='URa' and j%3==0:
                 s.fields[name]='URZ' if name=='URa' else 'RZ'
             else:
                 base=0x100;s.fields[name]=4;s.registers[('UR' if 'Uniform' in typ else 'R')+'4']=base
-            s.fields['Ra_offset' if 'Ra_offset' in k.operand_types else 'Sa_offset']=offset if base else abs(offset)
-        else:s.fields['Sa_addr']=abs(offset)
-        at=base+(offset if base else abs(offset));s.fields['Sa_bank']=bank
+            if not base: offset=abs(offset)
+            s.fields['Ra_offset' if 'Ra_offset' in k.operand_types else 'Sa_offset']=offset
+        else:
+            offset=abs(offset)
+            s.fields['Sa_addr']=offset
+        s.fields['Sa_bank']=bank
         data=(word & ((1 << (8*size))-1)).to_bytes(size,'little')
-        s.memory.append(dict(space='cbank',address=(bank<<32)|at,hex=data.hex()))
+        s.memory.append(dict(space='cbank',address=memory.constant_address(bank,base,offset),hex=data.hex()))
         result=memory.constant(data,sz.startswith('S'))
         out=s.output(('Rd','URd'),4 if j&1 else 8)
         prefix = out.rstrip('0123456789')
         register = int(out[len(prefix):])
         expected = {prefix + str(register+i): result >> (32*i) & 0xffffffff
                     for i in range(max(1, size//4))}
+        if indexed and j == 4:
+            expected=dict.fromkeys(expected,0xabcdef01)
+            s.registers.update(expected)
         if k.mnemonic in ('LDC','LDCU'):
             expected.update(__max_ops={'count':32,'userops':['sass_memory_order']},__events=1)
             from tests.harness.autocase_remaining import memory_event

@@ -66,6 +66,10 @@ def load_predicate(previous, executes=True):
     return 0 if executes else previous
 
 
+def constant_address(bank, base, displacement):
+    return (bank << 32) + (base + displacement) % (1 << 32)
+
+
 def constant(data, signed=False):
     """Little-endian constant load, extended to a 32-bit register (or a full 64-bit pair)."""
     return int.from_bytes(data, 'little', signed=signed) & ((1 << max(32,8*len(data))) - 1)
