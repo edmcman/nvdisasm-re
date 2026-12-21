@@ -977,29 +977,6 @@ Other architectures have compiler/specification evidence, not these SM89 observa
 
 ## Warps, threads and control flow
 
-### SM90 register allocation
-
-On 2026-12-21, Bayer's H100 NVL (CUDA driver API 13.3) ran the assembled
-[cooperative fixtures](../tests/harness/regalloc.py). Each lane stored the
-entry limit, limit after release, allocation predicate and final limit.
-The immediate and uniform-register forms honor uniform guards, and a discarded
-success predicate still allows the limit to change.
-
-- With 64 registers per warp lane, warp 0 decreasing to 39 let warp 4 grow to
-  88. Warps 1–3 and 5–7 could not use the released capacity.
-- A decrease to 41 funded 80 but failed to fund 81. An entry count of 61
-  read back as 61 and could grow to 64 without a release. A request for 256
-  succeeded with an entry count of 255. These results distinguish the exact
-  limit from the reservation rounded up to eight.
-- A failed request could succeed after a release. Two donors per pool decreasing
-  from 64 to 40 funded an increase to 112. With 384 threads and 168 entry
-  registers, four donors decreasing to 40 funded eight consumers at 232.
-- In the [competition test](../tests/test_regalloc.py), four warps released
-  24 registers each. Exactly one of each pool's two consumers grew to 88.
-  The test compares the complete per-warp records within each pool in either order.
-- In a separate exit probe, the first four warps exited at 64. The remaining
-  four still failed to grow to 88.
-
 ### Collectives
 
 - Multi-thread forms (cooperative fixtures, all lanes active): SHFL IDX/UP/DOWN/BFLY follow PTX

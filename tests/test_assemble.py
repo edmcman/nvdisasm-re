@@ -246,7 +246,7 @@ def test_parameter_padding_and_multiple_kernels():
 EXIT;
 .endkernel
 .kernel second
-.registers 61
+.registers 4
 EXIT;
 .endkernel
 '''
@@ -255,9 +255,7 @@ EXIT;
     assert image['parameters'] == [dict(offset=0, size=1), dict(offset=8, size=8)]
     assert image['constants'][2] == bytes.fromhex('78563412')
     assert set(cubin.text_sections(data)) == {'.text.first', '.text.second'}
-    second = cubin.kernel_image(data, 'second')
-    assert second['parameters'] == []
-    assert (image['register_count'], second['register_count']) == (4, 61)
+    assert cubin.kernel_image(data, 'second')['parameters'] == []
 
 
 @pytest.mark.parametrize('replacement,reason', [

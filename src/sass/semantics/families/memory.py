@@ -215,9 +215,4 @@ def s2r(i):
     """Rd/URd = the special register SRa (CS2R.64: a register pair's view); SRZ reads 0."""
     if i.has_operand("sz"): i.select_fork("sz")   # .32/.64: Rd's span already gives the width
     d = i.resolve("Rd|URd")
-    if i.arch.name in ("SM90", "SM100", "SM101", "SM103", "SM107", "SM120") and i.select_in("SRa", ("SR_REGALLOC",)):
-        if i.width(d) != 32: unmodelled("wide SR_REGALLOC read")
-        body = i.body()
-        limit, = body.special(ordered.REGISTER_LIMIT)
-        return i.assign_from_inputs(body, **{d: limit})
     return i.assign_from_inputs(**{d: i.special("SRa", i.width(d))})

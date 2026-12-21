@@ -122,11 +122,6 @@ class Coordination:
         result = function(*arguments, message, MESSAGE)
         if result: raise UnsupportedSemantics(message.value.decode())
 
-    def register_allocation(self, operation, target=0):
-        value = ctypes.c_uint32()
-        self.checked(self.lib.sass_register_allocation, self.state, self.participant, operation, target, ctypes.byref(value))
-        return value.value
-
     def eligible_lanes(self, mask):
         value = ctypes.c_uint32()
         self.checked(self.lib.sass_barrier_eligible_lanes, self.state, self.participant, mask, ctypes.byref(value))
@@ -280,8 +275,6 @@ class Library:
         lib.sass_async_ready.argtypes = [ctypes.c_void_p, ctypes.POINTER(AsyncCopy), ctypes.c_size_t]
         lib.sass_async_ready.restype = ctypes.c_size_t
         lib.sass_coordination_new.argtypes, lib.sass_coordination_new.restype = [ctypes.c_uint32], ctypes.c_void_p
-        lib.sass_register_allocation.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 3),
-                                                 ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
         lib.sass_coordination_free.argtypes = [ctypes.c_void_p]
         lib.sass_barrier_eligible_lanes.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                                    ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]

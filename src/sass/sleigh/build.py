@@ -28,7 +28,7 @@ def compile_all(sleigh,output,tasks,jobs):
     """Compile the generated specs, as many at once as memory allows."""
     def compile_one(arch,fp):
         name=variant(arch,fp);spec=output/f'sass_{name}.slaspec'
-        fd,tmp=tempfile.mkstemp(prefix='.'+spec.stem+'-',suffix='.sla',dir=output);os.close(fd)
+        fd,tmp=tempfile.mkstemp(prefix=spec.stem+'-',suffix='.sla',dir=output);os.close(fd)
         try:
             process=subprocess.run([str(sleigh),'-t','-e',str(spec),tmp],capture_output=True,text=True,env=heap)
             if process.returncode:raise RuntimeError(process.stdout+process.stderr)

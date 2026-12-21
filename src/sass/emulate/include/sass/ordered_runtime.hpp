@@ -208,17 +208,6 @@ struct SchedulerRuntime : Runtime {
       block_barrier_release_ticket(uint64_t(a[0]));
       return {};
     }
-    if (name == "register_limit" || name == "register_deallocate" || name == "register_try_allocate") {
-      if (!has_coordination()) throw Fault{"register allocation context required"};
-      if (name == "register_limit") {
-        arity(0);
-        return {Complete, {coordination().register_limit(block_participant())}};
-      }
-      arity(1);
-      const bool increase = name == "register_try_allocate";
-      bool success = coordination().set_max_registers(block_participant(), uint32_t(a[0]), increase);
-      return increase ? Reply{Complete, {success}} : Reply{};
-    }
     if (name == "block_barrier_result") { arity(0); return {Complete, {block_barrier_result()}}; }
     if (name == "block_barrier_state") { arity(1); return {Complete, {block_barrier_state(uint32_t(a[0]))}}; }
     if (name == "warp_capture" || name == "warp_capture64" || name == "warp_capture_predicate") {
