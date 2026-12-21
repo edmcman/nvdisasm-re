@@ -985,6 +985,11 @@ entry limit, limit after release, allocation predicate and final limit.
 The immediate and uniform-register forms honor uniform guards, and a discarded
 success predicate still allows the limit to change.
 
+- In a 256-thread probe after redistribution, `S2R` and `S2UR` read 40 or 88
+  from `SR_REGALLOC`. `CS2R.32` read zero from both `SR_GEMASK` and
+  `SR_REGALLOC`, and `CS2R R4, SR_GEMASK` returned two zeros. The result held
+  with 20 NOPs before the store. Controls read the lane mask with `S2R` and
+  a nonzero clock pair with `CS2R R4, SR_CLOCKLO`.
 - With 64 registers per warp lane, warp 0 decreasing to 39 let warp 4 grow to
   88. Warps 1–3 and 5–7 could not use the released capacity.
 - A decrease to 41 funded 80 but failed to fund 81. An entry count of 61

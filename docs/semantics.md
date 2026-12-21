@@ -1448,8 +1448,10 @@ arguments/results, context requirements, state changes, ordering guarantees and 
 256 inclusive. Equal limits succeed. Reversed directions and requests outside
 this range raise an unsupported-semantics error. A false uniform guard preserves
 both the predicate and allocation state. Writing UPT discards only the success
-bit. A 32-bit read of `SR_REGALLOC` uses `register_limit` and returns the exact
-logical limit. See [dynamic register allocation](emulation.md#dynamic-register-allocation).
+bit. `S2R` and `S2UR` read the exact logical limit from `SR_REGALLOC` through
+`register_limit`. On SM90 and the inferred later targets, `CS2R.32` reads zero
+from both `SR_GEMASK` and `SR_REGALLOC`. The aligned 64-bit `CS2R` pair starting
+at `SR_GEMASK` also reads zero. Register 61 (`SR_REGALLOC`) cannot start a pair. See [dynamic register allocation](emulation.md#dynamic-register-allocation).
 
 SM90's alternate ALLOC spelling shares the TRY_ALLOC encoding. The equivalent
 forms on SM100, SM101, SM103, SM107 and SM120 are inferred from their machine

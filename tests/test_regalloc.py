@@ -26,7 +26,7 @@ def test_disabled_preserves_predicate_without_context():
     assert evaluate.execute(lifter.lift("SM90", word), state).regs == state.regs
 
 
-def run(body, warps=1, blocks=1):
+def run(body, warps=1, blocks=1, read="S2R R4, SR_REGALLOC;"):
     image = cubin.kernel_image(assemble_cubin(f"""
 .target SM90
 .kernel allocation
@@ -39,7 +39,7 @@ S2R R3, SR_CTAID.X;
 IMAD R2, R3, {warps * 128}, R2;
 IMAD R2, R0, 4, R2;
 {body}
-S2R R4, SR_REGALLOC;
+{read}
 STG [R2], R4;
 EXIT;
 .endkernel
@@ -83,6 +83,17 @@ def test_competition_gpu(request):
     driver = gpu.Driver("SM90")
     try: check_competition(fixture, driver.run(fixture))
     finally: driver.close()
+
+
+@pytest.mark.parametrize("read,expected", [
+    ("CS2R R4, SR_GEMASK; LOP3.LUT R4, R4, R5, RZ, 0xfc, !PT;", 0),
+    ("CS2R.32 R4, SR_REGALLOC;", 0),
+    ("CS2R.32 R4, SR_GEMASK;", 0),
+    ("S2UR UR8, SR_REGALLOC; IMAD.U32 R4, RZ, RZ, UR8;", 40),
+])
+def test_regalloc_reads(read, expected):
+    result = run("USETMAXREG.DEALLOC.CTAPOOL 40;", read=read)
+    assert ghidra_bridge.outputs(result) == [expected] * 32
 
 
 def test_exit_does_not_release():
