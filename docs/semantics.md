@@ -1427,6 +1427,23 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   [NVIDIA PTX arithmetic definitions](https://docs.nvidia.com/cuda/parallel-thread-execution/) as
   reference conventions; GPU checks are needed to establish SASS equivalence.
 
+### Warp register limits
+
+`USETMAXREG.DEALLOC.CTAPOOL` and `USETMAXREG.TRY_ALLOC.CTAPOOL` take a
+10-bit immediate or a uniform register. The ordered operations
+`register_deallocate` and `register_try_allocate` accept limits from 24 through
+256 inclusive. Equal limits succeed. Reversed directions and requests outside
+this range raise an unsupported-semantics error. A false uniform guard preserves
+both the predicate and allocation state. Writing UPT discards only the success
+bit. A 32-bit read of `SR_REGALLOC` uses `register_limit` and returns the exact
+logical limit. See [dynamic register allocation](emulation.md#dynamic-register-allocation).
+
+SM90's alternate ALLOC spelling shares the TRY_ALLOC encoding. The equivalent
+forms on SM100, SM101, SM103, SM107 and SM120 are inferred from their machine
+descriptions. In [the SM90a PTX fixture](../tests/ptx/usetmaxreg/retry.ptx),
+ptxas 13.0.88 lowers the decrement to DEALLOC and the increment to TRY_ALLOC,
+copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
+
 ### Barriers and convergence
 - The shared C++ block-barrier coordinator is available to ordered operations through native
   execution and the Python/Ghidra callback interface. `block_barrier_arrive_implicit` and

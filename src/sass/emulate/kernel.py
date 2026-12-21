@@ -24,7 +24,7 @@ class Launch(ctypes.Structure):
                 ("image", ctypes.c_void_p), ("seeds", ctypes.POINTER(Seed)),
                 ("nseeds", ctypes.c_uint32), ("block_dims", ctypes.c_uint32 * 3), ("grid_dims", ctypes.c_uint32 * 3),
                 ("tid", ctypes.c_uint32 * 3), ("ctaid", ctypes.c_uint32 * 3),
-                *((n, ctypes.c_uint32) for n in ("laneid", "scope", "reverse")),
+                *((n, ctypes.c_uint32) for n in ("laneid", "scope", "reverse", "register_count")),
                 ("env", ctypes.POINTER(machine.Environment)),
                 *((n, ctypes.c_uint64) for n in ("count", "out_address", "out_size", "out_stride")),
                 ("outputs", ctypes.POINTER(ctypes.c_uint8)), ("visited", ctypes.POINTER(ctypes.c_uint8)), ("trace", ctypes.c_void_p), ("step_lane", Step)]
@@ -112,7 +112,7 @@ class Kernel(machine.Library):
             outputs, visited, result = (ctypes.c_uint8 * ((last - first) * size or 1))(), (ctypes.c_uint8 * (len(code) // 16))(), Result()
             trace = self.lib.sass_trace_new() if traced else None
             run = Launch(first, last, block, max_steps, traced, image, seeds, len(named),
-                            (ctypes.c_uint32 * 3)(*dims), (ctypes.c_uint32 * 3)(*grid), indices("TID"), indices("CTAID"), sr["SR_LANEID"], {"thread": 0, "block": 1, "launch": 2}[scope], int(reverse),
+                            (ctypes.c_uint32 * 3)(*dims), (ctypes.c_uint32 * 3)(*grid), indices("TID"), indices("CTAID"), sr["SR_LANEID"], {"thread": 0, "block": 1, "launch": 2}[scope], int(reverse), kernel.get("register_count", 0),
                             ctypes.pointer(env), count, address, size, stride, outputs, visited, trace, step_lane or Step())
             self.lib.sass_run(ctypes.byref(run), ctypes.byref(result), *self.run_args)
             return result, bytes(outputs)[:(last - first) * size], bytes(visited), trace

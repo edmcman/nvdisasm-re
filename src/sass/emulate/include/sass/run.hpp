@@ -47,7 +47,7 @@ struct Launch {
   uint64_t first, last, block, max_steps, traced;   // [first, last): threads (model 1) or block-aligned threads (model 2)
   const Memory *image;
   const Seed *seeds;
-  uint32_t nseeds, block_dims[3], grid_dims[3], tid[3], ctaid[3], laneid, scope, reverse;
+  uint32_t nseeds, block_dims[3], grid_dims[3], tid[3], ctaid[3], laneid, scope, reverse, register_count;
   const Environment *env;
   uint64_t count, out_address, out_size, out_stride;   // count: the launch's threads
   uint8_t *outputs;   // (last - first) * out_size bytes
@@ -284,6 +284,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     if (l.scope >= info.unsupported_scope && info.unsupported && first_taken)
       return stop(Faulted, first_taken->index, pc, info.unsupported);
     WarpContext w{};
+    coordination.allocation_applied = false;
     w.coordination = &coordination;
     if (info.collective) {
       w.present = 1, w.has_waiting = 1;
@@ -335,7 +336,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       b.memory.global = l.scope == 2 ? &global : nullptr;
       const uint64_t first = l.first + j * l.block;
       b.lanes.resize(std::min(first + l.block, l.last) - first);
-      b.coordination.reset(uint32_t(b.lanes.size()));
+      b.coordination.reset(uint32_t(b.lanes.size()), l.register_count);
       for (uint64_t k = 0; k < b.lanes.size(); ++k) {
         start(b.lanes[k], first + k);
         b.lanes[k].local.base = l.image;
