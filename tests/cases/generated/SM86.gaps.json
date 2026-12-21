@@ -1,12 +1,12 @@
 {
   "counts": {
     "legal": 1649526,
-    "unresolved_semantics": 878619,
-    "requirements": 235852,
+    "unresolved_semantics": 878439,
+    "requirements": 236080,
     "manual": 0,
-    "blocked": 2314,
-    "covered_requirements": 233538,
-    "generated": 19826
+    "blocked": 2294,
+    "covered_requirements": 233786,
+    "generated": 19978
   },
   "gaps": [
     {
@@ -320,61 +320,12 @@
     },
     {
       "cls": "bra_",
-      "count": 20,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "bra_uniform_",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "bra_uniform_",
-      "count": 20,
-      "reason": "no usable reference/operand adapter",
-      "unit": "interactions",
-      "attempts": {
-        "unhandled control-flow modifiers": 8
-      }
-    },
-    {
-      "cls": "bra_uniform_pred_",
-      "count": 8,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "brx_",
-      "count": 4,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "brxu_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RCR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RRR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__URIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_rel__RIR",
-      "count": 2,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
@@ -1344,42 +1295,17 @@
     },
     {
       "cls": "jmp_const_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_const_uniform_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_const_uniform_pred_",
       "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "jmp_imm_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_imm_uniform_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_imm_uniform_pred_",
       "count": 12,
       "reason": "unresolved semantics"
     },
     {
-      "cls": "jmx_",
-      "count": 6,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "jmxu_",
-      "count": 24,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
@@ -1730,26 +1656,6 @@
     {
       "cls": "red_uniform__memdesc",
       "count": 2496,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS_UR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL_UR",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {

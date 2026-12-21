@@ -357,6 +357,19 @@ done:
                              [7 if bool(i & 1) == (pred == "P0") else 3 for i in range(32)],
                              block=32, scope="block", exit=True, targets=("BRX",), modes=("exact", "readable"))
                 for pred in ("P0", "!P0")]
+    def to_uniform(i):
+        sched = f" @sched(dst_wr_sb={i})" if arch == "SM89" else ""
+        return f"R2UR UR{6+i}, R{4+i}{sched};"
+
+    for op, setup, target in (
+        ("BRXU", "UMOV UR6, 32; UMOV UR7, 0;", "UR6 -0x10"),
+        ("JMX", "LEPC R4;", "R4 0x30"),
+        ("JMXU", f"LEPC R4; {to_uniform(0)} {to_uniform(1)}", "UR6 0x50"),
+    ):
+        body = f"MOV R8, 7; {setup} {op}.INC P0, {target}; MOV R8, 3;"
+        selected.append(gpu.Fixture(f"{op.lower()}_inc", image(body, arch), "synchronize",
+                                    bytes(12 * 32), [7 if i & 1 else 3 for i in range(32)],
+                                    block=32, scope="block", exit=True, targets=(op,), modes=("exact", "readable")))
     negative = """MOV R8, RZ;
 again:
 IADD3 R8, R8, 1, RZ;

@@ -123,6 +123,9 @@ SUPPLEMENTS = (
 )
 
 
+FLOW_OPS = {'BRA','BRX','BRXU','JMP','JMX','JMXU','CALL','RET','EXIT','NOP'}
+
+
 def names(op, cls, form):
     if op in ('B2R', 'MEMBAR', 'ACQBULK', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
@@ -139,7 +142,7 @@ def names(op, cls, form):
     if op in ('S2R','CS2R','S2UR'): return ['special_register_forms']
     if op == 'LEPC': return ['program_counter_forms']
     if op == 'QSPC': return ['address_query_forms']
-    if op in ('BRA','BRX','CALL','RET','EXIT','NOP'): return ['control_flow_forms']
+    if op in FLOW_OPS: return ['control_flow_forms']
     if op == 'MOV64IUR': return ['move64']
     if op == 'I2I': return ['integer_narrowing']
     if op == 'UI2IP': return ['packed_conversion_forms']
