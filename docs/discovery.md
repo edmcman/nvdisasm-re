@@ -144,6 +144,29 @@ and argument repairs, previous failures and assertion records. These are concret
 heuristics: arithmetic can overestimate dependencies, field roles can be ambiguous, and runtime
 collectives may transfer values without transferring another lane's producing tags.
 
+### Search limitations
+
+The terminal failure can hide the original constraint. A memory-budget failure can lead to
+reclassifying a genuine pointer as a scalar; later attempts then report invalid addresses rather
+than the working set that exceeded the budget. Inspect the full attempt history. Discovery does
+not increase the memory budget automatically.
+
+Eight-byte argument initialization assumes pointers, including arguments that are actually scalar
+loop bounds. Address repairs consider address dependencies, but a loop bound used only in control
+flow need not enter that candidate set. The search can repeatedly alter valid buffer pointers
+without trying a smaller bound. Control-value changes for address faults also exclude fields
+still classified as pointers.
+
+Inactive execution selects the last input-dependent branch recorded for the lowest-index lane,
+not necessarily the condition that prevented memory activity. Repairs try the same small value
+for all selected scalar fields. This misses constraints requiring different values, such as a
+positive count and a zero mode selector, and can ignore zero lengths inside by-value structures.
+
+Observed load widths are not a reliable structure layout. Field selection prefers a wider field
+at a given offset, so two adjacent 32-bit dimensions loaded together can become one eight-byte
+repair field. Small scalar candidates then leave its upper dimension zero. These search failures
+do not establish an instruction-semantics error or a hardware failure.
+
 ## Native discovery
 
 The first candidate runs on the native emulator without byte dependencies. C++ performs
