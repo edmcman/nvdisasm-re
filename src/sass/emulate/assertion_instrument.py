@@ -26,7 +26,7 @@ def site(pc, size, direct, pointers, decode, lift):
                 reg = ins.env['Ra']
                 if reg >= 254 or ins.env.get('Ra_offset', ins.env.get('Sa_offset', 0)) or written.intersection((reg, reg+1)): return
                 return offset, reg
-            case 'BRA' | 'BRX' | 'JMP' | 'JMX' | 'RET' | 'EXIT': return
+            case 'BRA' | 'BRX' | 'BRXU' | 'JMP' | 'JMX' | 'JMXU' | 'RET' | 'EXIT': return
         semantics = lift(offset)
         if semantics.status == 'opaque': return
         written.update(i+k for f,i,n in semantics.written_locations() if f == 'R' for k in range(n))

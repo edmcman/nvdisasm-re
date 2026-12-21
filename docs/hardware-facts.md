@@ -1023,8 +1023,19 @@ Other architectures have compiler/specification evidence, not these SM89 observa
 - BRA.U: a full warp takes `BRA.U PT, UPT`. With P0 true only in odd lanes, `BRA.U P0, UPT` and
   `BRA.U !P0, UPT` both fall through in every lane. Negating UPT prevents the branch in all tested
   cases. SM89 lacks the USEL field available on SM90 and later.
-- `BRX` without a depth modifier uses next PC + a 64-bit register pair + the signed immediate byte
-  offset. Three cooperative GPU fixtures distinguish positive/negative targets and Pp inversion.
+- SM89 `BRX` uses next PC + a 64-bit register pair + the signed immediate byte offset.
+  Positive and negative displacements and Pp inversion were tested. `BRXU.INC` used the same
+  calculation with a uniform pair. `JMX.INC` and `JMXU.INC` jumped to LEPC plus an offset
+  using ordinary and uniform pairs respectively. In all three INC fixtures only odd lanes
+  skipped a marker. JMXU needs the R2UR producers to complete before it reads the pair.
+  The JMP model uses the absolute target in the machine description and inherits BRA predicate
+  behavior by inference.
+- SM89 CUDA (#176, RTX 4070 Laptop, driver 595.112.07). All four CALL.REL INC/NOINC
+  and RET.REL DEC/NODEC combinations preserved API_CALL_DEPTH at 0 or 3 inside and after
+  the call. Taken and untaken BRA and BRX preserved 0, 3, 31, 32 and 33 with either INC
+  or DEC or neither. Nested calls with 0, 16 or 32 participating lanes followed the explicit return
+  address. Changing the return offset skipped a marker only in the selected lanes.
+  See [API call depth](#api-call-depth) for the fragment and compute controls.
 - LEPC (SM89 and SM90): plain LEPC writes the **current instruction's absolute address** to its
   64-bit destination pair. SM90's immediate form writes
   `(instruction address + 16 + sign_extend(sImm58)) mod 2^64`, so a zero immediate differs from
@@ -1038,6 +1049,24 @@ Other architectures have compiler/specification evidence, not these SM89 observa
   `CALL.ABS.NOINC`, or immediate LEPC on SM90, and return through `RET.ABS.NODEC`. Five SM89 and
   nine SM90 fixtures pass. These are synthetic LEPC words in generated/compiled wrappers;
   [raw observations, compiler identity and reproduction](../research/lepc/README.md).
+
+### API call depth
+
+On the same SM89 RTX 4070 Laptop GPU (Linux driver 595.112.07), `BMOV.32` reads of
+`API_CALL_DEPTH` (CBU selector 29) showed automatic updates in a legacy OpenGL
+fragment program. With 64 nested calls, changing only bit 86 of the innermost
+CALL and RET gave these readings ([#176](https://github.com/edmcman/nvdisasm-re/issues/176)).
+
+| Innermost CALL / RET | Inside the deepest call | After all returns |
+| --- | ---: | ---: |
+| INC / DEC | 64 | 0 |
+| NOINC / NODEC | 63 | 0 |
+| INC / NODEC | 64 | 1 |
+
+CUDA preserved the seeded depth across the call. OpenGL GLSL compute also preserved
+0, 3, 31, 32 and 33 across `CALL.REL`, `RET.REL.NODEC` and a caller-side `BRA.DEC`.
+The instruction encoding alone therefore cannot predict whether the counter changes.
+The hardware enable condition and behavior in modern GLSL fragment shaders remain open.
 
 ### Reconvergence and barriers
 
