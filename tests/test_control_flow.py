@@ -15,6 +15,8 @@ def pytest_generate_tests(metafunc):
     ("exit_", {}, "return", 0),
     ("bra_", dict(sImm=32), "goto", 0x1030),
     ("brx_", dict(Ra=2, Ra_offset=-32), "goto", 0x5550),
+    ("call_abs__RIR", dict(Sa=0x4560, depth="INC"), "call", 0x4560),
+    ("ret__ABS", dict(Ra=2, Ra_offset=0, depth="DEC"), "return", 0x4560),
     ("call_abs__RIR", dict(Sa=0x4560, depth="NOINC"), "call", 0x4560),
     ("ret__ABS", dict(Ra=2, Ra_offset=0, depth="NODEC"), "return", 0x4560),
 ])

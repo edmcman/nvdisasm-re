@@ -1233,23 +1233,36 @@ Family `families/control.py`.
   merger preserves their statement structure and keeps stateful target accesses in their selected
   branch. `evaluate.execute` sets `State.pc`, so the lifted tests check `__counter`.
 - Modelled:
-  - BRA, including .DIV/.CONV with a `[~]URb` lane mask (not without one). Their divergence test reads
+  - BRA uses a displacement from the next PC. JMP takes an absolute immediate or a target
+    from constant memory. Both support .DIV/.CONV with a `[~]URb` lane mask. Their divergence test reads
     the warp's waiting lanes (alive but not executing the branch: lanes waiting at a convergence
     barrier count, exited lanes don't) through the ordered `WAITING` operation (`sass_warp_waiting`),
     supplied by the warp context or the cooperative emulator, and failing without one. `.U` without a
     uniform predicate is a uniformity hint.
-  - Uniform-predicate BRA.U with unchanged branch depth combines UPq with a vote over the executing
+  - Uniform-predicate BRA.U and JMP.U combine UPq with a vote over the executing
     lanes' Pp, applying each predicate's negation before combining them. ALL requires every
     participating lane, ANY requires at least one. The ANY interpretation follows the USEL label and is
     inferred.
+  - BRX and BRXU add a register pair and a signed offset to the next PC. JMX and JMXU use
+    the same sum as an absolute address. The U suffix selects uniform registers.
   - EXIT (.NO_ATEXIT too).
-  - CALL.NOINC: absolute/relative immediate, c[][] and absolute register targets.
-  - RET.ABS/REL.NODEC; RET.REL is next + Ra + offset.
+  - CALL supports absolute and relative immediates, c[][] and absolute register targets.
+  - RET.ABS uses Ra + offset. RET.REL adds the next PC.
   - RPCMOV.32 reads and writes the low and high halves of a per-lane return PC independently. This
     models explicit transfers only; implicit call-stack behavior is outside that model.
   - LEPC (below) and NOP.
-- Branch-stack changes, uniform-register targets and reconvergence-sensitive variants need additional
-  state. Fallback control flow: [routing](#routing-fallbacks-and-status).
+- DIV and CONV without a lane mask remain unresolved. Fallback control flow: [routing](#routing-fallbacks-and-status).
+
+### CUDA and fragment program call depth
+
+The emulator models CUDA launches only. `CALL.INC` and `RET.DEC` behave like
+`CALL.NOINC` and `RET.NODEC`. Branches and jumps also leave `API_CALL_DEPTH`
+unchanged. The selectors affect neither the branch predicate nor the destination.
+For example, a taken `RET.ABS.DEC` still jumps to Ra + offset even at depth zero.
+
+In a legacy OpenGL fragment program on SM89, the same selectors incremented
+and decremented a visible nesting counter. The [hardware measurements](hardware-facts.md#api-call-depth)
+distinguish this behavior from CUDA and OpenGL compute. The emulator has no fragment mode.
 
 ### LEPC
 - LEPC is a 64-bit address value: plain LEPC returns the current instruction address; the immediate
