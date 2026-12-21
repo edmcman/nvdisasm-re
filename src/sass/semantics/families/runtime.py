@@ -290,6 +290,9 @@ def convergence_move(i):
     match i.cls:
         case "bmov_clear__Rd":
             clear = str(i.select_fork("clear")) == "CLEAR"
+            if not clear and str(i.select_fork("cbu_state")) == "API_CALL_DEPTH":
+                result, = body.special(ordered.DEPTH_READ)
+                return i.assign_from_inputs(body, Rd=result)
             result, = body.special(ordered.CONVERGENCE_READ_CLEAR if clear else ordered.CONVERGENCE_READ,
                                    i.encoding("cbu_state"))
             return i.assign_from_inputs(body, Rd=result)
@@ -302,6 +305,10 @@ def convergence_move(i):
             i.select_fork("atexit_pc")
             body.special(ordered.CONVERGENCE_EXIT_PC, body.capture(zext(i.value("Sb|Rb|URb"), 64)))
         case name if name.startswith("bmov_pquad"):
+            if (not i.has_operand("barReg") and str(i.select_fork("cbu_state")) == "API_CALL_DEPTH"
+                    and str(i.select_fork("pquad")) == "nopquad"):
+                body.special(ordered.DEPTH_WRITE, body.capture(i.value("Sb|Rb|URb")))
+                return body.block()
             mode, state = i.encoding("pquad"), i.encoding("cbu_state")
             if i.has_operand("barReg"):
                 body.special(ordered.CONVERGENCE_WRITE_BARRIER, mode, state, i.encoding("barReg"))

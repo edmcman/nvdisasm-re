@@ -784,10 +784,11 @@
 "INT_NOTEQUAL": 1
 },
 "bra__U": {
+"BOOL_NEGATE": 2,
 "BRANCH": 1,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 2
+"INT_EQUAL": 1
 },
 "bra_rel__CONV_DIV": {
 "BRANCH": 1,
@@ -802,11 +803,13 @@
 "INT_EQUAL": 2
 },
 "bra_uniform_": {
+"BOOL_NEGATE": 2,
 "BRANCH": 1,
-"CALLOTHER": 3,
+"CALLOTHER": 4,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
-"INT_NOTEQUAL": 1
+"COPY": 5,
+"INT_AND": 3,
+"INT_NOTEQUAL": 2
 },
 "bra_uniform_pred_": {
 "BOOL_NEGATE": 1,
@@ -820,10 +823,11 @@
 "INT_NOTEQUAL": 1
 },
 "bra_uniform_pred_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"INT_AND": 1,
 "INT_NOTEQUAL": 1
 },
 "bra_uniform_rel_": {
@@ -892,9 +896,12 @@
 "INT_EQUAL": 1
 },
 "brx_": {
+"BOOL_NEGATE": 1,
 "BRANCHIND": 1,
 "CALLOTHER": 3,
-"CBRANCH": 1,
+"CBRANCH": 2,
+"COPY": 1,
+"INT_ADD": 3,
 "INT_EQUAL": 1
 },
 "brx_rel_": {
@@ -945,10 +952,13 @@
 "INT_NOTEQUAL": 1
 },
 "call_abs__RCR": {
+"BOOL_NEGATE": 2,
 "CALLIND": 1,
 "CALLOTHER": 3,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CBRANCH": 2,
+"INT_EQUAL": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "call_abs__RIR": {
 "BOOL_NEGATE": 2,
@@ -958,9 +968,12 @@
 "INT_EQUAL": 1
 },
 "call_abs__RRR": {
+"BOOL_NEGATE": 1,
 "CALLIND": 1,
 "CALLOTHER": 3,
-"CBRANCH": 1,
+"CBRANCH": 2,
+"COPY": 1,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1
 },
 "call_abs__URIR": {
@@ -13920,16 +13933,20 @@
 "INT_NOTEQUAL": 1
 },
 "ret__ABS": {
+"BOOL_NEGATE": 1,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"COPY": 1,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
 "ret__ABS_UR": {
+"BOOL_NEGATE": 2,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"COPY": 1,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
@@ -13950,16 +13967,21 @@
 "RETURN": 1
 },
 "ret_rel__RIR": {
+"BOOL_NEGATE": 2,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"COPY": 1,
+"INT_ADD": 3,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
 "ret_rel__URIR": {
+"BOOL_NEGATE": 2,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 2,
+"COPY": 1,
+"INT_ADD": 3,
+"INT_EQUAL": 1,
 "RETURN": 1
 },
 "ret_rel_reg__RIR": {

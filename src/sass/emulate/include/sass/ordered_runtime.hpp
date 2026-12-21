@@ -317,6 +317,23 @@ struct SchedulerRuntime : Runtime {
       warp_sync_release_ticket(uint64_t(a[0]));
       return {};
     }
+    if (name == "api_call_depth_read" || name == "api_call_depth_write" || name == "api_call_depth_adjust") {
+      if (!context) throw Fault{"API_CALL_DEPTH context required"};
+      const unsigned op = name == "api_call_depth_read" ? 0 : name == "api_call_depth_write" ? 1 : 2;
+      arity(op);
+      if (op == 2 && !context->env.fragment) return {};
+      const uint32_t value = op ? uint32_t(a[0]) : 0;
+      const bool branch = op == 2 && a[1];
+      if (has_coordination()) {
+        auto result = coordination().depth(block_participant(), op, value, branch);
+        if (!op) return {Complete, {result}};
+      } else {
+        auto &depth = context->t.api_call_depth;
+        if (!op) return {Complete, {depth}};
+        depth = op == 1 ? value : Coordination::adjusted(depth, value, branch);
+      }
+      return {};
+    }
     if (name == "rpc_read" || name == "rpc_write") {
       arity(name == "rpc_read" ? 1 : 2);
       if (!context || a[0] > 1) throw Fault{"invalid return PC selector"};

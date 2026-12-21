@@ -23,7 +23,7 @@ struct Thread {
   uint32_t r[256], ur[256], sr[256];
   uint8_t p[8], up[8];
   uint64_t pc;
-  uint32_t rpc[2]{};
+  uint32_t rpc[2]{}, api_call_depth = 0;
 };
 
 // Sparse pages over an optional read-only base image (copied on first write).
@@ -97,7 +97,7 @@ struct Environment {
   const prim::Range *ranges;    // QSPC's generic address ranges
   const char *ranges_error;     // the runtime's message when the context's ranges are malformed
   uint64_t bmov_keys[16], bmov_values[16];
-  uint32_t grid_dependencies_pending, pending_error;
+  uint32_t grid_dependencies_pending, pending_error, fragment;
 };
 
 // m: the memory the lane shares (a block's); local: its own localmem (m when alone).

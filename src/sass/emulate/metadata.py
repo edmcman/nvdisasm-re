@@ -42,6 +42,10 @@ class Instruction:
         if k.mnemonic == 'BAR' and {'Rb', 'Rc'} <= k.operand_types.keys():
             return 'unresolved packed-register barrier: ' + d.text
         if k.mnemonic == 'BMOV':
+            if d.env.get('cbu_state') == 29 and (
+                    k.name == 'bmov_clear__Rd' and not d.env['clear'] or
+                    k.name.startswith('bmov_pquad') and 'barReg' not in k.operand_types and not d.env['pquad']):
+                return None
             match k.name:
                 case 'bmov_clear__Rd' if d.env['cbu_state'] < 16: return None
                 case 'bmov_clear_barrier_' if d.env['clear']: return None

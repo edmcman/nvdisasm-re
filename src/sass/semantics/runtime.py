@@ -28,6 +28,13 @@ def memory_controls(arch,ordinal,controls):
     return k
 
 
+def fragment_mode(context):
+    match context.get("api_call_depth_mode", "cuda"):
+        case "cuda": return False
+        case "fragment": return True
+        case _: raise UnsupportedSemantics("expected cuda or fragment api_call_depth_mode")
+
+
 class Runtime:
     def __init__(self, sm, context=None, handlers=None):
         self.sm=sm;self.handlers=handlers or {};self.context=context or {};self.events=[]

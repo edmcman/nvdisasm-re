@@ -1,6 +1,4 @@
-"""Control flow: BRA, EXIT, CALL, RET, LEPC, NOP. Branch-stack depth changes (CALL's default INC, RET's
-DEC), BRA.DIV/.CONV without a lane mask, uniform-register targets are
-unmodelled."""
+"""Control flow and explicit return addresses."""
 from sass.semantics import ordered
 from sass.semantics.bitvec import const, lnot, sext, zext
 from sass.semantics.family import family, unmodelled
@@ -29,7 +27,6 @@ def bra(i):
     executing the branch: lanes waiting at a convergence barrier count, exited lanes don't."""
     if i.has_operand("UPq"):
         from sass.semantics.families.runtime import predicate_ballot
-        required(i, "depth", "nodepth", "nodepth_bra")
         required(i, "cond", "U")
         mode = i.select_fork("usel") if i.has_operand("usel") else "ALL"
         body = i.body()
@@ -68,8 +65,7 @@ def exit_(i):
 @family("CALL")
 def call_(i):
     """call Sa (absolute UImm, relative RSImm, or an address loaded from c[][]), or the absolute
-    register address Ra + offset, if Pp; only .NOINC (no call-stack push) is modelled."""
-    required(i, "depth", "NOINC")
+    register address Ra + offset, if Pp."""
     absolute = i.has_operand("abs")
     required(i, "abs" if absolute else "rel", "ABS" if absolute else "REL")   # one-label selectors
     if i.has_operand("Sa"):
@@ -83,8 +79,7 @@ def call_(i):
 def ret_(i):
     """return to Ra + offset (.ABS), or to the next instruction + Ra + offset (.REL: CALL.REL's
     caller stores the function-relative return address in Ra and the offset leads back from the
-    next instruction to the function start), if Pp; only .NODEC is modelled."""
-    required(i, "depth", "NODEC")
+    next instruction to the function start), if Pp."""
     target = address(i, "Ra", "Ra_offset|Sa_offset")
     match i.select_fork("addr"):
         case "ABS": pass
@@ -119,7 +114,6 @@ def nop(i):
 
 @family("BRX")
 def brx(i):
-    required(i, "depth", "nodepth", "nodepth_bra")
     return i.transfer("goto", i.addr() + 16 + address(i, "Ra", "Ra_offset"), condition(i))
 
 

@@ -9,6 +9,22 @@ bitvector IR) and the same runtime primitives:
 | reference | `sass.emulate.reference` | `lifter.lift` + `evaluate.apply`, in Python | the definition; no Ghidra |
 | native | `sass.emulate.kernel` | C++ generated per kernel (`codegen`, `cxx`), compiled on first use | speed (equivalence testing) |
 
+## API call depth
+
+The request field `context.api_call_depth_mode` defaults to `"cuda"`. CALL, RET, BRA and BRX
+preserve API_CALL_DEPTH in this mode, including RET.DEC at zero. Set it to `"fragment"` for
+the measured legacy OpenGL behavior. A taken CALL.INC increments the counter and RET.DEC
+decrements it. Fragment BRA/BRX adjustments, overflow and underflow raise errors.
+There is no limit at 32. Neither compiler options nor architecture select this mode.
+
+Each warp starts at zero. BMOV can read or replace the value in either mode. All live lanes
+must agree on an update, which commits once at the end of the warp turn. Partial updates and
+conflicting writes fail. Standalone evaluation carries the value in `State.api_call_depth`.
+Return addresses come from the encoded operands independently of this counter, RPC and
+convergence masks.
+
+## Native equivalence
+
 The goal of the native engine is equivalence testing: running two kernels (for example a cubin and
 ptxas's SASS for a translation of it) over very many inputs, often without a GPU.
 

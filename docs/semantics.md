@@ -1238,17 +1238,22 @@ Family `families/control.py`.
     barrier count, exited lanes don't) through the ordered `WAITING` operation (`sass_warp_waiting`),
     supplied by the warp context or the cooperative emulator, and failing without one. `.U` without a
     uniform predicate is a uniformity hint.
-  - Uniform-predicate BRA.U with unchanged branch depth combines UPq with a vote over the executing
+  - Uniform-predicate BRA.U combines UPq with a vote over the executing
     lanes' Pp, applying each predicate's negation before combining them. ALL requires every
     participating lane, ANY requires at least one. The ANY interpretation follows the USEL label and is
     inferred.
   - EXIT (.NO_ATEXIT too).
-  - CALL.NOINC: absolute/relative immediate, c[][] and absolute register targets.
-  - RET.ABS/REL.NODEC; RET.REL is next + Ra + offset.
+  - CALL.INC and CALL.NOINC: absolute/relative immediate, c[][] and absolute register targets.
+  - RET.ABS/REL with DEC or NODEC. RET.REL is next + Ra + offset.
+  - After capturing the target, taken CALL, RET, BRA and BRX with INC or DEC issue
+    `sass_ordered_api_call_depth_adjust` with a signed 32-bit delta and a BRA/BRX flag.
+    Both instruction and transfer predicates guard this effect. NOINC and NODEC omit it.
+    Ordinary BMOV reads and writes of CBU selector 29 access the warp's 32-bit API_CALL_DEPTH.
+    [Execution mode](emulation.md#api-call-depth) determines automatic changes.
   - RPCMOV.32 reads and writes the low and high halves of a per-lane return PC independently. This
     models explicit transfers only; implicit call-stack behavior is outside that model.
   - LEPC (below) and NOP.
-- Branch-stack changes, uniform-register targets and reconvergence-sensitive variants need additional
+- Uniform-register targets and reconvergence-sensitive variants need additional
   state. Fallback control flow: [routing](#routing-fallbacks-and-status).
 
 ### LEPC

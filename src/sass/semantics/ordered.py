@@ -269,6 +269,12 @@ CONVERGENCE_ACK_ENTER_MODE = operation("convergence_ack_enter_mode", (32, 32, 64
 CONVERGENCE_ACK_WAIT_MODE = operation("convergence_ack_wait_mode", (32, 32), reads=("environment",),
                                      writes=("events",),
                                      description="Request standalone BSYNC acknowledgement with the explicitly encoded reliability mode and convergence ID.")
+DEPTH_ADJUST = operation("api_call_depth_adjust", (32, 32), reads=("api_call_depth", "environment"),
+                         writes=("api_call_depth",), description="Apply a signed delta on a taken transfer. The second input flags BRA/BRX.")
+DEPTH_READ = operation("api_call_depth_read", results=(32,), reads=("api_call_depth",),
+                       description="Read warp API_CALL_DEPTH.")
+DEPTH_WRITE = operation("api_call_depth_write", (32,), writes=("api_call_depth",),
+                        description="Replace warp API_CALL_DEPTH.")
 RPC_READ = operation("rpc_read", (32,), (32,), reads=("rpc",),
                      description="Read the selected half of the lane's return PC.")
 RPC_WRITE = operation("rpc_write", (32, 32), writes=("rpc",),

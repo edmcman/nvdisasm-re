@@ -301,6 +301,12 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       w.lane = lane_id(*u);
       if (uint32_t s = step(*u, pc, i, shared, w, moved, span)) return s;
     }
+    if (coordination.updating) {
+      uint32_t stepping = 0;
+      for (Lane *u : active) stepping |= 1u << lane_id(*u);
+      if (!coordination.commit_depth(stepping))
+        return stop(Faulted, active.front()->index, pc, "divergent API_CALL_DEPTH update");
+    }
     if constexpr (Resumption)
       if (!moved && !active.empty()) {
         for (Lane *u : active) polled |= 1u << lane_id(*u);

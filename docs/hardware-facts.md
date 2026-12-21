@@ -1025,6 +1025,187 @@ Other architectures have compiler/specification evidence, not these SM89 observa
   cases. SM89 lacks the USEL field available on SM90 and later.
 - `BRX` without a depth modifier uses next PC + a 64-bit register pair + the signed immediate byte
   offset. Three cooperative GPU fixtures distinguish positive/negative targets and Pp inversion.
+- [Nested calls](../research/call_depth.py) (#176, SM89 RTX 4070 Laptop, driver
+  595.112.07). Both INC/DEC and NOINC/NODEC give the same observations. Inside a uniform
+  absolute outer call, an inner `@P0 CALL.ABS R4 0xa0` or immediate `@P0 CALL.REL`
+  to the same target selects all, no or the low 16 lanes.
+  BMOV MACTIVE in the inner callee reports exactly the participating mask when executed.
+  With R6 from LEPC at outer entry, `RET.ABS R6 0x60` executes the marker immediately
+  after the inner call and offset 0x70 skips it. A predicated return to 0x70 for lanes
+  below 8 followed by a return to 0x60 skips the marker only for participating lanes
+  below 8. The outer return uses the relocated R20 pair.
+  BMOV API_CALL_DEPTH reads zero inside the inner callee. Writing 3, 31, 32 or 33 before the
+  uniform inner call gives the same value on its first instruction in both modes. Both
+  unconditional and uniformly true guarded calls execute even at 32 and 33. Thus the
+  [counter model](https://gh.evko.io/crucible-notes/ptxas/sass-isa/control-flow.html)
+  does not predict the visible register in this CUDA kernel. The compiler option selects
+  instruction encodings. The legacy fragment measurements below establish a separate
+  execution-dependent effect on the visible counter. The hardware mechanism selecting
+  that behavior and interactions with barriers and exit remain open.
+  Compiler evidence (ptxas 13.0.88, SHA256
+  `daba837a68265cae38c832d13399b61dab811891de9b8914defddef143b849f2`):
+  compiling `tests/kernels/lepc.ptx` with `-arch=sm_89 -c -pic=false`, configuration
+  word +0x8c is zero at both function initializations. Setting
+  `*(int*)($rbx+0x8c)=1` at 0x7f8ffe on both hits sets function +0x586 bit 0.
+  The entire object changes only at instruction bit 86 of CALL.ABS and RET.ABS,
+  selecting INC and DEC. The call helper at 0xbe9260 inverts this flag. The return
+  helper at 0xbe9280 can also select NODEC based on function and resource-owner
+  flags. A separate SM89 noinline integer increment compiled with CUDA 13.0 nvcc
+  uses CALL.ABS.NOINC and RET.ABS.NODEC with `-G`, and CALL.REL.NOINC and
+  RET.REL.NODEC with `-O3`. The [ptxas GPU probe](../research/ptxas_call_depth.py) checks that both
+  linked images differ only at those two bits before and after instrumentation.
+  It preserves the compiler's CALL and RET and reads API_CALL_DEPTH on callee entry
+  and after return. All 32 lanes in each variant read (0, 0) without initialization
+  and (s, s) for each seed s in {3, 31, 32, 33}. An unmatched DEC after NOINC
+  leaves 0 and 3 unchanged too. CUDA-GDB 13.0 with a breakpoint at `anchor`
+  (ignore the first seven hits to stop at INC with seed 32) reproduces these values
+  without a hardware stack exception. The stopped PC points to the callee's first
+  BMOV. This provides no observation inside the driver's handler.
+- SM89 [BMOV round trip](../research/call_depth.py), RTX 4070 Laptop, driver
+  595.112.07. With no call in the executed path, writing 3, 31, 32 or 33 to
+  API_CALL_DEPTH and reading it back gives that value in every lane. Writing zero
+  then reads back zero.
+- Static driver evidence for #176 (Linux libcuda.so.595.112.07, SM89 embedded ELFs,
+  file offsets specific to this build). At 0x21bcb74, traphandler uses LEPC R12
+  at 0x400 and CALL.ABS to do_read_trap_reason at 0x410. Helpers return via
+  RET.ABS R12 0x20. At 0x21e0aec, handle_continuation reads API_CALL_DEPTH at
+  0xee0, stores it at [R2+0x174] at 0xf10, clears it at 0x1130 and restores it
+  at 0x70d0 from the load at 0x70a0. A second save/clear occurs at 0x8020/0x8270.
+  This establishes context preservation. No automatic increment follows from it.
+  Across 134 SM89 text sections containing `syscall` in their names, all 738
+  CALLs use NOINC and all 123 RETs use NODEC.
+- Vulkan ray tracing (same GPU and driver). A ray-generation shader passes its
+  launch x coordinate to executeCallableEXT with index x & 1 and stores the result
+  in a buffer. The callable computes 7*x+1. The pipeline cache's Zstandard records
+  contain SM89 ELFs for two ray-generation sections and one callable section.
+  All three return via RET.ABS.NODEC R4 0x0. None contains CALL or BMOV.
+  This covers compiled shader bodies only, excluding runtime dispatch.
+- OptiX 9.0 headers, CUDA 13.0 nvcc `-arch=sm_89 -rdc=true -ptx`, same GPU and
+  driver. A compiled ray-generation program calls a recursive direct callable
+  then a recursive continuation callable. In the module cache ELFs, ray generation
+  uses CALL.ABS.NOINC R14 at 0x120. The direct callable uses CALL.ABS.NOINC R2
+  at 0x170, saves and restores B3 with BMOV, and returns via RET.ABS.NODEC R6.
+  Ray generation and the continuation callable each split into two sections, all
+  returning via RET.ABS.NODEC R4. No section accesses API_CALL_DEPTH. These are
+  static results for the generated program, excluding OptiX runtime dispatch.
+- SM89 [branch and recursion probes](../research/call_depth.py), RTX 4070 Laptop,
+  driver 595.112.07. BRA and BRX (R6:R7 = 32, displacement -16) skip one marker
+  when taken. The marker and target BMOV agree in all 32 lanes for both predicate
+  outcomes, plain/INC/DEC and seeds 0, 3, 31, 32, 33. All 60 cases preserve the seed.
+  A bounded recursive CALL.REL chain at 1, 31, 32, 33, 256, 4096 and 65536 calls
+  reads zero at the bottom with either INC/DEC or NOINC/NODEC. Each lane reports
+  N+1 entries including the initial invocation and completes N RET.ABS transfers to
+  a shared decrement site. This uses a fixed register footprint and no per-call
+  local memory. It tests uniform nesting, excluding divergent stack exhaustion.
+- Compiler option provenance for #176. In ptxas 13.0.88, an access watchpoint on
+  configuration +0x8c in the LEPC compilation observes the configuration clear
+  at 0xc1b7d0 and an explicit zero store at 0xc1b8fe, with no override before
+  function initialization. In Linux libnvidia-gpucomp.so.595.112.07 (module offsets),
+  `ManageAPICallDepth` at 0x45654ea is named at 0x22b51e7 for options byte +0x46
+  bit 7. Dispatch table 0x436d608 entry 136 selects 0x21536a7, which writes that bit.
+  The default initialization at 0x21528e5 clears it. Code at 0x4014e13–0x4014e24
+  copies it to configuration +0x8c. The load at 0x2c762ed and packed store at
+  0x2c76573 set function +0x586 bit 0. The CALL selector at 0x3a8db30 inverts it.
+  In the uncached OptiX compile, all four helper invocations saw bit 0 clear.
+  Setting bit 7 at 0x4014e13 in GDB made all four see it set. This identifies
+  the compiler option. The Vulkan ray-generation and callable shader compilation
+  also left it clear.
+- [OpenGL compute probe](../research/gl_call_depth/subroutine.cpp), SM89,
+  Linux 595.112.07. The EGL OpenGL path bypasses the option-136 dispatch.
+  In libnvidia-gpucomp, 0x3bdca1f writes the constant 1 directly to configuration
+  +0x8c. The preceding comparison sets flags used by the following SETNE at
+  0x3bdca29 and does not predicate the store. Both a GLSL subroutine uniform
+  selecting sin or exp and a plain sin control reach this store. The subroutine
+  shader reaches the CALL selector with function +0x586 bit 0 set.
+  In a 640-byte compiler output window the indirect CALL.REL R2 at +0x80
+  is followed by BRA.DEC to the next instruction at +0x90 (target +0xa0).
+  Both subroutines use RET.REL.NODEC R0. Forcing the configuration word to zero
+  immediately after the store changes only CALL bit 86 in this window. BRA.DEC
+  remains present.
+
+  On the RTX 4070 Laptop GPU, the execution variant dispatches one warp twice,
+  selecting exp and sin. The debugger matches the compiler and the 41-instruction
+  shader by SHA256 before replacing four POPC instructions with BMOV reads.
+  These read before CALL.REL (INC), inside each subroutine before RET.REL.NODEC,
+  and after the caller's BRA.DEC. The control transfers are unchanged. With no
+  initialization, all three reads give zero. Replacing the unused bounds fallback
+  initialization with a BMOV write of 3, 31, 32 or 33 gives the seed at all three
+  points. All 32 lanes also return the expected exp(0.5) or sin(0.5). A MACTIVE
+  control returns the full-mask value rounded to 2^32 by the shader's unsigned
+  integer to float conversion. Thus enabling ManageAPICallDepth in this OpenGL
+  compute path does not produce a visible increment. These probes do not test
+  other shader stages, divergent subroutine selection or privileged execution.
+
+- [Legacy OpenGL fragment probe](../research/gl_call_depth/legacy.cpp), same SM89
+  RTX 4070 Laptop GPU and driver 595.112.07. **API_CALL_DEPTH changes in this
+  fragment program.** In a 4.6 compatibility context GL_MAX_PROGRAM_CALL_DEPTH_NV
+  reports 32 for vertex and fragment programs. The driver rejects recursive CAL
+  during compilation. Distinct labels allow nonrecursive nesting. A 1×1 RGBA32F
+  draw completes at depths 1, 2, 8, 31, 32, 33, 34 and 64. Both entry and unwind
+  counts equal the requested depth and the final caller writes its completion marker.
+  [NV_fragment_program2](https://registry.khronos.org/OpenGL/extensions/NV/NV_fragment_program2.txt)
+  specifies termination on overflow. No termination at 32 was observed.
+
+  The [instrumentation](../research/gl_call_depth/legacy.py) follows direct
+  CALL.REL targets and verifies the compiled instruction bytes by SHA256 before
+  modifying them. At depths N = 31, 32, 33, 34, 64, BMOV reads selector 29 in the
+  deepest subroutine and after the outermost RET.REL. Green and alpha carry the
+  converted values. Red carries the raw final bits and blue still counts unwinds.
+
+  | Innermost pair | Deepest | After return |
+  |---|---:|---:|
+  | INC / DEC | N | 0 |
+  | NOINC / NODEC | N − 1 | 0 |
+  | INC / NODEC | N | 1 |
+
+  Reading MACTIVE instead at the deepest point gives 15. A CUDA control using
+  direct CALL.REL and register RET.REL preserves zero or a seed of 3 inside and
+  after the call for all four selector pairs. Instruction form alone cannot
+  explain the difference. The fragment stage and legacy programming interface
+  have not been separated experimentally.
+
+  Reproduce the selector check from the repository root with the recorded driver
+  and [GDB script](../research/gl_call_depth/trace.gdb). The first loop checks
+  compiler selection without dispatch. The second executes the instrumented shader.
+  Zero selects an unseeded read and 4294967295 selects the MACTIVE control.
+  The legacy runs check the original and instrumented fragment programs.
+
+  ```bash
+  dir=$(mktemp -d)
+  nice g++ research/gl_call_depth/subroutine.cpp -lGL -lEGL -o "$dir/gl"
+  trace_shader() {
+      nice gdb -nx -batch --return-child-result -iex 'set debuginfod enabled off' \
+          -ex "$1" -x research/gl_call_depth/trace.gdb --args "$dir/gl" "${@:2}"
+  }
+  for flag in 0 1; do
+      trace_shader "set \$force_off=$flag"
+  done
+  for value in 0 3 31 32 33 4294967295; do
+      trace_shader "set \$probe=$value" "$value"
+  done
+  nice g++ research/gl_call_depth/legacy.cpp -lGL -lEGL -o "$dir/legacy"
+  __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json nice "$dir/legacy"
+  for mode in depth active paired nodec; do
+      nice gdb -nx -batch --return-child-result -iex 'set debuginfod enabled off' \
+          -ex "set \$legacy=\"$mode\"" -x research/gl_call_depth/trace.gdb --args "$dir/legacy" "$mode"
+  done
+  ```
+
+  Independent [SM120 observations](https://github.com/cicuvc/nvidia-sass-document/blob/58d8d712eb63aaa7d9e22c7174cd7006c188d9f2/notes/sm90/instr/call.md#L116-L120)
+  report unchanged API_CALL_DEPTH for all four CALL/RET depth combinations,
+  including a nonzero seed. The same source distinguishes Rpc writes by target
+  form. Those observations do not establish SM89 Rpc behavior.
+- [Static vine-corpus scan](../research/vine_call_depth.py) at 51c98b2d9 (#176).
+  The 25 archived SASS files with depth-changing calls contain 61 SGEMM sections
+  counting repeats (488 CALL.REL, 61 RET.ABS). Across 4,233 distinct cubins by SHA256,
+  including functions outside the archived launch paths, 64 SM80 and 612 SM89 sections
+  match. In 520 sections eight unconditional calls share one target, in 156 four do.
+  Every call follows LEPC and the single RET.ABS uses that register plus 0x20.
+  In gemm_8e02d6b04d1e, ampere_sgemm_128x128_nn saves 0x3e50 in R64:R65,
+  calls from 0x3e60 to 0x4550, and returns at 0x4a40 to 0x3e70. The shared
+  epilogue stages results through shared memory and predicates global stores.
+  None of the 676 sections reads or writes API_CALL_DEPTH with BMOV. This gives no evidence
+  that the depth selector is required or that a counter is consumed.
 - LEPC (SM89 and SM90): plain LEPC writes the **current instruction's absolute address** to its
   64-bit destination pair. SM90's immediate form writes
   `(instruction address + 16 + sign_extend(sImm58)) mod 2^64`, so a zero immediate differs from
@@ -1172,7 +1353,7 @@ verification credit.
   differs across lanes; what sets LDG `Pu`; ATOMS.POPC.INC with nonzero/nonuniform Ra, competing
   warps and other architectures; SAFEADD.64; LDSM packed/expanded modes; other packed LDGSTS
   policy values; masked read behavior of LDG.256; memory ordering in general.
-- Control: BRA.DIV/CONV with lanes parked at WARPSYNC or a blocking BAR; BRX INC/DEC depth forms;
+- Control: BRA.DIV/CONV with lanes parked at WARPSYNC or a blocking BAR; fragment BRA/BRX depth forms;
   the fused BRA.U.ANY encoding; overlapping B2R generations; the BAR form sharing one physical
   register for both ID and count (excluded from the BAR family); YIELD and cache selectors beyond
   those above. The synchronization fixtures do not establish full YOLO replay.

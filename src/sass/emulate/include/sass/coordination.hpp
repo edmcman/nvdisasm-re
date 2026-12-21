@@ -47,7 +47,44 @@ struct Coordination {
 
   std::map<uint32_t, uint32_t> moving;
 
+  struct Depth {
+    uint32_t value = 0, pending = 0, lanes = 0;
+  };
+  std::vector<Depth> depths;
+  uint32_t updating = 0;
+
+  static uint32_t adjusted(uint32_t value, uint32_t delta, bool branch) {
+    if (branch) throw Fault{"unsupported fragment BRA/BRX depth adjustment"};
+    if ((delta == 1 && value == UINT32_MAX) || (delta == UINT32_MAX && !value))
+      throw Fault{"unsupported API_CALL_DEPTH overflow or underflow"};
+    return value + delta;
+  }
+
+  uint32_t depth(uint32_t index, uint32_t op, uint32_t value, bool branch) {
+    auto &d = depths.at(index / 32);
+    if (!op) return d.value;
+    if (op == 2) value = adjusted(d.value, value, branch);
+    if (d.lanes && d.pending != value) throw Fault{"inconsistent API_CALL_DEPTH writes"};
+    d.pending = value;
+    d.lanes |= 1u << (index % 32);
+    updating = index / 32 + 1;
+    return 0;
+  }
+
+  bool commit_depth(uint32_t stepping) {
+    auto &d = depths[updating - 1];
+    uint32_t begin = (updating - 1) * 32, live = stepping;
+    for (uint32_t i = begin; i < participants.size() && i < begin + 32; ++i)
+      if (participants[i].live) live |= 1u << (i - begin);
+    if (d.lanes != live) return false;
+    d.value = d.pending;
+    d.lanes = updating = 0;
+    return true;
+  }
+
   void reset(uint32_t count) {
+    depths.assign((count + 31) / 32, {});
+    updating = 0;
     identity = std::make_shared<char>();
     participants.assign(count, {});
     warp_waits.clear();

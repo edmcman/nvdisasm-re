@@ -23,7 +23,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -32,7 +33,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -41,7 +42,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -307,7 +308,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -482,9 +483,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -493,8 +494,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -506,8 +506,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -867,8 +867,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -1185,8 +1184,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -1721,8 +1720,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -1731,7 +1731,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -1743,8 +1743,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -2095,7 +2095,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -2420,8 +2420,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -2430,7 +2431,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -2439,8 +2440,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -2704,7 +2705,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -2883,11 +2884,11 @@
       }
     },
     "status": {
-      "native": 421,
+      "native": 431,
       "opaque": 391,
-      "partially native": 141,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 131,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM100_READABLE": {
@@ -2914,7 +2915,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -2923,7 +2925,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -2932,7 +2934,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -3198,7 +3200,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -3373,9 +3375,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -3384,8 +3386,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -3397,8 +3398,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -3758,8 +3759,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -4076,8 +4076,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -4612,8 +4612,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -4622,7 +4623,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -4634,8 +4635,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -4986,7 +4987,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -5311,8 +5312,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -5321,7 +5323,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -5330,8 +5332,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -5595,7 +5597,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -5774,11 +5776,11 @@
       }
     },
     "status": {
-      "native": 421,
+      "native": 431,
       "opaque": 391,
-      "partially native": 141,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 131,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM101": {
@@ -5805,7 +5807,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -5814,7 +5817,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -5823,7 +5826,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -6072,7 +6075,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -6229,9 +6232,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -6240,8 +6243,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -6253,8 +6255,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -6580,8 +6582,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -6868,8 +6869,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -7354,8 +7355,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -7364,7 +7366,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -7376,8 +7378,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -7696,7 +7698,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -7994,8 +7996,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -8004,7 +8007,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -8013,8 +8016,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -8276,7 +8279,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -8455,11 +8458,11 @@
       }
     },
     "status": {
-      "native": 418,
+      "native": 428,
       "opaque": 342,
-      "partially native": 119,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 109,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM101_READABLE": {
@@ -8486,7 +8489,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -8495,7 +8499,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -8504,7 +8508,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -8753,7 +8757,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -8910,9 +8914,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -8921,8 +8925,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -8934,8 +8937,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -9261,8 +9264,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -9549,8 +9551,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -10035,8 +10037,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -10045,7 +10048,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -10057,8 +10060,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -10377,7 +10380,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -10675,8 +10678,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -10685,7 +10689,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -10694,8 +10698,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -10957,7 +10961,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -11136,11 +11140,11 @@
       }
     },
     "status": {
-      "native": 418,
+      "native": 428,
       "opaque": 342,
-      "partially native": 119,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 109,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM103": {
@@ -11167,7 +11171,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -11176,7 +11181,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -11185,7 +11190,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -11446,7 +11451,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -11616,9 +11621,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -11627,8 +11632,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -11640,8 +11644,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -12001,8 +12005,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -12312,8 +12315,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -12838,8 +12841,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -12848,7 +12852,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -12860,8 +12864,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -13212,7 +13216,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -13531,8 +13535,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -13541,7 +13546,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -13550,8 +13555,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -13815,7 +13820,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -13994,11 +13999,11 @@
       }
     },
     "status": {
-      "native": 421,
+      "native": 431,
       "opaque": 384,
-      "partially native": 141,
-      "partially primitive": 7,
-      "primitive": 21
+      "partially native": 131,
+      "partially primitive": 6,
+      "primitive": 22
     }
   },
   "SM103_READABLE": {
@@ -14025,7 +14030,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -14034,7 +14040,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -14043,7 +14049,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -14304,7 +14310,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -14474,9 +14480,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -14485,8 +14491,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -14498,8 +14503,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -14859,8 +14864,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -15170,8 +15174,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -15696,8 +15700,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -15706,7 +15711,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -15718,8 +15723,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -16070,7 +16075,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -16389,8 +16394,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -16399,7 +16405,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -16408,8 +16414,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -16673,7 +16679,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -16852,11 +16858,11 @@
       }
     },
     "status": {
-      "native": 421,
+      "native": 431,
       "opaque": 384,
-      "partially native": 141,
-      "partially primitive": 7,
-      "primitive": 21
+      "partially native": 131,
+      "partially primitive": 6,
+      "primitive": 22
     }
   },
   "SM107": {
@@ -16883,7 +16889,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -16892,7 +16899,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -16901,7 +16908,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -17177,7 +17184,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -17331,9 +17338,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -17342,8 +17349,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -17355,8 +17361,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -17697,8 +17703,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -17972,8 +17977,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -18516,8 +18521,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -18526,7 +18532,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -18538,8 +18544,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -18869,7 +18875,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -19152,8 +19158,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -19162,7 +19169,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -19171,8 +19178,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -19439,7 +19446,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -19618,11 +19625,11 @@
       }
     },
     "status": {
-      "native": 416,
+      "native": 426,
       "opaque": 328,
-      "partially native": 172,
-      "partially primitive": 7,
-      "primitive": 21
+      "partially native": 162,
+      "partially primitive": 6,
+      "primitive": 22
     }
   },
   "SM107_READABLE": {
@@ -19649,7 +19656,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -19658,7 +19666,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -19667,7 +19675,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -19943,7 +19951,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -20097,9 +20105,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -20108,8 +20116,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -20121,8 +20128,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -20463,8 +20470,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -20738,8 +20744,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -21282,8 +21288,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -21292,7 +21299,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -21304,8 +21311,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -21635,7 +21642,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -21918,8 +21925,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -21928,7 +21936,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -21937,8 +21945,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -22205,7 +22213,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -22384,11 +22392,11 @@
       }
     },
     "status": {
-      "native": 416,
+      "native": 426,
       "opaque": 328,
-      "partially native": 172,
-      "partially primitive": 7,
-      "primitive": 21
+      "partially native": 162,
+      "partially primitive": 6,
+      "primitive": 22
     }
   },
   "SM120": {
@@ -22415,7 +22423,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -22424,7 +22433,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -22433,7 +22442,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -22682,7 +22691,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -22885,9 +22894,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -22896,8 +22905,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -22909,8 +22917,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -23247,8 +23255,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -23585,8 +23592,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -24147,8 +24154,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -24157,7 +24165,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -24169,8 +24177,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -24501,7 +24509,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -24848,8 +24856,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -24858,7 +24867,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -24867,8 +24876,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -25133,7 +25142,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -25316,11 +25325,11 @@
       }
     },
     "status": {
-      "native": 472,
+      "native": 482,
       "opaque": 390,
-      "partially native": 128,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 118,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM120_READABLE": {
@@ -25347,7 +25356,8 @@
         "reference": 6
       },
       "BRA": {
-        "reference": 20
+        "none": 28,
+        "reference": 32
       },
       "BREAK": {
         "reference": 4
@@ -25356,7 +25366,7 @@
         "reference": 3
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 6
@@ -25365,7 +25375,7 @@
         "reference": 6
       },
       "CALL": {
-        "reference": 8
+        "reference": 16
       },
       "CCTL": {
         "reference": 9
@@ -25614,7 +25624,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -25817,9 +25827,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 60,
-        "primitive": 16
+        "native": 12,
+        "opaque": 20,
+        "primitive": 48
       },
       "BREAK": {
         "native": 4
@@ -25828,8 +25838,7 @@
         "native": 3
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -25841,8 +25850,8 @@
         "native": 6
       },
       "CALL": {
-        "native": 8,
-        "opaque": 16
+        "native": 16,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -26179,8 +26188,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -26517,8 +26525,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_rml2": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -27079,8 +27087,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -27089,7 +27098,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -27101,8 +27110,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -27433,7 +27442,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -27780,8 +27789,9 @@
         "native": 3
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 2
@@ -27790,7 +27800,7 @@
         "native": 3
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 2
@@ -27799,8 +27809,8 @@
         "native": 2
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 4
+        "native": 4,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 24,
@@ -28065,7 +28075,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -28248,11 +28258,11 @@
       }
     },
     "status": {
-      "native": 472,
+      "native": 482,
       "opaque": 390,
-      "partially native": 128,
-      "partially primitive": 7,
-      "primitive": 18
+      "partially native": 118,
+      "partially primitive": 6,
+      "primitive": 19
     }
   },
   "SM75": {
@@ -28276,7 +28286,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 4
+        "reference": 12
       },
       "BREAK": {
         "reference": 2
@@ -28285,7 +28295,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -28294,7 +28304,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 5
@@ -28507,7 +28517,7 @@
         "reference": 1
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -28655,8 +28665,8 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 20
+        "native": 12,
+        "opaque": 12
       },
       "BREAK": {
         "native": 2
@@ -28665,8 +28675,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -28678,8 +28687,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 5,
@@ -28939,8 +28948,7 @@
         "opaque": 23328
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -29135,8 +29143,8 @@
       "reference": 610
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -29590,7 +29598,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -29602,8 +29610,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -29855,7 +29863,7 @@
         "opaque": 5
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -30072,7 +30080,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -30081,8 +30089,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -30337,7 +30345,7 @@
         "absent": 0
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -30513,9 +30521,9 @@
       }
     },
     "status": {
-      "native": 502,
+      "native": 512,
       "opaque": 274,
-      "partially native": 99,
+      "partially native": 89,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -30541,7 +30549,7 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 4
+        "reference": 12
       },
       "BREAK": {
         "reference": 2
@@ -30550,7 +30558,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -30559,7 +30567,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 5
@@ -30772,7 +30780,7 @@
         "reference": 1
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -30920,8 +30928,8 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 20
+        "native": 12,
+        "opaque": 12
       },
       "BREAK": {
         "native": 2
@@ -30930,8 +30938,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -30943,8 +30950,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 5,
@@ -31204,8 +31211,7 @@
         "opaque": 23328
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -31400,8 +31406,8 @@
       "reference": 610
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -31855,7 +31861,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -31867,8 +31873,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -32120,7 +32126,7 @@
         "opaque": 5
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -32337,7 +32343,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -32346,8 +32352,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -32602,7 +32608,7 @@
         "absent": 0
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -32778,9 +32784,9 @@
       }
     },
     "status": {
-      "native": 502,
+      "native": 512,
       "opaque": 274,
-      "partially native": 99,
+      "partially native": 89,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -32806,7 +32812,8 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 16
+        "none": 16,
+        "reference": 32
       },
       "BREAK": {
         "reference": 2
@@ -32815,7 +32822,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -32824,7 +32831,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -33053,7 +33060,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -33204,9 +33211,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -33215,8 +33222,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -33228,8 +33234,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -33513,8 +33519,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -33696,8 +33701,8 @@
       "reference": 672
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -34145,8 +34150,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -34155,7 +34161,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -34167,8 +34173,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -34443,7 +34449,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -34639,8 +34645,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -34649,7 +34656,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -34658,8 +34665,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -34913,7 +34920,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -35090,11 +35097,11 @@
       }
     },
     "status": {
-      "native": 538,
+      "native": 549,
       "opaque": 286,
-      "partially native": 114,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 103,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM80_READABLE": {
@@ -35118,7 +35125,8 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 16
+        "none": 16,
+        "reference": 32
       },
       "BREAK": {
         "reference": 2
@@ -35127,7 +35135,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -35136,7 +35144,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -35365,7 +35373,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -35516,9 +35524,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -35527,8 +35535,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -35540,8 +35547,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -35824,8 +35831,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -36007,8 +36013,8 @@
       "reference": 672
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -36456,8 +36462,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -36466,7 +36473,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -36478,8 +36485,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -36755,7 +36762,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -36951,8 +36958,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -36961,7 +36969,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -36970,8 +36978,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -37226,7 +37234,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -37403,11 +37411,11 @@
       }
     },
     "status": {
-      "native": 555,
+      "native": 566,
       "opaque": 286,
-      "partially native": 97,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 86,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM86": {
@@ -37431,7 +37439,8 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 16
+        "none": 16,
+        "reference": 32
       },
       "BREAK": {
         "reference": 2
@@ -37440,7 +37449,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -37449,7 +37458,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -37683,7 +37692,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -37837,9 +37846,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -37848,8 +37857,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -37861,8 +37869,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -38153,8 +38161,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -38363,8 +38370,8 @@
       "reference": 704
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -38815,8 +38822,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -38825,7 +38833,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -38837,8 +38845,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -39120,7 +39128,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -39344,8 +39352,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -39354,7 +39363,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -39363,8 +39372,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -39619,7 +39628,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -39797,11 +39806,11 @@
       }
     },
     "status": {
-      "native": 559,
+      "native": 570,
       "opaque": 294,
-      "partially native": 122,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 111,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM86_READABLE": {
@@ -39825,7 +39834,8 @@
         "reference": 10
       },
       "BRA": {
-        "reference": 16
+        "none": 16,
+        "reference": 32
       },
       "BREAK": {
         "reference": 2
@@ -39834,7 +39844,7 @@
         "reference": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -39843,7 +39853,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -40077,7 +40087,7 @@
         "reference": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -40231,9 +40241,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -40242,8 +40252,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -40255,8 +40264,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -40547,8 +40556,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -40757,8 +40765,8 @@
       "reference": 704
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -41209,8 +41217,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -41219,7 +41228,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -41231,8 +41240,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -41514,7 +41523,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -41738,8 +41747,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -41748,7 +41758,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -41757,8 +41767,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -42013,7 +42023,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -42191,11 +42201,11 @@
       }
     },
     "status": {
-      "native": 559,
+      "native": 570,
       "opaque": 294,
-      "partially native": 122,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 111,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM89": {
@@ -42224,7 +42234,8 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 7
+        "none": 16,
+        "reference": 23
       },
       "BREAK": {
         "reference": 2
@@ -42233,7 +42244,7 @@
         "gpu": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "gpu": 1,
@@ -42244,7 +42255,7 @@
         "reference": 1
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "gpu": 5,
@@ -42495,7 +42506,7 @@
         "gpu": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -42654,9 +42665,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -42665,8 +42676,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -42678,8 +42688,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -42974,8 +42984,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -43187,8 +43196,8 @@
       "reference": 65
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -43671,8 +43680,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -43681,7 +43691,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -43693,8 +43703,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 16,
@@ -43980,7 +43990,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -44205,8 +44215,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -44215,7 +44226,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -44224,8 +44235,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 16,
@@ -44481,7 +44492,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -44660,11 +44671,11 @@
       }
     },
     "status": {
-      "native": 589,
+      "native": 600,
       "opaque": 313,
-      "partially native": 123,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 112,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM89_READABLE": {
@@ -44693,7 +44704,8 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 7
+        "none": 16,
+        "reference": 23
       },
       "BREAK": {
         "reference": 2
@@ -44702,7 +44714,7 @@
         "gpu": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "gpu": 1,
@@ -44713,7 +44725,7 @@
         "reference": 1
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "gpu": 5,
@@ -44965,7 +44977,7 @@
         "gpu": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -45124,9 +45136,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 44,
-        "primitive": 12
+        "native": 12,
+        "opaque": 12,
+        "primitive": 36
       },
       "BREAK": {
         "native": 2
@@ -45135,8 +45147,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -45148,8 +45159,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -45444,8 +45455,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -45657,8 +45667,8 @@
       "reference": 65
     },
     "opaque_operations": {
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -46141,8 +46151,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -46151,7 +46162,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -46163,8 +46174,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 16,
@@ -46450,7 +46461,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -46675,8 +46686,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 2,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 1,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -46685,7 +46697,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -46694,8 +46706,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 16,
@@ -46951,7 +46963,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -47130,11 +47142,11 @@
       }
     },
     "status": {
-      "native": 589,
+      "native": 600,
       "opaque": 313,
-      "partially native": 123,
-      "partially primitive": 3,
-      "primitive": 26
+      "partially native": 112,
+      "partially primitive": 2,
+      "primitive": 27
     }
   },
   "SM90": {
@@ -47164,7 +47176,8 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 11
+        "none": 28,
+        "reference": 23
       },
       "BREAK": {
         "reference": 2
@@ -47173,7 +47186,7 @@
         "gpu": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -47182,7 +47195,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -47441,7 +47454,7 @@
         "gpu": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -47622,9 +47635,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 58,
-        "primitive": 16
+        "native": 12,
+        "opaque": 18,
+        "primitive": 48
       },
       "BREAK": {
         "native": 2
@@ -47633,8 +47646,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -47646,8 +47658,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -47970,8 +47982,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -48250,8 +48261,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -48768,8 +48779,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -48778,7 +48790,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -48790,8 +48802,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -49106,7 +49118,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -49393,8 +49405,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -49403,7 +49416,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -49412,8 +49425,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -49671,7 +49684,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -49851,11 +49864,11 @@
       }
     },
     "status": {
-      "native": 610,
+      "native": 621,
       "opaque": 397,
-      "partially native": 136,
-      "partially primitive": 9,
-      "primitive": 21
+      "partially native": 125,
+      "partially primitive": 8,
+      "primitive": 22
     }
   },
   "SM90_READABLE": {
@@ -49885,7 +49898,8 @@
       },
       "BRA": {
         "gpu": 9,
-        "reference": 11
+        "none": 28,
+        "reference": 23
       },
       "BREAK": {
         "reference": 2
@@ -49894,7 +49908,7 @@
         "gpu": 5
       },
       "BRX": {
-        "reference": 2
+        "reference": 6
       },
       "BSSY": {
         "reference": 2
@@ -49903,7 +49917,7 @@
         "reference": 2
       },
       "CALL": {
-        "reference": 10
+        "reference": 20
       },
       "CCTL": {
         "reference": 9
@@ -50162,7 +50176,7 @@
         "gpu": 12
       },
       "RET": {
-        "reference": 8
+        "reference": 16
       },
       "RPCMOV": {
         "none": 2
@@ -50343,9 +50357,9 @@
         "opaque": 5
       },
       "BRA": {
-        "native": 4,
-        "opaque": 58,
-        "primitive": 16
+        "native": 12,
+        "opaque": 18,
+        "primitive": 48
       },
       "BREAK": {
         "native": 2
@@ -50354,8 +50368,7 @@
         "native": 5
       },
       "BRX": {
-        "native": 2,
-        "opaque": 4
+        "native": 6
       },
       "BRXU": {
         "opaque": 24
@@ -50367,8 +50380,8 @@
         "native": 2
       },
       "CALL": {
-        "native": 10,
-        "opaque": 18
+        "native": 20,
+        "opaque": 8
       },
       "CCTL": {
         "native": 9,
@@ -50691,8 +50704,7 @@
         "primitive": 12
       },
       "RET": {
-        "native": 8,
-        "opaque": 8
+        "native": 16
       },
       "RPCMOV": {
         "native": 2,
@@ -50971,8 +50983,8 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
-      "call_rel__RRR": "depth INC; relative register target",
-      "call_rel__URIR": "depth INC; relative register target",
+      "call_rel__RRR": "relative register target",
+      "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__IVALL_WBALL_I_noSrc": "cache descriptor, predicate result or whole-cache operation",
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
@@ -51489,8 +51501,9 @@
         "opaque": 2
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -51499,7 +51512,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BRXU": {
         "opaque": 1
@@ -51511,8 +51524,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -51827,7 +51840,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -52114,8 +52127,9 @@
         "native": 5
       },
       "BRA": {
-        "partially native": 3,
-        "partially primitive": 1
+        "native": 1,
+        "partially native": 2,
+        "primitive": 1
       },
       "BREAK": {
         "native": 1
@@ -52124,7 +52138,7 @@
         "native": 5
       },
       "BRX": {
-        "partially native": 1
+        "native": 1
       },
       "BSSY": {
         "primitive": 1
@@ -52133,8 +52147,8 @@
         "native": 1
       },
       "CALL": {
-        "opaque": 2,
-        "partially native": 5
+        "native": 5,
+        "opaque": 2
       },
       "CCTL": {
         "opaque": 5,
@@ -52392,7 +52406,7 @@
         "primitive": 1
       },
       "RET": {
-        "partially native": 4
+        "native": 4
       },
       "RPCMOV": {
         "native": 2,
@@ -52572,11 +52586,11 @@
       }
     },
     "status": {
-      "native": 610,
+      "native": 621,
       "opaque": 397,
-      "partially native": 136,
-      "partially primitive": 9,
-      "primitive": 21
+      "partially native": 125,
+      "partially primitive": 8,
+      "primitive": 22
     }
   }
 }

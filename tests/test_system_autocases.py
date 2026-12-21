@@ -20,6 +20,10 @@ def generated(arch,cls,fields,fp):
 @pytest.mark.parametrize('arch,cls,fields',[
     ('SM89','bra_',{}),('SM89','bra_',{'cond':'U','Pp@not':1}),
     ('SM89','call_abs__RIR',{'depth':'NOINC'}),
+    ('SM89','call_rel__RIR',{'depth':'INC','Pp@not':1}),
+    ('SM89','ret__ABS',{'depth':'DEC','Pp@not':1}),
+    ('SM89','bra_',{'depth':'INC','Pp@not':1}),
+    ('SM89','brx_',{'depth':'DEC'}),
     ('SM89','call_rel__RIR',{'depth':'NOINC'}),
     ('SM89','call_abs__RCR',{'depth':'NOINC'}),
     ('SM89','call_abs__URIR',{'depth':'NOINC'}),

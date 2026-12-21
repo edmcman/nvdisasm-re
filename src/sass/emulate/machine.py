@@ -14,7 +14,7 @@ FILES = {"R": "r", "UR": "ur", "SR": "sr", "P": "p", "UP": "up"}
 class Thread(ctypes.Structure):
     _fields_ = [("r", ctypes.c_uint32 * 256), ("ur", ctypes.c_uint32 * 256), ("sr", ctypes.c_uint32 * 256),
                 ("p", ctypes.c_uint8 * 8), ("up", ctypes.c_uint8 * 8), ("pc", ctypes.c_uint64),
-                ("rpc", ctypes.c_uint32 * 2)]
+                ("rpc", ctypes.c_uint32 * 2), ("api_call_depth", ctypes.c_uint32)]
 
 
 class OperandGroups(ctypes.Structure):
@@ -122,6 +122,11 @@ class Coordination:
         result = function(*arguments, message, MESSAGE)
         if result: raise UnsupportedSemantics(message.value.decode())
 
+    def depth(self, op, value=0, branch=0):
+        result = ctypes.c_uint32()
+        self.checked(self.lib.sass_api_call_depth, self.state, self.participant, op, value, branch, ctypes.byref(result))
+        return result.value
+
     def eligible_lanes(self, mask):
         value = ctypes.c_uint32()
         self.checked(self.lib.sass_barrier_eligible_lanes, self.state, self.participant, mask, ctypes.byref(value))
@@ -187,13 +192,14 @@ class Environment(ctypes.Structure):
     _fields_ = [("sync", ctypes.c_uint32), ("has_ranges", ctypes.c_uint32), ("nranges", ctypes.c_uint32), ("nbmov", ctypes.c_uint32),
                 ("ranges", ctypes.POINTER(Range)), ("ranges_error", ctypes.c_char_p),
                 ("bmov_keys", ctypes.c_uint64 * 16), ("bmov_values", ctypes.c_uint64 * 16),
-                ("grid_dependencies_pending", ctypes.c_uint32), ("pending_error", ctypes.c_uint32)]
+                ("grid_dependencies_pending", ctypes.c_uint32), ("pending_error", ctypes.c_uint32), ("fragment", ctypes.c_uint32)]
 
 
 def thread(state):
     t = Thread()
     for (file, index), value in state.regs.items(): getattr(t, FILES[file])[index] = value
     t.pc = state.pc or 0
+    t.api_call_depth = state.api_call_depth
     return t
 
 
@@ -233,6 +239,8 @@ def warp(context):
 def environment(context):
     """The launch environment of a runtime context; the returned object keeps its arrays alive."""
     e, sync = Environment(), context.get("synchronization", {})
+    from sass.semantics.runtime import fragment_mode
+    e.fragment = fragment_mode(context)
     e.pending_error = bool(context.get("pending_error"))
     e.grid_dependencies_pending = not context.get("grid_dependencies_complete", True)
     e.sync = sum(1 << i for i, op in enumerate(primitive.SYNCHRONIZATION) if sync.get(op))
@@ -278,6 +286,8 @@ class Library:
         lib.sass_coordination_free.argtypes = [ctypes.c_void_p]
         lib.sass_barrier_eligible_lanes.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
                                                    ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
+        lib.sass_api_call_depth.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 4),
+                                            ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
         lib.sass_convergence_mask.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 5),
                                              ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]
         lib.sass_convergence_enter.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
@@ -352,7 +362,7 @@ class Fragments(Library):
         try:
             failed = self.lib.sass_fragment(index, ctypes.byref(t), m, ctypes.byref(w), ctypes.byref(e), message, MESSAGE)
             if failed: raise UnsupportedSemantics(message.value.decode())
-            out = evaluate.State(registers(t), {space: {} for space in SPACES}, t.pc)
+            out = evaluate.State(registers(t), {space: {} for space in SPACES}, t.pc, t.api_call_depth)
             for space, address, size in observe:
                 out.memory.setdefault(space, {}).update(zip(range(address, address + size), self.read(m, space, address, size)))
             return out

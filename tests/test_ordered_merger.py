@@ -46,7 +46,10 @@ def test_synchronization_classes_have_typed_ordered_bodies(arch, fp, protocol):
                 case "environment":
                     assert len(operations) == 1
                     assert not operations[0].suspends
-                    assert operations[0].name.startswith("convergence_")
+                    if assignment.get("cbu_state") == 29 and not assignment.get("pquad"):
+                        assert operations == [ordered.DEPTH_READ if klass.name == "bmov_clear__Rd" else ordered.DEPTH_WRITE]
+                    else:
+                        assert operations[0].name.startswith("convergence_")
                 case "acknowledgement":
                     assert len(operations) == 1
                     assert operations[0] in (*ordered.BARRIER_ACKS.values(), *ordered.WARP_ACKS.values())

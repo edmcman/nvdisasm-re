@@ -1,12 +1,12 @@
 {
   "counts": {
     "legal": 1515880,
-    "unresolved_semantics": 761133,
-    "requirements": 229816,
+    "unresolved_semantics": 761079,
+    "requirements": 229878,
     "manual": 0,
-    "blocked": 1139,
-    "covered_requirements": 228677,
-    "generated": 19555
+    "blocked": 1163,
+    "covered_requirements": 228715,
+    "generated": 19593
   },
   "gaps": [
     {
@@ -320,61 +320,21 @@
     },
     {
       "cls": "bra_",
-      "count": 20,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "bra_uniform_",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "bra_uniform_",
-      "count": 20,
+      "count": 44,
       "reason": "no usable reference/operand adapter",
       "unit": "interactions",
       "attempts": {
-        "unhandled control-flow modifiers": 8
+        "unhandled control-flow modifiers": 24
       }
-    },
-    {
-      "cls": "bra_uniform_pred_",
-      "count": 8,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "brx_",
-      "count": 4,
-      "reason": "unresolved semantics"
     },
     {
       "cls": "brxu_",
       "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RCR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RRR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__URIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_rel__RIR",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {
@@ -1661,26 +1621,6 @@
     {
       "cls": "red_uniform__memdesc",
       "count": 2496,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS_UR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL_UR",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {

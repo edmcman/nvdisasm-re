@@ -19,7 +19,10 @@ class State:
     memory: dict = field(default_factory=dict)    # space -> {address: byte}
     pc: int | None = None                         # after execute: the next instruction's address
 
-    def copy(self): return State(dict(self.regs), {s: dict(m) for s, m in self.memory.items()})
+    api_call_depth: int = 0
+
+    def copy(self):
+        return State(dict(self.regs), {s: dict(m) for s, m in self.memory.items()}, api_call_depth=self.api_call_depth)
 
     def read(self, file, index, count):
         e = ELEMENT[file]
@@ -87,7 +90,9 @@ def apply(semantics, state, params=None, runtime=None):
                   for name, width in ordered.parameter_types(semantics.body).items() if name in params} if params else {}
     frame = ordered.Frame(semantics.body, semantics.addr + 16, parameters)
     runtime = runtime if isinstance(runtime, ordered_runtime.Runtime) else ordered_runtime.Explicit(provider=runtime)
+    if isinstance(runtime, ordered_runtime.Explicit): runtime.depths[None] = state.api_call_depth
     status = frame.run(state, runtime)
+    if isinstance(runtime, ordered_runtime.Explicit): state.api_call_depth = runtime.depths[None]
     if status == ordered.Status.FAULT: raise frame.error
     if status == ordered.Status.SUSPENDED: raise Unknown("suspended instruction requires its retained frame")
     return state

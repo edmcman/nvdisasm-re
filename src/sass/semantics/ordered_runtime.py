@@ -19,6 +19,7 @@ class Runtime:
         self.provider = provider
         self.objects = {}
         self.serial = 0
+        self.depths = {}
         self.rpc = {}
         self.owner = None
 
@@ -54,6 +55,24 @@ class Runtime:
         for argument, type_ in zip(arguments, spec.arguments):
             if isinstance(type_, ordered.Opaque): self.object(argument, type_)
             elif type(argument) is not int or not 0 <= argument < 1 << type_: raise TypeError("invalid runtime argument")
+        if name.startswith("api_call_depth_"):
+            from sass.semantics.runtime import UnsupportedSemantics, fragment_mode
+            context = self.provider.context if self.provider else {}
+            fragment = fragment_mode(context)
+            op = len(arguments)
+            if op == 2 and not fragment: return ()
+            if state := context.get("coordination"):
+                result = state.depth(op, *arguments)
+                return () if op else (result,)
+            key = getattr(self, "participant", None)
+            value = self.depths.get(key, 0)
+            if not op: return value,
+            if op == 2:
+                if arguments[1]: raise UnsupportedSemantics("unsupported fragment BRA/BRX depth adjustment")
+                value += 1 if arguments[0] == 1 else -1
+                if not 0 <= value < 1 << 32: raise UnsupportedSemantics("unsupported API_CALL_DEPTH overflow or underflow")
+            self.depths[key] = arguments[0] if op == 1 else value
+            return ()
         if name in (ordered.RPC_READ.name, ordered.RPC_WRITE.name):
             key = getattr(self, "participant", None), arguments[0]
             if name == ordered.RPC_READ.name: return self.rpc.get(key, 0),

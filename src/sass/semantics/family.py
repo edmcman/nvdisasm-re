@@ -407,13 +407,25 @@ class Instruction:
 
     def transfer(self, kind, target, condition=None, body=None):
         from sass.semantics import ordered
+        def emit(arm):
+            address = arm.capture(target)
+            if self.has_operand("depth"):
+                match str(self.select_fork("depth")):
+                    case "INC": delta = 1
+                    case "DEC": delta = -1
+                    case "NOINC" | "NODEC" | "nodepth" | "nodepth_bra": delta = 0
+                    case other: unmodelled(f"depth {other}")
+                if delta:
+                    arm.special(ordered.DEPTH_ADJUST, bitvec.const(delta, 32), bitvec.const(int(kind == "goto"), 32))
+            arm.emit(ordered.Transfer(kind, address))
+
         body = body or self.body()
         if condition is None:
-            body.emit(ordered.Transfer(kind, body.capture(target)))
+            emit(body)
         else:
             condition = body.capture(condition)
             arm = ordered.Builder(body.count)
-            arm.emit(ordered.Transfer(kind, arm.capture(target)))
+            emit(arm)
             body.count = arm.count
             body.emit(ordered.If(condition, arm.block()))
         return body.block()

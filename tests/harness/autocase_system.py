@@ -91,8 +91,6 @@ def flow(c,k,form):
     op=k.mnemonic
     if set(form)-{'depth','cond','Pp@not','UPq@not','no_atexit','mode','addr','usel','nottid0'}:
         raise autocases.Unsupported('unhandled control-flow modifiers')
-    if op=='CALL' and form.get('depth')!='NOINC' or op=='RET' and form.get('depth')!='NODEC' or op=='BRX' and form.get('depth') not in ('nodepth','nodepth_bra'):
-        raise autocases.Unsupported('call-stack depth transitions remain unresolved')
     spec=autocase_profiles.PROFILES['control_flow_forms'];pc=spec['pc']
     for j,offset in enumerate(spec['offsets'] if op in ('BRA','BRX','CALL','RET') else (0,)):
         for pred in spec['predicates']:
@@ -136,6 +134,8 @@ def flow(c,k,form):
                     'sass_prim_lane', 'sass_prim_active', 'sass_ordered_barrier_eligible_lanes',
                     'sass_ordered_warp_capture_predicate', 'sass_ordered_snapshot_ballot',
                     'sass_ordered_snapshot_release']
+            if control.depth_delta(form.get('depth')):
+                expected.setdefault('__userops', []).append('sass_ordered_api_call_depth_adjust')
             if op=='NOP':expected.update(__max_ops={'count':0,'userops':[]},__events=0)
             s.add(expected,form,address=pc,context=context,
                   hardware={'skip':'isolated PC and preserved-state assertions; whole-kernel fixtures cover physical control flow'})
