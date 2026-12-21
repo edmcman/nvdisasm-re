@@ -1245,15 +1245,24 @@ Family `families/control.py`.
     inferred.
   - BRX and BRXU add a register pair and a signed offset to the next PC. JMX and JMXU use
     the same sum as an absolute address. The U suffix selects uniform registers.
-  - CUDA branches and jumps ignore the INC and DEC depth selectors.
   - EXIT (.NO_ATEXIT too).
   - CALL supports absolute and relative immediates, c[][] and absolute register targets.
-  - RET.ABS uses Ra + offset. RET.REL adds the next PC. CUDA treats CALL.INC and
-    RET.DEC like CALL.NOINC and RET.NODEC, respectively.
+  - RET.ABS uses Ra + offset. RET.REL adds the next PC.
   - RPCMOV.32 reads and writes the low and high halves of a per-lane return PC independently. This
     models explicit transfers only; implicit call-stack behavior is outside that model.
   - LEPC (below) and NOP.
 - DIV and CONV without a lane mask remain unresolved. Fallback control flow: [routing](#routing-fallbacks-and-status).
+
+### CUDA and fragment program call depth
+
+The emulator models CUDA launches only. `CALL.INC` and `RET.DEC` behave like
+`CALL.NOINC` and `RET.NODEC`. Branches and jumps also leave `API_CALL_DEPTH`
+unchanged. The selectors affect neither the branch predicate nor the destination.
+For example, a taken `RET.ABS.DEC` still jumps to Ra + offset even at depth zero.
+
+In a legacy OpenGL fragment program on SM89, the same selectors incremented
+and decremented a visible nesting counter. The [hardware measurements](hardware-facts.md#api-call-depth)
+distinguish this behavior from CUDA and OpenGL compute. The emulator has no fragment mode.
 
 ### LEPC
 - LEPC is a 64-bit address value: plain LEPC returns the current instruction address; the immediate
