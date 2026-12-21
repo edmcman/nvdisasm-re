@@ -376,11 +376,22 @@ SM75 GPU verification. Mixed-input FTZ/FMZ ordering and SM75 NaN bits remain unv
   BF16 and E6M9 (scalar and uniform, PACK_AB and MERGE_C); F2FP.TF32 turns any NaN into
   0x7fffe000, with or without RELU. Preserved MERGE_C lanes are compared exactly.
 
+## ERRBAR
+
+On SM89, four predication probes preserved R8 (`0x12345678`) and P0. A kernel with
+ERRBAR between MUFU.TANH and a store also preserved the computed result. These tests
+exercise normal execution only. Asynchronous fault delivery and timing remain unknown.
+
 ## MUFU
 
-MUFU is a runtime primitive. The full-width SIN/COS, RCP/RSQ (F16, F32, 64H) and EX2/SQRT (F16,
+On an SM89 RTX 4070 Laptop GPU (driver API 13.2), `research.mufu.root_exp_verify`
+found zero mismatches across all 2³² input words for each of FP32 TANH, EX2 and SQRT.
+TANH preserves inputs below 2⁻⁸ in magnitude, including signed zeros and subnormals.
+Magnitudes of at least 8 give signed unity, including infinities. NaNs give `0x7fffffff`.
+
+MUFU is a runtime primitive. The full-width SIN/COS, FP32 TANH, RCP/RSQ (F16, F32, 64H) and EX2/SQRT (F16,
 F32) handlers are bit-exact models in `src/sass/emulate/include/sass/mufu.hpp` (with
-`reciprocal_coefficients.hpp` and `root_exp_coefficients.hpp`); LG2, TANH, BF16 reciprocals and
+`reciprocal_coefficients.hpp` and `root_exp_coefficients.hpp`); LG2, BF16 reciprocals and
 packed EX2 remain unresolved. SM103's SIMD MUFU classes permit EX2 only, not reciprocal
 operations. BF16 forms permitted by the machine descriptions are generated as error contracts and
 acquire no numerical verification credit. SM90 and the other architectures have software support
@@ -1147,7 +1158,7 @@ verification credit.
   position; mixed-source signs, constants and high lanes in HMUL2/HFMA2/HSET2/HSETP2; widened NaNs
   and ordinary constant-move NaNs; and the full half corpus with default contraction enabled.
   Mixed-input FTZ/FMZ ordering and SM75 NaN bits are unverified.
-- MUFU: LG2 and TANH models; BF16 reciprocals; packed EX2; SIN/COS outer argument reduction on every
+- MUFU: LG2 model; BF16 reciprocals; packed EX2; SIN/COS outer argument reduction on every
   binary32 input; cross-architecture equivalence beyond the 1,462 sampled inputs.
 - Integer: plain IMAD's hidden predicate write is not modeled in the semantics.
 - Conversions: other FTZ conversion directions than F2F.FTZ.F64.F32; narrow F2I from BF16 and its

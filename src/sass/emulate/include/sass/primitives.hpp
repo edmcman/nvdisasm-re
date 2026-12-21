@@ -84,10 +84,11 @@ inline constexpr const char *MUFU_NAMES[] = {"COS", "SIN", "EX2", "LG2", "RCP", 
 
 inline Status mufu(Mufu fn, bool half, uint32_t need, const Lanes x, Lanes out, uint32_t format = 0) {
   const bool scalar = fn == Rcp || fn == Rsq || fn == Sqrt || fn == Ex2;
-  if (half ? format != 0 || !scalar : !scalar && fn != Rcp64h && fn != Rsq64h && fn != Sin && fn != Cos)
+  if (half ? format != 0 || !scalar : !scalar && fn != Rcp64h && fn != Rsq64h && fn != Sin && fn != Cos && fn != Tanh)
     return {nullptr, std::string("MUFU approximation is unresolved for ") + MUFU_NAMES[fn] + (half ? " (16-bit)" : "")};
   each(need, [&](int l) {
     switch (fn) {
+      case Tanh: out[l] = mufu::tanh32(x[l]); break;
       case Sqrt: case Ex2:
         out[l] = half ? mufu::root_exp16(x[l], fn == Sqrt) :
                  fn == Sqrt ? mufu::sqrt32(x[l]) : mufu::ex2(x[l]);

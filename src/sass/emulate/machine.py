@@ -187,7 +187,7 @@ class Environment(ctypes.Structure):
     _fields_ = [("sync", ctypes.c_uint32), ("has_ranges", ctypes.c_uint32), ("nranges", ctypes.c_uint32), ("nbmov", ctypes.c_uint32),
                 ("ranges", ctypes.POINTER(Range)), ("ranges_error", ctypes.c_char_p),
                 ("bmov_keys", ctypes.c_uint64 * 16), ("bmov_values", ctypes.c_uint64 * 16),
-                ("grid_dependencies_pending", ctypes.c_uint32)]
+                ("grid_dependencies_pending", ctypes.c_uint32), ("pending_error", ctypes.c_uint32)]
 
 
 def thread(state):
@@ -233,6 +233,7 @@ def warp(context):
 def environment(context):
     """The launch environment of a runtime context; the returned object keeps its arrays alive."""
     e, sync = Environment(), context.get("synchronization", {})
+    e.pending_error = bool(context.get("pending_error"))
     e.grid_dependencies_pending = not context.get("grid_dependencies_complete", True)
     e.sync = sum(1 << i for i, op in enumerate(primitive.SYNCHRONIZATION) if sync.get(op))
     if isinstance(bmov := sync.get("bmov"), dict):

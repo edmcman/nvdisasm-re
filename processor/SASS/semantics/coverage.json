@@ -71,6 +71,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -269,8 +272,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -557,7 +560,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -1174,7 +1177,7 @@
     "evidence": {
       "none": 11,
       "ptxas": 15,
-      "reference": 560
+      "reference": 561
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1350,6 +1353,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -1791,7 +1797,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -2462,6 +2468,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -2874,8 +2883,8 @@
       }
     },
     "status": {
-      "native": 420,
-      "opaque": 392,
+      "native": 421,
+      "opaque": 391,
       "partially native": 141,
       "partially primitive": 7,
       "primitive": 18
@@ -2953,6 +2962,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -3151,8 +3163,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -3439,7 +3451,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -4056,7 +4068,7 @@
     "evidence": {
       "none": 11,
       "ptxas": 15,
-      "reference": 560
+      "reference": 561
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4232,6 +4244,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -4673,7 +4688,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -5344,6 +5359,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -5756,8 +5774,8 @@
       }
     },
     "status": {
-      "native": 420,
-      "opaque": 392,
+      "native": 421,
+      "opaque": 391,
       "partially native": 141,
       "partially primitive": 7,
       "primitive": 18
@@ -5835,6 +5853,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -6016,8 +6037,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -6283,7 +6304,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -6839,7 +6860,7 @@
     },
     "evidence": {
       "none": 11,
-      "reference": 550
+      "reference": 551
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -6997,6 +7018,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -7403,7 +7427,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -8018,6 +8042,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -8428,8 +8455,8 @@
       }
     },
     "status": {
-      "native": 417,
-      "opaque": 343,
+      "native": 418,
+      "opaque": 342,
       "partially native": 119,
       "partially primitive": 7,
       "primitive": 18
@@ -8507,6 +8534,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -8688,8 +8718,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -8955,7 +8985,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -9511,7 +9541,7 @@
     },
     "evidence": {
       "none": 11,
-      "reference": 550
+      "reference": 551
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9669,6 +9699,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -10075,7 +10108,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -10690,6 +10723,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -11100,8 +11136,8 @@
       }
     },
     "status": {
-      "native": 417,
-      "opaque": 343,
+      "native": 418,
+      "opaque": 342,
       "partially native": 119,
       "partially primitive": 7,
       "primitive": 18
@@ -11179,6 +11215,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -11372,8 +11411,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 262,
-        "reference": 118
+        "none": 253,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -11655,7 +11694,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -12265,7 +12304,7 @@
     },
     "evidence": {
       "none": 14,
-      "reference": 575
+      "reference": 576
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12441,6 +12480,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -12872,7 +12914,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -13537,6 +13579,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -13949,8 +13994,8 @@
       }
     },
     "status": {
-      "native": 420,
-      "opaque": 385,
+      "native": 421,
+      "opaque": 384,
       "partially native": 141,
       "partially primitive": 7,
       "primitive": 21
@@ -14028,6 +14073,9 @@
       "ELECT": {
         "reference": 2
       },
+      "ERRBAR": {
+        "reference": 1
+      },
       "EXIT": {
         "reference": 4
       },
@@ -14221,8 +14269,8 @@
         "reference": 3
       },
       "MUFU": {
-        "none": 262,
-        "reference": 118
+        "none": 253,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -14504,7 +14552,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -15114,7 +15162,7 @@
     },
     "evidence": {
       "none": 14,
-      "reference": 575
+      "reference": 576
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -15290,6 +15338,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -15721,7 +15772,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -16386,6 +16437,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -16798,8 +16852,8 @@
       }
     },
     "status": {
-      "native": 420,
-      "opaque": 385,
+      "native": 421,
+      "opaque": 384,
       "partially native": 141,
       "partially primitive": 7,
       "primitive": 21
@@ -16876,6 +16930,9 @@
       },
       "ELECT": {
         "reference": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -17085,8 +17142,8 @@
         "reference": 2
       },
       "MUFU": {
-        "none": 262,
-        "reference": 118
+        "none": 253,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -17349,7 +17406,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -17907,7 +17964,7 @@
     },
     "evidence": {
       "none": 15,
-      "reference": 600
+      "reference": 601
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -18103,6 +18160,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -18529,7 +18589,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -19140,6 +19200,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -19555,8 +19618,8 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 329,
+      "native": 416,
+      "opaque": 328,
       "partially native": 172,
       "partially primitive": 7,
       "primitive": 21
@@ -19633,6 +19696,9 @@
       },
       "ELECT": {
         "reference": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -19842,8 +19908,8 @@
         "reference": 2
       },
       "MUFU": {
-        "none": 262,
-        "reference": 118
+        "none": 253,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -20106,7 +20172,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -20664,7 +20730,7 @@
     },
     "evidence": {
       "none": 15,
-      "reference": 600
+      "reference": 601
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -20860,6 +20926,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -21286,7 +21355,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -21897,6 +21966,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -22312,8 +22384,8 @@
       }
     },
     "status": {
-      "native": 415,
-      "opaque": 329,
+      "native": 416,
+      "opaque": 328,
       "partially native": 172,
       "partially primitive": 7,
       "primitive": 21
@@ -22390,6 +22462,9 @@
       },
       "ELECT": {
         "reference": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -22572,8 +22647,8 @@
         "reference": 2
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -22888,7 +22963,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -23502,7 +23577,7 @@
     "evidence": {
       "none": 15,
       "ptxas": 2,
-      "reference": 607
+      "reference": 608
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -23696,6 +23771,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -24145,7 +24223,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -24818,6 +24896,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -25235,8 +25316,8 @@
       }
     },
     "status": {
-      "native": 471,
-      "opaque": 391,
+      "native": 472,
+      "opaque": 390,
       "partially native": 128,
       "partially primitive": 7,
       "primitive": 18
@@ -25313,6 +25394,9 @@
       },
       "ELECT": {
         "reference": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -25495,8 +25579,8 @@
         "reference": 2
       },
       "MUFU": {
-        "none": 244,
-        "reference": 118
+        "none": 235,
+        "reference": 127
       },
       "NOP": {
         "reference": 1
@@ -25811,7 +25895,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -26425,7 +26509,7 @@
     "evidence": {
       "none": 15,
       "ptxas": 2,
-      "reference": 607
+      "reference": 608
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -26619,6 +26703,9 @@
         "reference": 3
       },
       "ELECT": {
+        "reference": 1
+      },
+      "ERRBAR": {
         "reference": 1
       },
       "EXIT": {
@@ -27068,7 +27155,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -27741,6 +27828,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -28158,8 +28248,8 @@
       }
     },
     "status": {
-      "native": 471,
-      "opaque": 391,
+      "native": 472,
+      "opaque": 390,
       "partially native": 128,
       "partially primitive": 7,
       "primitive": 18
@@ -28230,6 +28320,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -28386,8 +28479,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -28620,7 +28713,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -29039,7 +29132,7 @@
     "evidence": {
       "none": 10,
       "ptxas": 9,
-      "reference": 609
+      "reference": 610
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -29183,6 +29276,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -29541,7 +29637,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -30013,6 +30109,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -30414,8 +30513,8 @@
       }
     },
     "status": {
-      "native": 501,
-      "opaque": 275,
+      "native": 502,
+      "opaque": 274,
       "partially native": 99,
       "partially primitive": 4,
       "primitive": 24
@@ -30486,6 +30585,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -30642,8 +30744,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -30876,7 +30978,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -31295,7 +31397,7 @@
     "evidence": {
       "none": 10,
       "ptxas": 9,
-      "reference": 609
+      "reference": 610
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -31439,6 +31541,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -31797,7 +31902,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -32269,6 +32374,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -32670,8 +32778,8 @@
       }
     },
     "status": {
-      "native": 501,
-      "opaque": 275,
+      "native": 502,
+      "opaque": 274,
       "partially native": 99,
       "partially primitive": 4,
       "primitive": 24
@@ -32742,6 +32850,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -32907,8 +33018,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -33158,7 +33269,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -33582,7 +33693,7 @@
     "evidence": {
       "none": 8,
       "ptxas": 1,
-      "reference": 671
+      "reference": 672
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -33718,6 +33829,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -34094,7 +34208,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -34572,6 +34686,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -34973,8 +35090,8 @@
       }
     },
     "status": {
-      "native": 537,
-      "opaque": 287,
+      "native": 538,
+      "opaque": 286,
       "partially native": 114,
       "partially primitive": 3,
       "primitive": 26
@@ -35045,6 +35162,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -35210,8 +35330,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -35461,7 +35581,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -35884,7 +36004,7 @@
     "evidence": {
       "none": 8,
       "ptxas": 1,
-      "reference": 671
+      "reference": 672
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -36020,6 +36140,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -36396,7 +36519,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -36875,6 +36998,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -37277,8 +37403,8 @@
       }
     },
     "status": {
-      "native": 554,
-      "opaque": 287,
+      "native": 555,
+      "opaque": 286,
       "partially native": 97,
       "partially primitive": 3,
       "primitive": 26
@@ -37349,6 +37475,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -37519,8 +37648,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -37773,7 +37902,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -38231,7 +38360,7 @@
     },
     "evidence": {
       "none": 6,
-      "reference": 703
+      "reference": 704
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -38363,6 +38492,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -38746,7 +38878,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -39259,6 +39391,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -39662,8 +39797,8 @@
       }
     },
     "status": {
-      "native": 558,
-      "opaque": 295,
+      "native": 559,
+      "opaque": 294,
       "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
@@ -39734,6 +39869,9 @@
       "DSETP": {
         "none": 5845,
         "reference": 683
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -39904,8 +40042,8 @@
         "reference": 5
       },
       "MUFU": {
-        "none": 228,
-        "reference": 206
+        "none": 211,
+        "reference": 223
       },
       "NOP": {
         "reference": 1
@@ -40158,7 +40296,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -40616,7 +40754,7 @@
     },
     "evidence": {
       "none": 6,
-      "reference": 703
+      "reference": 704
     },
     "opaque_operations": {
       "call_rel__RRR": "depth INC; relative register target",
@@ -40748,6 +40886,9 @@
       },
       "DSETP": {
         "reference": 5
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -41131,7 +41272,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -41644,6 +41785,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -42047,8 +42191,8 @@
       }
     },
     "status": {
-      "native": 558,
-      "opaque": 295,
+      "native": 559,
+      "opaque": 294,
       "partially native": 122,
       "partially primitive": 3,
       "primitive": 26
@@ -42131,6 +42275,9 @@
         "gpu": 682,
         "none": 5845,
         "reference": 1
+      },
+      "ERRBAR": {
+        "gpu": 1
       },
       "EXIT": {
         "reference": 4
@@ -42311,8 +42458,8 @@
         "gpu": 5
       },
       "MUFU": {
-        "gpu": 210,
-        "none": 223,
+        "gpu": 226,
+        "none": 207,
         "reference": 1
       },
       "NOP": {
@@ -42572,7 +42719,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -43034,7 +43181,7 @@
       }
     },
     "evidence": {
-      "gpu": 654,
+      "gpu": 655,
       "none": 17,
       "ptxas": 4,
       "reference": 65
@@ -43191,6 +43338,9 @@
       },
       "DSETP": {
         "gpu": 5
+      },
+      "ERRBAR": {
+        "gpu": 1
       },
       "EXIT": {
         "reference": 1
@@ -43584,7 +43734,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -44102,6 +44252,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -44507,8 +44660,8 @@
       }
     },
     "status": {
-      "native": 588,
-      "opaque": 314,
+      "native": 589,
+      "opaque": 313,
       "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
@@ -44591,6 +44744,9 @@
         "gpu": 682,
         "none": 5845,
         "reference": 1
+      },
+      "ERRBAR": {
+        "gpu": 1
       },
       "EXIT": {
         "reference": 4
@@ -44772,8 +44928,8 @@
         "gpu": 5
       },
       "MUFU": {
-        "gpu": 210,
-        "none": 223,
+        "gpu": 226,
+        "none": 207,
         "reference": 1
       },
       "NOP": {
@@ -45033,7 +45189,7 @@
         "native": 6528
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -45495,7 +45651,7 @@
       }
     },
     "evidence": {
-      "gpu": 654,
+      "gpu": 655,
       "none": 17,
       "ptxas": 4,
       "reference": 65
@@ -45652,6 +45808,9 @@
       },
       "DSETP": {
         "gpu": 5
+      },
+      "ERRBAR": {
+        "gpu": 1
       },
       "EXIT": {
         "reference": 1
@@ -46045,7 +46204,7 @@
         "native": 5
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -46563,6 +46722,9 @@
       "ELECT": {
         "absent": 0
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -46968,8 +47130,8 @@
       }
     },
     "status": {
-      "native": 588,
-      "opaque": 314,
+      "native": 589,
+      "opaque": 313,
       "partially native": 123,
       "partially primitive": 3,
       "primitive": 26
@@ -47052,6 +47214,9 @@
       },
       "ELECT": {
         "gpu": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -47240,8 +47405,8 @@
       },
       "MUFU": {
         "gpu": 42,
-        "none": 475,
-        "reference": 181
+        "none": 459,
+        "reference": 197
       },
       "NOP": {
         "reference": 1
@@ -47532,7 +47697,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -48077,7 +48242,7 @@
       "gpu": 599,
       "none": 29,
       "ptxas": 1,
-      "reference": 146
+      "reference": 147
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -48237,6 +48402,9 @@
       },
       "ELECT": {
         "gpu": 1
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -48673,7 +48841,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -49273,6 +49441,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -49680,8 +49851,8 @@
       }
     },
     "status": {
-      "native": 609,
-      "opaque": 398,
+      "native": 610,
+      "opaque": 397,
       "partially native": 136,
       "partially primitive": 9,
       "primitive": 21
@@ -49764,6 +49935,9 @@
       },
       "ELECT": {
         "gpu": 2
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 4
@@ -49952,8 +50126,8 @@
       },
       "MUFU": {
         "gpu": 42,
-        "none": 475,
-        "reference": 181
+        "none": 459,
+        "reference": 197
       },
       "NOP": {
         "reference": 1
@@ -50244,7 +50418,7 @@
         "opaque": 2
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "native": 4,
@@ -50789,7 +50963,7 @@
       "gpu": 599,
       "none": 29,
       "ptxas": 1,
-      "reference": 146
+      "reference": 147
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -50949,6 +51123,9 @@
       },
       "ELECT": {
         "gpu": 1
+      },
+      "ERRBAR": {
+        "reference": 1
       },
       "EXIT": {
         "reference": 1
@@ -51385,7 +51562,7 @@
         "opaque": 1
       },
       "ERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "EXIT": {
         "partially native": 1
@@ -51985,6 +52162,9 @@
         "opaque": 1,
         "partially primitive": 1
       },
+      "ERRBAR": {
+        "native": 1
+      },
       "EXIT": {
         "partially native": 1
       },
@@ -52392,8 +52572,8 @@
       }
     },
     "status": {
-      "native": 609,
-      "opaque": 398,
+      "native": 610,
+      "opaque": 397,
       "partially native": 136,
       "partially primitive": 9,
       "primitive": 21

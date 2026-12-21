@@ -97,7 +97,7 @@ struct Environment {
   const prim::Range *ranges;    // QSPC's generic address ranges
   const char *ranges_error;     // the runtime's message when the context's ranges are malformed
   uint64_t bmov_keys[16], bmov_values[16];
-  uint32_t grid_dependencies_pending;
+  uint32_t grid_dependencies_pending, pending_error;
 };
 
 // m: the memory the lane shares (a block's); local: its own localmem (m when alone).

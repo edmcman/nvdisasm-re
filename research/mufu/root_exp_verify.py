@@ -8,7 +8,7 @@ SOURCE = """
 #include "sass/mufu.hpp"
 extern "C" void evaluate(uint32_t base, uint32_t *out, int n, int root) {
   for (int i = 0; i < n; ++i)
-    out[i] = root ? sass::mufu::sqrt32(base+i) : sass::mufu::ex2(base+i);
+    out[i] = root == 2 ? sass::mufu::tanh32(base+i) : root ? sass::mufu::sqrt32(base+i) : sass::mufu::ex2(base+i);
 }
 """
 
@@ -20,12 +20,12 @@ def main():
     inputs = numpy.arange(count, dtype=numpy.uint32)
     output = numpy.empty_like(inputs)
     report = {}
-    for op in ('EX2', 'SQRT'):
+    for mode, op in enumerate(('EX2', 'SQRT', 'TANH')):
         runner = probe.Runner(driver, op, count)
         errors = 0
         for base in range(0, 1 << 32, count):
             hardware = runner(inputs + base)
-            native(ctypes.c_uint32(base), ctypes.c_void_p(output.ctypes.data), count, int(op == 'SQRT'))
+            native(ctypes.c_uint32(base), ctypes.c_void_p(output.ctypes.data), count, mode)
             failures = numpy.flatnonzero(output != hardware)
             if len(failures) and errors < 10:
                 for i in failures[:5]:

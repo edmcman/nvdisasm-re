@@ -22,3 +22,12 @@
 - FORMAT-only operands: SM100/101/103/120 `txq_urc_` prints `tid8` as an integer even though ENCODING has no source for it. The decoder renders an absent integer as zero; assembly accepts only that zero and rejects nonzero values rather than silently dropping a requested operand.
 
 The assembler and cubin writer are in [assembling.md](assembling.md).
+
+## Cubin relocations
+
+The reader uses the last nonempty SHT_SYMTAB or SHT_DYNSYM for all REL and RELA
+symbol indices, matching nvdisasm. A relocation section's sh_info selects the target.
+CUDA 12.0 nvcc -G can set the relocation's sh_link to .debug_line. Only the symbol
+table's sh_link is needed to find symbol names. An unreadable relocation group for
+nonallocated, nonexecutable debug data is skipped. Other malformed groups raise
+ValueError with the relocation section and, when known, its target.

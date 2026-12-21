@@ -99,7 +99,18 @@ def branch(a, b, c):
 
 
 def gpu_fixtures(arch="SM89"):
-    from tests.harness import arguments, cache_controls, lepc, scalar, synchronization, warp_sync
-    return [scalar.launch("branch", branch, arch=arch), arguments.fixture(arch),
+    from tests.harness import arguments, cache_controls, gpu, lepc, scalar, synchronization, warp_sync
+    from tests.refs import mufu
+    image = synchronization.image("""
+MOV R8, 0x3b80003f;
+@P0 MOV R8, 0x3b800040;
+MUFU.TANH R8, R8 @sched(dst_wr_sb=0);
+ERRBAR;
+""", arch)
+    words = mufu.tanh_words()
+    checkpoint = gpu.Fixture("tanh_errbar", image, "synchronize", bytes(32 * 12),
+                             [words[0x3b80003f], words[0x3b800040]] * 16,
+                             targets=("MUFU.TANH", "ERRBAR"), exit=True, modes=("exact", "readable"))
+    return [checkpoint, scalar.launch("branch", branch, arch=arch), arguments.fixture(arch),
             *synchronization.reductions(arch), *synchronization.barrier_states(arch),
             *synchronization.indirect_branches(arch), *lepc.fixtures(arch), *cache_controls.fixtures(arch), *warp_sync.fixtures(arch)]

@@ -16,3 +16,10 @@ def pending(op, expected, arrived, values=None):
     values = [True] * (arrived * 32) if values is None else values
     total = sum(not bool(value) if op == "AND" else bool(value) for value in values)
     return tag * 2 ** 28 + expected * 2 ** 20 + total * 2 ** 8 + arrived
+
+
+def error_barrier(enabled, pending):
+    if enabled and pending:
+        return dict(error="ERRBAR with pending asynchronous error is unsupported")
+    events = [dict(op="ERRBAR")] if enabled else []
+    return dict(__events=len(events), __event_values=events)

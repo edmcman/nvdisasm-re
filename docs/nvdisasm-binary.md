@@ -19,3 +19,16 @@ All addresses below are specific to that build and are Ghidra addresses (objdump
   - `-b` accepts more names than there are mds: `arch_family_name` 0x1bb0c0 maps the SM number to the md name passed to `md_load_blob`. SM87/SM88 -> SM86, SM110 -> SM101 (CUDA 13 renamed Thor sm_101 to sm_110), SM121 -> SM120; `a`/`f` suffixes are ignored. Verified by identical nvdisasm output on synthetic words, so the aliases need no separate tables or languages. `cubin.elf_arch` applies them (`cubin.ALIASES`), so SM87/SM88/SM110/SM121 cubins decode as nvdisasm does.
   - External override files `md_SMxx` / `latencies_SMxx` / `patterns_SMxx` are supported (`md_register_override_file` 0x1be3f0); a `_` suffix means key 0 (plaintext) — untested.
 - Semantics model: md gives per-CLASS FORMAT (operand names), CONDITIONS, PROPERTIES (INSTRUCTION_TYPE...), PREDICATES (IDEST_SIZE/ISRC_*_SIZE in bits), OPCODES, ENCODING. latencies gives connectors (Ra/Rb/Rc/Re read, Rd/Rd2 written; URx, Px analogues), TABLE_TRUE/OUTPUT/ANTI latencies and OPERATION SETS (pipes). Register span = ceil(SIZE/32). No functional (value) semantics exist.
+
+## Cubin relocation lookup
+
+PIE-relative offsets in CUDA 13.4.92. The section scan at `0x66c81` accepts SHT_SYMTAB
+and SHT_DYNSYM. Each nonempty table replaces the context's symbol pointer at +0x50
+(`0x66e45`) and count at +0x48 (`0x66ec2`). The symbol table's own sh_link selects
+its string table (`0x66e49`). RELA extracts the high 32 bits of r_info at `0x68578`,
+checks the index and accesses the 24-byte symbol at `0x68597`. REL uses `0x6870e`.
+
+For an SM89 cubin built with CUDA 12.0 nvcc -G, section 18 targeted debug info.
+Read watchpoints on the copied section header showed 14 reads of sh_info and none
+of sh_link. Setting the relocation links to 0, 3 (.symtab), 5 (.debug_line) or
+13 (.nv.info) produced identical disassembly.
