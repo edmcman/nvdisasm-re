@@ -412,6 +412,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -543,7 +546,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -1063,7 +1067,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -1191,7 +1195,7 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 15,
       "ptxas": 15,
       "reference": 568
     },
@@ -1666,6 +1670,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -1795,7 +1802,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -2304,7 +2311,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -2482,7 +2489,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -2879,6 +2886,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -2929,9 +2939,9 @@
       }
     },
     "status": {
-      "native": 433,
-      "opaque": 384,
-      "partially native": 135,
+      "native": 436,
+      "opaque": 380,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -3349,6 +3359,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -3480,7 +3493,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -4000,7 +4014,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -4128,7 +4142,7 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 15,
       "ptxas": 15,
       "reference": 568
     },
@@ -4603,6 +4617,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -4732,7 +4749,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -5241,7 +5258,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -5419,7 +5436,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -5816,6 +5833,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -5866,9 +5886,9 @@
       }
     },
     "status": {
-      "native": 433,
-      "opaque": 384,
-      "partially native": 135,
+      "native": 436,
+      "opaque": 380,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -6267,6 +6287,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -6379,7 +6402,8 @@
         "opaque": 6
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -6864,7 +6888,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -6967,7 +6991,7 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 15,
       "reference": 558
     },
     "opaque_operations": {
@@ -7407,6 +7431,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -7517,7 +7544,7 @@
         "opaque": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -7994,7 +8021,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -8148,7 +8175,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -8543,6 +8570,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -8593,9 +8623,9 @@
       }
     },
     "status": {
-      "native": 430,
-      "opaque": 335,
-      "partially native": 113,
+      "native": 433,
+      "opaque": 331,
+      "partially native": 114,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -8994,6 +9024,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -9106,7 +9139,8 @@
         "opaque": 6
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -9591,7 +9625,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -9694,7 +9728,7 @@
       }
     },
     "evidence": {
-      "none": 11,
+      "none": 15,
       "reference": 558
     },
     "opaque_operations": {
@@ -10134,6 +10168,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -10244,7 +10281,7 @@
         "opaque": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -10721,7 +10758,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -10875,7 +10912,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -11270,6 +11307,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -11320,9 +11360,9 @@
       }
     },
     "status": {
-      "native": 430,
-      "opaque": 335,
-      "partially native": 113,
+      "native": 433,
+      "opaque": 331,
+      "partially native": 114,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -11733,6 +11773,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -11861,7 +11904,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -12381,7 +12425,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -12503,7 +12547,7 @@
       }
     },
     "evidence": {
-      "none": 14,
+      "none": 18,
       "reference": 583
     },
     "opaque_operations": {
@@ -12971,6 +13015,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -13096,7 +13143,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -13605,7 +13652,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -13777,7 +13824,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -14174,6 +14221,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -14224,9 +14274,9 @@
       }
     },
     "status": {
-      "native": 433,
-      "opaque": 377,
-      "partially native": 135,
+      "native": 436,
+      "opaque": 373,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -14637,6 +14687,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -14765,7 +14818,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -15285,7 +15339,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -15407,7 +15461,7 @@
       }
     },
     "evidence": {
-      "none": 14,
+      "none": 18,
       "reference": 583
     },
     "opaque_operations": {
@@ -15875,6 +15929,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -16000,7 +16057,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -16509,7 +16566,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -16681,7 +16738,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -17078,6 +17135,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -17128,9 +17188,9 @@
       }
     },
     "status": {
-      "native": 433,
-      "opaque": 377,
-      "partially native": 135,
+      "native": 436,
+      "opaque": 373,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -17556,6 +17616,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -17665,7 +17728,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 2
@@ -18139,7 +18203,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -18255,7 +18319,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 19,
       "reference": 608
     },
     "opaque_operations": {
@@ -18756,6 +18820,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -18863,7 +18930,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 1
@@ -19324,7 +19391,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -19490,7 +19557,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -19890,6 +19957,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -19940,9 +20010,9 @@
       }
     },
     "status": {
-      "native": 428,
-      "opaque": 321,
-      "partially native": 166,
+      "native": 431,
+      "opaque": 317,
+      "partially native": 167,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -20368,6 +20438,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -20477,7 +20550,8 @@
         "opaque": 12
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 2
@@ -20951,7 +21025,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -21067,7 +21141,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 19,
       "reference": 608
     },
     "opaque_operations": {
@@ -21568,6 +21642,9 @@
       "USEL": {
         "reference": 2
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -21675,7 +21752,7 @@
         "opaque": 1
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 1
@@ -22136,7 +22213,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -22302,7 +22379,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -22702,6 +22779,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -22752,9 +22832,9 @@
       }
     },
     "status": {
-      "native": 428,
-      "opaque": 321,
-      "partially native": 166,
+      "native": 431,
+      "opaque": 317,
+      "partially native": 167,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -23193,6 +23273,9 @@
       "USEL": {
         "reference": 8
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -23311,7 +23394,8 @@
         "opaque": 6
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 2
@@ -23861,7 +23945,7 @@
         "native": 8
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -23959,7 +24043,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 19,
       "ptxas": 2,
       "reference": 615
     },
@@ -24470,6 +24554,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -24586,7 +24673,7 @@
         "opaque": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 1
@@ -25130,7 +25217,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -25278,7 +25365,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -25680,6 +25767,9 @@
       "USEL": {
         "native": 4
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -25730,9 +25820,9 @@
       }
     },
     "status": {
-      "native": 484,
-      "opaque": 383,
-      "partially native": 122,
+      "native": 487,
+      "opaque": 379,
+      "partially native": 123,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -26171,6 +26261,9 @@
       "USEL": {
         "reference": 8
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 8
       },
@@ -26289,7 +26382,8 @@
         "opaque": 6
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 2
@@ -26839,7 +26933,7 @@
         "native": 8
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -26937,7 +27031,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 19,
       "ptxas": 2,
       "reference": 615
     },
@@ -27448,6 +27542,9 @@
       "USEL": {
         "reference": 4
       },
+      "USETMAXREG": {
+        "none": 4
+      },
       "USGXT": {
         "reference": 2
       },
@@ -27564,7 +27661,7 @@
         "opaque": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CS2UR": {
         "opaque": 1
@@ -28108,7 +28205,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -28256,7 +28353,7 @@
         "partially native": 3
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 3
@@ -28658,6 +28755,9 @@
       "USEL": {
         "native": 4
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -28708,9 +28808,9 @@
       }
     },
     "status": {
-      "native": 484,
-      "opaque": 383,
-      "partially native": 122,
+      "native": 487,
+      "opaque": 379,
+      "partially native": 123,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -30959,6 +31059,9 @@
       },
       "USEL": {
         "native": 2
+      },
+      "USETMAXREG": {
+        "absent": 0
       },
       "USGXT": {
         "native": 2
@@ -33261,6 +33364,9 @@
       },
       "USEL": {
         "native": 2
+      },
+      "USETMAXREG": {
+        "absent": 0
       },
       "USGXT": {
         "native": 2
@@ -35620,6 +35726,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "absent": 0
+      },
       "USGXT": {
         "native": 2
       },
@@ -37978,6 +38087,9 @@
       },
       "USEL": {
         "native": 2
+      },
+      "USETMAXREG": {
+        "absent": 0
       },
       "USGXT": {
         "native": 2
@@ -40419,6 +40531,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "absent": 0
+      },
       "USGXT": {
         "native": 2
       },
@@ -42858,6 +42973,9 @@
       },
       "USEL": {
         "native": 2
+      },
+      "USETMAXREG": {
+        "absent": 0
       },
       "USGXT": {
         "native": 2
@@ -45373,6 +45491,9 @@
       },
       "USEL": {
         "native": 2
+      },
+      "USETMAXREG": {
+        "absent": 0
       },
       "USGXT": {
         "native": 2
@@ -47890,6 +48011,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "absent": 0
+      },
       "USGXT": {
         "native": 2
       },
@@ -48331,8 +48455,8 @@
         "gpu": 54
       },
       "UISETP": {
-        "gpu": 2,
-        "none": 368,
+        "gpu": 4,
+        "none": 366,
         "reference": 206
       },
       "ULDC": {
@@ -48360,6 +48484,9 @@
         "gpu": 2
       },
       "USEL": {
+        "gpu": 4
+      },
+      "USETMAXREG": {
         "gpu": 4
       },
       "USGXT": {
@@ -48490,7 +48617,8 @@
         "opaque": 14
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -48969,7 +49097,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -49065,10 +49193,10 @@
       }
     },
     "evidence": {
-      "gpu": 599,
+      "gpu": 604,
       "none": 29,
       "ptxas": 1,
-      "reference": 158
+      "reference": 157
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -49494,8 +49622,8 @@
         "gpu": 10
       },
       "UISETP": {
-        "gpu": 1,
-        "reference": 3
+        "gpu": 2,
+        "reference": 2
       },
       "ULDC": {
         "gpu": 1
@@ -49523,6 +49651,9 @@
       },
       "USEL": {
         "gpu": 2
+      },
+      "USETMAXREG": {
+        "gpu": 4
       },
       "USGXT": {
         "gpu": 2
@@ -49649,7 +49780,7 @@
         "opaque": 7
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -50119,7 +50250,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -50265,7 +50396,7 @@
         "partially native": 2
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 5
@@ -50656,6 +50787,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -50707,9 +50841,9 @@
       }
     },
     "status": {
-      "native": 624,
-      "opaque": 386,
-      "partially native": 131,
+      "native": 627,
+      "opaque": 382,
+      "partially native": 132,
       "partially primitive": 8,
       "primitive": 24
     }
@@ -51098,8 +51232,8 @@
         "gpu": 54
       },
       "UISETP": {
-        "gpu": 2,
-        "none": 368,
+        "gpu": 4,
+        "none": 366,
         "reference": 206
       },
       "ULDC": {
@@ -51127,6 +51261,9 @@
         "gpu": 2
       },
       "USEL": {
+        "gpu": 4
+      },
+      "USETMAXREG": {
         "gpu": 4
       },
       "USGXT": {
@@ -51257,7 +51394,8 @@
         "opaque": 14
       },
       "CS2R": {
-        "native": 2
+        "native": 1,
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 144
@@ -51736,7 +51874,7 @@
         "native": 4
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -51832,10 +51970,10 @@
       }
     },
     "evidence": {
-      "gpu": 599,
+      "gpu": 604,
       "none": 29,
       "ptxas": 1,
-      "reference": 158
+      "reference": 157
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -52261,8 +52399,8 @@
         "gpu": 10
       },
       "UISETP": {
-        "gpu": 1,
-        "reference": 3
+        "gpu": 2,
+        "reference": 2
       },
       "ULDC": {
         "gpu": 1
@@ -52290,6 +52428,9 @@
       },
       "USEL": {
         "gpu": 2
+      },
+      "USETMAXREG": {
+        "gpu": 4
       },
       "USGXT": {
         "gpu": 2
@@ -52416,7 +52557,7 @@
         "opaque": 7
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "CSMTEST": {
         "opaque": 1
@@ -52886,7 +53027,7 @@
         "native": 2
       },
       "USETMAXREG": {
-        "opaque": 4
+        "native": 4
       },
       "USETSHMSZ": {
         "opaque": 3
@@ -53032,7 +53173,7 @@
         "partially native": 2
       },
       "CS2R": {
-        "native": 1
+        "partially native": 1
       },
       "DADD": {
         "native": 5
@@ -53423,6 +53564,9 @@
       "USEL": {
         "native": 2
       },
+      "USETMAXREG": {
+        "native": 4
+      },
       "USGXT": {
         "native": 2
       },
@@ -53474,9 +53618,9 @@
       }
     },
     "status": {
-      "native": 624,
-      "opaque": 386,
-      "partially native": 131,
+      "native": 627,
+      "opaque": 382,
+      "partially native": 132,
       "partially primitive": 8,
       "primitive": 24
     }

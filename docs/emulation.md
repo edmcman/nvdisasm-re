@@ -224,6 +224,26 @@ Ra/Rb/Rc fragment groups. Indexed HMMA operands are unresolved. The large snapsh
 referenced by the context rather than copied at every instruction. The native and Python callback
 ABIs carry the same groups. A standalone instruction must supply its explicit warp context.
 
+### Dynamic register allocation
+
+Use block or launch scope for kernels that change their register limits.
+`cubin.kernel_image` matches the entry symbol against the global `EIATTR_REGCOUNT`
+records. `launch.kernel_request` passes this count as `kernel.register_count`.
+Hand-built requests must supply it when the kernel uses allocation state.
+Standalone evaluation needs an explicit runtime for the allocation operations.
+
+Each block starts with that logical limit for every warp and four empty pools.
+Warp indices start at zero in each block. Warp `w` uses pool `w % 4`.
+A limit of `n` reserves `ceil(n / 8)` units, so decreasing from 64 to 41
+returns two units. A peer at 64 can now grow to 80. A request for 81 fails
+and leaves both the limit and the pool unchanged. Exit releases no units.
+
+The shared coordinator applies the first executing lane's request once per warp
+turn and returns the same result to its peers. A failed allocation completes
+immediately, so a branch can retry while other warps release capacity.
+Register storage and contents survive changes to the limit. The emulator models
+neither physical placement nor access restrictions, occupancy, spills or timing.
+
 ### Barriers
 
 BAR.SYNC generations are block-local and keyed by ID. Immediate/register IDs and
