@@ -104,8 +104,9 @@
   read observes an earlier write. Hardware behavior is unresolved for data writes followed by
   mbarrier updates (`STAS`, `REDAS`, `UTMALDG`), overlapping `UBLKCP`, and aliasing accesses in
   unmodelled dual-register forms; the IR supplies a representation, not their missing semantics.
-- ELECT (SM90+) follows PTX `elect.sync` without hardware evidence; its `Pp` form and
-  `.IGNOREKILL` are opaque.
+- ELECT `.IGNOREKILL` and R2UR OR and fill/broadcast are unresolved. Hardware evidence for
+  predicate-input ELECT covers SM90. Compiler provenance for a real plain R2UR predicate
+  destination remains open.
 - Consumer warp/MUFU APIs (#75): IR stays lane-scoped and uses the existing runtime operations. A
   typed warp context and supported SIN/COS wrappers remain follow-up API work. The returning
   ATOMS.POPC.INC form is deferred until it is found in real code; its SM89 result is a common old

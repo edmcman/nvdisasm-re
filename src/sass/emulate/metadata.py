@@ -69,9 +69,17 @@ class Instruction:
                 case _: return schedule.operand_location(arch, d, name)
         if reason := primitive.cluster_preemption_error(d):
             return 0, 0, env.get(("UPg", "not"), 0), operand(location("UPg")), self.error, reason, 0
-        return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT),
+        return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT or k.name == "r2ur__noOR"),
                 env.get(("Pg", "not"), 0), operand(location("Pg")), self.error,
                 self.unsupported(arch), self.unsupported_scope(arch))
+
+    def uniform_destination(self, arch):
+        d = self.decoded
+        if d is None: return 0
+        if d.klass.name not in ("r2ur__noOR", "elect_Pp_"): return 0
+        if d.klass.name == "elect_Pp_" and d.env["ignoreKill"]: return 0
+        index = d.env["URd"]
+        return index + 1 if index != ir.load(arch).enums["UniformRegister"]["URZ"] else 0
 
     def info(self, arch, i, dests=()):
         exit_, collective, negate, guard, error, unsupported, scope = self.facts(arch)
@@ -79,5 +87,6 @@ class Instruction:
         constant = f"UINT64_C({value:#x})" if kind == 1 else "0"
         op = f"{{{kind}, {file}, {index}, {span}, {constant}}}"
         fields = [exit_, collective, negate, len(dests), op, json.dumps(error) if error else "nullptr",
-                  f"D{i}" if dests else "nullptr", json.dumps(unsupported) if unsupported else "nullptr", scope]
+                  f"D{i}" if dests else "nullptr", json.dumps(unsupported) if unsupported else "nullptr", scope,
+                  self.uniform_destination(arch)]
         return "{" + ", ".join(map(str, fields)) + "}"

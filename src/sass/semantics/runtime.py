@@ -111,6 +111,7 @@ class Runtime:
                     if states is None or len(states)!=16 or index not in range(16):
                         raise UnsupportedSemantics('sixteen barrier states required')
                     return int(states[index])&0xffffffff
+                case 'warp_present',[]:return int(bool(self.context.get('warp')))
                 case 'lane',[]:return self.warp()[1]
                 case 'active',[]:return self.warp()[2]
                 case 'waiting',[]:

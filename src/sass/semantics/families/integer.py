@@ -1,4 +1,5 @@
 """Integer families."""
+from sass.semantics import ordered
 from sass.semantics.bitvec import *
 from sass.semantics.family import definition, family, helper, unmodelled
 
@@ -61,10 +62,26 @@ def mov(i):
 
 @family('R2UR')
 def r2ur(i):
-    """URd = Ra (the executing thread's value). Pu (whether Ra was warp-uniform), .OR and the
-    SM100+ fill/broadcast forms are unmodelled."""
-    if not i.is_true('Pu'): unmodelled('predicate output')
-    return i.assign_from_inputs(Rd=i.value('Ra'))
+    """URd is the lowest executing lane's Ra. Pu reports whether this lane's Ra differs."""
+    if i.cls != 'r2ur__noOR': unmodelled('OR or fill/broadcast')
+    source = i.value('Ra')
+    if i.is_true('Pu') and i.is_zero('URd'): return i.assign_from_inputs()
+    if i.is_zero('Ra'): return i.assign_from_inputs(URd=source, Pu=const(0, 1))
+    body = i.body()
+    source = body.capture(source)
+
+    def select(arm):
+        lane, = arm.special(ordered.LANE)
+        active = i.active_lanes(arm)
+        snapshot, = arm.special(ordered.CAPTURE, lane, active, source)
+        lowest = active & -active
+        result, = arm.special(ordered.READ_LANE, snapshot, 31 - leading_zeros(lowest))
+        arm.special(ordered.RELEASE_SNAPSHOT, snapshot)
+        return result,
+
+    present, = body.special(ordered.WARP_PRESENT)
+    result, = body.if_else(present, select, lambda arm: (source,))
+    return i.assign_from_inputs(body, URd=result, Pu=source != result)
 
 
 @family('SEL', 'USEL')

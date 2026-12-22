@@ -139,7 +139,6 @@ reject an opaque fallback. Full/minimal input profiles and three-way selection a
 | LDC, LDCU, ULDC | Direct constant bank, aligned destination pair/quad, every output word checked. |
 | FLO, UFLO | Unresolved predicate output fixed to PT/UPT. |
 | MOV | All four pixel-mask lanes enabled. |
-| R2UR | `noOR` class, executing-thread value, Pu=PT. |
 | IADD | Ordinary 32-bit add or 64-bit register-pair add, Pu=PT. |
 | VABSDIFF4 | Pu=PT. |
 | VIMNMX | Pu=Pv=PT where present. |
@@ -147,10 +146,13 @@ reject an opaque fallback. Full/minimal input profiles and three-way selection a
 | HFMA2, HFMA2.MMA | Ordinary register factors plus literal half lanes; the default literal-move row. |
 | HMMA | Direct F16/BF16/TF32 inputs with F32 or F16 1688/16816 accumulators. |
 
-Ordinary manual FLO, R2UR, IADD, VABSDIFF4, partial VIMNMX, full-mask MOV, wide memory/constant and
+Ordinary manual FLO, IADD, VABSDIFF4, partial VIMNMX, full-mask MOV, wide memory/constant and
 HADD2 widening cases were removed where generation replaces them; focused operation-count,
 constant-predicate, descriptor/window, conversion-boundary, fallback and opaque-form regressions
-remain, and whole-kernel compiler fixtures remain integration tests. The profiles preserve the
+remain, and whole-kernel compiler fixtures remain integration tests. Generated R2UR and
+predicate-input ELECT cases exercise lane selection, execution guards, discarded outputs and
+predicate aliases. The warp GPU adapter seeds the execution guard separately from the active
+lanes. Cooperative fixtures observe the uniform write in lanes that skip the instruction. The profiles preserve the
 former FLO bit boundaries, VABSDIFF4 byte rotations and HADD2 normal/subnormal widening boundaries.
 Wide-memory profiles use distinct high words, so a missing output cell fails. Source-sign and
 mixed-precision forms outside the supported rows keep their manual regressions and explicit gaps;

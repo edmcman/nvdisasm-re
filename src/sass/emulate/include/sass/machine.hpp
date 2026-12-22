@@ -86,6 +86,7 @@ struct WarpContext {
   uint32_t has_bar_states, bar_states[16];
   CacheState *cache;
   Coordination *coordination;
+  std::array<uint64_t, 4> uniform_updates;
 };
 
 enum Sync { Bar, Bssy, Bsync, Break, Warpsync, Bmov };
@@ -206,6 +207,7 @@ inline uint64_t bar_state(const Ctx &c, uint32_t index) {
   if (!c.warp.has_bar_states || index >= 16) throw Fault{"sixteen barrier states required"};
   return c.warp.bar_states[index];
 }
+inline bool warp_present(const Ctx &c) { return c.warp.present; }
 inline uint64_t lane(const Ctx &c) { return warp(c).lane; }
 inline uint64_t active(const Ctx &c) { return warp(c).active; }
 inline uint64_t waiting(const Ctx &c) {

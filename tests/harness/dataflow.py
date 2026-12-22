@@ -42,6 +42,9 @@ def expected(g, d, optimized=False, ignore=()):
     """md register cells (reads, writes) of decoded instruction d; `ignore` names operands whose reads to skip."""
     reads, writes = set(), set()
     unused=set(ignore)
+    if (optimized and d.klass.name == 'r2ur__noOR'
+            and all(d.env[n] == g.register_zero(d.klass, n) for n in ('Pu', 'URd'))):
+        unused.add('Ra')
     if optimized and d.klass.name == 'yield_inst_':
         # The scheduler hint has no modeled effect, so its operand drops out.
         unused.add('Pp')

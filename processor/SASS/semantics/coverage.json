@@ -76,7 +76,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -582,8 +582,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -885,8 +885,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -1209,7 +1209,7 @@
     "evidence": {
       "none": 18,
       "ptxas": 15,
-      "reference": 569
+      "reference": 570
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1243,7 +1243,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -1296,9 +1295,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -1391,7 +1390,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -1850,8 +1849,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -2144,8 +2142,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -2534,8 +2532,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -2774,8 +2771,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -2975,10 +2972,10 @@
       }
     },
     "status": {
-      "native": 440,
-      "opaque": 376,
-      "partially native": 136,
-      "partially primitive": 6,
+      "native": 441,
+      "opaque": 375,
+      "partially native": 135,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -3059,7 +3056,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -3565,8 +3562,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -3868,8 +3865,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -4192,7 +4189,7 @@
     "evidence": {
       "none": 18,
       "ptxas": 15,
-      "reference": 569
+      "reference": 570
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4226,7 +4223,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -4279,9 +4275,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -4374,7 +4370,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -4833,8 +4829,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -5127,8 +5122,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -5517,8 +5512,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -5757,8 +5751,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -5958,10 +5952,10 @@
       }
     },
     "status": {
-      "native": 440,
-      "opaque": 376,
-      "partially native": 136,
-      "partially primitive": 6,
+      "native": 441,
+      "opaque": 375,
+      "partially native": 135,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -6042,7 +6036,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -6510,8 +6504,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -6782,8 +6776,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -7076,7 +7070,7 @@
     },
     "evidence": {
       "none": 18,
-      "reference": 559
+      "reference": 560
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -7110,7 +7104,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -7145,9 +7138,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -7240,7 +7233,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -7664,8 +7657,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -7929,8 +7921,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -8292,8 +8284,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -8530,8 +8521,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -8731,10 +8722,10 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 327,
-      "partially native": 114,
-      "partially primitive": 6,
+      "native": 438,
+      "opaque": 326,
+      "partially native": 113,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -8815,7 +8806,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -9283,8 +9274,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -9555,8 +9546,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -9849,7 +9840,7 @@
     },
     "evidence": {
       "none": 18,
-      "reference": 559
+      "reference": 560
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9883,7 +9874,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -9918,9 +9908,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -10013,7 +10003,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -10437,8 +10427,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -10702,8 +10691,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -11065,8 +11054,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -11303,8 +11291,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -11504,10 +11492,10 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 327,
-      "partially native": 114,
-      "partially primitive": 6,
+      "native": 438,
+      "opaque": 326,
+      "partially native": 113,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -11588,7 +11576,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -12084,8 +12072,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -12387,8 +12375,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -12704,7 +12692,7 @@
     },
     "evidence": {
       "none": 21,
-      "reference": 584
+      "reference": 585
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12738,7 +12726,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -12791,9 +12778,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -12886,7 +12873,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -13335,8 +13322,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -13629,8 +13615,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -14013,8 +13999,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -14253,8 +14238,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -14454,10 +14439,10 @@
       }
     },
     "status": {
-      "native": 440,
-      "opaque": 369,
-      "partially native": 136,
-      "partially primitive": 6,
+      "native": 441,
+      "opaque": 368,
+      "partially native": 135,
+      "partially primitive": 7,
       "primitive": 23
     }
   },
@@ -14538,7 +14523,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -15034,8 +15019,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -15337,8 +15322,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -15654,7 +15639,7 @@
     },
     "evidence": {
       "none": 21,
-      "reference": 584
+      "reference": 585
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -15688,7 +15673,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -15741,9 +15725,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -15836,7 +15820,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -16285,8 +16269,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -16579,8 +16562,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -16963,8 +16946,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -17203,8 +17185,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -17404,10 +17386,10 @@
       }
     },
     "status": {
-      "native": 440,
-      "opaque": 369,
-      "partially native": 136,
-      "partially primitive": 6,
+      "native": 441,
+      "opaque": 368,
+      "partially native": 135,
+      "partially primitive": 7,
       "primitive": 23
     }
   },
@@ -17488,7 +17470,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -17980,8 +17962,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -18267,8 +18249,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -18548,7 +18530,7 @@
     },
     "evidence": {
       "none": 22,
-      "reference": 609
+      "reference": 610
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -18582,7 +18564,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -18655,9 +18636,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -18750,7 +18731,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -19194,8 +19175,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -19470,8 +19450,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -19818,8 +19798,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -20061,8 +20040,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -20262,10 +20241,10 @@
       }
     },
     "status": {
-      "native": 435,
-      "opaque": 313,
-      "partially native": 167,
-      "partially primitive": 6,
+      "native": 436,
+      "opaque": 312,
+      "partially native": 166,
+      "partially primitive": 7,
       "primitive": 23
     }
   },
@@ -20346,7 +20325,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -20838,8 +20817,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -21125,8 +21104,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -21406,7 +21385,7 @@
     },
     "evidence": {
       "none": 22,
-      "reference": 609
+      "reference": 610
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -21440,7 +21419,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2fp_rs_16b__RIR": "outside implemented operation families",
       "f2fp_rs_16b__RRI": "outside implemented operation families",
       "f2fp_rs_16b__RRR": "outside implemented operation families",
@@ -21513,9 +21491,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -21608,7 +21586,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -22052,8 +22030,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -22328,8 +22305,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -22676,8 +22653,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -22919,8 +22895,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -23120,10 +23096,10 @@
       }
     },
     "status": {
-      "native": 435,
-      "opaque": 313,
-      "partially native": 167,
-      "partially primitive": 6,
+      "native": 436,
+      "opaque": 312,
+      "partially native": 166,
+      "partially primitive": 7,
       "primitive": 23
     }
   },
@@ -23204,7 +23180,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -23721,8 +23697,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -24001,8 +23977,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -24345,7 +24321,7 @@
     "evidence": {
       "none": 22,
       "ptxas": 2,
-      "reference": 616
+      "reference": 617
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -24379,7 +24355,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -24438,9 +24413,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -24545,7 +24520,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -25012,8 +24987,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -25286,8 +25260,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -25698,8 +25672,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -25939,8 +25912,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -26144,10 +26117,10 @@
       }
     },
     "status": {
-      "native": 491,
-      "opaque": 375,
-      "partially native": 123,
-      "partially primitive": 6,
+      "native": 492,
+      "opaque": 374,
+      "partially native": 122,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -26228,7 +26201,7 @@
         "reference": 417
       },
       "ELECT": {
-        "reference": 2
+        "reference": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -26745,8 +26718,8 @@
         "native": 3456
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -27025,8 +26998,8 @@
         "native": 12
       },
       "R2UR": {
-        "opaque": 5,
-        "partially native": 1
+        "native": 1,
+        "opaque": 5
       },
       "REDAS": {
         "opaque": 30
@@ -27369,7 +27342,7 @@
     "evidence": {
       "none": 22,
       "ptxas": 2,
-      "reference": 616
+      "reference": 617
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -27403,7 +27376,6 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -27462,9 +27434,9 @@
       "plop3_lut_2out_2reg__RUR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__OR": "OR not modelled; predicate output",
-      "r2ur_nonconformity__noOR": "nonconformity not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__OR": "OR or fill/broadcast",
+      "r2ur_nonconformity__noOR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -27569,7 +27541,7 @@
         "reference": 3
       },
       "ELECT": {
-        "reference": 1
+        "reference": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -28036,8 +28008,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -28310,8 +28281,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "REDAS": {
         "opaque": 2
@@ -28722,8 +28693,7 @@
         "native": 3
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -28963,8 +28933,8 @@
         "native": 3
       },
       "R2UR": {
-        "opaque": 3,
-        "partially native": 1
+        "native": 1,
+        "opaque": 3
       },
       "RED": {
         "absent": 0
@@ -29168,10 +29138,10 @@
       }
     },
     "status": {
-      "native": 491,
-      "opaque": 375,
-      "partially native": 123,
-      "partially primitive": 6,
+      "native": 492,
+      "opaque": 374,
+      "partially native": 122,
+      "partially primitive": 7,
       "primitive": 20
     }
   },
@@ -29866,8 +29836,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 23328
@@ -30129,7 +30099,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -30792,8 +30762,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 5
@@ -31286,8 +31256,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 5
@@ -31484,9 +31454,9 @@
       }
     },
     "status": {
-      "native": 514,
+      "native": 515,
       "opaque": 268,
-      "partially native": 93,
+      "partially native": 92,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -32182,8 +32152,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 23328
@@ -32445,7 +32415,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -33108,8 +33078,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 5
@@ -33602,8 +33572,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 5
@@ -33800,9 +33770,9 @@
       }
     },
     "status": {
-      "native": 514,
+      "native": 515,
       "opaque": 268,
-      "partially native": 93,
+      "partially native": 92,
       "partially primitive": 4,
       "primitive": 24
     }
@@ -34541,8 +34511,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -34786,7 +34756,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -35485,8 +35455,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -35973,8 +35943,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -36172,9 +36142,9 @@
       }
     },
     "status": {
-      "native": 553,
+      "native": 554,
       "opaque": 276,
-      "partially native": 107,
+      "partially native": 106,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -36912,8 +36882,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -37157,7 +37127,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -37857,8 +37827,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -38346,8 +38316,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -38545,9 +38515,9 @@
       }
     },
     "status": {
-      "native": 570,
+      "native": 571,
       "opaque": 276,
-      "partially native": 90,
+      "partially native": 89,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -39301,8 +39271,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -39568,7 +39538,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -40282,8 +40252,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -40799,8 +40769,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -40999,9 +40969,9 @@
       }
     },
     "status": {
-      "native": 574,
+      "native": 575,
       "opaque": 284,
-      "partially native": 115,
+      "partially native": 114,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -41755,8 +41725,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -42022,7 +41992,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -42736,8 +42706,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -43253,8 +43223,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -43453,9 +43423,9 @@
       }
     },
     "status": {
-      "native": 574,
+      "native": 575,
       "opaque": 284,
-      "partially native": 115,
+      "partially native": 114,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -44242,8 +44212,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -44526,7 +44496,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -45262,8 +45232,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -45781,8 +45751,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -45982,9 +45952,9 @@
       }
     },
     "status": {
-      "native": 604,
+      "native": 605,
       "opaque": 303,
-      "partially native": 116,
+      "partially native": 115,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -46772,8 +46742,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "native": 96,
@@ -47056,7 +47026,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "red__RaNonRZ": "outside implemented operation families",
       "red__RaRZ": "outside implemented operation families",
       "red_uniform__Ra32": "outside implemented operation families",
@@ -47792,8 +47762,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -48311,8 +48281,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "opaque": 6
@@ -48512,9 +48482,9 @@
       }
     },
     "status": {
-      "native": 604,
+      "native": 605,
       "opaque": 303,
-      "partially native": 116,
+      "partially native": 115,
       "partially primitive": 2,
       "primitive": 29
     }
@@ -48602,7 +48572,7 @@
         "reference": 631
       },
       "ELECT": {
-        "gpu": 2
+        "gpu": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -49102,8 +49072,8 @@
         "native": 6528
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -49371,8 +49341,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "REDAS": {
         "opaque": 30
@@ -49654,7 +49624,7 @@
       }
     },
     "evidence": {
-      "gpu": 604,
+      "gpu": 605,
       "none": 29,
       "ptxas": 5,
       "reference": 158
@@ -49672,7 +49642,6 @@
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
       "cctl__uImmOffset": "cache descriptor, predicate result or whole-cache operation",
       "cctl__uUROffset": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2i_Rd64__CXb_64b": "32-bit source for F64; dstfmt outside the table",
       "f2i__CXb_64b": "32-bit source for F64; dstfmt outside the table",
       "fmnmx_pred__RCR_RCR": "is_A not modelled",
@@ -49715,7 +49684,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -49821,7 +49790,7 @@
         "reference": 3
       },
       "ELECT": {
-        "gpu": 1
+        "gpu": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -50277,8 +50246,7 @@
         "native": 5
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -50538,8 +50506,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "REDAS": {
         "opaque": 2
@@ -50890,8 +50858,7 @@
         "native": 5
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -51124,8 +51091,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "absent": 0
@@ -51326,10 +51293,10 @@
       }
     },
     "status": {
-      "native": 632,
-      "opaque": 377,
-      "partially native": 132,
-      "partially primitive": 8,
+      "native": 633,
+      "opaque": 376,
+      "partially native": 131,
+      "partially primitive": 9,
       "primitive": 24
     }
   },
@@ -51416,7 +51383,7 @@
         "reference": 631
       },
       "ELECT": {
-        "gpu": 2
+        "gpu": 4
       },
       "ERRBAR": {
         "reference": 1
@@ -51916,8 +51883,8 @@
         "native": 6528
       },
       "ELECT": {
-        "opaque": 6,
-        "primitive": 2
+        "opaque": 4,
+        "primitive": 4
       },
       "ENDCOLLECTIVE": {
         "opaque": 2
@@ -52185,8 +52152,8 @@
         "native": 20
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "REDAS": {
         "opaque": 30
@@ -52468,7 +52435,7 @@
       }
     },
     "evidence": {
-      "gpu": 604,
+      "gpu": 605,
       "none": 29,
       "ptxas": 5,
       "reference": 158
@@ -52486,7 +52453,6 @@
       "cctl__sUROffset": "cache descriptor, predicate result or whole-cache operation",
       "cctl__uImmOffset": "cache descriptor, predicate result or whole-cache operation",
       "cctl__uUROffset": "cache descriptor, predicate result or whole-cache operation",
-      "elect_Pp_": "Pp form",
       "f2i_Rd64__CXb_64b": "32-bit source for F64; dstfmt outside the table",
       "f2i__CXb_64b": "32-bit source for F64; dstfmt outside the table",
       "fmnmx_pred__RCR_RCR": "is_A not modelled",
@@ -52529,7 +52495,7 @@
       "plop3_lut_2out_3reg__RCxR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
-      "r2ur__OR": "OR not modelled; predicate output",
+      "r2ur__OR": "OR or fill/broadcast",
       "redg_fp__RaNonRZ": "outside implemented operation families",
       "redg_fp__RaRZ": "outside implemented operation families",
       "redg_fp_uniform__Ra32": "outside implemented operation families",
@@ -52635,7 +52601,7 @@
         "reference": 3
       },
       "ELECT": {
-        "gpu": 1
+        "gpu": 2
       },
       "ERRBAR": {
         "reference": 1
@@ -53091,8 +53057,7 @@
         "native": 5
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ENDCOLLECTIVE": {
         "opaque": 1
@@ -53352,8 +53317,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "REDAS": {
         "opaque": 2
@@ -53704,8 +53669,7 @@
         "native": 5
       },
       "ELECT": {
-        "opaque": 1,
-        "partially primitive": 1
+        "partially primitive": 2
       },
       "ERRBAR": {
         "native": 1
@@ -53938,8 +53902,8 @@
         "native": 5
       },
       "R2UR": {
-        "opaque": 1,
-        "partially native": 1
+        "native": 1,
+        "opaque": 1
       },
       "RED": {
         "absent": 0
@@ -54140,10 +54104,10 @@
       }
     },
     "status": {
-      "native": 632,
-      "opaque": 377,
-      "partially native": 132,
-      "partially primitive": 8,
+      "native": 633,
+      "opaque": 376,
+      "partially native": 131,
+      "partially primitive": 9,
       "primitive": 24
     }
   }

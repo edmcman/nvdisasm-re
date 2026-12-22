@@ -136,7 +136,8 @@ def candidates(arch, cls, form, fp='exact', profiles=None, native=True, discover
         if not native: raise Unsupported('mixed floating runtime fallback remains unresolved')
         return finish(autocase_mixed_fp.generate(c,k,form,profiles),native)
     if k.mnemonic in autocase_integer_extra.OPS:
-        if not native: raise Unsupported('additional integer runtime fallback is unresolved')
+        if not native and k.mnemonic != 'R2UR':
+            raise Unsupported('additional integer runtime fallback is unresolved')
         return finish(autocase_integer_extra.generate(c,k,form,profiles),native)
     if k.mnemonic in autocase_wide_fp.OPS:
         if not native: raise Unsupported('wide floating runtime fallback cannot execute the full numerical profile')
