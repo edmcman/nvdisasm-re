@@ -109,9 +109,11 @@ def memory_binding(case, arch="SM89"):
 
 def memory_reason(case, arch="SM89"):
     d = device_cases.decoded(case.request['word'], arch)
-    if 'Ra' in d.env and d.env['Ra'] == 255 and not d.klass.name.startswith(('ld_uniform', 'st_uniform')):
-        return 'absolute synthetic address has no relocatable base register'
     binding = memory_binding(case, arch)
+    if 'Ra' in d.env and d.env['Ra'] == 255 and not d.klass.name.startswith(('ld_uniform', 'st_uniform')):
+        uniform = binding[3] if binding else None
+        if d.klass.mnemonic != 'LDG' or not uniform or d.env[uniform] == 63 or address_span(d, uniform, arch) != 2:
+            return 'absolute synthetic address has no relocatable base register'
     if binding and binding[0] == 'ram' and d.env.get('e') == 0 and d.klass.mnemonic != 'LD':
         return 'synthetic 32-bit global pointer cannot hold a CUDA allocation; paired E case runs on hardware'
     regions = case.request.get('memory', []) + case.request.get('observe_memory', [])

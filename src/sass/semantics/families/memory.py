@@ -105,10 +105,10 @@ def windows(i, space, addr):
     return [(s, a, a < zext(i.special_register(size), 64)) for s, a, size in offsets], ("ram", addr)
 
 
-def write_windows(body, tried, fallback, value):
+def write_windows(body, tried, fallback, value, qualifiers):
     if not tried:
         space, address = fallback
-        body.emit(ordered.WriteMemory(space, address, value))
+        body.emit(ordered.WriteMemory(space, address, value, **qualifiers))
         return
     (space, address, inside), *rest = tried
     memo = {}
@@ -116,9 +116,9 @@ def write_windows(body, tried, fallback, value):
     memo[address] = captured
     condition = body.capture(inside, memo)
     yes = ordered.Builder(body.count)
-    yes.emit(ordered.WriteMemory(space, captured, value))
+    yes.emit(ordered.WriteMemory(space, captured, value, **qualifiers))
     no = ordered.Builder(yes.count)
-    write_windows(no, rest, fallback, value)
+    write_windows(no, rest, fallback, value, qualifiers)
     body.count = no.count
     body.emit(ordered.If(condition, yes.block(), no.block()))
 
@@ -144,6 +144,7 @@ def memory(i):
     if space == "cbank":
         if not i.has_operand("Sa_bank"): unmodelled("bank")
         addr = constant_address(i, addr)
+    qualifiers = i.memory_qualifiers()
     if i.cls in ("stg_256_memdesc__Ra64", "ldg_256_memdesc__Ra64"):
         required(i, "sz", "256")
         body = i.body()
@@ -161,7 +162,7 @@ def memory(i):
             enabled = i.pred("Pnz")
             outputs = {}
             for half, name in enumerate(("Rd", "Rd2")):
-                words = [load(space, a, 32) for a in addresses(name, half)]
+                words = [load(space, a, 32, **qualifiers) for a in addresses(name, half)]
                 if words:
                     outputs[name] = ite(enabled, concat(*reversed(words)), const(0, 32 * len(words)))
             return i.assign_from_inputs(body, **outputs, Pnz=i.pred("Pnz", modifiers=False))
@@ -170,14 +171,14 @@ def memory(i):
         addr, *values = body.capture_inputs((addr, *(i.value(n, modifiers=False) if i.span(n) else const(0, 32) for n in names)))
         for half, (name, value) in enumerate(zip(names, values)):
             for j, location in enumerate(addresses(name, half)):
-                body.emit(ordered.WriteMemory(space, location, extract(value, 32*j+31, 32*j)))
+                body.emit(ordered.WriteMemory(space, location, extract(value, 32*j+31, 32*j), **qualifiers))
         return body.block()
     w, signed = size(i)
     if i.opcode.startswith("LD"):
         if w > i.width("Rd"): unmodelled("size")
         tried, (s, a) = windows(i, space, addr)
-        loaded = load(s, a, w)
-        for s, a, inside in reversed(tried): loaded = ite(inside, load(s, a, w), loaded)
+        loaded = load(s, a, w, **qualifiers)
+        for s, a, inside in reversed(tried): loaded = ite(inside, load(s, a, w, **qualifiers), loaded)
         # A false Pnz gives 0 without accessing memory (SM89 GPU: an unmapped address doesn't trap).
         if i.has_operand("Pnz"): loaded = ite(i.pred("Pnz"), loaded, const(0, w))
         # The md also writes Pnz; SM89 hardware leaves its value unchanged.
@@ -195,7 +196,7 @@ def memory(i):
     i.emit_effects(body, effects)
     addr, value = body.capture_inputs((addr, value))
     tried, fallback = windows(i, space, addr)
-    write_windows(body, tried, fallback, value)
+    write_windows(body, tried, fallback, value, qualifiers)
     return body.block()
 
 

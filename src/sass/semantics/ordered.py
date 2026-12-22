@@ -392,6 +392,8 @@ class ReadMemory:
     target: object
     space: str
     address: object
+    semantics: str | None = None
+    scope: str | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -399,6 +401,8 @@ class WriteMemory:
     space: str
     address: object
     value: object
+    semantics: str | None = None
+    scope: str | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -466,9 +470,9 @@ class Builder:
         self.emit(ReadRegister(target, (file, index, count)))
         return target
 
-    def read_memory(self, space, address, width):
+    def read_memory(self, space, address, width, semantics=None, scope=None):
         target = self.temp(width)
-        self.emit(ReadMemory(target, space, address))
+        self.emit(ReadMemory(target, space, address, semantics, scope))
         return target
 
     def special(self, spec, *arguments):
@@ -544,8 +548,8 @@ class Builder:
         match expression.op:
             case "reg": value = self.read_register(*expression.args)
             case "load":
-                space, address = expression.args
-                value = self.read_memory(space, self.capture(address, memo), expression.w)
+                space, address, *qualifiers = expression.args
+                value = self.read_memory(space, self.capture(address, memo), expression.w, *qualifiers)
             case "primitive": raise TypeError("use Special for environment access")
             case "sel":
                 inputs = register_inputs(expression)
@@ -748,8 +752,10 @@ def map_values(body, function):
             case Move(target, value): result = Move(function(target), function(value))
             case ReadRegister(target, location): result = ReadRegister(function(target), location)
             case WriteRegister(location, value): result = WriteRegister(location, function(value))
-            case ReadMemory(target, space, address): result = ReadMemory(function(target), space, function(address))
-            case WriteMemory(space, address, value): result = WriteMemory(space, function(address), function(value))
+            case ReadMemory(target, space, address, semantics, scope):
+                result = ReadMemory(function(target), space, function(address), semantics, scope)
+            case WriteMemory(space, address, value, semantics, scope):
+                result = WriteMemory(space, function(address), function(value), semantics, scope)
             case Special(spec, arguments, results):
                 result = Special(spec, tuple(map(function, arguments)), tuple(map(function, results)))
             case If(condition, yes, no, results):

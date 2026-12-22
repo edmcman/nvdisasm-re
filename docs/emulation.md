@@ -90,14 +90,15 @@ can execute concurrently. Memory resets for each request.
 ### Memory ordering and external accesses
 
 This stronger visibility model does not validate CUDA weak-memory protocols or GPU residency
-requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. On SM75, launch
-scope also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`. The caller must isolate
-the buffers from host, peer GPU and other launch accesses and keep the bytes read by
-`LDG.CONSTANT` unchanged throughout the launch. The emulator uses ordinary global memory
-without simulating non-coherent caches or checking that read-only assumption. CUDA 13.0.88
-ptxas emitted these three forms for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`
-respectively when targeting SM75. Other atomics, MMIO and other external/system scope
-accesses are rejected. Launch scope also accepts descriptor-based
+requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope.
+Launch scope accepts ordinary aligned 8-, 16-, 32-, 64- and 128-bit `LDG.STRONG.SYS`
+with register, uniform or supported descriptor addresses. These loads use the shared global
+memory image. An acquire sequence also executes its separately encoded `CCTL.IVALL`.
+On SM75, launch scope also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`,
+which ptxas 13.0.88 emitted for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`.
+The caller must isolate these buffers from host, peer GPU and other launch accesses and keep
+the bytes read by `LDG.CONSTANT` unchanged throughout the launch. Strong SYS stores, MMIO
+and unresolved system accesses remain rejected. Launch scope also accepts descriptor-based
 RED and REDG with E, ADD, F32.FTZ.RN, STRONG and GPU. These atomically update
 global memory and discard the old value. Atomic sources, old memory and returned values are
 captured before the instruction commits any register or memory writes; scheduler turns never
@@ -315,9 +316,11 @@ BSSY snapshots enabled participants in a warp-local convergence ID. BSYNC holds 
 the remaining live participants arrive; exited lanes are removed. IDs can nest and be reused
 after completion. Two groups can use the same ID concurrently when their lane masks share no
 bits; each BSYNC finds its group by lane membership. Overlapping re-entry faults.
-BREAK removes the executing lane. BMOV supports immediate mask writes, reads to a register and
-clearing transfers between barriers. A clearing read returns the same pre-clear mask to every
-executing lane and clears the entire barrier. BSYNC resumes at its next instruction, even when
+BREAK removes the executing lane. Mode-0 BMOV writes to B0–B15 accept immediates and general
+registers. A register write selects the value from the lowest-numbered enabled lane, then
+commits one mask for the warp. BMOV also supports reads to a register and clearing transfers
+between barriers. A clearing read returns the same pre-clear mask to every executing lane
+and clears the entire barrier. BSYNC resumes at its next instruction, even when
 BSSY's target is farther away. Convergence waits retain generations directly rather than
 allocating callable pending wrappers.
 
@@ -906,6 +909,18 @@ nice /path/to/yolo-env/bin/python research/yolo_all.py capture /tmp/yolo-capture
   --recorder /tmp/yolo-record.so --weights /path/to/yolov8n.pt --size 64
 nice uv run python research/yolo_all.py replay /tmp/yolo-capture --max-threads 262144
 ```
+
+### System-scope loads and BMOV discovery replay
+
+With these changes on discovery revision `f37c236`, strict reference and native replay
+matched read ranges, write ranges and final bytes for eight Mixtral launches. Four
+cubins were SM86 and four were SM90. The original geometry was 32 blocks of 16 lanes,
+with eight deterministic sample blocks per launch.
+
+The 21 SM80 diffusion-unet launches reached `ERRBAR` at PC `0x41a0` after executing
+the first formerly rejected `LDG.STRONG.SYS`. With the existing ERRBAR support
+from main and the final width rules, the next unsupported instruction is a
+predicated `STG.E.64.STRONG.SYS` at `0x1820`.
 
 ### Indexed ULDC discovery replay (#179)
 

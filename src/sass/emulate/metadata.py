@@ -31,7 +31,17 @@ class Instruction:
         match arch, labels.get('sco'), k.mnemonic, labels.get('sem'):
             case 'SM75', 'SYS', 'LDG' | 'STG', 'WEAK': return 1
             case 'SM75', 'SYS', 'LDG', 'CONSTANT': return 1
+            case _, 'SYS', 'LDG', 'STRONG' if self.isolated_strong_load(arch): return 1
         return 2 if k.mnemonic in ('ATOM', 'ATOMG', 'ATOMS', 'RED', 'REDG', 'MEMBAR', 'FENCE') or labels.get('sem') == 'MMIO' or labels.get('sco') in ('SYS', 'VC') else 1
+
+    def isolated_strong_load(self, arch):
+        d = self.decoded
+        if d.klass.name not in ('ldg__sImmOffset', 'ldg__uImmOffset', 'ldg_memdesc__Ra64',
+                                'ldg_uniform__Ra32', 'ldg_uniform__Ra64', 'ldg_uniform__RaRZ'):
+            return False
+        enums = ir.load(arch).rev_enums
+        size = d.klass.operand_types['sz']
+        return enums[size.type].get(d.env.get('sz'), size.default) in ('U8', 'S8', 'U16', 'S16', '32', '64', '128')
 
     def unsupported(self, arch):
         d = self.decoded
@@ -45,7 +55,7 @@ class Instruction:
             match k.name:
                 case 'bmov_clear__Rd' if d.env['cbu_state'] < 16: return None
                 case 'bmov_clear_barrier_' if d.env['clear']: return None
-                case 'bmov_pquad__RIR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
+                case 'bmov_pquad__RIR' | 'bmov_pquad__RRR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
             return 'unsupported synchronization in cooperative scope: ' + d.text
         if k.mnemonic == 'WARPSYNC' and not primitive.supported_warp_sync(k):
             return 'unsupported warp synchronization in cooperative scope: ' + d.text

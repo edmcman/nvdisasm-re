@@ -79,9 +79,9 @@
   plan-gap reports distinguish implemented forms, references, and evidence. Discovery
   observations are retained without assigning guessed regression expectations.
 - Physical SFU coefficient-table formats, BF16/SIMD MUFU numerical behavior, MUFU.LG2,
-  packed-register BAR ID/count and BMOV special-state transfers are unresolved
-  (cooperative BMOV supports only reads, copies and mode-0 state writes). SM89 observations do
-  not establish SM90 numerical or synchronization behavior.
+  packed-register BAR ID/count and BMOV special-state transfers are unresolved.
+  Register-source BMOV replacement with a pending BSYNC or multiple active convergence
+  generations needs hardware evidence. SM90 BMOV hardware behavior also remains unverified.
 - Generic LD/ST model only the CTA's own shared window. On SM90+ the shared window may also hold
   distributed (cluster) shared memory, and ptxas builds the base from `SR_SWINHI` alone, so
   `SR_SWINSZ` and the rank layout there need hardware. Faults (window addresses beyond the

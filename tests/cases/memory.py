@@ -229,8 +229,30 @@ def desc_param_fixtures(arch="SM89"):
     return [replace(f, name=f"desc_param_{d:x}", arguments=((8, d),)) for d in DESCRIPTORS if memory.descriptor_neutral(d)]
 
 
+def strong_sys_fixtures(arch):
+    from tests.harness import gpu
+    # Hopper's GPU-scope release sequence includes a cluster error checkpoint.
+    flags = ('-DSASS_TEST_CLUSTER',) if arch == 'SM90' else ()
+    binary = gpu.compile('strong_sys', *flags, arch=arch)
+    fixtures = []
+    for name, grid, block, partner in (('sys_cta', 1, 64, 32), ('sys_gpu', 2, 1, 1), ('sys_relaxed', 2, 1, 1)):
+        targets = ('LDG',) if name == 'sys_relaxed' else ('LDG', 'CCTL')
+        target = gpu.Template(binary, name)
+        first_load = next(pc for pc in range(0, len(target.code), 16)
+                          if 'LDG.E.STRONG.SYS' in target.decoded(pc).text)
+        for producer in (0, partner):
+            outputs = [0] * (grid * block)
+            outputs[producer] = 0x12345678
+            outputs[partner - producer] = 1 if name == 'sys_relaxed' else 0x12345678
+            fixtures.append(gpu.Fixture(f'{name}_{producer}', binary, name, bytes(12 * grid * block),
+                                        outputs, arguments=((4, producer),), block=block, grid=grid,
+                                        scope='launch', exit=True, targets=targets, visited=(first_load,)))
+    return fixtures
+
+
 def gpu_fixtures(arch="SM89"):
     from tests.harness import scalar
     return [scalar.launch("shared", lambda a, *_: a, arch=arch), scalar.launch("local", lambda a, b, c: (a + (c & 255) * b) & 0xffffffff, arch=arch),
             scalar.launch("ldc", lambda a, *_: (a & 31) ** 2, arch=arch), scalar.launch("generic", memory.generic_kernel, arch=arch),
-            scalar.launch("desc", memory.desc_kernel, arch=arch), pnz_fixture(arch=arch), *desc_param_fixtures(arch=arch)]
+            scalar.launch("desc", memory.desc_kernel, arch=arch), pnz_fixture(arch=arch),
+            *desc_param_fixtures(arch=arch), *strong_sys_fixtures(arch)]

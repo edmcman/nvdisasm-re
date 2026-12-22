@@ -144,6 +144,32 @@ def test_deferred_wait_retains_predication_and_reads_operands_after_resuming():
     assert state.read("R", 1, 1) == 9
 
 
+@pytest.mark.parametrize("arch,text,width,qualifiers,spaces", [
+    ("SM89", "@P0 LDG.E.64.STRONG.SYS R4, [R2.64+0x8]", 64, ("STRONG", "SYS"), ["ram"]),
+    ("SM89", "@P0 STG.E.64.STRONG.SYS [R2.64+0x8], R4", 64, ("STRONG", "SYS"), ["ram"]),
+    ("SM89", "LDG.E.STRONG.GPU R4, [R2.64]", 32, ("STRONG", "GPU"), ["ram"]),
+    ("SM75", "LDG.E.SYS R4, [R2]", 32, ("WEAK", "SYS"), ["ram"]),
+    ("SM75", "STG.E.SYS [R2], R4", 32, ("WEAK", "SYS"), ["ram"]),
+    ("SM89", "ST.E.STRONG.SYS [R2.64], R4", 32, ("STRONG", "SYS"), ["shared", "localmem", "ram"]),
+    ("SM89", "LDS R4, [R2]", 32, (None, None), ["shared"]),
+    ("SM89", "STS [R2], R4", 32, (None, None), ["shared"]),
+    ("SM120", "LDG.E.ENL2.256 R10, R8, desc[UR4][R2.64], 0x55", 32, ("WEAK", "nosco"), ["ram"] * 4),
+    ("SM120", "STG.E.ENL2.256 desc[UR4][R4.64], R8, R10, 0x55", 32, ("WEAK", "nosco"), ["ram"] * 4),
+])
+def test_lifted_memory_access_carries_decoded_qualifiers(arch, text, width, qualifiers, spaces):
+    from sass.assemble import assemble_instruction
+
+    body = lifter.lift(arch, assemble_instruction(arch, text)).body
+    for candidate in (body, ordered.shifted(body, 10)):
+        accesses = [statement for statement in ordered.linearize(candidate)
+                    if isinstance(statement, (ordered.ReadMemory, ordered.WriteMemory))]
+        assert [access.space for access in accesses] == spaces
+        for access in accesses:
+            data = access.target if isinstance(access, ordered.ReadMemory) else access.value
+            assert data.w == width
+            assert (access.semantics, access.scope) == qualifiers
+
+
 @pytest.mark.parametrize("text,arrival,completion", [
     ("BAR.SYNC 0", ordered.BLOCK_ARRIVE_IMPLICIT, ordered.BLOCK_WAIT_READY),
     ("BAR.SYNC 0, 32", ordered.BLOCK_ARRIVE_COUNTED, ordered.BLOCK_WAIT_READY),

@@ -377,6 +377,9 @@ class Instruction:
         from sass.semantics import ordered
         return ordered.Builder()
 
+    def memory_qualifiers(self):
+        return {}
+
     def active_lanes(self, body):
         from sass.semantics import ordered
         active, = body.special(ordered.ACTIVE)
