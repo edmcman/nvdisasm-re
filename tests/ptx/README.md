@@ -32,6 +32,7 @@ expectation, and records each emitted `sass:` class as ptxas evidence. Unannotat
 | `arithmetic/mad_hi_u32.ptx` | SM100 | High-word multiply-add lowering |
 | `arithmetic/mad_wide_u32.ptx` | SM100 | Wide multiply-add lowering |
 | `arithmetic/one_add.ptx` | SM100 | Minimal one-instruction add probe |
+| `elect/elect_predicate.ptx` | SM90 | Full-warp `elect.sync` emits the predicate-input form of ELECT with literal PT. The cubin is also a cooperative replay fixture. |
 | `bmsk/bmsk_clamp.ptx` | SM89 | `BMSK` clamp mode |
 | `bmsk/bmsk_wrap.ptx` | SM89 | `BMSK.W` wrap mode |
 | `ld/generic_u32.ptx` | SM89 | Zero-extend a 32-bit address before a generic load; CUDA 13.0.88 emits `LD.E`, not non-`.E` LD |

@@ -28,7 +28,8 @@ class WarpContext(ctypes.Structure):
                 ("has_bar_result", ctypes.c_uint32), ("bar_result", ctypes.c_uint32), ("async_state", ctypes.c_void_p),
                 ("write_dependency", ctypes.c_uint32), ("async_ready", ctypes.c_uint32),
                 ("has_bar_states", ctypes.c_uint32), ("bar_states", ctypes.c_uint32 * 16),
-                ("cache", ctypes.c_void_p), ("coordination", ctypes.c_void_p)]
+                ("cache", ctypes.c_void_p), ("coordination", ctypes.c_void_p),
+                ("uniform_updates", ctypes.c_uint64 * 4)]
 
 
 class CacheRequest(ctypes.Structure):

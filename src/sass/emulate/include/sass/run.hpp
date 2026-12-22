@@ -24,6 +24,7 @@ struct Info {
   const uint32_t *dests;                            // trace: file << 16 | index of each register written
   const char *unsupported;
   uint32_t unsupported_scope;
+  uint32_t uniform_destination;                     // warp-wide write, register index plus one
 };
 
 using OrderedStep = ordered::Status (*)(Ctx &, ordered::Runtime &, ordered::Frame &);
@@ -78,11 +79,12 @@ inline void seed(Thread &t, const Seed &s) {
                     case P: t.p[s.index] = v & 1; break; default: t.up[s.index] = v & 1; }
 }
 
-template<bool NativeResumption> struct Lane {
+template<bool NativeResumption, bool Callbacks> struct Lane {
   Thread t{};
   Memory local;
   uint64_t index = 0, last = 0, steps = 0;
   bool suspended = false, taken = false;
+  std::conditional_t<Callbacks, std::array<uint64_t, 4>, std::nullptr_t> uniform_updates{};
   AsyncState async;
   std::conditional_t<NativeResumption, ordered::Frame, std::nullptr_t> frame{};
   bool live() const { return t.pc != 0; }
@@ -90,7 +92,7 @@ template<bool NativeResumption> struct Lane {
 
 template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption = NativeRuntime> struct Run {
   static_assert(!NativeResumption || NativeRuntime);
-  using Lane = sass::Lane<NativeResumption>;
+  using Lane = sass::Lane<NativeResumption, Callbacks>;
   static constexpr bool Resumption = NativeResumption || Callbacks;
   const Program &p;
   const Launch &l;
@@ -177,6 +179,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     if constexpr (Callbacks) {
       char message[512] = {};
       uint32_t advanced = 0;
+      w.uniform_updates = std::exchange(u.uniform_updates, {});
       const uint32_t status = l.step_lane(u.index, &u.t, &w, message, sizeof message, &advanced);
       progressed |= bool(advanced);
       if (status == StepFault) return stop(Faulted, u.index, pc, message);
@@ -298,9 +301,18 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
                                   std::all_of(active.begin(),active.end(),[&](const Lane *u) {
                                     return !u->suspended && u->steps <= l.max_steps && p.block_sizes[i] <= l.max_steps-u->steps;
                                   })) span = p.block_sizes[i];
+    const Lane *writer = nullptr;
     for (Lane *u : active) {
       w.lane = lane_id(*u);
       if (uint32_t s = step(*u, pc, i, shared, w, moved, span)) return s;
+      if (info.uniform_destination && (taking >> w.lane & 1) && !u->suspended) writer = u;
+    }
+    if (writer) {
+      const auto reg = info.uniform_destination - 1, value = writer->t.ur[reg];
+      for (Lane *u : warp) if (u->live() && u->t.ur[reg] != value) {
+        u->t.ur[reg] = value;
+        if constexpr (Callbacks) u->uniform_updates[reg / 64] |= uint64_t(1) << (reg % 64);
+      }
     }
     if constexpr (Resumption)
       if (!moved && !active.empty()) {

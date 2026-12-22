@@ -32,6 +32,7 @@ def generate(c,k,form,profiles):
             case _: raise Unsupported('incompatible MUFU profile')
     if profiles != ['remaining_forms']: raise Unsupported('incompatible remaining-operation profile')
     if k.mnemonic in MEMORY: return access(c,k,form)
+    if k.name == 'elect_Pp_': return elect_predicate(c, k, form)
     if k.mnemonic in WARP: return collective(c,k,form)
     return environment(c,k,form)
 
@@ -180,6 +181,41 @@ def synchronization_effects(k, form, fields):
                 case _: name = 'barrier_write' if 'barReg' in k.operand_types else 'state_write'
             return ['convergence_' + name]
         case _: raise ValueError(k.mnemonic)
+
+
+def elect_predicate(c, k, form):
+    from tests.harness.autocases import Inputs, Unsupported
+    from tests.harness.autocase_integer_extra import predicate_output, warp_inputs
+    if form.get('ignoreKill') != 'noignore_kill': raise Unsupported('ELECT.IGNOREKILL remains unresolved')
+    invert = form.get('Pp@not') == 'set'
+    full, sparse = 0xffffffff, 0x80008
+    for members, active, lane, guard, pu, ud, pp in (
+        (full, full, 0, None, 0, 8, 'PT'),
+        (full, full, 31, None, 0, 'URZ', 'PT'),
+        (sparse, full, 0, None, 0, 8, 2),
+        (sparse, full, 3, None, 2, 8, 2),
+        (sparse, full, 19, None, 2, 8, 2),
+        (sparse | 1, sparse, 19, None, 'PT', 8, 2),
+        (1, sparse, 19, None, 0, 8, 2),
+        (1 << 31, full, 31, None, 0, 8, 2),
+        (sparse | 1, full, 19, (sparse, False), 1, 8, 2),
+        (sparse | 1, full, 3, (sparse, True), 1, 8, 2),
+        (full, full, 3, (0, False), 0, 8, 'PT'),
+        (sparse, sparse, 19, None, 'PT', 'URZ', 2),
+    ):
+        raw = full if pp == 'PT' else members ^ (full if invert else 0)
+        predicates = [raw >> lane & 1 for lane in range(32)]
+        s = Inputs(c, k, form)
+        s.fields.update(Pp=pp, Pu=pu, URd=ud)
+        s.registers.update(P0=1, UR8=0x76543210)
+        if pp != 'PT': s.registers['P2'] = predicates[lane]
+        active, hardware, taken = warp_inputs(s, lane, active, guard)
+        leader, flags = (0, [0] * 32) if c.discovery or not taken else warp.elect_predicate(predicates, active, invert)
+        out_p, out_ur = predicate_output(pu), 'URZ' if ud == 'URZ' else 'UR8'
+        expected = {out_ur: 0 if ud == 'URZ' else leader if taken else s.registers[out_ur],
+                    out_p: 1 if pu == 'PT' else flags[lane] if taken else s.registers[out_p]}
+        s.add(expected, form, context={'warp': dict(lane=lane, active=active, predicates=predicates)}, hardware=hardware)
+    return c
 
 
 def collective(c,k,form):

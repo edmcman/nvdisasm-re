@@ -986,6 +986,26 @@ Other architectures have compiler/specification evidence, not these SM89 observa
 
 ## Warps, threads and control flow
 
+### R2UR and predicate-input ELECT
+
+On the SM89 RTX 4070 Laptop GPU (driver 595.112.07, CUDA driver API 13.2), plain R2UR
+selected Ra from the lowest lane that executed the instruction, even with Pu discarded.
+Each executing lane set Pu when its Ra differed from that value. Discarding URd preserved
+the predicate behavior. With a mixed execution guard, skipped lanes kept their predicates
+and could read the new uniform value. With all lanes predicated off, both outputs kept their
+prior values. The shared cases and cooperative kernels on SM89 and SM90 cover sparse masks, mixed guards,
+`Pu=Pg`, and result visibility after reconvergence.
+
+On Bayer's SM90 H100 NVL (driver 610.57.04, CUDA driver API 13.3), predicate-input ELECT chose
+the lowest executing lane whose Pp was true after inversion. Each executing lane wrote its
+leader flag, including lanes with false Pp, and skipped lanes retained their predicate.
+Every observed live lane could read the uniform result. Executing with no eligible lane
+wrote `0xffffffff` and cleared the executing predicates. With every lane predicated off,
+both outputs stayed unchanged. Raw probes covered literal and per-lane inputs, inversion,
+sparse activity, mixed execution guards, discarded destinations and predicate aliases.
+The CUDA 13.0.88 `elect.sync` probe emits `ELECT P0, UR4, PT`. The SM90 regression also runs
+the resulting cubin and assembled kernels with mixed guards, reconvergence and empty elections.
+
 ### Dependent grids
 
 On 2026-12-22, Bayer's H100 NVL (CUDA driver API 13.3) ran a two-block producer
@@ -1262,8 +1282,7 @@ verification credit.
   UPT outside the control probes; other architectures' precision and grouping (inferred from the
   paper).
 - Memory: addresses inside a generic window but beyond the allocation, 32-bit generic stores, SM90+
-  cluster shared windows; the behavior of range descriptors and of `R2UR` with a value that
-  differs across lanes; what sets LDG `Pu`; ATOMS.POPC.INC with nonzero/nonuniform Ra, competing
+  cluster shared windows; the behavior of range descriptors; what sets LDG `Pu`; ATOMS.POPC.INC with nonzero/nonuniform Ra, competing
   warps and other architectures; SAFEADD.64; LDSM packed/expanded modes; other packed LDGSTS
   policy values; masked read behavior of LDG.256; memory ordering in general.
 - Control: BRA.DIV/CONV with lanes parked at WARPSYNC or a blocking BAR; BRX INC/DEC depth forms;

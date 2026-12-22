@@ -328,6 +328,8 @@ PACKED_DESCRIPTOR = operation("packed_async_descriptor", (64, 1), reads=("descri
                               description="Validate a packed asynchronous memory descriptor.")
 CACHE = operation("cache_control", (32, 64), writes=("cache",), runtime="sass_cache_control",
                   description="Issue the selected data-cache request.")
+WARP_PRESENT = operation("warp_present", results=(1,), reads=("warp",), runtime="sass_prim_warp_present",
+                         description="Test whether the environment supplies warp context.")
 LANE = operation("lane_id", results=(32,), reads=("warp",), runtime="sass_prim_lane",
                  description="Read the executing lane's index in its warp.")
 ACTIVE = operation("active_lanes", results=(32,), reads=("warp",), runtime="sass_prim_active",

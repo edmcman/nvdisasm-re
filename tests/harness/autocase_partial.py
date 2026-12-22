@@ -13,7 +13,6 @@ ROWS = {
     'FLO': 'Pu=PT',
     'UFLO': 'UPu=UPT',
     'MOV': 'all four pixel-mask lanes enabled',
-    'R2UR': 'noOR class and Pu=PT; executing thread value',
     'IADD': 'ordinary 32-bit add or 64-bit register-pair add and Pu=PT',
     'VABSDIFF4': 'Pu=PT',
     'VIMNMX': 'Pu=Pv=PT where present',
@@ -29,7 +28,7 @@ def operands(k, form, arch=None):
     op = k.mnemonic
     fields = {}
     predicates = ('UPu',) if op == 'UFLO' else ('Pu', 'Pv', 'Pq')
-    if op in {'FLO', 'UFLO', 'R2UR', 'IADD', 'VABSDIFF4', 'VIMNMX'} | {
+    if op in {'FLO', 'UFLO', 'IADD', 'VABSDIFF4', 'VIMNMX'} | {
             'LD', 'LDL', 'LDS', 'ST', 'STG', 'STL', 'STS'}:
         fields.update({n: 'UPT' if n.startswith('UP') else 'PT'
                        for n in predicates if n in k.operand_types})

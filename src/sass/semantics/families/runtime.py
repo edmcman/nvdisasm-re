@@ -157,18 +157,21 @@ def qspc(i):
 
 @family("ELECT")
 def elect(i):
-    """URd = the leader, the lowest executing lane of URa's member mask (~URa with its invert bit),
-    Pu = this lane leads (PTX elect.sync, undefined without an executing member: URd is 0 then;
-    no hardware here). The Pp form and .IGNOREKILL are unmodelled."""
-    if i.has_operand("Pp"): unmodelled("Pp form")
+    """URd is the lowest executing lane eligible by URa or Pp. Pu is true only for the leader."""
     if i.select_fork("ignoreKill") != "noignore_kill": unmodelled("IGNOREKILL")
     body = i.body()
-    active = i.active_lanes(body)
-    mask = body.capture(i.value("URa"))
-    members = active & mask
+    predicate = i.has_operand("Pp")
+    if not predicate:
+        members = i.active_lanes(body) & body.capture(i.value("URa"))
+    elif i.is_true("Pp"):
+        members = const(0, 32) if i.operand_notted("Pp") else i.active_lanes(body)
+    else:
+        members, _ = predicate_ballot(i, body)
     lowest = members & -members
     lane, = body.special(ordered.LANE)
-    return i.assign_from_inputs(body, URd=31 - leading_zeros(lowest), Pu=lowest == const(1, 32) << lane)
+    leader = 31 - leading_zeros(lowest)
+    if predicate: leader = ite(lowest == 0, const(0xffffffff, 32), leader)
+    return i.assign_from_inputs(body, URd=leader, Pu=lowest == const(1, 32) << lane)
 
 
 def supported_barrier(k):

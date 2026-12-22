@@ -15313,7 +15313,7 @@
     {"family":"predicates","cls":"r2p__RUR","settings":{"a_bsel":"B1"},"profiles":["predicate_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"predicates","cls":"r2p__RUR","settings":{"a_bsel":"B2"},"profiles":["predicate_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"predicates","cls":"r2p__RUR","settings":{"a_bsel":"B3"},"profiles":["predicate_forms"],"native":true,"strength":3,"profile_mode":"full"},
-    {"family":"int_alu","cls":"r2ur__noOR","settings":{},"profiles":["move32"],"native":true,"strength":3,"profile_mode":"full"},
+    {"family":"int_alu","cls":"r2ur__noOR","settings":{},"profiles":["move32"],"native":false,"strength":3,"profile_mode":"full"},
     {"family":"control","cls":"ret__ABS","settings":{"Pp@not":"set","addr":"ABS","depth":"DEC"},"profiles":["control_flow_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"control","cls":"ret__ABS","settings":{"Pp@not":"set","addr":"ABS","depth":"NODEC"},"profiles":["control_flow_forms"],"native":true,"strength":3,"profile_mode":"full"},
     {"family":"control","cls":"ret__ABS","settings":{"Pp@not":"unset","addr":"ABS","depth":"DEC"},"profiles":["control_flow_forms"],"native":true,"strength":3,"profile_mode":"full"},

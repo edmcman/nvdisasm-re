@@ -81,6 +81,9 @@ block's warps once, executing the live lanes at their lowest PC in ascending lan
 `"seeded"` shuffles both orders reproducibly using `schedule_seed` (default `0x5a55`).
 Alternate schedules require launch scope. BAR.SYNC holds remain block-local, and WARPSYNC
 membership and collective operands remain warp-local. Outputs are read after every thread exits.
+When a lane completes plain R2UR or predicate-input ELECT, the scheduler publishes its uniform
+destination to every live lane in the same warp, including lanes that skipped the instruction
+or waited at another PC. Predicate writes follow each lane's execution guard.
 A launch uses one scheduler invocation regardless of host worker count; independent requests
 can execute concurrently. Memory resets for each request.
 

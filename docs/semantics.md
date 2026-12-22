@@ -624,7 +624,9 @@ limit. Several lowerings trade operation count for size to stay under it:
 - These mixed-register forms, uniform aliases, PRMT, FSEL and ordinary FMNMX pass value/dataflow tests
   on the nine architectures other than SM107.
 - Ordinary 32-bit IADD and VIADD are native; packed/saturating VIADD and its carry modes stay opaque.
-- R2UR is native for Pu = PT only.
+- Plain R2UR selects Ra from the lowest executing lane and writes that value to URd. Each
+  executing lane sets Pu when its own Ra differs from the selected value. Without a supplied
+  warp context, isolated execution models a single lane. OR and fill/broadcast are opaque.
 - Wide views containing the hardwired zero slot remain opaque (writing ordinary backing storage for a
   zero-register component would be wrong), except views starting at RZ/URZ itself, which keep all-zero
   semantics. Uniform wide views follow the same rule.
@@ -1382,10 +1384,14 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   - MATCH.ANY gives the active lanes holding the lane's value (U32, or U64's register pair); MATCH.ALL
     gives the active mask and Pu = 1 when they all agree (else 0, 0).
   - REDUX reduces Ra over the active lanes into URd (SUM/AND/OR/XOR, MIN/MAX signed with `.S32`).
-  - ELECT's leader is the lowest active lane of URa's mask (`~URa` with its invert bit, FLO's
-    `leading_zeros`); Pu = this lane leads and URd = the leader's lane id, following PTX
-    `elect.sync`. ELECT's `Pp` form and `.IGNOREKILL` are opaque.
-- Collectives in ordered bodies: SHFL, VOTE/VOTEU, MATCH, and REDUX use explicit capture, snapshot
+  - ELECT selects the lowest executing member. The URa form uses the register mask with its
+    optional inversion. The Pp form uses the ballot of Pp after inversion. URd receives the
+    elected lane ID and only the elected lane sets Pu. When the Pp form executes with an empty
+    ballot, URd is `0xffffffff` and the executing lanes clear Pu. `.IGNOREKILL` is opaque.
+  - Plain R2UR and predicate-form ELECT publish their uniform result to the live warp in
+    cooperative execution. The instruction guard still controls each lane's predicate write.
+- Collectives in ordered bodies: SHFL, VOTE/VOTEU, MATCH, REDUX, plain R2UR, and predicate-form
+  ELECT use explicit capture, snapshot
   reads or calculations, and release. Captures gather every participating lane's contribution before
   returning a snapshot; a later generation does not replace a retained snapshot. Each participant
   receives its own handle to the captured values; releasing one handle cannot invalidate another

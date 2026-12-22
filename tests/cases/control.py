@@ -12,7 +12,7 @@ def emulator_cases(c):
     c.add('s2ur_', dict(URd=8, SRa='SR_CTAID.X'), {'SR_CTAID.X':77},
           dict(UR8=77, __userops=["sass_ordered_block_barrier_wait_deferred"]),
           hardware={'adapter':'ctaid'})
-    c.add("r2ur__noOR", dict(URd=8, Ra=2, Pu=0), dict(R2=1), dict(__opaque="sass_opaque_R2UR"))
+    c.add("r2ur__OR", dict(URd=8, Ra=2, Pu=0), dict(R2=1), dict(__opaque="sass_opaque_R2UR"))
     # The physical branch adapter currently supports this exact displacement.
     c.add("bra_", dict(sImm=32), {}, dict(__counter=0x1030))
     c.add("bra_", dict(sImm=32, Pp=0), dict(P0=0), dict(__counter=0x1010))
