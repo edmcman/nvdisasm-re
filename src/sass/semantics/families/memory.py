@@ -67,7 +67,7 @@ def address(i):
     if i.has_operand("ad"): required(i, "ad", "IA")
     # sp2 (.LTC64B/.LTC128B/.LTC256B) is an L2 prefetch-size hint; it doesn't change the value.
     if i.has_operand("sp2"): i.ignore("sp2")
-    base = i.value("Ra", modifiers=False)
+    base = i.value("Ra|URa", modifiers=False)
     base = zext(base, 64) if base.w < 64 else base
     if i.has_operand("stride"):
         base = base * i.select_lookup_const("stride", {"X1": 1, "X4": 4, "X8": 8, "X16": 16}, 64)
@@ -143,7 +143,7 @@ def memory(i):
         addr = zext(trunc(addr, 32), 64)
     if space == "cbank":
         if not i.has_operand("Sa_bank"): unmodelled("bank")
-        addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(addr, 32), 64)
+        addr = constant_address(i, addr)
     if i.cls in ("stg_256_memdesc__Ra64", "ldg_256_memdesc__Ra64"):
         required(i, "sz", "256")
         body = i.body()
@@ -199,13 +199,20 @@ def memory(i):
     return body.block()
 
 
+def constant_address(i, offset):
+    return (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(offset, 32), 64)
+
+
 @family("ULDC")
 def uldc(i):
-    """URd = sz bits of constant bank Sa_bank at Sa_addr, sign- or zero-extended."""
-    if not i.has_operand("Sa") or i.kind("Sa") != "constant" or not i.has_operand("Sa_addr"): unmodelled("operand form")
+    """Load from a fixed constant bank at Sa_addr or URa + Sa_offset."""
+    match i.cls:
+        case "uldc_const__RCR": offset = zext(i.imm("Sa_addr"), 64)
+        case "uldc_ur_offset_": offset = address(i)
+        case _: unmodelled("operand form")
     w, signed = size(i)
     if w > i.width("URd"): unmodelled("size")
-    addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(zext(i.imm("Sa_addr"), 64), 32), 64)
+    addr = constant_address(i, offset)
     i.ignore("Sa")
     return i.assign_from_inputs(URd=extended(load("cbank", addr, w), i.width("URd"), signed))
 
