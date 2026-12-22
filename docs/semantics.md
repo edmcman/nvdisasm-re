@@ -111,6 +111,11 @@ assignments (`Move`), conditional blocks with typed results, atomic blocks, runt
 - Expressions in these bodies cannot read state; ordered bodies reject `bitvec.primitive`
   environment expressions. Temporaries have one definition, branch-local values escape only through
   declared results, and atomic blocks reject nesting, suspension, and external transfers.
+- A lifted `ReadMemory` or `WriteMemory` carries the decoded `semantics` and `scope` selectors when
+  its instruction defines them. `LDG.STRONG.SYS` and `STG.STRONG.SYS` carry `STRONG` and `SYS` on
+  their memory accesses alongside the address, space and width. Selectors absent from the encoding
+  class are `None`.
+  The existing `sass_memory_order` operation handles validation of the encoded memory controls.
 - A `temp` expression refers to an already bound temporary; it does not execute an operation.
   `Move(q0, 5)` binds the value, and `q0 + 1` uses it. The `Expr.op` field tags expression nodes,
   including constants and temporary references.
@@ -1541,9 +1546,10 @@ copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
   operations for state reads, reads with clearing, barrier copies, state imports, exit-PC writes,
   state writes, and barrier-source writes; captured numerical inputs and encoded state selectors are
   explicit. Cooperatively (`ordered_runtime.py`, `ordered_runtime.hpp`'s `convergence_mask`), BREAK,
-  BMOV reads with and without clearing, barrier copies and mode-0 state writes are supported; other
-  moves fault as unsupported. Standalone, BMOV to Rd reads `bmov(cbu_state, ...)`: the handler's value
-  for the state's encoding.
+  BMOV reads with and without clearing, clearing barrier copies and mode-0 immediate or
+  general-register writes to B0–B15 are supported. A general-register write takes its mask from
+  the lowest enabled lane. Standalone, BMOV to Rd reads `bmov(cbu_state, ...)`: the handler's
+  value for the state's encoding.
 - Standalone acknowledgement: outside cooperative execution, synchronization maps to effects
   `sass_prim_<op>(enable, inputs...)` (Pp or 1, then multi-valued selectors' encodings and operand
   values in md order; B0-B15 are not in the register model, so barrier registers are encoded

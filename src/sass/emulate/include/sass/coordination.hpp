@@ -65,7 +65,8 @@ struct Coordination {
   std::map<uint32_t, GenerationPtr> barriers;
   std::multimap<uint32_t, ConvergencePtr> convergences;
 
-  std::map<uint32_t, uint32_t> moving;
+  struct ConvergenceMove { uint32_t remaining, value = 0; };
+  std::map<uint32_t, ConvergenceMove> moving;
 
   std::vector<uint32_t> limits;
   uint32_t available[4]{};
@@ -317,9 +318,11 @@ struct Coordination {
     }
     if (operation == 0 || operation == 3) return mask;
     // Commit a warp-wide BMOV after every executing lane has read the old mask.
-    auto &remaining = moving.try_emplace(key, active).first->second;
-    remaining &= ~bit;
-    if (remaining) return mask;
+    auto &move = moving.try_emplace(key, ConvergenceMove{active}).first->second;
+    if (operation == 2 && bit == (active & -active)) move.value = value;
+    move.remaining &= ~bit;
+    if (move.remaining) return mask;
+    value = move.value;
     moving.erase(key);
     for (auto it = first; it != last; ++it) it->second->ready = true;
     convergences.erase(first, last);

@@ -109,6 +109,10 @@ class Lifted(Instruction):
         name = self.resolve(names); self.asked.add(name)
         return bitvec.const(self.env.get(name, 0), w)
 
+    def memory_qualifiers(self):
+        return {qualifier: str(self.select_fork(name)) for name, qualifier in
+                (("sem", "semantics"), ("sco", "scope")) if name in self.k.operand_types}
+
     def control(self, name, w=32):
         super().control(name, w)
         return bitvec.const(self.env[name], w)

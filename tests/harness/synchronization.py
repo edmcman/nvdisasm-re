@@ -62,6 +62,62 @@ skip:
 MOV R8, 3;
 done:
 '''
+BMOV_RESTORE = '''
+BSSY B10, done;
+BSSY B11, done;
+@P0 BREAK B10;
+@!P0 BREAK B11;
+BMOV.32.CLEAR R9, B11 @sched(dst_wr_sb=0);
+BMOV.32.CLEAR R10, B10 @sched(dst_wr_sb=1);
+BMOV.32 B10, R9;
+@P0 BSYNC B10;
+WARPSYNC 0xffffffff;
+BMOV.32 R11, B10 @sched(dst_wr_sb=2);
+BMOV.32 B10, R10;
+@!P0 BSYNC B10;
+WARPSYNC 0xffffffff;
+BMOV.32 R12, B10 @sched(dst_wr_sb=3);
+LOP3.LUT R8, R11, R12, RZ, 0xfe, !PT;
+@P0 IADD3 R8, R8, 7, RZ;
+@!P0 IADD3 R8, R8, 5, RZ;
+done:
+'''
+
+
+def bmov_cases():
+    read = 'BMOV.32.CLEAR R8, B10 @sched(dst_wr_sb=0);'
+    varied = 'BMOV.32 B10, 0x33; IADD3 R9, R0, 0x100, RZ;'
+    return (
+        ('lowest', f'{varied} BMOV.32 B10, R9; {read}', (0x100,)),
+        ('odd', f'{varied} @P0 BMOV.32 B10, R9; {read}', (0x101,)),
+        ('even', f'{varied} @!P0 BMOV.32 B10, R9; {read}', (0x100,)),
+        ('disabled', f'{varied} @!PT BMOV.32 B10, R9; {read}', (0x33,)),
+        ('zero', f'{varied} BMOV.32 B10, RZ; {read}', (0,)),
+        ('full_mask', f'MOV R9, 0xffffffff; BMOV.32 B10, R9; {read}', (0xffffffff,)),
+        ('divergent', f'''{varied}
+ISETP.GE.U32.AND P2, PT, R0, 5, PT;
+@!P2 BRA skip;
+BMOV.32 B10, R9;
+skip:
+WARPSYNC 0xffffffff;
+{read}''', (0x105,)),
+        ('restore', BMOV_RESTORE, (5, 7)),
+    )
+
+
+def bmov_fixtures(arch):
+    for name, body, pattern in bmov_cases():
+        binary = image(body, arch)
+        template = gpu.Template(binary, 'synchronize')
+        writes = tuple(pc for pc in range(0, len(template.code), 16)
+                       if template.decoded(pc).klass.name == 'bmov_pquad__RRR')
+        assert writes
+        for lanes in (16, 32):
+            yield gpu.Fixture(f'sync_bmov_{name}_{lanes}', binary, 'synchronize', bytes(12 * lanes),
+                              [pattern[i % len(pattern)] for i in range(lanes)], block=lanes,
+                              scope='launch', exit=True, modes=('exact', 'readable'),
+                              targets=('BMOV', 'BSYNC') if name == 'restore' else ('BMOV',),
+                              visited=() if name == 'disabled' else writes)
 COUNTED = '''
 ISETP.LT.U32.AND P2, PT, R0, 32, PT;
 @!P2 BRA upper;
@@ -106,6 +162,7 @@ COUNTED_DEFERRED = COUNTED_REGISTERS.replace('BAR.SYNC ', 'BAR.SYNC.DEFER_BLOCKI
 
 def image(body, arch='SM89', name='synchronize', global_index=False):
     address = '[R20.64]' if arch == 'SM89' else 'desc[UR4][R20.64]'
+    if arch != 'SM89': body = body.replace('WARPSYNC 0xffffffff;', 'WARPSYNC.ALL PT;')
     index = f'''S2R R10, SR_CTAID.X @sched(dst_wr_sb=0);
 IMAD R0, R10, c[0x0][{launch.LAUNCH_LAYOUT[arch][0]}], R0;''' if global_index else ''
     return assemble_cubin(f'''.target {arch}
@@ -179,7 +236,7 @@ def fixtures(arch):
     return [gpu.Fixture('sync_' + name, image(body, arch), 'synchronize', bytes(12 * len(expected)),
                         expected, block=len(expected), scope='launch', exit=True,
                         targets=targets, modes=('exact', 'readable'))
-            for name, body, expected, targets in cases] + [
+            for name, body, expected, targets in cases] + list(bmov_fixtures(arch)) + [
         gpu.Fixture(f"sync_deferred_branch_{cond.lower()}", image(deferred_branch(cond), arch),
                     "synchronize", bytes(12 * 32), deferred_branch_outputs(cond),
                     block=32, scope="launch", exit=True,

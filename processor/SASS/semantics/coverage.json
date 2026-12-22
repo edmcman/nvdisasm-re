@@ -43448,8 +43448,9 @@
         "reference": 54
       },
       "BMOV": {
+        "gpu": 3,
         "none": 6,
-        "reference": 15
+        "reference": 12
       },
       "BMSK": {
         "gpu": 10
@@ -43638,8 +43639,8 @@
         "gpu": 20
       },
       "ISETP": {
-        "gpu": 524,
-        "none": 916
+        "gpu": 525,
+        "none": 915
       },
       "JMP": {
         "none": 24,
@@ -43771,8 +43772,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 700,
-        "none": 2846,
+        "gpu": 702,
+        "none": 2844,
         "reference": 438
       },
       "STL": {
@@ -44429,10 +44430,10 @@
       }
     },
     "evidence": {
-      "gpu": 656,
+      "gpu": 658,
       "none": 17,
       "ptxas": 4,
-      "reference": 74
+      "reference": 72
     },
     "opaque_operations": {
       "call_rel__RRR": "relative register target",
@@ -44537,7 +44538,8 @@
         "reference": 17
       },
       "BMOV": {
-        "reference": 14
+        "gpu": 2,
+        "reference": 12
       },
       "BMSK": {
         "gpu": 5
@@ -45977,8 +45979,9 @@
         "reference": 54
       },
       "BMOV": {
+        "gpu": 3,
         "none": 6,
-        "reference": 15
+        "reference": 12
       },
       "BMSK": {
         "gpu": 10
@@ -46168,8 +46171,8 @@
         "gpu": 20
       },
       "ISETP": {
-        "gpu": 524,
-        "none": 916
+        "gpu": 525,
+        "none": 915
       },
       "JMP": {
         "none": 24,
@@ -46301,8 +46304,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 700,
-        "none": 2846,
+        "gpu": 702,
+        "none": 2844,
         "reference": 438
       },
       "STL": {
@@ -46959,10 +46962,10 @@
       }
     },
     "evidence": {
-      "gpu": 656,
+      "gpu": 658,
       "none": 17,
       "ptxas": 4,
-      "reference": 74
+      "reference": 72
     },
     "opaque_operations": {
       "call_rel__RRR": "relative register target",
@@ -47067,7 +47070,8 @@
         "reference": 17
       },
       "BMOV": {
-        "reference": 14
+        "gpu": 2,
+        "reference": 12
       },
       "BMSK": {
         "gpu": 5

@@ -189,3 +189,13 @@ joined:
 ])
 def test_warp_barrier_mask(body, expected):
     compare(request(body), [expected] * 32, 'SM89')
+
+
+@pytest.mark.parametrize('arch', ['SM89', 'SM90'])
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+@pytest.mark.parametrize('name,body,pattern', synchronization.bmov_cases(),
+                         ids=[name for name, _, _ in synchronization.bmov_cases()])
+def test_register_barrier_write(arch, order, name, body, pattern):
+    threads = 16 if name == 'full_mask' else 32
+    compare(request(body, threads, threads, order, arch),
+            [pattern[i % len(pattern)] for i in range(threads)], arch)

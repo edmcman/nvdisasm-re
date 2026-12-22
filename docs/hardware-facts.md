@@ -935,6 +935,23 @@ although selected word 6 needs 28 bytes. Neither establishes masked read behavio
 access rule comes from PTX and the compiler trace in
 [the ptxas notes](../research/ptxas/ptxas-finalizer-notes.md). No SM75 or SM120 hardware was used.
 
+### System-scope global loads
+
+On the SM89 RTX 4070 Laptop GPU (Linux driver 595.112.07), 84 autocase
+observations matched independent references for aligned `LDG.STRONG.SYS` at
+8, 16, 32, 64 and 128 bits. They cover base-plus-offset addresses with
+implicit or explicit descriptors, register-plus-uniform addresses, and
+uniform-only addresses.
+The cases exercise load and instruction predication, signed narrow loads
+and destination/address aliasing.
+
+ptxas 13.0.88 emitted the same SM89 `LDG.E.STRONG.SYS` word for 32-bit
+volatile, relaxed-system and acquire-system PTX loads. The acquire sequence
+also emitted `CCTL.IVALL`. The handoff kernels in
+[`strong_sys.cu`](../tests/kernels/strong_sys.cu) use that sequence to read a
+published payload within a CTA and across two CTAs. The relaxed consumer
+checks the flag alone. Both participant assignments passed on SM89.
+
 ### Cache control
 
 Sources, compiler hashes, decoded words and observations are in `research/additional-opcodes/`.
@@ -1169,6 +1186,13 @@ The hardware enable condition and behavior in modern GLSL fragment shaders remai
   lanes. With only odd lanes executing BMOV.32.CLEAR RZ, B0, the next read returns zero in every
   lane. A clearing copy from B0 to B1 preserves all 32 set bits. The disjoint BSSY fixture also
   passes.
+- General-register BMOV writes to B10 use the lowest enabled lane on SM89 (RTX 4070 Laptop GPU,
+  Linux driver 595.112.07). With inputs `0x100 + lane`, all or even lanes select `0x100`, odd
+  lanes select `0x101`, and branching around the write in lanes 0–4 selects `0x105`.
+  A disabled write preserves the mask, RZ clears it, and all 32 bits read back in a 16-lane
+  block. The save/clear/install/BSYNC/restore fixtures exercise alternating odd/even masks in
+  both 16- and 32-lane blocks and observe both post-BSYNC readbacks clearing. Run the GPU
+  fixtures in `tests/harness/synchronization.py` to reproduce.
 - Deferred barriers: `research/deferred_barrier.py` compiles the divergent timing kernels in
   `tests/kernels/deferred_barrier.cu`, verifies the compiler's DEFER_BLOCKING encoding, then
   compares patches retaining the original scheduling controls except where named.
