@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 1188644,
-    "unresolved_semantics": 371387,
-    "requirements": 208522,
-    "generated": 15556,
-    "covered_requirements": 184364,
-    "blocked": 24158,
+    "unresolved_semantics": 371379,
+    "requirements": 208530,
+    "generated": 15557,
+    "covered_requirements": 184365,
+    "blocked": 24165,
     "manual": 0
   },
   "gaps": [
@@ -443,7 +443,8 @@
     {
       "cls": "cgaerrbar_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "clmad__RRR_RRR",
@@ -2769,11 +2770,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "preexit_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "qspc__RaNonRZ",
       "count": 2,
       "reason": "unresolved semantics"
@@ -3156,13 +3152,20 @@
     },
     {
       "cls": "ucgabar_arrive_",
-      "count": 2,
+      "count": 1,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "ucgabar_arrive_",
+      "count": 1,
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "ucgabar_wait_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "uclea__Imm",
@@ -3252,22 +3255,26 @@
     {
       "cls": "usetmaxreg__Ib_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__Ib_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetshmsz__FLUSH",

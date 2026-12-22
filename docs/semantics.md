@@ -1560,6 +1560,36 @@ copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
   executes, once per lane. Python/native, both Ghidra modes, formal environment transcripts, and SM89
   hardware pass.
 
+### PREEXIT and dependent grids
+
+`PREEXIT` is the producer side of [programmatic dependent launch](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/programmatic-dependent-launch.html).
+The CUDA device header maps `cudaTriggerProgrammaticLaunchCompletion()` to PTX
+`griddepcontrol.launch_dependents` and `cudaGridDependencySynchronize()` to
+`griddepcontrol.wait`. The compiler emits PREEXIT and ACQBULK respectively
+(see `research/ptxas/ptxas-finalizer-notes.md`).
+
+Under the [PTX contract](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol),
+the first enabled trigger in a thread block counts for that block. Repeats have
+no additional effect. Once every producer block has triggered or completed, a
+designated dependent grid may start. Overlap is optional. A preceding system-scope
+release fence synchronizes with dependent start, as does a GPU-scope release
+fence within the same memory synchronization domain. The trigger alone cannot
+publish subsequent stores or satisfy the consumer's ACQBULK.
+
+On SM90, SM100, SM101, SM103, SM107 and SM120 the operand-free `preexit_`
+class emits the ordered `grid_trigger` effect. It reads `memory_order` to
+preserve ordering with preceding fences and writes `grid_triggers`. The
+instruction guard gates the deferred block barrier wait (PREEXIT is a
+decoupled instruction) and the trigger. Encoded scoreboard waits apply even
+when the guard is false.
+
+The isolated emulator has no dependent grids. Execution falls through with
+unchanged data and predicates. Python records each enabled trigger, including
+repeats. A concurrent scheduler would count only the first per block.
+SM90 hardware confirms standalone execution, predication and these launch rules
+([observations](hardware-facts.md#dependent-grids)). The deferred block barrier
+wait is unverified on hardware.
+
 ### ACQBULK and prerequisite grids
 - `ACQBULK` implements PTX `griddepcontrol.wait`: the executing thread waits for all prerequisite grids
   in flight to finish and for their memory operations to be performed and visible to the current
@@ -1580,8 +1610,8 @@ copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
   writes before returning. The built-in runtime never completes unrelated async-copy queues.
 - Reference cases cover active/inactive and inverted guards, completed and pending prerequisites,
   unchanged registers, and the explicit acquire event. The SM90 whole-kernel fixture covers standalone
-  execution only; concurrent programmatic dependent launches and hardware memory visibility remain
-  unverified. The PTX mapping, negative bulk-wait controls and corpus provenance are in
+  execution, and a dependent launch on SM90 confirms that ACQBULK waits for the producer to finish
+  ([observations](hardware-facts.md#dependent-grids)). The PTX mapping, negative bulk-wait controls and corpus provenance are in
   `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
   [PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).
 

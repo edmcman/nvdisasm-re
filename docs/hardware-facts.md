@@ -13,7 +13,7 @@ Provenance:
 |---|---|---|---|
 | SM89 | NVIDIA GeForce RTX 4070 Laptop GPU | driver 580.178.04, CUDA driver API 13.0 | Every SM89 observation. Runs from 2026-10-29 on initialize CUDA with locally extracted, checksum-verified `libnvidia-compute-580` 580.178.04-1ubuntu1 libraries (the "private driver-library environment"; system packages and the running kernel unchanged). |
 | SM90 | NVIDIA H100 NVL (two devices; device ordinal 0 used) | driver 610.57.04 | Runner validation and MUFU cross-check (2026-10-22), LEPC. |
-| SM90 | Bayer's H100 NVL | CUDA driver API 13.3 | Memory/atomic/async rerun (2026-12-11). |
+| SM90 | Bayer's H100 NVL | CUDA driver API 13.3 | Memory/atomic/async rerun (2026-12-11), dependent grids (2026-12-22). |
 
 Fixture and compiler probes use nvcc/ptxas 13.0.88 (`-O3`, without fast math, unless stated); the
 cache-control compiler probes use ptxas 13.4.92; decoding uses nvdisasm 13.4.92. "Discovery"
@@ -985,6 +985,34 @@ Other architectures have compiler/specification evidence, not these SM89 observa
   timing are not simulated. Other cache selectors and whole-cache operations are unresolved.
 
 ## Warps, threads and control flow
+
+### Dependent grids
+
+On 2026-12-22, Bayer's H100 NVL (CUDA driver API 13.3) ran a two-block producer
+and a one-block consumer in one stream (`test_dependent_launch_gpu` in
+[`tests/test_grid_dependencies.py`](../tests/test_grid_dependencies.py)). The
+consumer launch allowed programmatic stream serialization, except in the
+ordinary-launch control. The producer ran for 20 ms. Each case gave the same
+result in 50 launches:
+
+| Producer | Consumer started |
+|---|---|
+| No PREEXIT, or every PREEXIT predicated off | after the producer finished |
+| Both blocks trigger at the start | about 20 ms before the producer finished |
+| One block triggers at the start, the other exits without triggering | about 20 ms before the producer finished |
+| One block triggers at the start, the other after 10 ms | after the second block's trigger, 10 ms before the producer finished |
+| As above, with the first block triggering twice | after the second block's trigger: repeats do not count for another block |
+| Both blocks trigger at the start, one again after 10 ms | about 20 ms before the producer finished: the first trigger counts |
+| Both blocks trigger, ordinary consumer launch | after the producer finished |
+
+In every launch, the consumer's ACQBULK completed after the producer's last
+timestamp, and the loads after it returned the producer's final writes. When the
+second block triggered late, the consumer also saw the atomic write that block
+made before its system-scope fence and trigger.
+
+A kernel's first launch waits for the producer even when overlap is allowed, so
+the test runs the consumer once beforehand. PTX makes overlap optional; these
+starts describe an otherwise idle device.
 
 ### SM90 register allocation
 

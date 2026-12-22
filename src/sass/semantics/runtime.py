@@ -60,6 +60,9 @@ class Runtime:
                 raise UnsupportedSemantics('ERRBAR with pending asynchronous error is unsupported')
             self.events.append(dict(op='ERRBAR'))
             return 0
+        if name=='sass_grid_trigger':
+            self.events.append(dict(op='grid_trigger'))
+            return 0
         if name=='sass_grid_wait':
             if not self.context.get('grid_dependencies_complete',True):
                 raise UnsupportedSemantics('prerequisite grids are incomplete; concurrent grid execution is unsupported')

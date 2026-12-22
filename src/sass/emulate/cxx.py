@@ -159,8 +159,8 @@ class Lower:
             self.emit(f"sass::check(sass::prim::memory_descriptor({', '.join(self.value(a) for a in args)}));")
         elif name == "sass_error_barrier":
             self.emit('if (c.env.pending_error) throw sass::Fault{"ERRBAR with pending asynchronous error is unsupported"};')
-        elif name == "sass_grid_wait":
-            self.emit('sass::grid_wait(c);')
+        elif name in ("sass_grid_wait", "sass_grid_trigger"):
+            self.emit(f'sass::{name.removeprefix("sass_")}(c);')
         elif name == "sass_fence":
             sem, scope = (self.value(a) for a in args)
             self.emit(f"if ({sem} > 2 || {scope} > 3) throw sass::Fault{{\"invalid fence controls\"}};")

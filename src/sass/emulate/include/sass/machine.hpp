@@ -123,6 +123,8 @@ struct Atomic {
   ~Atomic() { if (held) context.m.atomic_owner = nullptr; }
 };
 
+inline void grid_trigger(const Ctx &) {} // Isolated launches have no dependents.
+
 inline void grid_wait(const Ctx &c) {
   if (c.env.grid_dependencies_pending)
     throw Fault{"prerequisite grids are incomplete; concurrent grid execution is unsupported"};

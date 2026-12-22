@@ -82,6 +82,7 @@ Arguments and results are bit vectors of the stated width or typed opaque handle
 | `convergence_state_write` | bits32, bits32, bits32 | — | environment | convergence, events | no | Write the captured value to the explicit convergence-state selector with the explicit predicate-quad mode in the standalone environment. |
 | `convergence_barrier_write` | bits32, bits32, bits32 | — | environment | convergence, events | no | Write the explicit source barrier to the explicit convergence-state selector with the explicit predicate-quad mode in the standalone environment. |
 | `dependency_wait` | bits6 | — | dependencies, async | async, shared | no | Complete work in the explicitly encoded dependency slots synchronously in the CPU model. |
+| `grid_trigger` | — | — | memory_order | grid_triggers | no | Signal that this block permits dependent grids to start early without completing the grid. |
 | `grid_wait` | — | — | grid_dependencies | memory_order | no | Wait for all prerequisite grids to complete and make their memory operations visible to this grid. |
 | `memory_fence` | bits32, bits32 | — | — | memory_order | no | Apply the explicitly selected fence semantics and memory scope. |
 | `memory_order_1` | bits32 | — | — | memory_order | no | Validate the class and its encoded memory controls. |
