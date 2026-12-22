@@ -1592,7 +1592,9 @@ when the guard is false.
 The isolated emulator has no dependent grids. Execution falls through with
 unchanged data and predicates. Python records each enabled trigger, including
 repeats. A concurrent scheduler would count only the first per block.
-Hardware execution and concurrent launch behavior remain unverified.
+SM90 hardware confirms standalone execution, predication and these launch rules
+([observations](hardware-facts.md#dependent-grids)). The deferred block barrier
+wait is unverified on hardware.
 
 ### ACQBULK and prerequisite grids
 - `ACQBULK` implements PTX `griddepcontrol.wait`: the executing thread waits for all prerequisite grids
@@ -1614,8 +1616,8 @@ Hardware execution and concurrent launch behavior remain unverified.
   writes before returning. The built-in runtime never completes unrelated async-copy queues.
 - Reference cases cover active/inactive and inverted guards, completed and pending prerequisites,
   unchanged registers, and the explicit acquire event. The SM90 whole-kernel fixture covers standalone
-  execution only; concurrent programmatic dependent launches and hardware memory visibility remain
-  unverified. The PTX mapping, negative bulk-wait controls and corpus provenance are in
+  execution, and a dependent launch on SM90 confirms that ACQBULK waits for the producer to finish
+  ([observations](hardware-facts.md#dependent-grids)). The PTX mapping, negative bulk-wait controls and corpus provenance are in
   `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
   [PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).
 
