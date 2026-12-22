@@ -1340,3 +1340,94 @@ dispatch 25 cubin, 0xf0 computes c[0][0x168] + CTAID.X * 0x400 in
 R2:R3. The copies at 0x110 and 0x120 form R26:R27. The U.128 load at
 0x150 adds 0x70. FFMAs at 0x390, 0x3d0, 0x3e0 and 0x430 consume
 R15, R14, R13 and R12 respectively. The address is uniform within a CTA.
+
+## Cluster barrier selection
+
+Compile `tests/ptx/ucgabar/exchange.ptx` with `ptxas -arch=sm_90` and inspect
+`nvdisasm -c`. CUDA 13.0.88 emits a test for 1 at c[0][0x140] selecting
+`MEMBAR.ALL.GPU`, `ERRBAR`, `CGAERRBAR`, `UCGABAR_ARV` and then
+`UCGABAR_WAIT`, `CCTL.IVALL`. The other path uses `BAR.SYNC.DEFER_BLOCKING 0`.
+For sm_100, sm_103 and sm_120 the comparison uses c[0][0x36c].
+The cubin's per-entry attribute 0x3d contains the three little-endian uint32
+dimensions of `.reqnctapercluster`. Even a fixed two-block cluster retains the branch.
+
+In SM90 controls, changing arrival to `.relaxed` removes the three preceding
+fences and leaves the same arrival mnemonic. Adding `.aligned` to both instructions
+does not select SYNCALL. These sequences establish neither the meaning of SYNCALL
+nor the behavior of pending cluster errors.
+
+## Cluster state during preemption
+
+The CUDA 13.0.88 ptxas final encoder uses Mercury classes 0x171 through 0x174.
+The SM100 exchange probe reaches 0x171 (keys 00/05, handler 0x1a82fc0) and
+0x174 (00/02, 0x1a831d0). At the first handler, 0x10be760 reads the low two
+bits of the instruction's +0x30 field and adds 0x7dd. The converter at 0x10b4920
+maps 0x7de to 0 and 0x7df to 1. The handler shifts the result left eight
+bits into the high half of the 128-bit word.
+
+To reproduce the selector control, use a fresh directory and run the probe
+twice, omitting the three breakpoint commands for the ordinary capture.
+Use a different output stem for each run.
+
+```sh
+stem=$(mktemp -d)/probe
+PTXAS_CAPTURE=$stem.jsonl nice gdb -q -nx -batch \
+  -ex 'source research/ptxas/capture_finalizer.py' \
+  -ex 'break *0x1a82fc0' -ex run \
+  -ex 'set *(unsigned int*)($rsi+0x30)=2' -ex continue \
+  --args /usr/local/cuda-13.0/bin/ptxas -arch=sm_100 tests/ptx/ucgabar/exchange.ptx -o "$stem.cubin"
+python3 research/ptxas/validate_capture.py "$stem.jsonl" "$stem.cubin"
+```
+
+For the ordinary run keep `-ex run` and omit the breakpoint, assignment and
+continue. Both captures matched all 48 instructions. Changing selector 1 to 2
+at the encoder changed only byte 0x179 of the kernel text, from 00 to 01.
+At PC 0x170 this is bit 72, UCGABAR_ARV.SYNCALL. The modified word is a
+synthetic compiler control. The PTX probe does not request SYNCALL.
+
+The static directory entries for GET and SET are 0x172 and 0x173 (both
+00/02). Their SM90 handlers are 0x1a83060 and 0x1a83110, and the SM100
+handlers are 0x12c29b0 and 0x12c2a60. The register index starts at bit 16
+for GET and bit 32 for SET (six bits on SM90, eight on SM100). The canonical
+md names are `__HIR0X1F2` and `__HIR0X1F3`, with alternate names UCGABARGET
+and UCGABARSET. Both have a 32-bit operand. The md sets MASK_INSTR_PREDICATE
+for these forms and for SYNCALL. nvdisasm 13.4.92 omits their instruction
+text in the SM90 raw stream even though `-hex` prints the words. This flag
+alone gives no execution rule for a false uniform predicate.
+
+### Driver evidence
+
+Run `nice uv run python research/ptxas/cluster_context.py /lib/x86_64-linux-gnu/libcuda.so.1`.
+The script reads embedded CUDA ELF text without executing it. In Linux
+libcuda.so.595.112.07 (SHA256
+`db145da485aa101c8a99c8304825703540c8ee94ae4548a230dc8d45402523d9`),
+five pairs each target SM90, SM100, SM103, SM110, SM120 and SM121. The
+decoder uses its SM101 and SM120 aliases for SM110 and SM121 respectively.
+All 30 pairs use the same order. The first SM90 ELF starts at file offset
+0x272c1fc. PCs below are relative to each named section.
+
+| Section | PC | Operation |
+|---|---|---|
+| `.text.cilp_traphandler_save` | 0x9a0 | UCGABAR_ARV.SYNCALL |
+| save | 0x1aa0 | UCGABAR_WAIT |
+| save | 0x1ab0 | GET UR7, then MOV R8, UR7 |
+| save | 0x1af0 | Elected lane stores R8 at UR4 + 0x17c |
+| `.text.cilp_traphandler_restore` | 0x9d0 | Load R8 from UR4 + 0x17c, then R2UR UR7, R8 |
+| restore | 0x9f0 | SET UR7 |
+| restore | 0xa00 | BPT.DRAIN |
+| restore | 0xa10 | UCGABAR_ARV.SYNCALL |
+| restore | 0x1a20 | UCGABAR_WAIT |
+
+The guards test bit 31 of SR_GpcLocalCgaId and branch around the cluster
+operations when clear. The cluster instructions themselves use UPT. In this
+SM90 pair the address calculations at save +0x510 and restore +0x300 add
+`SR_VIRTUALSMID * 0x85620 + 0x79010 + ((SR_VIRTID >> 8) & 0x7f) * 0x2d0`
+to the incoming base before copying the pointer to UR4:UR5. The handler
+copies the saved word unchanged. It does not inspect any of its bits.
+
+This establishes a per-warp context save/restore use for GET and SET and a
+split rendezvous around preemption work. A future preemption model needs
+to preserve the interrupted warp's barrier state across that rendezvous.
+The sequence cannot distinguish a separate hardware barrier from a special
+mode of the application barrier. It also leaves the saved word's fields,
+the effect of writing an arbitrary value and non-UPT participation open.

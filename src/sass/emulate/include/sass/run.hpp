@@ -47,7 +47,7 @@ struct Launch {
   uint64_t first, last, block, max_steps, traced;   // [first, last): threads (model 1) or block-aligned threads (model 2)
   const Memory *image;
   const Seed *seeds;
-  uint32_t nseeds, block_dims[3], grid_dims[3], tid[3], ctaid[3], laneid, scope, reverse, register_count;
+  uint32_t nseeds, block_dims[3], grid_dims[3], cluster_dims[3], tid[3], ctaid[3], laneid, scope, reverse, register_count;
   const Environment *env;
   uint64_t count, out_address, out_size, out_stride;   // count: the launch's threads
   uint8_t *outputs;   // (last - first) * out_size bytes
@@ -322,6 +322,10 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     Memory &global = global_memory ? *global_memory : storage;
     global.base = l.image;
     const uint64_t n = (l.last - l.first + l.block - 1) / l.block;
+    const auto *dims = l.cluster_dims;
+    const uint64_t volume = uint64_t(dims[0]) * dims[1] * dims[2];
+    const uint64_t members = volume * l.block;
+    std::vector<Cluster> clusters(volume ? n / volume : 0, Cluster{members, members});
     std::vector<Block> blocks(n);
     std::mt19937 random(l.reverse > 1 ? l.reverse - 2 : 0);
     const auto order = [&](size_t count) {
@@ -337,6 +341,15 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       const uint64_t first = l.first + j * l.block;
       b.lanes.resize(std::min(first + l.block, l.last) - first);
       b.coordination.reset(uint32_t(b.lanes.size()), l.register_count);
+      if (volume) {
+        uint64_t rank = j, id = 0, stride = 1;
+        for (unsigned axis = 0; axis < 3; ++axis) {
+          id += rank % l.grid_dims[axis] / dims[axis] * stride;
+          rank /= l.grid_dims[axis];
+          stride *= l.grid_dims[axis] / dims[axis];
+        }
+        b.coordination.cluster = &clusters[id];
+      }
       for (uint64_t k = 0; k < b.lanes.size(); ++k) {
         start(b.lanes[k], first + k);
         b.lanes[k].local.base = l.image;

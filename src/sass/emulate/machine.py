@@ -122,6 +122,13 @@ class Coordination:
         result = function(*arguments, message, MESSAGE)
         if result: raise UnsupportedSemantics(message.value.decode())
 
+    def has_cluster(self): return bool(self.lib.sass_has_cluster(self.state))
+
+    def begin_cluster(self, wait):
+        self.checked(self.lib.sass_cluster_begin, self.state, self.participant, wait)
+
+    def poll_cluster(self): return bool(self.lib.sass_cluster_poll(self.state, self.participant))
+
     def register_allocation(self, operation, target=0):
         value = ctypes.c_uint32()
         self.checked(self.lib.sass_register_allocation, self.state, self.participant, operation, target, ctypes.byref(value))
@@ -279,6 +286,9 @@ class Library:
         lib.sass_async_wait_slots.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
         lib.sass_async_ready.argtypes = [ctypes.c_void_p, ctypes.POINTER(AsyncCopy), ctypes.c_size_t]
         lib.sass_async_ready.restype = ctypes.c_size_t
+        lib.sass_cluster_begin.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_size_t]
+        lib.sass_cluster_poll.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        lib.sass_has_cluster.argtypes = [ctypes.c_void_p]
         lib.sass_coordination_new.argtypes, lib.sass_coordination_new.restype = [ctypes.c_uint32], ctypes.c_void_p
         lib.sass_register_allocation.argtypes = [ctypes.c_void_p, *([ctypes.c_uint32] * 3),
                                                  ctypes.POINTER(ctypes.c_uint32), ctypes.c_char_p, ctypes.c_size_t]

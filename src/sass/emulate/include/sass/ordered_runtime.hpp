@@ -175,6 +175,18 @@ struct SchedulerRuntime : Runtime {
     const auto arity = [&](size_t count) {
       if (a.size() != count) throw Fault{"runtime argument arity mismatch"};
     };
+    if (name == "cluster_error_barrier" || name == "cluster_arrive" || name == "cluster_wait") {
+      arity(0);
+      if (!has_coordination() || !coordination().cluster) throw Fault{"cluster launch context required"};
+      if (name == "cluster_error_barrier") {
+        if (context->env.pending_error) throw Fault{"CGAERRBAR with pending asynchronous error is unsupported"};
+        return {};
+      }
+      auto &state = coordination();
+      const auto index = block_participant();
+      state.begin_cluster(index, name == "cluster_wait");
+      return pending([&state, index] { return Reply{state.poll_cluster(index) ? Complete : Suspended}; });
+    }
     if (name == "block_barrier_arrive_implicit" || name == "block_barrier_arrive_counted") {
       const bool implicit = name == "block_barrier_arrive_implicit";
       arity(implicit ? 3 : 4);

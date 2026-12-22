@@ -1495,6 +1495,26 @@ copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
   schedules in Python/native and both Ghidra modes on SM89/SM90. VOTE is not DECOUPLED in these
   machine descriptions and keeps its full executing cohort. These tests preserve the software model;
   they do not establish hardware behavior for partially predicated barriers.
+- UCGABAR_ARV and UCGABAR_WAIT implement the ordinary compiler-emitted pair on
+  SM90, SM100, SM101, SM103, SM107 and SM120. The model follows
+  [PTX barrier.cluster](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#parallel-synchronization-and-communication-instructions-barrier-cluster)
+  and compiler output. Hardware behavior remains unverified. A false uniform guard
+  skips participation. Both operations rendezvous the warp's live lanes. Arrival
+  permits work before wait. Wait requires the cluster's non-exited threads to have
+  arrived. A wait without arrival or another arrival before consuming the previous
+  generation is outside the supported protocol. See [launch geometry](emulation.md#thread-block-clusters).
+  NVIDIA's [preemption handlers](../research/ptxas/ptxas-finalizer-notes.md#cluster-state-during-preemption)
+  bracket context save and restore with UCGABAR_ARV.SYNCALL (bit 72) and UCGABAR_WAIT.
+  GET (`__HIR0X1F2`) exports one 32-bit word per warp after the save-side wait.
+  SET (`__HIR0X1F3`) imports that word before the restore-side arrival. Its bit
+  layout and the effect of SYNCALL on an interrupted application barrier remain
+  unresolved. All three forms stay opaque. The scheduler generation number is
+  internal to the emulator and has no established mapping to GET's value.
+  The arrival itself has no release selector. Ordinary pre-arrival writes are visible
+  after a release/wait sequence in the sequentially consistent emulator. This model
+  cannot test weak outcomes for relaxed arrivals, accesses between arrival and wait,
+  or asynchronous transfers. CGAERRBAR accepts only a cluster launch with no pending
+  error. Error propagation is unresolved.
 - WARPSYNC: immediate, register and uniform-register classes use ordered arrival, wait and ticket
   release. The body captures Pp and the mask after its deferred barrier gate, then enters the protocol
   only when Pp is true. SM90's `.ALL` supplies the explicit full mask. Following CUDA's `__syncwarp`
