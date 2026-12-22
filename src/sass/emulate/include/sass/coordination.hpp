@@ -47,7 +47,44 @@ struct Coordination {
 
   std::map<uint32_t, uint32_t> moving;
 
-  void reset(uint32_t count) {
+  std::vector<uint32_t> limits;
+  uint32_t available[4]{};
+  bool allocation_applied = false, allocation_success = false;
+  uint32_t allocation_target = 0;
+  bool allocation_increase = false;
+
+  uint32_t register_limit(uint32_t index) const {
+    if (index / 32 >= limits.size()) throw Fault{"register allocation context required"};
+    return limits[index / 32];
+  }
+  bool set_max_registers(uint32_t index, uint32_t target, bool increase) {
+    const auto current = register_limit(index);
+    if (target < 24 || target > 256) throw Fault{"unsupported USETMAXREG limit"};
+    if (increase ? target < current : target > current) throw Fault{"invalid USETMAXREG direction"};
+    // The scheduler executes the participating lanes of one warp turn consecutively.
+    if (allocation_applied) {
+      if (target != allocation_target || increase != allocation_increase)
+        throw Fault{"nonuniform USETMAXREG request"};
+      return allocation_success;
+    }
+    allocation_applied = true;
+    allocation_target = target;
+    allocation_increase = increase;
+    auto &pool = available[index / 32 % 4];
+    auto units = [](uint32_t n) { return (n + 7) / 8; };
+    const auto total = pool + units(current);
+    allocation_success = total >= units(target);
+    if (allocation_success) {
+      pool = total - units(target);
+      limits[index / 32] = target;
+    }
+    return allocation_success;
+  }
+
+  void reset(uint32_t count, uint32_t registers = 0) {
+    limits.assign(registers ? (count + 31) / 32 : 0, registers);
+    for (auto &pool : available) pool = 0;
+    allocation_applied = false;
     identity = std::make_shared<char>();
     participants.assign(count, {});
     warp_waits.clear();

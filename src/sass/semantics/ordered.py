@@ -194,6 +194,12 @@ BLOCK_RELEASE = operation("block_barrier_release_ticket", (BLOCK_TICKET,), write
 BLOCK_WAIT_DEFERRED = operation("block_barrier_wait_deferred", reads=("barrier",), writes=("barrier",),
                                suspends=True, native="block_barrier_wait_deferred",
                                description="Wait for this participant's pending deferred barrier, if present. An isolated environment without a coordinator has no pending generation.")
+REGISTER_LIMIT = operation("register_limit", results=(32,), reads=("allocation",),
+                           description="Read the current warp's logical register limit.")
+REGISTER_DEALLOCATE = operation("register_deallocate", (32,), reads=("allocation",), writes=("allocation",),
+                                description="Return the warp's released register units to its block pool.")
+REGISTER_TRY_ALLOCATE = operation("register_try_allocate", (32,), (1,), reads=("allocation",), writes=("allocation",),
+                                  description="Try to increase this warp's register limit without waiting.")
 BLOCK_RESULT = operation("block_barrier_result", results=(32,), reads=("barrier", "environment"),
                         native="block_barrier_result",
                         description="Read this participant's published block barrier reduction result, or the standalone environment's explicitly supplied result.")

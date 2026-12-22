@@ -13,6 +13,10 @@ ACKNOWLEDGEMENTS = {spec.name: op for op, specs in (("bar", ordered.BARRIER_ACKS
                     for spec in specs.values()}
 
 
+REGISTER_ALLOCATION = {ordered.REGISTER_LIMIT.name: 0, ordered.REGISTER_DEALLOCATE.name: 1,
+                       ordered.REGISTER_TRY_ALLOCATE.name: 2}
+
+
 class Runtime:
     def __init__(self, handlers=None, provider=None):
         self.handlers = handlers or {}
@@ -86,6 +90,12 @@ class Runtime:
             if self.provider is None: raise UnsupportedSemantics("synchronization context required")
             self.provider.synchronize(ACKNOWLEDGEMENTS[name], [1, *arguments], read=False)
             return ()
+        if name in REGISTER_ALLOCATION:
+            from sass.semantics.runtime import UnsupportedSemantics
+            state = self.provider.context.get("coordination") if self.provider is not None else None
+            if state is None: raise UnsupportedSemantics("register allocation context required")
+            result = state.register_allocation(REGISTER_ALLOCATION[name], *arguments)
+            return (result,) if spec.results else ()
         if name == ordered.COORDINATED.name:
             return int(self.provider is not None and self.provider.context.get("coordination") is not None),
         if name == ordered.BARRIER_ELIGIBLE.name:

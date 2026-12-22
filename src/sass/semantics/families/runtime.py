@@ -361,6 +361,21 @@ def synchronization(i):
     return body.block()
 
 
+@family("USETMAXREG")
+def usetmaxreg(i):
+    if i.select_fork("pool") != "CTAPOOL": unmodelled("register allocation pool")
+    body = i.body()
+    target = body.capture(i.value("Sb|URb", modifiers=False))
+    match str(i.select_fork("mode")):
+        case "DEALLOC":
+            body.special(ordered.REGISTER_DEALLOCATE, target)
+            return body.block()
+        case "TRY_ALLOC" | "ALLOC":
+            success, = body.special(ordered.REGISTER_TRY_ALLOCATE, target)
+            return i.assign_from_inputs(body, UPu=success)
+        case _: unmodelled("register allocation mode")
+
+
 @family("B2R")
 def b2r(i):
     body = i.body()
