@@ -67,6 +67,8 @@ class Instruction:
             match k.operand_types[name].type:
                 case 'UImm' | 'SImm': return 'const', env[name]
                 case _: return schedule.operand_location(arch, d, name)
+        if reason := primitive.cluster_preemption_error(d):
+            return 0, 0, env.get(("UPg", "not"), 0), operand(location("UPg")), self.error, reason, 0
         return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT),
                 env.get(("Pg", "not"), 0), operand(location("Pg")), self.error,
                 self.unsupported(arch), self.unsupported_scope(arch))

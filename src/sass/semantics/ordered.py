@@ -205,6 +205,12 @@ BLOCK_RESULT = operation("block_barrier_result", results=(32,), reads=("barrier"
                         description="Read this participant's published block barrier reduction result, or the standalone environment's explicitly supplied result.")
 BLOCK_STATE = operation("block_barrier_state", (32,), (32,), reads=("barrier", "environment"),
                        native="block_barrier_state", description="Read the explicit barrier ID's current block barrier state, or the standalone environment's explicitly supplied state.")
+CLUSTER_ARRIVE = operation("cluster_arrive", writes=("cluster_barrier",), suspends=True,
+                           description="Rendezvous live warp lanes and arrive at the cluster barrier without waiting for other warps.")
+CLUSTER_WAIT = operation("cluster_wait", reads=("cluster_barrier",), writes=("cluster_barrier",), suspends=True,
+                         description="Rendezvous live warp lanes and wait for the participant's cluster generation.")
+CLUSTER_ERROR = operation("cluster_error_barrier", reads=("cluster_barrier", "errors"), writes=("errors",),
+                          description="Require a cluster launch with no pending asynchronous error.")
 WARP_TICKET = Opaque("warp_sync_ticket")
 WARP_ARRIVE = operation("warp_sync_arrive", (32,), (WARP_TICKET,),
                         reads=("warp", "environment"), writes=("warp_barrier", "ticket", "events"),

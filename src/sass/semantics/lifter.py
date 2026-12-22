@@ -8,7 +8,7 @@ dropped; `sass.semantics.evaluate.execute` runs the result.
 from dataclasses import dataclass
 from sass.decode import ir, pydecode
 from sass.md import expression
-from sass.semantics import bitvec, ordered
+from sass.semantics import bitvec, ordered, primitive
 from sass.semantics.bitvec import Expr
 from sass.semantics.family import Instruction, Illegal, Unmodelled, PR_BITS, REG_TYPES, deferred_classes, family_for, roles, primitive_names
 import sass.semantics.families  # registers the families
@@ -140,12 +140,12 @@ def lift(arch_name, word, addr=0, fp="exact", conditions=True):
     guard = i.pred(guard) if guard else None
     guard = None if guard is None or bitvec.is_const(guard, 1) else guard
     fam = family_for(d.klass)
-    if fam is None:
-        out.reason, out.unsupported_guard = "no family", guard
-        return out
-    try: result = fam(i)
+    try:
+        if fam is None: raise Unmodelled("no family")
+        result = fam(i)
     except Unmodelled as e:
-        out.reason, out.unsupported_guard = str(e), guard
+        out.reason = primitive.cluster_preemption_error(d) or str(e)
+        out.unsupported_guard = guard
         return out
     except Illegal as e: raise pydecode.NoMatch(f"{d.klass.name}: {e} ({e.evidence})")
     if d.klass.name in deferred_classes(arch_name):

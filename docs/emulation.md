@@ -119,8 +119,8 @@ types are rejected. Packing preserves alignment gaps and neighboring constants.
 ### Launch geometry
 
 `kernel_request(image, arguments, memory, threads=None, block=32, output=None, context=None, *,
-grid=None, scope="launch", schedule="round_robin")` accepts integers or one-to-three-element
-tuples/lists for `grid` and `block`; omitted axes are 1. For example,
+grid=None, cluster=None, scope="launch", schedule="round_robin")` accepts integers or one-to-three-element
+tuples/lists for `grid`, `block` and `cluster`; omitted axes are 1. For example,
 `grid=(2, 3), block=(3, 3, 5)` launches 270 threads. Explicit geometry derives the count;
 a supplied `threads` must agree. Dimensions are positive uint32 integers and the total
 count must fit uint64. Explicit requests carry normalized `kernel.grid` and `kernel.block`
@@ -135,7 +135,33 @@ thread rank modulo 32.
 
 Interacting blocks may end in a partial warp. Warp groups restart in every block;
 active/waiting masks and WARPSYNC membership include only existing lanes. BAR.SYNC
-still waits for every live thread in the block. Barrier scope remains the block.
+still waits for every live thread in the block.
+
+### Thread-block clusters
+
+For SM90 and later, `cluster` gives the number of blocks along each axis of a cluster.
+With `grid=(4, 2), cluster=(2, 1)`, each row contains two independent pairs of blocks.
+Divide each block coordinate by the corresponding cluster dimension, rounding down,
+to find its cluster. Cluster launches require launch scope, complete blocks and exact
+divisibility along every axis. A cubin's `EIATTR_CTA_PER_CLUSTER` (0x3d) supplies the
+required dimensions. An explicit shape must agree. To request singleton clusters
+without that metadata, pass `cluster=1`. With neither source, executing a cluster
+barrier reports missing context.
+
+An explicit or required cluster sets the compiler's cluster-path selector to 1 in
+constant bank 0 (0x140 on SM90, 0x36c on the SM100+ layout). These offsets follow
+the comparison and branches emitted by ptxas 13.0.88. The SM101 layout is inferred.
+The emulator does not model cluster residency limits, distributed shared memory
+or a cluster cache. Global memory remains launch-wide and shared storage stays
+private to its block.
+
+All engines use the scheduler's cluster state. Each cluster tracks its live population,
+arrivals still needed and current generation. A lane remembers the generation it
+entered until its wait succeeds. The last contribution advances the generation and
+resets the count to the live population. An exiting lane reduces the current count
+only if it has yet to arrive in that generation. Both instructions use a warp
+rendezvous distinct from WARPSYNC. A pending wait suspends its lane while other
+warps and clusters continue. See [the barrier semantics](semantics.md) for limits.
 
 ## Cooperative execution
 
@@ -145,8 +171,8 @@ are explicit operations on the shared coordinator, in native, Python and Ghidra 
 The scheduler performs no instruction-specific actions: it does not scan register values,
 predicates or matrix operands, and it has no WARPSYNC or convergence classification of its own.
 Memory, cache, special-register, fence, global-atomic, control-flow, query, asynchronous-copy
-issue/commit/waits, MUFU, SHFL, VOTE/VOTEU, MATCH, REDUX, LDSM, HMMA, BAR, WARPSYNC and
-convergence instructions all execute direct ordered bodies, alongside the numerical instructions.
+issue/commit/waits, MUFU, SHFL, VOTE/VOTEU, MATCH, REDUX, LDSM, HMMA, BAR, WARPSYNC,
+cluster barriers and convergence instructions all execute direct ordered bodies, alongside the numerical instructions.
 Isolated instruction evaluation requires explicit context (below).
 
 ### Suspension and resumption

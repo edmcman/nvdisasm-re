@@ -90,6 +90,16 @@ class Runtime:
             if self.provider is None: raise UnsupportedSemantics("synchronization context required")
             self.provider.synchronize(ACKNOWLEDGEMENTS[name], [1, *arguments], read=False)
             return ()
+        if name in (ordered.CLUSTER_ARRIVE.name, ordered.CLUSTER_WAIT.name, ordered.CLUSTER_ERROR.name):
+            from sass.semantics.runtime import UnsupportedSemantics
+            state = self.provider.context.get("coordination") if self.provider is not None else None
+            if state is None or not state.has_cluster(): raise UnsupportedSemantics("cluster launch context required")
+            if name == ordered.CLUSTER_ERROR.name:
+                if self.provider.context.get("pending_error"):
+                    raise UnsupportedSemantics("CGAERRBAR with pending asynchronous error is unsupported")
+                return ()
+            state.begin_cluster(name == ordered.CLUSTER_WAIT.name)
+            return ordered.Pending(lambda: () if state.poll_cluster() else None)
         if name in REGISTER_ALLOCATION:
             from sass.semantics.runtime import UnsupportedSemantics
             state = self.provider.context.get("coordination") if self.provider is not None else None

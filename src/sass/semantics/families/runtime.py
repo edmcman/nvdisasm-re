@@ -204,6 +204,18 @@ def barrier(i):
     return body.block()
 
 
+@family("UCGABAR_ARV", "UCGABAR_WAIT", "CGAERRBAR")
+def cluster_barrier(i):
+    body = i.body()
+    match i.k.mnemonic:
+        case "UCGABAR_ARV":
+            if i.select_fork("syncall") != "nosyncall": unmodelled("cluster SYNCALL")
+            body.special(ordered.CLUSTER_ARRIVE)
+        case "UCGABAR_WAIT": body.special(ordered.CLUSTER_WAIT)
+        case "CGAERRBAR": body.special(ordered.CLUSTER_ERROR)
+    return body.block()
+
+
 @family("WARPSYNC", classes=supported_warp_sync)
 def warpsync(i):
     arrival = ordered.WARP_ARRIVE

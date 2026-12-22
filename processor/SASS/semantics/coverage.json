@@ -50,6 +50,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -365,6 +368,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -537,7 +546,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -997,10 +1006,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -1194,7 +1204,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 18,
       "ptxas": 15,
       "reference": 568
     },
@@ -1355,6 +1365,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -1625,6 +1638,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -1792,7 +1811,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -2241,10 +2260,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -2486,6 +2505,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -2801,6 +2823,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -2938,9 +2966,9 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 380,
-      "partially native": 135,
+      "native": 439,
+      "opaque": 377,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -2996,6 +3024,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -3311,6 +3342,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -3483,7 +3520,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -3943,10 +3980,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -4140,7 +4178,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 18,
       "ptxas": 15,
       "reference": 568
     },
@@ -4301,6 +4339,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -4571,6 +4612,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -4738,7 +4785,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -5187,10 +5234,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -5433,6 +5480,9 @@
         "opaque": 24,
         "partially native": 3
       },
+      "CGAERRBAR": {
+        "native": 1
+      },
       "CS2R": {
         "native": 1
       },
@@ -5747,6 +5797,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -5884,9 +5940,9 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 380,
-      "partially native": 135,
+      "native": 439,
+      "opaque": 377,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -5942,6 +5998,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -6240,6 +6299,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -6394,7 +6459,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -6816,10 +6881,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -6988,7 +7054,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 18,
       "reference": 558
     },
     "opaque_operations": {
@@ -7130,6 +7196,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -7386,6 +7455,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -7535,7 +7610,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -7949,10 +8024,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -8170,6 +8245,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -8483,6 +8561,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -8620,9 +8704,9 @@
       }
     },
     "status": {
-      "native": 434,
-      "opaque": 331,
-      "partially native": 113,
+      "native": 436,
+      "opaque": 328,
+      "partially native": 114,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -8678,6 +8762,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -8976,6 +9063,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -9130,7 +9223,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -9552,10 +9645,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -9724,7 +9818,7 @@
       }
     },
     "evidence": {
-      "none": 15,
+      "none": 18,
       "reference": 558
     },
     "opaque_operations": {
@@ -9867,6 +9961,9 @@
       "CCTL": {
         "reference": 3
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 1
       },
@@ -10122,6 +10219,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -10271,7 +10374,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -10685,10 +10788,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -10907,6 +11010,9 @@
         "opaque": 24,
         "partially native": 3
       },
+      "CGAERRBAR": {
+        "native": 1
+      },
       "CS2R": {
         "native": 1
       },
@@ -11219,6 +11325,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -11356,9 +11468,9 @@
       }
     },
     "status": {
-      "native": 434,
-      "opaque": 331,
-      "partially native": 113,
+      "native": 436,
+      "opaque": 328,
+      "partially native": 114,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -11414,6 +11526,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -11724,6 +11839,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -11891,7 +12012,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -12351,10 +12472,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -12542,7 +12664,7 @@
       }
     },
     "evidence": {
-      "none": 18,
+      "none": 21,
       "reference": 583
     },
     "opaque_operations": {
@@ -12702,6 +12824,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -12968,6 +13093,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -13129,7 +13260,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -13578,10 +13709,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -13817,6 +13948,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -14132,6 +14266,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -14269,9 +14409,9 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 373,
-      "partially native": 135,
+      "native": 439,
+      "opaque": 370,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -14327,6 +14467,9 @@
       "CCTL": {
         "reference": 9
       },
+      "CGAERRBAR": {
+        "none": 1
+      },
       "CS2R": {
         "reference": 2
       },
@@ -14637,6 +14780,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -14804,7 +14953,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -15264,10 +15413,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -15455,7 +15605,7 @@
       }
     },
     "evidence": {
-      "none": 18,
+      "none": 21,
       "reference": 583
     },
     "opaque_operations": {
@@ -15615,6 +15765,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -15881,6 +16034,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -16042,7 +16201,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -16491,10 +16650,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -16730,6 +16889,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -17045,6 +17207,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -17182,9 +17350,9 @@
       }
     },
     "status": {
-      "native": 437,
-      "opaque": 373,
-      "partially native": 135,
+      "native": 439,
+      "opaque": 370,
+      "partially native": 136,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -17239,6 +17407,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 2
@@ -17565,6 +17736,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -17713,7 +17890,7 @@
         "opaque": 22
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -18127,10 +18304,11 @@
         "opaque": 8
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -18312,7 +18490,7 @@
       }
     },
     "evidence": {
-      "none": 19,
+      "none": 22,
       "reference": 608
     },
     "opaque_operations": {
@@ -18492,6 +18670,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -18771,6 +18952,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -18914,7 +19101,7 @@
         "opaque": 5
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -19315,10 +19502,10 @@
         "opaque": 4
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -19548,6 +19735,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -19866,6 +20056,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -20003,9 +20199,9 @@
       }
     },
     "status": {
-      "native": 432,
-      "opaque": 317,
-      "partially native": 166,
+      "native": 434,
+      "opaque": 314,
+      "partially native": 167,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -20060,6 +20256,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 2
@@ -20386,6 +20585,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 12
       },
@@ -20534,7 +20739,7 @@
         "opaque": 22
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -20948,10 +21153,11 @@
         "opaque": 8
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -21133,7 +21339,7 @@
       }
     },
     "evidence": {
-      "none": 19,
+      "none": 22,
       "reference": 608
     },
     "opaque_operations": {
@@ -21313,6 +21519,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -21592,6 +21801,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "reference": 4
       },
@@ -21735,7 +21950,7 @@
         "opaque": 5
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -22136,10 +22351,10 @@
         "opaque": 4
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -22369,6 +22584,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -22687,6 +22905,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -22824,9 +23048,9 @@
       }
     },
     "status": {
-      "native": 432,
-      "opaque": 317,
-      "partially native": 166,
+      "native": 434,
+      "opaque": 314,
+      "partially native": 167,
       "partially primitive": 6,
       "primitive": 23
     }
@@ -22881,6 +23105,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 2
@@ -23181,6 +23408,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "none": 72,
         "reference": 144
@@ -23380,7 +23613,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -23810,10 +24043,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -24034,7 +24268,7 @@
       }
     },
     "evidence": {
-      "none": 19,
+      "none": 22,
       "ptxas": 2,
       "reference": 615
     },
@@ -24213,6 +24447,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -24471,6 +24708,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "none": 2,
         "reference": 12
@@ -24658,7 +24901,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -25081,10 +25324,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -25354,6 +25597,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -25670,6 +25916,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 12,
         "opaque": 1,
@@ -25811,9 +26063,9 @@
       }
     },
     "status": {
-      "native": 488,
-      "opaque": 379,
-      "partially native": 122,
+      "native": 490,
+      "opaque": 376,
+      "partially native": 123,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -25868,6 +26120,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 2
@@ -26168,6 +26423,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "none": 72,
         "reference": 144
@@ -26367,7 +26628,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 6
@@ -26797,10 +27058,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -27021,7 +27283,7 @@
       }
     },
     "evidence": {
-      "none": 19,
+      "none": 22,
       "ptxas": 2,
       "reference": 615
     },
@@ -27200,6 +27462,9 @@
       },
       "CCTL": {
         "reference": 3
+      },
+      "CGAERRBAR": {
+        "none": 1
       },
       "CS2R": {
         "reference": 1
@@ -27458,6 +27723,12 @@
       "UBREV": {
         "reference": 2
       },
+      "UCGABAR_ARV": {
+        "none": 1
+      },
+      "UCGABAR_WAIT": {
+        "none": 1
+      },
       "UF2FP": {
         "none": 2,
         "reference": 12
@@ -27645,7 +27916,7 @@
         "opaque": 3
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 3
@@ -28068,10 +28339,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -28341,6 +28612,9 @@
       "CCTL": {
         "opaque": 24,
         "partially native": 3
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -28657,6 +28931,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 12,
         "opaque": 1,
@@ -28798,9 +29078,9 @@
       }
     },
     "status": {
-      "native": 488,
-      "opaque": 379,
-      "partially native": 122,
+      "native": 490,
+      "opaque": 376,
+      "partially native": 123,
       "partially primitive": 6,
       "primitive": 20
     }
@@ -30665,6 +30945,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -30964,6 +31247,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "absent": 0
@@ -32969,6 +33258,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -33268,6 +33560,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "absent": 0
@@ -35327,6 +35625,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -35628,6 +35929,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "absent": 0
@@ -37687,6 +37994,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -37989,6 +38299,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "absent": 0
@@ -40128,6 +40444,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -40430,6 +40749,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "native": 4,
@@ -42570,6 +42895,9 @@
         "opaque": 5,
         "partially native": 2
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -42872,6 +43200,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "native": 4,
@@ -45085,6 +45419,9 @@
         "opaque": 16,
         "partially native": 3
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -45389,6 +45726,12 @@
       },
       "UBREV": {
         "native": 2
+      },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
       },
       "UF2FP": {
         "native": 4,
@@ -47603,6 +47946,9 @@
         "opaque": 16,
         "partially native": 3
       },
+      "CGAERRBAR": {
+        "absent": 0
+      },
       "CS2R": {
         "native": 1
       },
@@ -47908,6 +48254,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "absent": 0
+      },
+      "UCGABAR_WAIT": {
+        "absent": 0
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -48106,6 +48458,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "ptxas": 1
       },
       "CS2R": {
         "gpu": 1,
@@ -48419,6 +48774,12 @@
       "UBREV": {
         "gpu": 2
       },
+      "UCGABAR_ARV": {
+        "ptxas": 1
+      },
+      "UCGABAR_WAIT": {
+        "ptxas": 1
+      },
       "UF2FP": {
         "gpu": 12
       },
@@ -48594,7 +48955,7 @@
         "opaque": 4
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 14
@@ -49015,10 +49376,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -49177,7 +49539,7 @@
     "evidence": {
       "gpu": 604,
       "none": 29,
-      "ptxas": 1,
+      "ptxas": 4,
       "reference": 158
     },
     "opaque_operations": {
@@ -49318,6 +49680,9 @@
       },
       "CCTL": {
         "reference": 2
+      },
+      "CGAERRBAR": {
+        "ptxas": 1
       },
       "CS2R": {
         "gpu": 1
@@ -49587,6 +49952,12 @@
       "UBREV": {
         "gpu": 2
       },
+      "UCGABAR_ARV": {
+        "ptxas": 1
+      },
+      "UCGABAR_WAIT": {
+        "ptxas": 1
+      },
       "UF2FP": {
         "gpu": 4
       },
@@ -49756,7 +50127,7 @@
         "opaque": 4
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 7
@@ -50168,10 +50539,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -50376,6 +50747,9 @@
       "CCTL": {
         "opaque": 5,
         "partially native": 2
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -50684,6 +51058,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -50823,9 +51203,9 @@
       }
     },
     "status": {
-      "native": 629,
-      "opaque": 381,
-      "partially native": 131,
+      "native": 631,
+      "opaque": 378,
+      "partially native": 132,
       "partially primitive": 8,
       "primitive": 24
     }
@@ -50883,6 +51263,9 @@
       },
       "CCTL": {
         "reference": 9
+      },
+      "CGAERRBAR": {
+        "ptxas": 1
       },
       "CS2R": {
         "gpu": 1,
@@ -51196,6 +51579,12 @@
       "UBREV": {
         "gpu": 2
       },
+      "UCGABAR_ARV": {
+        "ptxas": 1
+      },
+      "UCGABAR_WAIT": {
+        "ptxas": 1
+      },
       "UF2FP": {
         "gpu": 12
       },
@@ -51371,7 +51760,7 @@
         "opaque": 4
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 14
@@ -51792,10 +52181,11 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 2
+        "native": 1,
+        "opaque": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -51954,7 +52344,7 @@
     "evidence": {
       "gpu": 604,
       "none": 29,
-      "ptxas": 1,
+      "ptxas": 4,
       "reference": 158
     },
     "opaque_operations": {
@@ -52095,6 +52485,9 @@
       },
       "CCTL": {
         "reference": 2
+      },
+      "CGAERRBAR": {
+        "ptxas": 1
       },
       "CS2R": {
         "gpu": 1
@@ -52364,6 +52757,12 @@
       "UBREV": {
         "gpu": 2
       },
+      "UCGABAR_ARV": {
+        "ptxas": 1
+      },
+      "UCGABAR_WAIT": {
+        "ptxas": 1
+      },
       "UF2FP": {
         "gpu": 4
       },
@@ -52533,7 +52932,7 @@
         "opaque": 4
       },
       "CGAERRBAR": {
-        "opaque": 1
+        "native": 1
       },
       "CLMAD": {
         "opaque": 7
@@ -52945,10 +53344,10 @@
         "native": 2
       },
       "UCGABAR_ARV": {
-        "opaque": 1
+        "partially native": 1
       },
       "UCGABAR_WAIT": {
-        "opaque": 1
+        "native": 1
       },
       "UCLEA": {
         "opaque": 2
@@ -53153,6 +53552,9 @@
       "CCTL": {
         "opaque": 5,
         "partially native": 2
+      },
+      "CGAERRBAR": {
+        "native": 1
       },
       "CS2R": {
         "native": 1
@@ -53461,6 +53863,12 @@
       "UBREV": {
         "native": 2
       },
+      "UCGABAR_ARV": {
+        "partially native": 1
+      },
+      "UCGABAR_WAIT": {
+        "native": 1
+      },
       "UF2FP": {
         "native": 4,
         "opaque": 1
@@ -53600,9 +54008,9 @@
       }
     },
     "status": {
-      "native": 629,
-      "opaque": 381,
-      "partially native": 131,
+      "native": 631,
+      "opaque": 378,
+      "partially native": 132,
       "partially primitive": 8,
       "primitive": 24
     }

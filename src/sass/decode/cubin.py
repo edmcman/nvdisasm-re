@@ -136,8 +136,10 @@ def assertions(image):
 def kernel_image(data,name,*,base=0x100000):
     """Kernel text, constants, and parameter layout from its actual cubin metadata."""
     image=sections(data);text=image['.text.'+name];params={};parameter_base=None;size=None
+    cluster = None
     for attribute,payload in info_records(image['.nv.info.'+name]):
         if attribute==0x0a:_,parameter_base,size=struct.unpack('<IHH',payload)
+        elif attribute==0x3d:cluster=struct.unpack('<III',payload)  # EIATTR_CTA_PER_CLUSTER
         elif attribute==0x17:
             _,ordinal,offset,flags=struct.unpack('<IHHI',payload)
             params[ordinal]=dict(offset=offset,size=flags>>18)
@@ -159,6 +161,7 @@ def kernel_image(data,name,*,base=0x100000):
             counts = (struct.unpack('<II', payload) for attr, payload in info_records(image['.nv.info']) if attr == 0x2f)
             register_count = next((count for index, count in counts if index == symbol), None)
     return dict(name=name,arch=elf_arch(data),code=text,constants=constants,
+                **(dict(cluster=cluster) if cluster is not None else {}),
                 **(dict(register_count=register_count) if register_count is not None else {}),
                 parameter_base=parameter_base,parameter_size=size,parameters=[params[i] for i in range(len(params))],
                 relocations=relocations, **(dict(address=base) if base not in (None, 0x100000) else {}))

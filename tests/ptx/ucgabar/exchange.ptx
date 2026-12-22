@@ -1,0 +1,26 @@
+// sass: UCGABAR_ARV UCGABAR_WAIT CGAERRBAR
+.version 8.0
+.target sm_90
+.address_size 64
+.visible .entry exchange(.param .u64 ptr, .param .u64 outptr) .reqnctapercluster 2,1,1 {
+    .reg .b64 p, own, peer, outbase, dest;
+    .reg .b32 rank, other, value, lane, size;
+    ld.param.u64 p, [ptr];
+    mov.u32 rank, %ctaid.x;
+    xor.b32 other, rank, 1;
+    mov.u32 size, %ntid.x;
+    mov.u32 lane, %tid.x;
+    mad.lo.u32 rank, rank, size, lane;
+    mad.lo.u32 other, other, size, lane;
+    mad.wide.u32 own, rank, 4, p;
+    mad.wide.u32 peer, other, 4, p;
+    add.u32 value, rank, 1;
+    st.global.u32 [own], value;
+    barrier.cluster.arrive;
+    barrier.cluster.wait;
+    ld.global.u32 value, [peer];
+    ld.param.u64 outbase, [outptr];
+    mad.wide.u32 dest, rank, 4, outbase;
+    st.global.u32 [dest], value;
+    ret;
+}
