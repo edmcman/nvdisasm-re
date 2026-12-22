@@ -74,6 +74,15 @@ def address_space(address):
 SYNCHRONIZATION = ("bar", "bssy", "bsync", "break", "warpsync", "bmov")
 
 
+def cluster_preemption_error(decoded):
+    match decoded.klass.name:
+        case "ucgabar_arrive_" if decoded.env.get("syncall") == 1: op = "UCGABAR_ARV.SYNCALL"
+        case "ucgabar_get_": op = "UCGABARGET"
+        case "ucgabar_set_": op = "UCGABARSET"
+        case _: return None
+    return f"{op} requires unsupported cluster preemption context"
+
+
 def supported_warp_sync(k):
     return k.name in ("warpsync__RIR", "warpsync__RRR", "warpsync__RUR")
 
