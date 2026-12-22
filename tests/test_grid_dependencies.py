@@ -135,3 +135,44 @@ def test_grid_fixture_keeps_effect_in_evidence_path(fixture):
     offsets = {offset for offset, decoded in evidence.decoded("SM90", template.code)
                if decoded.klass.mnemonic in fixture.targets}
     assert offsets and offsets <= evidence.fixture_path(Gen("SM90"), fixture, template.code)
+
+
+# name: (producer, (early, repeat, late block masks), progress at each block's first trigger or exit, programmatic launch)
+DEPENDENT = dict(
+    no_trigger=("producer_without_trigger", (), (2, 0), True),
+    disabled=("producer", (0, 0, 0), (2, 0), True),
+    all_blocks=("producer", (3, 0, 0), (0, 0), True),
+    last_block_late=("producer", (2, 0, 1), (1, 0), True),
+    repeats_count_once=("producer", (2, 2, 1), (1, 0), True),
+    first_trigger_counts=("producer", (3, 0, 1), (0, 0), True),
+    exit_counts=("producer", (1, 0, 0), (0, 0), True),
+    ordinary_launch=("producer", (3, 0, 0), (0, 0), False))
+
+
+def test_dependent_producer_has_predicated_triggers():
+    from tests import evidence
+    from tests.harness import gpu
+    image = gpu.compile("grid_dependents", arch="SM90")
+    def triggers(kernel):
+        code = gpu.Template(image, kernel).code
+        return [d for _, d in evidence.decoded("SM90", code) if d.klass.mnemonic == "PREEXIT"]
+    assert len(triggers("producer")) == 3 and not triggers("producer_without_trigger")
+
+
+@pytest.mark.gpu
+@pytest.mark.parametrize("name", DEPENDENT)
+def test_dependent_launch_gpu(name, request):
+    from tests.harness import dependent_launch, gpu
+    if gpu.target(request.config) != "SM90": pytest.skip("requires SM90")
+    producer, masks, events, programmatic = DEPENDENT[name]
+    earliest = grid.dependent_start(events, programmatic)
+    driver = gpu.Driver("SM90")
+    try:
+        with dependent_launch.pair(driver, gpu.compile("grid_dependents", arch="SM90")) as launch:
+            states = [launch(producer, *masks, programmatic=programmatic) for _ in range(10)]
+    finally: driver.close()
+    assert all(s.wait_prepared and s.wait_finished and s.wait_time >= s.finish_time for s in states), states
+    starts = [s.start_prepared + s.start_finished for s in states]
+    assert min(starts) >= earliest, states
+    # Overlap is optional in PTX, but an idle H100 starts the dependent grid as soon as it may.
+    assert earliest in starts, states

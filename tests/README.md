@@ -736,6 +736,8 @@ polarities and completed or pending prerequisites. Only enabled ACQBULK fails on
 prerequisite. Sampling retains both enabled and disabled paths. `tests/ptx/acqbulk/` establishes
 the two `griddepcontrol` mappings and distinguishes bulk-copy waits. SM90 standalone fixtures
 require execution through the target, the output store and EXIT. SM89 lacks both instructions.
+`test_dependent_launch_gpu` launches a producer and a dependent grid on SM90 hardware
+(`harness/dependent_launch.py`) and checks when the dependent grid starts and what ACQBULK publishes.
 Concurrent dependent-grid scheduling and memory visibility are outside the CPU runtime's single-launch contract.
 
 ## Sampling
