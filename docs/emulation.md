@@ -351,7 +351,15 @@ its input predication gates both transitions. Descriptor operands, predicate res
 selectors, other whole-cache operations and RML2 discard are unresolved. Standalone evaluation
 records an explicit event; native callers can provide a cache state to inspect requests.
 
-### Prerequisite grids
+### Grid dependencies
+
+PREEXIT signals that the current block permits an early start for designated
+dependent grids. The ordered `grid_trigger` operation falls through in every
+engine. In isolated execution it has no scheduling effect. Python records
+each enabled instruction as a `grid_trigger` event. A trigger neither changes
+`grid_dependencies_complete` nor drains pending copies. The producer keeps
+running until its normal termination. Concurrent scheduling is tracked in
+[#195](https://github.com/edmcman/nvdisasm-re/issues/195).
 
 ACQBULK is the SASS instruction for PTX `griddepcontrol.wait`. It orders a
 kernel's execution after its prerequisite grids and their memory operations.

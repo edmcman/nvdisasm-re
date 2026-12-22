@@ -1279,6 +1279,23 @@ validation. Since the controlled pair isolates the PTX action and emits the
 exact target directly, no ptxas decompilation or guessed internal handler
 semantics are needed to establish this mapping.
 
+For a predicated control, use `tests/ptx/acqbulk/launch_dependents.ptx`
+with PTX 9.0 and replace the trigger line with
+
+```ptx
+.reg .pred %p;
+setp.eq.u32 %p, %r0, 0;
+@!%p griddepcontrol.launch_dependents;
+```
+
+With the compiler above and `-O3`, SM90, SM100, SM103 and SM120 all emit
+`@P0 PREEXIT` at 0x50, STG at 0x80 and EXIT at 0x90. The SM90 PREEXIT bytes
+are `2d080000000000000000000000e20f00` (little-endian). Replacing the action
+with `.wait` emits ACQBULK instead. Removing the guarded instruction emits
+neither opcode. The six PREEXIT descriptions (including SM101 and SM107,
+which this compiler rejects as targets) are identical: one `preexit_` class,
+opcode 0x82d, ordinary guard and scheduling fields, no data operands.
+
 The SM90 grid wait probe emits ACQBULK at offset 0x30, with 128-bit word
 `2e780000000000000000000000e20f00` (little-endian bytes). Its opcode is 0x82e;
 Pg=PT, inversion=0, req_bit_set=0. Its md scheduling fields are not a bulk-group

@@ -729,14 +729,14 @@ remain marked as primitive checks rather than native Python value validation.
 | `harness/autocase_system.py` | LDC/LDCU/ULDC, QSPC; S2R/CS2R/S2UR; BRA/CALL/RET/EXIT/NOP | `memory`, `control` |
 | `harness/autocase_atomic.py` | ATOMG, RED, REDG | `atomic` |
 | `harness/autocase_matrix.py` | LDSM, STSM, HMMA | `matrix` |
-| `harness/autocase_effects.py` | B2R, MEMBAR, CCTL, ERRBAR, YIELD; LDGSTS, LDGDEPBAR, DEPBAR; ACQBULK | `control`, `asynchronous`, `grid_dependencies` |
+| `harness/autocase_effects.py` | B2R, MEMBAR, CCTL, ERRBAR, YIELD; LDGSTS, LDGDEPBAR, DEPBAR; ACQBULK, PREEXIT | `control`, `asynchronous`, `grid_dependencies` |
 
-ACQBULK's `grid_dependencies` adapter covers its operand-free form on SM90 and later, active and
-inverted predication, completed prerequisites, and explicit pending-prerequisite errors. Sampling
-retains both enabled and disabled paths. `tests/ptx/acqbulk/` establishes the `griddepcontrol.wait`
-compiler mapping and rejects a bulk-wait interpretation. Its SM90 standalone fixture is available
-for GPU validation; SM89 hardware cannot run it. Concurrent dependent-grid scheduling and memory
-visibility are outside the CPU runtime's single-launch contract.
+The `grid_dependencies` adapter covers ACQBULK and PREEXIT on SM90 and later with both guard
+polarities and completed or pending prerequisites. Only enabled ACQBULK fails on a pending
+prerequisite. Sampling retains both enabled and disabled paths. `tests/ptx/acqbulk/` establishes
+the two `griddepcontrol` mappings and distinguishes bulk-copy waits. SM90 standalone fixtures
+require execution through the target, the output store and EXIT. SM89 lacks both instructions.
+Concurrent dependent-grid scheduling and memory visibility are outside the CPU runtime's single-launch contract.
 
 ## Sampling
 

@@ -127,7 +127,7 @@ FLOW_OPS = {'BRA','BRX','BRXU','JMP','JMX','JMXU','CALL','RET','EXIT','NOP'}
 
 
 def names(op, cls, form):
-    if op in ('B2R', 'MEMBAR', 'ACQBULK', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
+    if op in ('B2R', 'MEMBAR', 'ACQBULK', 'PREEXIT', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
     if op in ('ATOMG', 'RED', 'REDG'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM', 'STSM'): return ['matrix_forms']

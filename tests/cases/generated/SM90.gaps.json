@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 2334287,
-    "unresolved_semantics": 1348345,
-    "requirements": 252772,
-    "generated": 19569,
-    "covered_requirements": 239640,
-    "blocked": 13132,
+    "unresolved_semantics": 1348341,
+    "requirements": 252776,
+    "generated": 19570,
+    "covered_requirements": 239641,
+    "blocked": 13135,
     "manual": 0
   },
   "gaps": [
@@ -471,7 +471,8 @@
     {
       "cls": "cgaerrbar_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "clmad__RCR_RCR",
@@ -2300,11 +2301,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "preexit_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "qgmma_Ra_URb_Rc_",
       "count": 2048,
       "reason": "unresolved semantics"
@@ -3022,13 +3018,20 @@
     },
     {
       "cls": "ucgabar_arrive_",
-      "count": 2,
+      "count": 1,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "ucgabar_arrive_",
+      "count": 1,
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "ucgabar_wait_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "uclea__Imm",

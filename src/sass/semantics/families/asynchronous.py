@@ -33,6 +33,13 @@ def error_barrier(i):
     return body.block()
 
 
+@family("PREEXIT")
+def trigger_grid(i):
+    body = i.body()
+    body.special(ordered.GRID_TRIGGER)
+    return body.block()
+
+
 @family("ACQBULK")
 def acquire_grid(i):
     body = i.body()
