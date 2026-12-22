@@ -215,7 +215,7 @@ def s2r(i):
     """Rd/URd = the special register SRa (CS2R.64: a register pair's view); SRZ reads 0."""
     if i.has_operand("sz"): i.select_fork("sz")   # .32/.64: Rd's span already gives the width
     d = i.resolve("Rd|URd")
-    if i.arch.name in ("SM90", "SM100", "SM101", "SM103", "SM107", "SM120"):
+    if "USETMAXREG" in i.arch.mnemonics:
         if i.opcode == "CS2R":
             sources = ("SR_GEMASK",) if i.width(d) == 64 else ("SR_GEMASK", "SR_REGALLOC")
             if i.select_in("SRa", sources):
