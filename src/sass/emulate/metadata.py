@@ -31,7 +31,17 @@ class Instruction:
         match arch, labels.get('sco'), k.mnemonic, labels.get('sem'):
             case 'SM75', 'SYS', 'LDG' | 'STG', 'WEAK': return 1
             case 'SM75', 'SYS', 'LDG', 'CONSTANT': return 1
+            case _, 'SYS', 'LDG', 'STRONG' if self.isolated_strong_load(arch): return 1
         return 2 if k.mnemonic in ('ATOM', 'ATOMG', 'ATOMS', 'RED', 'REDG', 'MEMBAR', 'FENCE') or labels.get('sem') == 'MMIO' or labels.get('sco') in ('SYS', 'VC') else 1
+
+    def isolated_strong_load(self, arch):
+        d = self.decoded
+        if d.klass.name not in ('ldg__sImmOffset', 'ldg__uImmOffset', 'ldg_memdesc__Ra64',
+                                'ldg_uniform__Ra32', 'ldg_uniform__Ra64', 'ldg_uniform__RaRZ'):
+            return False
+        enums = ir.load(arch).rev_enums
+        size = d.klass.operand_types['sz']
+        return enums[size.type].get(d.env.get('sz'), size.default) in ('U8', 'S8', 'U16', 'S16', '32', '64', '128')
 
     def unsupported(self, arch):
         d = self.decoded
@@ -45,7 +55,7 @@ class Instruction:
             match k.name:
                 case 'bmov_clear__Rd' if d.env['cbu_state'] < 16: return None
                 case 'bmov_clear_barrier_' if d.env['clear']: return None
-                case 'bmov_pquad__RIR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
+                case 'bmov_pquad__RIR' | 'bmov_pquad__RRR' if not d.env['pquad'] and d.env['cbu_state'] < 16: return None
             return 'unsupported synchronization in cooperative scope: ' + d.text
         if k.mnemonic == 'WARPSYNC' and not primitive.supported_warp_sync(k):
             return 'unsupported warp synchronization in cooperative scope: ' + d.text
@@ -67,9 +77,19 @@ class Instruction:
             match k.operand_types[name].type:
                 case 'UImm' | 'SImm': return 'const', env[name]
                 case _: return schedule.operand_location(arch, d, name)
-        return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT),
+        if reason := primitive.cluster_preemption_error(d):
+            return 0, 0, env.get(("UPg", "not"), 0), operand(location("UPg")), self.error, reason, 0
+        return (int(k.mnemonic == "EXIT"), int(k.mnemonic in schedule.WARP_CONTEXT or k.name == "r2ur__noOR"),
                 env.get(("Pg", "not"), 0), operand(location("Pg")), self.error,
                 self.unsupported(arch), self.unsupported_scope(arch))
+
+    def uniform_destination(self, arch):
+        d = self.decoded
+        if d is None: return 0
+        if d.klass.name not in ("r2ur__noOR", "elect_Pp_"): return 0
+        if d.klass.name == "elect_Pp_" and d.env["ignoreKill"]: return 0
+        index = d.env["URd"]
+        return index + 1 if index != ir.load(arch).enums["UniformRegister"]["URZ"] else 0
 
     def info(self, arch, i, dests=()):
         exit_, collective, negate, guard, error, unsupported, scope = self.facts(arch)
@@ -77,5 +97,6 @@ class Instruction:
         constant = f"UINT64_C({value:#x})" if kind == 1 else "0"
         op = f"{{{kind}, {file}, {index}, {span}, {constant}}}"
         fields = [exit_, collective, negate, len(dests), op, json.dumps(error) if error else "nullptr",
-                  f"D{i}" if dests else "nullptr", json.dumps(unsupported) if unsupported else "nullptr", scope]
+                  f"D{i}" if dests else "nullptr", json.dumps(unsupported) if unsupported else "nullptr", scope,
+                  self.uniform_destination(arch)]
         return "{" + ", ".join(map(str, fields)) + "}"

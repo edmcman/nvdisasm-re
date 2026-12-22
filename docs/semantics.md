@@ -111,6 +111,11 @@ assignments (`Move`), conditional blocks with typed results, atomic blocks, runt
 - Expressions in these bodies cannot read state; ordered bodies reject `bitvec.primitive`
   environment expressions. Temporaries have one definition, branch-local values escape only through
   declared results, and atomic blocks reject nesting, suspension, and external transfers.
+- A lifted `ReadMemory` or `WriteMemory` carries the decoded `semantics` and `scope` selectors when
+  its instruction defines them. `LDG.STRONG.SYS` and `STG.STRONG.SYS` carry `STRONG` and `SYS` on
+  their memory accesses alongside the address, space and width. Selectors absent from the encoding
+  class are `None`.
+  The existing `sass_memory_order` operation handles validation of the encoded memory controls.
 - A `temp` expression refers to an already bound temporary; it does not execute an operation.
   `Move(q0, 5)` binds the value, and `q0 + 1` uses it. The `Expr.op` field tags expression nodes,
   including constants and temporary references.
@@ -624,7 +629,9 @@ limit. Several lowerings trade operation count for size to stay under it:
 - These mixed-register forms, uniform aliases, PRMT, FSEL and ordinary FMNMX pass value/dataflow tests
   on the nine architectures other than SM107.
 - Ordinary 32-bit IADD and VIADD are native; packed/saturating VIADD and its carry modes stay opaque.
-- R2UR is native for Pu = PT only.
+- Plain R2UR selects Ra from the lowest executing lane and writes that value to URd. Each
+  executing lane sets Pu when its own Ra differs from the selected value. Without a supplied
+  warp context, isolated execution models a single lane. OR and fill/broadcast are opaque.
 - Wide views containing the hardwired zero slot remain opaque (writing ordinary backing storage for a
   zero-register component would be wrong), except views starting at RZ/URZ itself, which keep all-zero
   semantics. Uniform wide views follow the same rule.
@@ -1233,23 +1240,36 @@ Family `families/control.py`.
   merger preserves their statement structure and keeps stateful target accesses in their selected
   branch. `evaluate.execute` sets `State.pc`, so the lifted tests check `__counter`.
 - Modelled:
-  - BRA, including .DIV/.CONV with a `[~]URb` lane mask (not without one). Their divergence test reads
+  - BRA uses a displacement from the next PC. JMP takes an absolute immediate or a target
+    from constant memory. Both support .DIV/.CONV with a `[~]URb` lane mask. Their divergence test reads
     the warp's waiting lanes (alive but not executing the branch: lanes waiting at a convergence
     barrier count, exited lanes don't) through the ordered `WAITING` operation (`sass_warp_waiting`),
     supplied by the warp context or the cooperative emulator, and failing without one. `.U` without a
     uniform predicate is a uniformity hint.
-  - Uniform-predicate BRA.U with unchanged branch depth combines UPq with a vote over the executing
+  - Uniform-predicate BRA.U and JMP.U combine UPq with a vote over the executing
     lanes' Pp, applying each predicate's negation before combining them. ALL requires every
     participating lane, ANY requires at least one. The ANY interpretation follows the USEL label and is
     inferred.
+  - BRX and BRXU add a register pair and a signed offset to the next PC. JMX and JMXU use
+    the same sum as an absolute address. The U suffix selects uniform registers.
   - EXIT (.NO_ATEXIT too).
-  - CALL.NOINC: absolute/relative immediate, c[][] and absolute register targets.
-  - RET.ABS/REL.NODEC; RET.REL is next + Ra + offset.
+  - CALL supports absolute and relative immediates, c[][] and absolute register targets.
+  - RET.ABS uses Ra + offset. RET.REL adds the next PC.
   - RPCMOV.32 reads and writes the low and high halves of a per-lane return PC independently. This
     models explicit transfers only; implicit call-stack behavior is outside that model.
   - LEPC (below) and NOP.
-- Branch-stack changes, uniform-register targets and reconvergence-sensitive variants need additional
-  state. Fallback control flow: [routing](#routing-fallbacks-and-status).
+- DIV and CONV without a lane mask remain unresolved. Fallback control flow: [routing](#routing-fallbacks-and-status).
+
+### CUDA and fragment program call depth
+
+The emulator models CUDA launches only. `CALL.INC` and `RET.DEC` behave like
+`CALL.NOINC` and `RET.NODEC`. Branches and jumps also leave `API_CALL_DEPTH`
+unchanged. The selectors affect neither the branch predicate nor the destination.
+For example, a taken `RET.ABS.DEC` still jumps to Ra + offset even at depth zero.
+
+In a legacy OpenGL fragment program on SM89, the same selectors incremented
+and decremented a visible nesting counter. The [hardware measurements](hardware-facts.md#api-call-depth)
+distinguish this behavior from CUDA and OpenGL compute. The emulator has no fragment mode.
 
 ### LEPC
 - LEPC is a 64-bit address value: plain LEPC returns the current instruction address; the immediate
@@ -1272,7 +1292,8 @@ Family `families/memory.py`.
 - `i.encoding(name)` passes a selector's raw value (the memory-ordering controls `sass_memory_order`
   validates). `i.special(name, w)` reads the special register a SpecialRegister field selects (SRZ 0).
   `i.special_register(name)` reads a named one (`SR_SWINLO`) whatever the encoding.
-- Families: LDG/STG/LDS/STS/LDL/STL/LDC/LDCU, ULDC c[][] and S2R/CS2R/S2UR (plain copies of named
+- Families: LDG/STG/LDS/STS/LDL/STL/LDC/LDCU, fixed-bank ULDC (immediate or uniform-register
+  indexed on SM75, SM80, SM86, SM89 and SM90) and S2R/CS2R/S2UR (plain copies of named
   special registers; SRZ reads 0). Uniform address parts `Ra_URb`/`Ra_URc` add to the address.
 - Address-register widths: explicit `.U32`/`.64` widths override the md latency span for `Ra`. In
   `[Rn.U32 + URx + imm]`, `.E` makes the uniform component a pair; `Rn` remains one zero-extended
@@ -1368,10 +1389,14 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   - MATCH.ANY gives the active lanes holding the lane's value (U32, or U64's register pair); MATCH.ALL
     gives the active mask and Pu = 1 when they all agree (else 0, 0).
   - REDUX reduces Ra over the active lanes into URd (SUM/AND/OR/XOR, MIN/MAX signed with `.S32`).
-  - ELECT's leader is the lowest active lane of URa's mask (`~URa` with its invert bit, FLO's
-    `leading_zeros`); Pu = this lane leads and URd = the leader's lane id, following PTX
-    `elect.sync`. ELECT's `Pp` form and `.IGNOREKILL` are opaque.
-- Collectives in ordered bodies: SHFL, VOTE/VOTEU, MATCH, and REDUX use explicit capture, snapshot
+  - ELECT selects the lowest executing member. The URa form uses the register mask with its
+    optional inversion. The Pp form uses the ballot of Pp after inversion. URd receives the
+    elected lane ID and only the elected lane sets Pu. When the Pp form executes with an empty
+    ballot, URd is `0xffffffff` and the executing lanes clear Pu. `.IGNOREKILL` is opaque.
+  - Plain R2UR and predicate-form ELECT publish their uniform result to the live warp in
+    cooperative execution. The instruction guard still controls each lane's predicate write.
+- Collectives in ordered bodies: SHFL, VOTE/VOTEU, MATCH, REDUX, plain R2UR, and predicate-form
+  ELECT use explicit capture, snapshot
   reads or calculations, and release. Captures gather every participating lane's contribution before
   returning a snapshot; a later generation does not replace a retained snapshot. Each participant
   receives its own handle to the captured values; releasing one handle cannot invalidate another
@@ -1427,6 +1452,25 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   [NVIDIA PTX arithmetic definitions](https://docs.nvidia.com/cuda/parallel-thread-execution/) as
   reference conventions; GPU checks are needed to establish SASS equivalence.
 
+### Warp register limits
+
+`USETMAXREG.DEALLOC.CTAPOOL` and `USETMAXREG.TRY_ALLOC.CTAPOOL` take a
+10-bit immediate or a uniform register. The ordered operations
+`register_deallocate` and `register_try_allocate` accept limits from 24 through
+256 inclusive. Equal limits succeed. Reversed directions and requests outside
+this range raise an unsupported-semantics error. A false uniform guard preserves
+both the predicate and allocation state. Writing UPT discards only the success
+bit. `S2R` and `S2UR` read the exact logical limit from `SR_REGALLOC` through
+`register_limit`. On SM90 and the inferred later targets, `CS2R.32` reads zero
+from both `SR_GEMASK` and `SR_REGALLOC`. The aligned 64-bit `CS2R` pair starting
+at `SR_GEMASK` also reads zero. Register 61 (`SR_REGALLOC`) cannot start a pair. See [dynamic register allocation](emulation.md#dynamic-register-allocation).
+
+SM90's alternate ALLOC spelling shares the TRY_ALLOC encoding. The equivalent
+forms on SM100, SM101, SM103, SM107 and SM120 are inferred from their machine
+descriptions. In [the SM90a PTX fixture](../tests/ptx/usetmaxreg/retry.ptx),
+ptxas 13.0.88 lowers the decrement to DEALLOC and the increment to TRY_ALLOC,
+copies UP0 to P0 with PLOP3 and branches back on `@!P0`.
+
 ### Barriers and convergence
 - The shared C++ block-barrier coordinator is available to ordered operations through native
   execution and the Python/Ghidra callback interface. `block_barrier_arrive_implicit` and
@@ -1462,6 +1506,26 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   schedules in Python/native and both Ghidra modes on SM89/SM90. VOTE is not DECOUPLED in these
   machine descriptions and keeps its full executing cohort. These tests preserve the software model;
   they do not establish hardware behavior for partially predicated barriers.
+- UCGABAR_ARV and UCGABAR_WAIT implement the ordinary compiler-emitted pair on
+  SM90, SM100, SM101, SM103, SM107 and SM120. The model follows
+  [PTX barrier.cluster](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#parallel-synchronization-and-communication-instructions-barrier-cluster)
+  and compiler output. Hardware behavior remains unverified. A false uniform guard
+  skips participation. Both operations rendezvous the warp's live lanes. Arrival
+  permits work before wait. Wait requires the cluster's non-exited threads to have
+  arrived. A wait without arrival or another arrival before consuming the previous
+  generation is outside the supported protocol. See [launch geometry](emulation.md#thread-block-clusters).
+  NVIDIA's [preemption handlers](../research/ptxas/ptxas-finalizer-notes.md#cluster-state-during-preemption)
+  bracket context save and restore with UCGABAR_ARV.SYNCALL (bit 72) and UCGABAR_WAIT.
+  GET (`__HIR0X1F2`) exports one 32-bit word per warp after the save-side wait.
+  SET (`__HIR0X1F3`) imports that word before the restore-side arrival. Its bit
+  layout and the effect of SYNCALL on an interrupted application barrier remain
+  unresolved. All three forms stay opaque. The scheduler generation number is
+  internal to the emulator and has no established mapping to GET's value.
+  The arrival itself has no release selector. Ordinary pre-arrival writes are visible
+  after a release/wait sequence in the sequentially consistent emulator. This model
+  cannot test weak outcomes for relaxed arrivals, accesses between arrival and wait,
+  or asynchronous transfers. CGAERRBAR accepts only a cluster launch with no pending
+  error. Error propagation is unresolved.
 - WARPSYNC: immediate, register and uniform-register classes use ordered arrival, wait and ticket
   release. The body captures Pp and the mask after its deferred barrier gate, then enters the protocol
   only when Pp is true. SM90's `.ALL` supplies the explicit full mask. Following CUDA's `__syncwarp`
@@ -1482,9 +1546,10 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   operations for state reads, reads with clearing, barrier copies, state imports, exit-PC writes,
   state writes, and barrier-source writes; captured numerical inputs and encoded state selectors are
   explicit. Cooperatively (`ordered_runtime.py`, `ordered_runtime.hpp`'s `convergence_mask`), BREAK,
-  BMOV reads with and without clearing, barrier copies and mode-0 state writes are supported; other
-  moves fault as unsupported. Standalone, BMOV to Rd reads `bmov(cbu_state, ...)`: the handler's value
-  for the state's encoding.
+  BMOV reads with and without clearing, clearing barrier copies and mode-0 immediate or
+  general-register writes to B0–B15 are supported. A general-register write takes its mask from
+  the lowest enabled lane. Standalone, BMOV to Rd reads `bmov(cbu_state, ...)`: the handler's
+  value for the state's encoding.
 - Standalone acknowledgement: outside cooperative execution, synchronization maps to effects
   `sass_prim_<op>(enable, inputs...)` (Pp or 1, then multi-valued selectors' encodings and operand
   values in md order; B0-B15 are not in the register model, so barrier registers are encoded
@@ -1507,6 +1572,36 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   executes, once per lane. Python/native, both Ghidra modes, formal environment transcripts, and SM89
   hardware pass.
 
+### PREEXIT and dependent grids
+
+`PREEXIT` is the producer side of [programmatic dependent launch](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/programmatic-dependent-launch.html).
+The CUDA device header maps `cudaTriggerProgrammaticLaunchCompletion()` to PTX
+`griddepcontrol.launch_dependents` and `cudaGridDependencySynchronize()` to
+`griddepcontrol.wait`. The compiler emits PREEXIT and ACQBULK respectively
+(see `research/ptxas/ptxas-finalizer-notes.md`).
+
+Under the [PTX contract](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol),
+the first enabled trigger in a thread block counts for that block. Repeats have
+no additional effect. Once every producer block has triggered or completed, a
+designated dependent grid may start. Overlap is optional. A preceding system-scope
+release fence synchronizes with dependent start, as does a GPU-scope release
+fence within the same memory synchronization domain. The trigger alone cannot
+publish subsequent stores or satisfy the consumer's ACQBULK.
+
+On SM90, SM100, SM101, SM103, SM107 and SM120 the operand-free `preexit_`
+class emits the ordered `grid_trigger` effect. It reads `memory_order` to
+preserve ordering with preceding fences and writes `grid_triggers`. The
+instruction guard gates the deferred block barrier wait (PREEXIT is a
+decoupled instruction) and the trigger. Encoded scoreboard waits apply even
+when the guard is false.
+
+The isolated emulator has no dependent grids. Execution falls through with
+unchanged data and predicates. Python records each enabled trigger, including
+repeats. A concurrent scheduler would count only the first per block.
+SM90 hardware confirms standalone execution, predication and these launch rules
+([observations](hardware-facts.md#dependent-grids)). The deferred block barrier
+wait is unverified on hardware.
+
 ### ACQBULK and prerequisite grids
 - `ACQBULK` implements PTX `griddepcontrol.wait`: the executing thread waits for all prerequisite grids
   in flight to finish and for their memory operations to be performed and visible to the current
@@ -1527,8 +1622,8 @@ arguments/results, context requirements, state changes, ordering guarantees and 
   writes before returning. The built-in runtime never completes unrelated async-copy queues.
 - Reference cases cover active/inactive and inverted guards, completed and pending prerequisites,
   unchanged registers, and the explicit acquire event. The SM90 whole-kernel fixture covers standalone
-  execution only; concurrent programmatic dependent launches and hardware memory visibility remain
-  unverified. The PTX mapping, negative bulk-wait controls and corpus provenance are in
+  execution, and a dependent launch on SM90 confirms that ACQBULK waits for the producer to finish
+  ([observations](hardware-facts.md#dependent-grids)). The PTX mapping, negative bulk-wait controls and corpus provenance are in
   `research/ptxas/ptxas-finalizer-notes.md`. The normative rule is NVIDIA's
   [PTX ISA, griddepcontrol](https://docs.nvidia.com/cuda/parallel-thread-execution/#parallel-synchronization-and-communication-instructions-griddepcontrol).
 

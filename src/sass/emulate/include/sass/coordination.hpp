@@ -9,6 +9,17 @@
 #include "sass/fault.hpp"
 
 namespace sass {
+struct Cluster {
+  uint64_t live, remaining, phase = 1;
+
+  void contribute() {
+    if (--remaining == 0) {
+      ++phase;
+      remaining = live;
+    }
+  }
+};
+
 struct Coordination {
   struct Contribution { uint32_t participant, predicate; };
   struct Generation {
@@ -19,12 +30,21 @@ struct Coordination {
   };
   using GenerationPtr = std::shared_ptr<Generation>;
   struct Ticket { GenerationPtr generation; uint32_t participant; };
+  enum class Rendezvous { Warp, Arrive, Wait };
   struct WarpGeneration {
     std::shared_ptr<char> owner;
     uint32_t participant, mask;
+    Rendezvous kind = Rendezvous::Warp;
     bool ready = false;
   };
   using WarpTicket = std::shared_ptr<WarpGeneration>;
+  struct ClusterLane {
+    uint64_t phase = 0;
+    WarpTicket rendezvous;
+  };
+  Cluster *cluster = nullptr;
+  std::vector<ClusterLane> cluster_lanes;
+
   struct ConvergenceGeneration {
     std::shared_ptr<char> owner;
     uint32_t warp, id, members, entered = 0, arrived = 0;
@@ -45,11 +65,51 @@ struct Coordination {
   std::map<uint32_t, GenerationPtr> barriers;
   std::multimap<uint32_t, ConvergencePtr> convergences;
 
-  std::map<uint32_t, uint32_t> moving;
+  struct ConvergenceMove { uint32_t remaining, value = 0; };
+  std::map<uint32_t, ConvergenceMove> moving;
 
-  void reset(uint32_t count) {
+  std::vector<uint32_t> limits;
+  uint32_t available[4]{};
+  bool allocation_applied = false, allocation_success = false;
+  uint32_t allocation_target = 0;
+  bool allocation_increase = false;
+
+  uint32_t register_limit(uint32_t index) const {
+    if (index / 32 >= limits.size()) throw Fault{"register allocation context required"};
+    return limits[index / 32];
+  }
+  bool set_max_registers(uint32_t index, uint32_t target, bool increase) {
+    const auto current = register_limit(index);
+    if (target < 24 || target > 256) throw Fault{"unsupported USETMAXREG limit"};
+    if (increase ? target < current : target > current) throw Fault{"invalid USETMAXREG direction"};
+    // The scheduler executes the participating lanes of one warp turn consecutively.
+    if (allocation_applied) {
+      if (target != allocation_target || increase != allocation_increase)
+        throw Fault{"nonuniform USETMAXREG request"};
+      return allocation_success;
+    }
+    allocation_applied = true;
+    allocation_target = target;
+    allocation_increase = increase;
+    auto &pool = available[index / 32 % 4];
+    auto units = [](uint32_t n) { return (n + 7) / 8; };
+    const auto total = pool + units(current);
+    allocation_success = total >= units(target);
+    if (allocation_success) {
+      pool = total - units(target);
+      limits[index / 32] = target;
+    }
+    return allocation_success;
+  }
+
+  void reset(uint32_t count, uint32_t registers = 0) {
+    limits.assign(registers ? (count + 31) / 32 : 0, registers);
+    for (auto &pool : available) pool = 0;
+    allocation_applied = false;
     identity = std::make_shared<char>();
     participants.assign(count, {});
+    cluster = nullptr;
+    cluster_lanes.clear();
     warp_waits.clear();
     warp_pending = 0;
     barriers.clear();
@@ -158,9 +218,11 @@ struct Coordination {
       if (!ticket) continue;
       const uint32_t required = ticket->mask & live;
       if (required & ~arrived) continue;
-      for (uint32_t members = required; members; members &= members - 1)
-        if (warp_waits[begin + std::countr_zero(members)]->mask != ticket->mask)
-          throw Fault{"WARPSYNC masks disagree"};
+      for (uint32_t members = required; members; members &= members - 1) {
+        const auto &other = warp_waits[begin + std::countr_zero(members)];
+        if (other->kind != ticket->kind) throw Fault{"incompatible warp rendezvous"};
+        if (other->mask != ticket->mask) throw Fault{"WARPSYNC masks disagree"};
+      }
       for (uint32_t members = ticket->mask & arrived; members; members &= members - 1) {
         const uint32_t member = begin + std::countr_zero(members);
         warp_waits[member]->ready = true;
@@ -172,17 +234,40 @@ struct Coordination {
     }
     return changed;
   }
-  WarpTicket arrive_warp(uint32_t index, uint32_t mask) {
+  WarpTicket arrive_warp(uint32_t index, uint32_t mask, Rendezvous kind = Rendezvous::Warp) {
     auto &member = participant(index);
     if (!member.live) throw Fault{"exited warp synchronization participant"};
     if (!(mask >> (index % 32) & 1)) throw Fault{"WARPSYNC mask omits the lane"};
     if (warp_waits.empty()) warp_waits.resize(participants.size());
     if (warp_waits[index]) throw Fault{"warp synchronization arrival repeats before completion"};
-    auto ticket = std::make_shared<WarpGeneration>(WarpGeneration{identity, index, mask});
+    auto ticket = std::make_shared<WarpGeneration>(WarpGeneration{identity, index, mask, kind});
     warp_waits[index] = ticket;
     ++warp_pending;
     complete_warp(index);
     return ticket;
+  }
+  void begin_cluster(uint32_t index, bool wait) {
+    if (!cluster) throw Fault{"cluster launch context required"};
+    participant(index);
+    if (cluster_lanes.empty()) cluster_lanes.resize(participants.size());
+    auto &lane = cluster_lanes[index];
+    if (wait && !lane.phase) throw Fault{"cluster wait without arrival"};
+    if (!wait && lane.phase) throw Fault{"cluster arrival repeated before wait"};
+    lane.rendezvous = arrive_warp(index, UINT32_MAX, wait ? Rendezvous::Wait : Rendezvous::Arrive);
+    if (!wait) {
+      lane.phase = cluster->phase;
+      cluster->contribute();
+    }
+  }
+  bool poll_cluster(uint32_t index) {
+    auto &lane = cluster_lanes[index];
+    if (!lane.rendezvous->ready) return false;
+    if (lane.rendezvous->kind == Rendezvous::Wait) {
+      if (lane.phase == cluster->phase) return false;
+      lane.phase = 0;
+    }
+    lane.rendezvous.reset();
+    return true;
   }
   void enter_convergence(uint32_t index, uint32_t id, uint64_t target, uint32_t members) {
     const uint32_t warp = index / 32, bit = 1u << (index % 32);
@@ -233,9 +318,11 @@ struct Coordination {
     }
     if (operation == 0 || operation == 3) return mask;
     // Commit a warp-wide BMOV after every executing lane has read the old mask.
-    auto &remaining = moving.try_emplace(key, active).first->second;
-    remaining &= ~bit;
-    if (remaining) return mask;
+    auto &move = moving.try_emplace(key, ConvergenceMove{active}).first->second;
+    if (operation == 2 && bit == (active & -active)) move.value = value;
+    move.remaining &= ~bit;
+    if (move.remaining) return mask;
+    value = move.value;
     moving.erase(key);
     for (auto it = first; it != last; ++it) it->second->ready = true;
     convergences.erase(first, last);
@@ -278,6 +365,11 @@ struct Coordination {
     return tag << 28 | (generation.implicit ? 0 : ((generation.count + 31) / 32) << 20) | sum << 8 | arrived;
   }
   bool exit(uint32_t index) {
+    if (cluster && participant(index).live) {
+      --cluster->live;
+      // A delayed waiter may still hold the previous phase when it exits.
+      if (cluster_lanes.empty() || cluster_lanes[index].phase != cluster->phase) cluster->contribute();
+    }
     participant(index).live = false;
     bool changed = complete_warp(index);
     for (auto it = barriers.begin(); it != barriers.end();) {

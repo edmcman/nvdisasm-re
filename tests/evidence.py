@@ -99,11 +99,12 @@ def on_data_path(g, code):
 
 
 def fixture_path(g, fixture, code):
-    effects = {'BAR', 'BSSY', 'BSYNC', 'WARPSYNC', 'CCTL', 'ACQBULK'}
+    effects = {'BAR', 'BSSY', 'BSYNC', 'WARPSYNC', 'CCTL', 'ACQBULK', 'PREEXIT', 'USETMAXREG'}
     return on_data_path(g, code) | {
         offset for offset, d in decoded(g.arch.name, code)
-        if fixture.scope != 'thread' and d.klass.mnemonic in effects
-        and any(hits(mnemonic(d), target) for target in fixture.targets)}
+        if fixture.scope != 'thread' and
+        (d.klass.mnemonic == 'BMOV' and offset in fixture.visited or
+         d.klass.mnemonic in effects and any(hits(mnemonic(d), target) for target in fixture.targets))}
 
 
 @cache

@@ -157,18 +157,21 @@ def qspc(i):
 
 @family("ELECT")
 def elect(i):
-    """URd = the leader, the lowest executing lane of URa's member mask (~URa with its invert bit),
-    Pu = this lane leads (PTX elect.sync, undefined without an executing member: URd is 0 then;
-    no hardware here). The Pp form and .IGNOREKILL are unmodelled."""
-    if i.has_operand("Pp"): unmodelled("Pp form")
+    """URd is the lowest executing lane eligible by URa or Pp. Pu is true only for the leader."""
     if i.select_fork("ignoreKill") != "noignore_kill": unmodelled("IGNOREKILL")
     body = i.body()
-    active = i.active_lanes(body)
-    mask = body.capture(i.value("URa"))
-    members = active & mask
+    predicate = i.has_operand("Pp")
+    if not predicate:
+        members = i.active_lanes(body) & body.capture(i.value("URa"))
+    elif i.is_true("Pp"):
+        members = const(0, 32) if i.operand_notted("Pp") else i.active_lanes(body)
+    else:
+        members, _ = predicate_ballot(i, body)
     lowest = members & -members
     lane, = body.special(ordered.LANE)
-    return i.assign_from_inputs(body, URd=31 - leading_zeros(lowest), Pu=lowest == const(1, 32) << lane)
+    leader = 31 - leading_zeros(lowest)
+    if predicate: leader = ite(lowest == 0, const(0xffffffff, 32), leader)
+    return i.assign_from_inputs(body, URd=leader, Pu=lowest == const(1, 32) << lane)
 
 
 def supported_barrier(k):
@@ -201,6 +204,18 @@ def barrier(i):
             lambda arm: arm.special(ordered.BLOCK_ARRIVE_COUNTED, id, count, predicate, const(reduction, 32)))
     if mode != "ARV": body.special(ordered.BLOCK_DEFER if deferred else ordered.BLOCK_WAIT_READY, ticket)
     body.special(ordered.BLOCK_RELEASE, ticket)
+    return body.block()
+
+
+@family("UCGABAR_ARV", "UCGABAR_WAIT", "CGAERRBAR")
+def cluster_barrier(i):
+    body = i.body()
+    match i.k.mnemonic:
+        case "UCGABAR_ARV":
+            if i.select_fork("syncall") != "nosyncall": unmodelled("cluster SYNCALL")
+            body.special(ordered.CLUSTER_ARRIVE)
+        case "UCGABAR_WAIT": body.special(ordered.CLUSTER_WAIT)
+        case "CGAERRBAR": body.special(ordered.CLUSTER_ERROR)
     return body.block()
 
 
@@ -359,6 +374,21 @@ def synchronization(i):
 
     body.if_else(enabled, acknowledge, lambda arm: ())
     return body.block()
+
+
+@family("USETMAXREG")
+def usetmaxreg(i):
+    if i.select_fork("pool") != "CTAPOOL": unmodelled("register allocation pool")
+    body = i.body()
+    target = body.capture(i.value("Sb|URb", modifiers=False))
+    match str(i.select_fork("mode")):
+        case "DEALLOC":
+            body.special(ordered.REGISTER_DEALLOCATE, target)
+            return body.block()
+        case "TRY_ALLOC" | "ALLOC":
+            success, = body.special(ordered.REGISTER_TRY_ALLOCATE, target)
+            return i.assign_from_inputs(body, UPu=success)
+        case _: unmodelled("register allocation mode")
 
 
 @family("B2R")

@@ -60,3 +60,15 @@ def elect(mask):
     """elect.sync: the lowest lane of the member mask leads; (its lane id, per-lane is-leader)."""
     leader = (mask & -mask).bit_length() - 1
     return leader, [int(lane == leader) for lane in range(32)]
+
+
+def r2ur(values, executing):
+    source = next(lane for lane, _ in enumerate(values) if executing >> lane & 1)
+    selected = values[source]
+    return selected, [int(value != selected) for value in values]
+
+
+def elect_predicate(predicates, executing, invert):
+    leader = next((lane for lane, predicate in enumerate(predicates)
+                   if executing >> lane & 1 and bool(predicate) != invert), None)
+    return 0xffffffff if leader is None else leader, [int(lane == leader) for lane in range(32)]

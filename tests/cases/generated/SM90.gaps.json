@@ -1,11 +1,11 @@
 {
   "counts": {
     "legal": 2334287,
-    "unresolved_semantics": 1348567,
-    "requirements": 252454,
-    "generated": 19415,
-    "covered_requirements": 239306,
-    "blocked": 13148,
+    "unresolved_semantics": 1348338,
+    "requirements": 252778,
+    "generated": 19572,
+    "covered_requirements": 239643,
+    "blocked": 13135,
     "manual": 0
   },
   "gaps": [
@@ -365,66 +365,17 @@
     },
     {
       "cls": "bra__CONV_DIV",
-      "count": 16,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "bra__U",
-      "count": 10,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "bra_uniform_",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "bra_uniform_",
-      "count": 20,
-      "reason": "no usable reference/operand adapter",
-      "unit": "interactions",
-      "attempts": {
-        "unhandled control-flow modifiers": 8
-      }
-    },
-    {
-      "cls": "bra_uniform_pred_",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "brx_",
-      "count": 4,
+      "count": 6,
       "reason": "unresolved semantics"
     },
     {
       "cls": "brxu_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RCR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__RRR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_abs__URIR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "call_rel__RIR",
-      "count": 2,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
@@ -520,7 +471,8 @@
     {
       "cls": "cgaerrbar_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "clmad__RCR_RCR",
@@ -583,7 +535,7 @@
     },
     {
       "cls": "elect_Pp_",
-      "count": 4,
+      "count": 2,
       "reason": "unresolved semantics"
     },
     {
@@ -1980,52 +1932,27 @@
     },
     {
       "cls": "jmp_const__CONV_DIV",
-      "count": 18,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
       "cls": "jmp_const__U",
-      "count": 12,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_const_uniform_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_const_uniform_pred_",
-      "count": 24,
+      "count": 6,
       "reason": "unresolved semantics"
     },
     {
       "cls": "jmp_imm__CONV_DIV",
-      "count": 18,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_imm__U",
       "count": 12,
       "reason": "unresolved semantics"
     },
     {
-      "cls": "jmp_imm_uniform_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmp_imm_uniform_pred_",
-      "count": 24,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "jmx_",
+      "cls": "jmp_imm__U",
       "count": 6,
       "reason": "unresolved semantics"
     },
     {
       "cls": "jmxu_",
-      "count": 24,
+      "count": 12,
       "reason": "unresolved semantics"
     },
     {
@@ -2374,11 +2301,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "preexit_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "qgmma_Ra_URb_Rc_",
       "count": 2048,
       "reason": "unresolved semantics"
@@ -2458,11 +2380,6 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "r2ur__noOR",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "redas_64__Ra64",
       "count": 15,
       "reason": "unresolved semantics"
@@ -2520,26 +2437,6 @@
     {
       "cls": "redg_int_uniform__memdesc",
       "count": 1056,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__ABS_UR",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL",
-      "count": 2,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "ret__REL_UR",
-      "count": 2,
       "reason": "unresolved semantics"
     },
     {
@@ -3116,13 +3013,20 @@
     },
     {
       "cls": "ucgabar_arrive_",
-      "count": 2,
+      "count": 1,
       "reason": "unresolved semantics"
+    },
+    {
+      "cls": "ucgabar_arrive_",
+      "count": 1,
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "ucgabar_wait_",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "uclea__Imm",
@@ -3162,11 +3066,6 @@
     {
       "cls": "uldc_ur_offs_",
       "count": 12,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "uldc_ur_offset_",
-      "count": 6,
       "reason": "unresolved semantics"
     },
     {
@@ -3217,22 +3116,26 @@
     {
       "cls": "usetmaxreg__Ib_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__Ib_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_alloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetmaxreg__URb_dealloc",
       "count": 1,
-      "reason": "unresolved semantics"
+      "reason": "needs a reference/operand adapter",
+      "unit": "interactions"
     },
     {
       "cls": "usetshmsz__FLUSH",

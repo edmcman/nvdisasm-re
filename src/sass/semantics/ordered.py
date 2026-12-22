@@ -194,11 +194,23 @@ BLOCK_RELEASE = operation("block_barrier_release_ticket", (BLOCK_TICKET,), write
 BLOCK_WAIT_DEFERRED = operation("block_barrier_wait_deferred", reads=("barrier",), writes=("barrier",),
                                suspends=True, native="block_barrier_wait_deferred",
                                description="Wait for this participant's pending deferred barrier, if present. An isolated environment without a coordinator has no pending generation.")
+REGISTER_LIMIT = operation("register_limit", results=(32,), reads=("allocation",),
+                           description="Read the current warp's logical register limit.")
+REGISTER_DEALLOCATE = operation("register_deallocate", (32,), reads=("allocation",), writes=("allocation",),
+                                description="Return the warp's released register units to its block pool.")
+REGISTER_TRY_ALLOCATE = operation("register_try_allocate", (32,), (1,), reads=("allocation",), writes=("allocation",),
+                                  description="Try to increase this warp's register limit without waiting.")
 BLOCK_RESULT = operation("block_barrier_result", results=(32,), reads=("barrier", "environment"),
                         native="block_barrier_result",
                         description="Read this participant's published block barrier reduction result, or the standalone environment's explicitly supplied result.")
 BLOCK_STATE = operation("block_barrier_state", (32,), (32,), reads=("barrier", "environment"),
                        native="block_barrier_state", description="Read the explicit barrier ID's current block barrier state, or the standalone environment's explicitly supplied state.")
+CLUSTER_ARRIVE = operation("cluster_arrive", writes=("cluster_barrier",), suspends=True,
+                           description="Rendezvous live warp lanes and arrive at the cluster barrier without waiting for other warps.")
+CLUSTER_WAIT = operation("cluster_wait", reads=("cluster_barrier",), writes=("cluster_barrier",), suspends=True,
+                         description="Rendezvous live warp lanes and wait for the participant's cluster generation.")
+CLUSTER_ERROR = operation("cluster_error_barrier", reads=("cluster_barrier", "errors"), writes=("errors",),
+                          description="Require a cluster launch with no pending asynchronous error.")
 WARP_TICKET = Opaque("warp_sync_ticket")
 WARP_ARRIVE = operation("warp_sync_arrive", (32,), (WARP_TICKET,),
                         reads=("warp", "environment"), writes=("warp_barrier", "ticket", "events"),
@@ -301,6 +313,8 @@ DEPENDENCIES = operation("dependency_wait", (6,), reads=("dependencies", "async"
                          description="Complete work in the explicitly encoded dependency slots synchronously in the CPU model.")
 ERROR_BARRIER = operation("error_barrier", reads=("errors",), writes=("errors",), runtime="sass_error_barrier",
                           description="Check for outstanding errors before continuing execution.")
+GRID_TRIGGER = operation("grid_trigger", reads=("memory_order",), writes=("grid_triggers",), runtime="sass_grid_trigger",
+                         description="Signal that this block permits dependent grids to start early without completing the grid.")
 GRID_WAIT = operation("grid_wait", reads=("grid_dependencies",), writes=("memory_order",), runtime="sass_grid_wait",
                       description="Wait for all prerequisite grids to complete and make their memory operations visible to this grid.")
 FENCE = operation("memory_fence", (32, 32), writes=("memory_order",), runtime="sass_fence",
@@ -314,6 +328,8 @@ PACKED_DESCRIPTOR = operation("packed_async_descriptor", (64, 1), reads=("descri
                               description="Validate a packed asynchronous memory descriptor.")
 CACHE = operation("cache_control", (32, 64), writes=("cache",), runtime="sass_cache_control",
                   description="Issue the selected data-cache request.")
+WARP_PRESENT = operation("warp_present", results=(1,), reads=("warp",), runtime="sass_prim_warp_present",
+                         description="Test whether the environment supplies warp context.")
 LANE = operation("lane_id", results=(32,), reads=("warp",), runtime="sass_prim_lane",
                  description="Read the executing lane's index in its warp.")
 ACTIVE = operation("active_lanes", results=(32,), reads=("warp",), runtime="sass_prim_active",
@@ -376,6 +392,8 @@ class ReadMemory:
     target: object
     space: str
     address: object
+    semantics: str | None = None
+    scope: str | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -383,6 +401,8 @@ class WriteMemory:
     space: str
     address: object
     value: object
+    semantics: str | None = None
+    scope: str | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -450,9 +470,9 @@ class Builder:
         self.emit(ReadRegister(target, (file, index, count)))
         return target
 
-    def read_memory(self, space, address, width):
+    def read_memory(self, space, address, width, semantics=None, scope=None):
         target = self.temp(width)
-        self.emit(ReadMemory(target, space, address))
+        self.emit(ReadMemory(target, space, address, semantics, scope))
         return target
 
     def special(self, spec, *arguments):
@@ -528,8 +548,8 @@ class Builder:
         match expression.op:
             case "reg": value = self.read_register(*expression.args)
             case "load":
-                space, address = expression.args
-                value = self.read_memory(space, self.capture(address, memo), expression.w)
+                space, address, *qualifiers = expression.args
+                value = self.read_memory(space, self.capture(address, memo), expression.w, *qualifiers)
             case "primitive": raise TypeError("use Special for environment access")
             case "sel":
                 inputs = register_inputs(expression)
@@ -732,8 +752,10 @@ def map_values(body, function):
             case Move(target, value): result = Move(function(target), function(value))
             case ReadRegister(target, location): result = ReadRegister(function(target), location)
             case WriteRegister(location, value): result = WriteRegister(location, function(value))
-            case ReadMemory(target, space, address): result = ReadMemory(function(target), space, function(address))
-            case WriteMemory(space, address, value): result = WriteMemory(space, function(address), function(value))
+            case ReadMemory(target, space, address, semantics, scope):
+                result = ReadMemory(function(target), space, function(address), semantics, scope)
+            case WriteMemory(space, address, value, semantics, scope):
+                result = WriteMemory(space, function(address), function(value), semantics, scope)
             case Special(spec, arguments, results):
                 result = Special(spec, tuple(map(function, arguments)), tuple(map(function, results)))
             case If(condition, yes, no, results):

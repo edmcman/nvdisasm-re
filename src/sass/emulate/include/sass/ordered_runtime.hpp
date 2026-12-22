@@ -175,6 +175,18 @@ struct SchedulerRuntime : Runtime {
     const auto arity = [&](size_t count) {
       if (a.size() != count) throw Fault{"runtime argument arity mismatch"};
     };
+    if (name == "cluster_error_barrier" || name == "cluster_arrive" || name == "cluster_wait") {
+      arity(0);
+      if (!has_coordination() || !coordination().cluster) throw Fault{"cluster launch context required"};
+      if (name == "cluster_error_barrier") {
+        if (context->env.pending_error) throw Fault{"CGAERRBAR with pending asynchronous error is unsupported"};
+        return {};
+      }
+      auto &state = coordination();
+      const auto index = block_participant();
+      state.begin_cluster(index, name == "cluster_wait");
+      return pending([&state, index] { return Reply{state.poll_cluster(index) ? Complete : Suspended}; });
+    }
     if (name == "block_barrier_arrive_implicit" || name == "block_barrier_arrive_counted") {
       const bool implicit = name == "block_barrier_arrive_implicit";
       arity(implicit ? 3 : 4);
@@ -207,6 +219,17 @@ struct SchedulerRuntime : Runtime {
       arity(1);
       block_barrier_release_ticket(uint64_t(a[0]));
       return {};
+    }
+    if (name == "register_limit" || name == "register_deallocate" || name == "register_try_allocate") {
+      if (!has_coordination()) throw Fault{"register allocation context required"};
+      if (name == "register_limit") {
+        arity(0);
+        return {Complete, {coordination().register_limit(block_participant())}};
+      }
+      arity(1);
+      const bool increase = name == "register_try_allocate";
+      bool success = coordination().set_max_registers(block_participant(), uint32_t(a[0]), increase);
+      return increase ? Reply{Complete, {success}} : Reply{};
     }
     if (name == "block_barrier_result") { arity(0); return {Complete, {block_barrier_result()}}; }
     if (name == "block_barrier_state") { arity(1); return {Complete, {block_barrier_state(uint32_t(a[0]))}}; }

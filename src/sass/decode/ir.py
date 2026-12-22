@@ -193,6 +193,10 @@ class Arch:
     constants: dict  # PARAMETERS and CONSTANTS (%NAME, $NAME)
 
     @cached_property
+    def mnemonics(self):
+        return frozenset(k.mnemonic for k in self.classes)
+
+    @cached_property
     def enums(self):  # member -> value of its first definition
         return {e: dict(reversed(defs)) for e, defs in self.enum_defs.items()}
 

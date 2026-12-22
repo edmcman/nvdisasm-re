@@ -60,6 +60,9 @@ class Runtime:
                 raise UnsupportedSemantics('ERRBAR with pending asynchronous error is unsupported')
             self.events.append(dict(op='ERRBAR'))
             return 0
+        if name=='sass_grid_trigger':
+            self.events.append(dict(op='grid_trigger'))
+            return 0
         if name=='sass_grid_wait':
             if not self.context.get('grid_dependencies_complete',True):
                 raise UnsupportedSemantics('prerequisite grids are incomplete; concurrent grid execution is unsupported')
@@ -108,6 +111,7 @@ class Runtime:
                     if states is None or len(states)!=16 or index not in range(16):
                         raise UnsupportedSemantics('sixteen barrier states required')
                     return int(states[index])&0xffffffff
+                case 'warp_present',[]:return int(bool(self.context.get('warp')))
                 case 'lane',[]:return self.warp()[1]
                 case 'active',[]:return self.warp()[2]
                 case 'waiting',[]:

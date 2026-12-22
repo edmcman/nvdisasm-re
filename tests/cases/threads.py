@@ -5,7 +5,7 @@ import struct
 from tests.harness.manual import retained
 
 
-@retained("Hardware-established inactive-source/segment shuffle vectors, same-low-word wide matches, sparse/single-lane reductions and ELECT member masks supplement generated form profiles; opaque ELECT remains unresolved.")
+@retained("Hardware-established inactive-source/segment shuffle vectors, same-low-word wide matches, sparse/single-lane reductions and ELECT member masks supplement generated form profiles; ELECT.IGNOREKILL remains unresolved.")
 def emulator_cases(c):
     whole = dict(values=list(range(32)), predicates=[i % 2 for i in range(32)], lane=3, active=0xffffffff)
     # A valid source lane outside the active mask yields 0 with Pu true (SM89 GPU); an out-of-range one keeps the lane's own value.
@@ -40,7 +40,7 @@ def emulator_cases(c):
         leader, flags = warp.elect((~mask if invert else mask) & 0xffffffff)
         c.add("elect_", dict(Pu=0, URd=8, URa=4, **{"URa@invert": invert}), dict(UR4=mask), dict(P0=flags[lane], UR8=leader),
               context={"warp": dict(whole, lane=lane)})
-    c.add("elect_Pp_", dict(Pu=0, URd=8, Pp=1), {}, dict(error="sass_opaque_ELECT"), context={"warp": whole})
+    c.add("elect_Pp_", dict(Pu=0, URd=8, Pp=1, ignoreKill="IGNOREKILL"), {}, dict(error="sass_opaque_ELECT"), context={"warp": whole})
 
     for index, case in enumerate(c):
         c[index] = case._replace(hardware={'adapter': 'warp'})
@@ -183,8 +183,8 @@ def gpu_fixtures(arch="SM89"):
     vs = [(rng.getrandbits(32), rng.getrandbits(32), 0) for _ in range(4 * 128)]
     out.append(fixture("shared_exchange", vs, [shared_exchange(vs[b:b + 128])[t] for b in range(0, len(vs), 128) for t in range(128)],
                        ("STS", "LDS", "BAR.SYNC.DEFER_BLOCKING"), output_size=4, block=128))
-    from tests.harness import launch_geometry, synchronization
-    return out + launch_geometry.fixtures(arch) + synchronization.fixtures(arch)
+    from tests.harness import launch_geometry, regalloc, synchronization, warp_uniform
+    return out + launch_geometry.fixtures(arch) + synchronization.fixtures(arch) + regalloc.fixtures(arch) + warp_uniform.fixtures(arch)
 
 
 def shared_exchange(block):

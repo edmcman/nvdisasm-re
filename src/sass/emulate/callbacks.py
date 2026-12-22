@@ -12,13 +12,14 @@ class Operand(ctypes.Structure):
 class Info(ctypes.Structure):
     _fields_ = [*((n, ctypes.c_uint32) for n in ("exit", "collective", "guard_not", "ndests")),
                 ("guard", Operand), ("decode_error", ctypes.c_char_p), ("dests", ctypes.c_void_p),
-                ("unsupported", ctypes.c_char_p), ("unsupported_scope", ctypes.c_uint32)]
+                ("unsupported", ctypes.c_char_p), ("unsupported_scope", ctypes.c_uint32),
+                ("uniform_destination", ctypes.c_uint32)]
 
     @classmethod
     def from_instruction(cls, arch, instruction):
         exit_, collective, negate, guard, error, unsupported, scope = instruction.facts(arch)
         return cls(exit_, collective, negate, 0, Operand(*guard), error and error.encode(), None,
-                   unsupported and unsupported.encode(), scope)
+                   unsupported and unsupported.encode(), scope, instruction.uniform_destination(arch))
 
 
 SCHEDULER = """
@@ -98,6 +99,12 @@ def run(request, engine, arch, *, block_ids=None):
                                                        for j, name in enumerate(primitive.OPERAND_GROUPS)
                                                        if w.groups and w.groups.contents.spans[j]})
             t = thread.contents
+            for part, uniforms in enumerate(w.uniform_updates):
+                while uniforms:
+                    low = uniforms & -uniforms
+                    reg = 64 * part + low.bit_length() - 1
+                    lane.seed(f'UR{reg}', t.ur[reg])
+                    uniforms ^= low
             pc = t.pc
             decoded = program.instructions[(pc - base) // 16].decoded
             if decoded.klass.mnemonic == 'CCTL': context['cache'] = machine.Cache(program.lib, w.cache)

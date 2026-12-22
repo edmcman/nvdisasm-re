@@ -11,14 +11,15 @@ from tests.harness.checks import problems
 NAME = re.compile(r"(UR|UP|R|P)(\d+)$")
 SPECIAL = re.compile(r"SR_[\w.]+$")   # a special register seeded by name (SR_SWINLO)
 PCODE_ONLY = ("__native", "__max_ops", "__userops")
+HARDWIRED = {"RZ": 0, "URZ": 0, "PT": 1, "UPT": 1}
 
 
 def applies(case):
     """Whether the lifted semantics can judge the case: a whole kernel, or a single instruction of an opcode with a family."""
     r = case.request
     return "kernel" in r or "word" in r and \
-        all(NAME.match(n) or n in ("RZ", "PT") for n in r.get("observe", [])) and \
-        all(NAME.match(n) or SPECIAL.match(n) or n in ("RZ", "PT") for n in r.get("registers", {}))
+        all(NAME.match(n) or n in HARDWIRED for n in r.get("observe", [])) and \
+        all(NAME.match(n) or SPECIAL.match(n) or n in HARDWIRED for n in r.get("registers", {}))
 
 
 def state(arch, request):
@@ -33,7 +34,7 @@ def state(arch, request):
 
 
 def observe(s, names):
-    return {n: 0 if n == "RZ" else 1 if n == "PT" else s.read(m[1], int(m[2]), 1) for n in names if (m := NAME.match(n)) or n in ("RZ", "PT")}
+    return {n: HARDWIRED[n] if n in HARDWIRED else s.read(m[1], int(m[2]), 1) for n in names if (m := NAME.match(n)) or n in HARDWIRED}
 
 
 @cache

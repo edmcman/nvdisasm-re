@@ -11,6 +11,28 @@ sass::Coordination *sass_coordination_new(uint32_t count) {
   return state;
 }
 void sass_coordination_free(sass::Coordination *state) { delete state; }
+int sass_cluster_begin(sass::Coordination *state, uint32_t participant, uint32_t wait, char *message, size_t size) {
+  try { state->begin_cluster(participant, wait); return 0; }
+  catch (const sass::Fault &error) {
+    std::snprintf(message, size, "%s", error.message.c_str());
+    return 1;
+  }
+}
+uint32_t sass_cluster_poll(sass::Coordination *state, uint32_t participant) {
+  return state->poll_cluster(participant);
+}
+uint32_t sass_has_cluster(sass::Coordination *state) { return state->cluster != nullptr; }
+int sass_register_allocation(sass::Coordination *state, uint32_t participant, uint32_t operation,
+    uint32_t target, uint32_t *result, char *message, size_t size) {
+  try {
+    *result = operation ? state->set_max_registers(participant, target, operation == 2)
+                        : state->register_limit(participant);
+    return 0;
+  } catch (const sass::Fault &error) {
+    std::snprintf(message, size, "%s", error.message.c_str());
+    return 1;
+  }
+}
 int sass_convergence_mask(sass::Coordination *state, uint32_t participant, uint32_t id,
     uint32_t operation, uint32_t value, uint32_t active, uint32_t *result, char *message, size_t size) {
   try { *result = state->convergence_mask(participant, id, operation, value, active); return 0; }

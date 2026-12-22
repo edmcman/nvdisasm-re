@@ -19,6 +19,15 @@ def generated(arch,cls,fields,fp):
 @pytest.mark.parametrize('fp',['exact','readable'])
 @pytest.mark.parametrize('arch,cls,fields',[
     ('SM89','bra_',{}),('SM89','bra_',{'cond':'U','Pp@not':1}),
+    ('SM89','bra_',{'depth':'INC'}),
+    ('SM89','brx_',{'depth':'DEC'}),
+    ('SM89','brxu_',{'depth':'INC'}),
+    ('SM89','jmp_imm_uniform_',{'depth':'INC','cond':'DIV','URb@invert':1}),
+    ('SM89','jmp_const_uniform_',{'depth':'DEC','cond':'CONV'}),
+    ('SM89','jmp_imm_',{'depth':'DEC'}),
+    ('SM89','jmp_const_',{'depth':'INC'}),
+    ('SM89','jmx_',{'depth':'DEC'}),
+    ('SM89','jmxu_',{'depth':'INC'}),
     ('SM89','call_abs__RIR',{'depth':'NOINC'}),
     ('SM89','call_rel__RIR',{'depth':'NOINC'}),
     ('SM89','call_abs__RCR',{'depth':'NOINC'}),
@@ -39,7 +48,8 @@ def test_system_reference_adapters(arch,cls,fields,fp):
     assert cases
     for case in cases:
         status,problems=lifted.run(arch,fp,case)
-        assert status=='native' and not problems,(case,status,problems)
+        expected='primitive' if fields.get('cond') in ('DIV','CONV') else 'native'
+        assert status==expected and not problems,(case,status,problems)
 
 
 def test_dotted_special_registers_are_checked_by_python():

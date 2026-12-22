@@ -1,0 +1,18 @@
+// sass: USETMAXREG.TRY_ALLOC USETMAXREG.DEALLOC
+.version 8.1
+.target sm_90a
+.address_size 64
+.visible .entry test(.param .u64 out) .maxntid 256 .minnctapersm 2 {
+.reg .u32 t;
+.reg .pred p;
+mov.u32 t,%tid.x;
+setp.lt.u32 p,t,128;
+@p bra inc;
+setmaxnreg.dec.sync.aligned.u32 40;
+bra done;
+inc:
+setmaxnreg.inc.sync.aligned.u32 216;
+done:
+bar.sync 0;
+ret;
+}

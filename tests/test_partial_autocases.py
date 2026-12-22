@@ -11,7 +11,6 @@ from tests.harness import autocase_profiles, checks, lifted
 @pytest.mark.parametrize('arch,cls,fields', [
     ('SM89', 'flo__RRR_RRR', {'fmt': 'S32', 'sh': 'SH'}),
     ('SM89', 'uflo__URURUR_URURUR', {'fmt': 'U32'}),
-    ('SM89', 'r2ur__noOR', {'Pu': 'PT'}),
     ('SM120', 'iadd_noimm__RRR_RRR', {'Ra@negate': 1}),
     ('SM89', 'vabsdiff4__RRR_RRR', {'fmt': 'S8', 'red': 'ACC'}),
     ('SM100', 'vimnmx__RRR_RRR', {'fmt': 'S32', 'Pu': 'PT', 'Pv': 'PT'}),

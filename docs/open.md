@@ -79,9 +79,9 @@
   plan-gap reports distinguish implemented forms, references, and evidence. Discovery
   observations are retained without assigning guessed regression expectations.
 - Physical SFU coefficient-table formats, BF16/SIMD MUFU numerical behavior, MUFU.LG2,
-  packed-register BAR ID/count and BMOV special-state transfers are unresolved
-  (cooperative BMOV supports only reads, copies and mode-0 state writes). SM89 observations do
-  not establish SM90 numerical or synchronization behavior.
+  packed-register BAR ID/count and BMOV special-state transfers are unresolved.
+  Register-source BMOV replacement with a pending BSYNC or multiple active convergence
+  generations needs hardware evidence. SM90 BMOV hardware behavior also remains unverified.
 - Generic LD/ST model only the CTA's own shared window. On SM90+ the shared window may also hold
   distributed (cluster) shared memory, and ptxas builds the base from `SR_SWINHI` alone, so
   `SR_SWINSZ` and the rank layout there need hardware. Faults (window addresses beyond the
@@ -104,8 +104,9 @@
   read observes an earlier write. Hardware behavior is unresolved for data writes followed by
   mbarrier updates (`STAS`, `REDAS`, `UTMALDG`), overlapping `UBLKCP`, and aliasing accesses in
   unmodelled dual-register forms; the IR supplies a representation, not their missing semantics.
-- ELECT (SM90+) follows PTX `elect.sync` without hardware evidence; its `Pp` form and
-  `.IGNOREKILL` are opaque.
+- ELECT `.IGNOREKILL` and R2UR OR and fill/broadcast are unresolved. Hardware evidence for
+  predicate-input ELECT covers SM90. Compiler provenance for a real plain R2UR predicate
+  destination remains open.
 - Consumer warp/MUFU APIs (#75): IR stays lane-scoped and uses the existing runtime operations. A
   typed warp context and supported SIN/COS wrappers remain follow-up API work. The returning
   ATOMS.POPC.INC form is deferred until it is found in real code; its SM89 result is a common old

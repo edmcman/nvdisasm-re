@@ -109,9 +109,11 @@ def memory_binding(case, arch="SM89"):
 
 def memory_reason(case, arch="SM89"):
     d = device_cases.decoded(case.request['word'], arch)
-    if 'Ra' in d.env and d.env['Ra'] == 255 and not d.klass.name.startswith(('ld_uniform', 'st_uniform')):
-        return 'absolute synthetic address has no relocatable base register'
     binding = memory_binding(case, arch)
+    if 'Ra' in d.env and d.env['Ra'] == 255 and not d.klass.name.startswith(('ld_uniform', 'st_uniform')):
+        uniform = binding[3] if binding else None
+        if d.klass.mnemonic != 'LDG' or not uniform or d.env[uniform] == 63 or address_span(d, uniform, arch) != 2:
+            return 'absolute synthetic address has no relocatable base register'
     if binding and binding[0] == 'ram' and d.env.get('e') == 0 and d.klass.mnemonic != 'LD':
         return 'synthetic 32-bit global pointer cannot hold a CUDA allocation; paired E case runs on hardware'
     regions = case.request.get('memory', []) + case.request.get('observe_memory', [])
@@ -224,16 +226,20 @@ def capture_memory(code, case, temp, output, base, start):
     return output, names
 
 
+def predicate_mask(code, temp, predicate, mask):
+    code.emit('s2r_', Rd=temp + 4, SRa='SR_LANEID')
+    code.mov(f'R{temp + 2}', mask)
+    code.emit('shf__RRR_RRR', Rd=temp + 2, Ra=temp + 2, Rb=temp + 4, Rc='RZ', dir='R', fmt='U32', hilo='LO')
+    code.emit('lop3_lut__RuIR_RIR', Rd=temp + 2, Ra=temp + 2, Sb=1, Rc='RZ', imm8=0xc0, Pp='PT')
+    code.emit('isetp__RsIR_RIR_noEX', Pu=predicate, Pv='PT', Ra=temp + 2, Sb=0, Pp='PT', icmp='NE', fmt='U32', bop='AND')
+
+
 def lane_guard(code, temp, value, predicate=6, mask=False, waiting=False):
     """Lanes outside `value` (a lane id, or a lane mask) exit, or with `waiting` stay alive at a
     convergence barrier: the returned join, emitted after the capture, is where they wait."""
-    code.emit('s2r_', Rd=temp + 4, SRa='SR_LANEID')
-    if mask:
-        code.mov(f'R{temp + 2}', value)
-        code.emit('shf__RRR_RRR', Rd=temp + 2, Ra=temp + 2, Rb=temp + 4, Rc='RZ', dir='R', fmt='U32', hilo='LO')
-        code.emit('lop3_lut__RuIR_RIR', Rd=temp + 2, Ra=temp + 2, Sb=1, Rc='RZ', imm8=0xc0, Pp='PT')
-        code.emit('isetp__RsIR_RIR_noEX', Pu=predicate, Pv='PT', Ra=temp + 2, Sb=0, Pp='PT', icmp='NE', fmt='U32', bop='AND')
+    if mask: predicate_mask(code, temp, predicate, value)
     else:
+        code.emit('s2r_', Rd=temp + 4, SRa='SR_LANEID')
         code.emit('isetp__RsIR_RIR_noEX', Pu=predicate, Pv='PT', Ra=temp + 4, Sb=value, Pp='PT', icmp='EQ', fmt='U32', bop='AND')
     if not waiting: return code.emit('exit_', Pg=predicate, **{'Pg@not': 1})
     start = len(code.words)
@@ -255,7 +261,17 @@ def warp(code, case, temp, arena):
         waiting = context.get('waiting', 0)
         if waiting not in (0, ~context['active'] & 0xffffffff): raise ValueError(f'{case.id}: waiting lanes must be none or every inactive lane')
         return lane_guard(code, temp, context['active'], mask=True, waiting=bool(waiting))
-    if d.klass.mnemonic == 'ELECT': return lane_guard(code, temp, context['active'], mask=True)
+    active = (case.hardware or {}).get('active', context['active'])
+    if d.klass.mnemonic in ('ELECT', 'R2UR'):
+        values = context.get('predicates' if d.klass.mnemonic == 'ELECT' else 'values')
+        source = d.env.get('Pp', 7) != 7 if d.klass.mnemonic == 'ELECT' else d.env['Ra'] != 255
+        if source and values is None: raise ValueError(f'{case.id}: warp requires lane inputs')
+        if d.klass.mnemonic == 'ELECT' or not source:
+            join = lane_guard(code, temp, active, mask=True)
+            if source:
+                predicate_mask(code, temp, d.env['Pp'], sum(bool(value) << i for i, value in enumerate(values)))
+            setup_execution_guard(code, case, temp, d)
+            return join
     values = context.get('predicates') if d.klass.mnemonic in ('VOTE', 'VOTEU') else context.get('values')
     if values is None or len(values) != 32: raise ValueError(f'{case.id}: warp requires 32 lane inputs')
     start = (len(arena) + 255) & ~255
@@ -271,7 +287,14 @@ def warp(code, case, temp, arena):
     else:
         code.emit('ldg__sImmOffset', Rd=d.env['Ra'], Ra=temp, Ra_offset=0,
                   sz='64' if any(v > 0xffffffff for v in values) else '32', e='E')
-    return lane_guard(code, temp, context['active'], mask=True)
+    join = lane_guard(code, temp, active, mask=True)
+    setup_execution_guard(code, case, temp, d)
+    return join
+
+
+def setup_execution_guard(code, case, temp, decoded):
+    mask = (case.hardware or {}).get('guard_predicates')
+    if mask is not None: predicate_mask(code, temp, decoded.env['Pg'], mask)
 
 
 def matrix(code, case, temp, arena):

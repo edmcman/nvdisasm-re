@@ -1,7 +1,7 @@
 """Additional integer adapters; logical results come from independent test references."""
 from tests.harness import autocase_profiles
 from tests.harness.case import source
-from tests.refs import integer
+from tests.refs import integer, warp
 
 OPS = {'VIADD', 'IADD', 'R2UR', 'VABSDIFF4', 'UVIMNMX', 'UI2IP', 'I2I', 'MOV64IUR'}
 FAMILIES = {op: 'int_simd' if op in ('UVIMNMX', 'VABSDIFF4') else 'conversions' if op in ('UI2IP', 'I2I') else 'int_alu' for op in OPS}
@@ -15,11 +15,7 @@ def generate(c, k, form, profiles):
     if op == 'R2UR':
         if k.name != 'r2ur__noOR' or form:
             raise autocases.Unsupported('R2UR OR/fill/broadcast rows remain unresolved')
-        for j, value in enumerate(autocase_profiles.values('move32')):
-            s = autocases.Inputs(c, k, form)
-            s.operand(('Ra',), value, 4)
-            s.add({s.output(('URd',), 4 if j & 1 else 8): integer.mov(value)}, form)
-        return c
+        return r2ur(c, k, form)
     if op == 'VABSDIFF4':
         if set(form) - {'fmt', 'red'} or form.get('fmt') not in ('U8', 'S8') or form.get('red') not in ('ACC', 'SIMD_MRG'):
             raise autocases.Unsupported('unsupported byte-difference format/reduction')
@@ -135,3 +131,55 @@ def pack(c, k, form):
                               width,dst.startswith('S'),mode in ('SAT','RELU'),mode=='RELU',extract)
         s.add({s.output(('URd',),(4,6,8,2)[j%4]):result},form)
     return c
+
+
+def r2ur(c, k, form):
+    from tests.harness.autocases import Inputs
+    full, sparse = 0xffffffff, 0x80008
+    distinct = list(range(32))
+    mixed = [0x80000000 if lane in (0, 3, 19) else 0xffffffff for lane in range(32)]
+    for value in autocase_profiles.values('move32'):
+        s = Inputs(c, k, form)
+        s.operand(('Ra',), value, 2)
+        s.fields['Pu'] = 'PT'
+        s.add({s.output(('URd',), 8): integer.mov(value)}, form)
+    for values, active, lane, guard, ud, pu, ra in (
+        ([7] * 32, full, 5, None, 8, 0, 2),
+        (distinct, full, 31, None, 8, 0, 2),
+        (mixed, full, 3, None, 'URZ', 0, 2),
+        (mixed, full, 31, None, 'URZ', 0, 2),
+        (mixed, sparse, 19, None, 8, 0, 2),
+        (distinct, sparse, 19, None, 8, 'PT', 2),
+        (distinct, 1 << 31, 31, None, 8, 0, 2),
+        (distinct, full, 3, (sparse, False), 8, 1, 2),
+        (distinct, full, 19, (sparse, True), 8, 1, 2),
+        (distinct, full, 3, (0, False), 8, 0, 2),
+        ([0] * 32, sparse, 19, None, 8, 0, 'RZ'),
+        (distinct, sparse, 19, None, 'URZ', 'PT', 2),
+    ):
+        s = Inputs(c, k, form)
+        s.fields.update(Ra=ra, Pu=pu, URd=ud)
+        s.registers.update(P0=1, UR8=0x76543210)
+        if ra != 'RZ': s.registers['R2'] = values[lane]
+        active, hardware, taken = warp_inputs(s, lane, active, guard)
+        result, predicates = (0, [0] * 32) if c.discovery or not taken else warp.r2ur(values, active)
+        out_p, out_ur = predicate_output(pu), 'URZ' if ud == 'URZ' else 'UR8'
+        expected = {out_ur: 0 if ud == 'URZ' else result if taken else s.registers[out_ur],
+                    out_p: 1 if pu == 'PT' else predicates[lane] if taken else s.registers[out_p]}
+        s.add(expected, form, context={'warp': dict(lane=lane, active=active, values=values)}, hardware=hardware)
+    return c
+
+
+def predicate_output(index):
+    return 'PT' if index == 'PT' else f'P{index}'
+
+
+def warp_inputs(s, lane, active, guard):
+    hardware = {'adapter': 'warp', 'active': active}
+    if guard is None: return active, hardware, True
+    mask, invert = guard
+    raw = mask ^ (0xffffffff if invert else 0)
+    hardware['guard_predicates'] = raw
+    s.fields.update(Pg=1, **{'Pg@not': int(invert)})
+    s.registers['P1'] = raw >> lane & 1
+    return active & mask, hardware, bool(mask >> lane & 1)

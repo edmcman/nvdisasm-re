@@ -24,6 +24,7 @@ struct Info {
   const uint32_t *dests;                            // trace: file << 16 | index of each register written
   const char *unsupported;
   uint32_t unsupported_scope;
+  uint32_t uniform_destination;                     // warp-wide write, register index plus one
 };
 
 using OrderedStep = ordered::Status (*)(Ctx &, ordered::Runtime &, ordered::Frame &);
@@ -47,7 +48,7 @@ struct Launch {
   uint64_t first, last, block, max_steps, traced;   // [first, last): threads (model 1) or block-aligned threads (model 2)
   const Memory *image;
   const Seed *seeds;
-  uint32_t nseeds, block_dims[3], grid_dims[3], tid[3], ctaid[3], laneid, scope, reverse;
+  uint32_t nseeds, block_dims[3], grid_dims[3], cluster_dims[3], tid[3], ctaid[3], laneid, scope, reverse, register_count;
   const Environment *env;
   uint64_t count, out_address, out_size, out_stride;   // count: the launch's threads
   uint8_t *outputs;   // (last - first) * out_size bytes
@@ -78,11 +79,12 @@ inline void seed(Thread &t, const Seed &s) {
                     case P: t.p[s.index] = v & 1; break; default: t.up[s.index] = v & 1; }
 }
 
-template<bool NativeResumption> struct Lane {
+template<bool NativeResumption, bool Callbacks> struct Lane {
   Thread t{};
   Memory local;
   uint64_t index = 0, last = 0, steps = 0;
   bool suspended = false, taken = false;
+  std::conditional_t<Callbacks, std::array<uint64_t, 4>, std::nullptr_t> uniform_updates{};
   AsyncState async;
   std::conditional_t<NativeResumption, ordered::Frame, std::nullptr_t> frame{};
   bool live() const { return t.pc != 0; }
@@ -90,7 +92,7 @@ template<bool NativeResumption> struct Lane {
 
 template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption = NativeRuntime> struct Run {
   static_assert(!NativeResumption || NativeRuntime);
-  using Lane = sass::Lane<NativeResumption>;
+  using Lane = sass::Lane<NativeResumption, Callbacks>;
   static constexpr bool Resumption = NativeResumption || Callbacks;
   const Program &p;
   const Launch &l;
@@ -177,6 +179,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     if constexpr (Callbacks) {
       char message[512] = {};
       uint32_t advanced = 0;
+      w.uniform_updates = std::exchange(u.uniform_updates, {});
       const uint32_t status = l.step_lane(u.index, &u.t, &w, message, sizeof message, &advanced);
       progressed |= bool(advanced);
       if (status == StepFault) return stop(Faulted, u.index, pc, message);
@@ -284,6 +287,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     if (l.scope >= info.unsupported_scope && info.unsupported && first_taken)
       return stop(Faulted, first_taken->index, pc, info.unsupported);
     WarpContext w{};
+    coordination.allocation_applied = false;
     w.coordination = &coordination;
     if (info.collective) {
       w.present = 1, w.has_waiting = 1;
@@ -297,9 +301,18 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
                                   std::all_of(active.begin(),active.end(),[&](const Lane *u) {
                                     return !u->suspended && u->steps <= l.max_steps && p.block_sizes[i] <= l.max_steps-u->steps;
                                   })) span = p.block_sizes[i];
+    const Lane *writer = nullptr;
     for (Lane *u : active) {
       w.lane = lane_id(*u);
       if (uint32_t s = step(*u, pc, i, shared, w, moved, span)) return s;
+      if (info.uniform_destination && (taking >> w.lane & 1) && !u->suspended) writer = u;
+    }
+    if (writer) {
+      const auto reg = info.uniform_destination - 1, value = writer->t.ur[reg];
+      for (Lane *u : warp) if (u->live() && u->t.ur[reg] != value) {
+        u->t.ur[reg] = value;
+        if constexpr (Callbacks) u->uniform_updates[reg / 64] |= uint64_t(1) << (reg % 64);
+      }
     }
     if constexpr (Resumption)
       if (!moved && !active.empty()) {
@@ -321,6 +334,10 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     Memory &global = global_memory ? *global_memory : storage;
     global.base = l.image;
     const uint64_t n = (l.last - l.first + l.block - 1) / l.block;
+    const auto *dims = l.cluster_dims;
+    const uint64_t volume = uint64_t(dims[0]) * dims[1] * dims[2];
+    const uint64_t members = volume * l.block;
+    std::vector<Cluster> clusters(volume ? n / volume : 0, Cluster{members, members});
     std::vector<Block> blocks(n);
     std::mt19937 random(l.reverse > 1 ? l.reverse - 2 : 0);
     const auto order = [&](size_t count) {
@@ -335,7 +352,16 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
       b.memory.global = l.scope == 2 ? &global : nullptr;
       const uint64_t first = l.first + j * l.block;
       b.lanes.resize(std::min(first + l.block, l.last) - first);
-      b.coordination.reset(uint32_t(b.lanes.size()));
+      b.coordination.reset(uint32_t(b.lanes.size()), l.register_count);
+      if (volume) {
+        uint64_t rank = j, id = 0, stride = 1;
+        for (unsigned axis = 0; axis < 3; ++axis) {
+          id += rank % l.grid_dims[axis] / dims[axis] * stride;
+          rank /= l.grid_dims[axis];
+          stride *= l.grid_dims[axis] / dims[axis];
+        }
+        b.coordination.cluster = &clusters[id];
+      }
       for (uint64_t k = 0; k < b.lanes.size(); ++k) {
         start(b.lanes[k], first + k);
         b.lanes[k].local.base = l.image;

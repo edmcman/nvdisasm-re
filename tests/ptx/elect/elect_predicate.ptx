@@ -1,0 +1,18 @@
+// sass: ELECT
+.version 9.0
+.target sm_90
+.address_size 64
+
+.visible .entry elect_predicate(.param .u64 input, .param .u64 output) {
+    .reg .pred %leader;
+    .reg .b32 %lane, %index, %flag;
+    .reg .b64 %base, %offset, %address;
+    ld.param.u64 %base, [output];
+    mov.u32 %lane, %tid.x;
+    mul.wide.u32 %offset, %lane, 8;
+    add.u64 %address, %base, %offset;
+    elect.sync %index|%leader, -1;
+    selp.u32 %flag, 1, 0, %leader;
+    st.global.v2.u32 [%address], {%index, %flag};
+    ret;
+}

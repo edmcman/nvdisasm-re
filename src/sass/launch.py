@@ -44,6 +44,16 @@ def geometry(threads=None, block=32, grid=None):
     return grid, block, threads
 
 
+def cluster_dimensions(arch, cluster, grid, block, threads, scope):
+    if cluster is None: return None
+    if int(arch[2:]) < 90: raise ValueError("cluster requires SM90 or newer")
+    dims = dimensions(cluster)
+    if scope != "launch": raise ValueError("cluster requires launch scope")
+    if threads != prod(grid) * prod(block): raise ValueError("cluster requires complete blocks")
+    if any(n % d for n, d in zip(grid, dims)): raise ValueError("cluster dimensions must divide grid")
+    return dims
+
+
 def coordinates(rank, dims):
     x, y, _ = dims
     return rank % x, rank // x % y, rank // (x * y)
@@ -84,7 +94,7 @@ def serialize_arguments(sizes, arguments):
     return result
 
 
-def kernel_request(image, arguments, memory, threads=None, block=32, output=None, context=None, *, grid=None, scope="launch", schedule="round_robin"):
+def kernel_request(image, arguments, memory, threads=None, block=32, output=None, context=None, *, grid=None, cluster=None, scope="launch", schedule="round_robin"):
     """The emulator's whole-kernel request for `image` (`sass.decode.cubin.kernel_image`) launched as
     `threads` threads in blocks of `block`: `arguments` are the kernel parameter values in order, packed
     into constant bank 0 with the launch dimensions, local stack base and generic windows (also in every
@@ -93,6 +103,9 @@ def kernel_request(image, arguments, memory, threads=None, block=32, output=None
     if image["arch"] not in LAUNCH_LAYOUT: raise ValueError(f"{image['arch']}: launch constant layout unknown (known: {', '.join(LAUNCH_LAYOUT)})")
     explicit = grid is not None
     grid, block, threads = geometry(threads, block, grid)
+    required = image.get("cluster")
+    cluster = cluster_dimensions(image["arch"], required if cluster is None else cluster, grid, block, threads, scope)
+    if cluster and required and cluster != dimensions(required): raise ValueError("cluster disagrees with cubin")
     payloads = serialize_arguments((p["size"] for p in image["parameters"]), arguments)
     dims, stack, shared, local = LAUNCH_LAYOUT[image["arch"]]
     constants = dict(image["constants"]); bank = bytearray(constants.get(0, b""))
@@ -100,6 +113,11 @@ def kernel_request(image, arguments, memory, threads=None, block=32, output=None
                                 GRID_LAYOUT[image["arch"]] + 12, (local or 0) + 8, (shared or 0) + 8) - len(bank))))
     struct.pack_into("<III", bank, dims, *block)
     struct.pack_into("<III", bank, GRID_LAYOUT[image["arch"]], *grid)
+    if cluster:
+        # Select the cluster path in ptxas 13.0 split barrier sequences.
+        offset = 0x140 if image["arch"] == "SM90" else 0x36c
+        bank.extend(bytes(max(0, offset + 4 - len(bank))))
+        struct.pack_into("<I", bank, offset, 1)
     struct.pack_into("<I", bank, stack, 0x1000)
     for offset, window in ((shared, "SWIN"), (local, "LWIN")):
         if offset is not None: struct.pack_into("<Q", bank, offset, WINDOWS[window][0])
@@ -110,7 +128,9 @@ def kernel_request(image, arguments, memory, threads=None, block=32, output=None
     from sass.decode import cubin
     calls, pointers = cubin.assertions(image)
     return dict(kernel=dict(name=image["name"], code=image["code"].hex(), threads=threads, block_size=prod(block), scope=scope, schedule=schedule,
+                            **(dict(cluster=cluster) if cluster else {}),
                             **(dict(assertions=(calls, pointers)) if calls or pointers else {}),
+                            **(dict(register_count=image["register_count"]) if "register_count" in image else {}),
                             registers=window_registers(), **({"address": image["address"]} if "address" in image else {}),
                             **(dict(grid=grid, block=block) if explicit else
                                                            dict(block=block) if block[1:] != (1, 1) else {})),

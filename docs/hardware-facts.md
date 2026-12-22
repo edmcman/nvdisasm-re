@@ -13,7 +13,7 @@ Provenance:
 |---|---|---|---|
 | SM89 | NVIDIA GeForce RTX 4070 Laptop GPU | driver 580.178.04, CUDA driver API 13.0 | Every SM89 observation. Runs from 2026-10-29 on initialize CUDA with locally extracted, checksum-verified `libnvidia-compute-580` 580.178.04-1ubuntu1 libraries (the "private driver-library environment"; system packages and the running kernel unchanged). |
 | SM90 | NVIDIA H100 NVL (two devices; device ordinal 0 used) | driver 610.57.04 | Runner validation and MUFU cross-check (2026-10-22), LEPC. |
-| SM90 | Bayer's H100 NVL | CUDA driver API 13.3 | Memory/atomic/async rerun (2026-12-11). |
+| SM90 | Bayer's H100 NVL | CUDA driver API 13.3 | Memory/atomic/async rerun (2026-12-11), dependent grids (2026-12-22). |
 
 Fixture and compiler probes use nvcc/ptxas 13.0.88 (`-O3`, without fast math, unless stated); the
 cache-control compiler probes use ptxas 13.4.92; decoding uses nvdisasm 13.4.92. "Discovery"
@@ -766,6 +766,15 @@ forms, other shapes and other formats remain opaque.
 
 ### Addressing
 
+- Indexed ULDC on SM89 (RTX 4070 Laptop, driver API 13.2) adds a signed byte displacement
+  to the old uniform register modulo 2³² within the selected constant bank. With UR4 = 0x100,
+  -0x10 selected byte 0xf0. With UR4 = 0xfffffff8, +0x10 selected byte 8 in the same bank.
+  Adding 0x10000 to the base did not alias the low address. U8, S8, U16, S16, 32 and 64
+  all matched the reference for separate and aliased destinations and both UP1 values.
+  The SM75 IREE Conv-GELU-Conv cubin uses both `ULDC UR4, c[0x3][UR4]` and
+  `ULDC UR4, c[0x3][UR4+0x40]`. SM75 through SM90 describe these as `uldc_ur_offset_`
+  with a 16-bit displacement field. CX and bankless forms remain unresolved.
+
 - Implicit memory descriptor forms use ordinary global/local pointers (explicit ones
   [below](#descriptors-and-load-predicates)). Shared-memory X4 addressing scales the base register
   without changing its value.
@@ -926,6 +935,23 @@ although selected word 6 needs 28 bytes. Neither establishes masked read behavio
 access rule comes from PTX and the compiler trace in
 [the ptxas notes](../research/ptxas/ptxas-finalizer-notes.md). No SM75 or SM120 hardware was used.
 
+### System-scope global loads
+
+On the SM89 RTX 4070 Laptop GPU (Linux driver 595.112.07), 84 autocase
+observations matched independent references for aligned `LDG.STRONG.SYS` at
+8, 16, 32, 64 and 128 bits. They cover base-plus-offset addresses with
+implicit or explicit descriptors, register-plus-uniform addresses, and
+uniform-only addresses.
+The cases exercise load and instruction predication, signed narrow loads
+and destination/address aliasing.
+
+ptxas 13.0.88 emitted the same SM89 `LDG.E.STRONG.SYS` word for 32-bit
+volatile, relaxed-system and acquire-system PTX loads. The acquire sequence
+also emitted `CCTL.IVALL`. The handoff kernels in
+[`strong_sys.cu`](../tests/kernels/strong_sys.cu) use that sequence to read a
+published payload within a CTA and across two CTAs. The relaxed consumer
+checks the flag alone. Both participant assignments passed on SM89.
+
 ### Cache control
 
 Sources, compiler hashes, decoded words and observations are in `research/additional-opcodes/`.
@@ -977,6 +1003,82 @@ Other architectures have compiler/specification evidence, not these SM89 observa
 
 ## Warps, threads and control flow
 
+### R2UR and predicate-input ELECT
+
+On the SM89 RTX 4070 Laptop GPU (driver 595.112.07, CUDA driver API 13.2), plain R2UR
+selected Ra from the lowest lane that executed the instruction, even with Pu discarded.
+Each executing lane set Pu when its Ra differed from that value. Discarding URd preserved
+the predicate behavior. With a mixed execution guard, skipped lanes kept their predicates
+and could read the new uniform value. With all lanes predicated off, both outputs kept their
+prior values. The shared cases and cooperative kernels on SM89 and SM90 cover sparse masks, mixed guards,
+`Pu=Pg`, and result visibility after reconvergence.
+
+On Bayer's SM90 H100 NVL (driver 610.57.04, CUDA driver API 13.3), predicate-input ELECT chose
+the lowest executing lane whose Pp was true after inversion. Each executing lane wrote its
+leader flag, including lanes with false Pp, and skipped lanes retained their predicate.
+Every observed live lane could read the uniform result. Executing with no eligible lane
+wrote `0xffffffff` and cleared the executing predicates. With every lane predicated off,
+both outputs stayed unchanged. Raw probes covered literal and per-lane inputs, inversion,
+sparse activity, mixed execution guards, discarded destinations and predicate aliases.
+The CUDA 13.0.88 `elect.sync` probe emits `ELECT P0, UR4, PT`. The SM90 regression also runs
+the resulting cubin and assembled kernels with mixed guards, reconvergence and empty elections.
+
+### Dependent grids
+
+On 2026-12-22, Bayer's H100 NVL (CUDA driver API 13.3) ran a two-block producer
+and a one-block consumer in one stream (`test_dependent_launch_gpu` in
+[`tests/test_grid_dependencies.py`](../tests/test_grid_dependencies.py)). The
+consumer launch allowed programmatic stream serialization, except in the
+ordinary-launch control. The producer ran for 20 ms. Each case gave the same
+result in 50 launches:
+
+| Producer | Consumer started |
+|---|---|
+| No PREEXIT, or every PREEXIT predicated off | after the producer finished |
+| Both blocks trigger at the start | about 20 ms before the producer finished |
+| One block triggers at the start, the other exits without triggering | about 20 ms before the producer finished |
+| One block triggers at the start, the other after 10 ms | after the second block's trigger, 10 ms before the producer finished |
+| As above, with the first block triggering twice | after the second block's trigger: repeats do not count for another block |
+| Both blocks trigger at the start, one again after 10 ms | about 20 ms before the producer finished: the first trigger counts |
+| Both blocks trigger, ordinary consumer launch | after the producer finished |
+
+In every launch, the consumer's ACQBULK completed after the producer's last
+timestamp, and the loads after it returned the producer's final writes. When the
+second block triggered late, the consumer also saw the atomic write that block
+made before its system-scope fence and trigger.
+
+A kernel's first launch waits for the producer even when overlap is allowed, so
+the test runs the consumer once beforehand. PTX makes overlap optional; these
+starts describe an otherwise idle device.
+
+### SM90 register allocation
+
+On 2026-12-21, Bayer's H100 NVL (CUDA driver API 13.3) ran the assembled
+[cooperative fixtures](../tests/harness/regalloc.py). Each lane stored the
+entry limit, limit after release, allocation predicate and final limit.
+The immediate and uniform-register forms honor uniform guards, and a discarded
+success predicate still allows the limit to change.
+
+- In a 256-thread probe after redistribution, `S2R` and `S2UR` read 40 or 88
+  from `SR_REGALLOC`. `CS2R.32` read zero from both `SR_GEMASK` and
+  `SR_REGALLOC`, and `CS2R R4, SR_GEMASK` returned two zeros. The result held
+  with 20 NOPs before the store. Controls read the lane mask with `S2R` and
+  a nonzero clock pair with `CS2R R4, SR_CLOCKLO`.
+- With 64 registers per warp lane, warp 0 decreasing to 39 let warp 4 grow to
+  88. Warps 1–3 and 5–7 could not use the released capacity.
+- A decrease to 41 funded 80 but failed to fund 81. An entry count of 61
+  read back as 61 and could grow to 64 without a release. A request for 256
+  succeeded with an entry count of 255. These results distinguish the exact
+  limit from the reservation rounded up to eight.
+- A failed request could succeed after a release. Two donors per pool decreasing
+  from 64 to 40 funded an increase to 112. With 384 threads and 168 entry
+  registers, four donors decreasing to 40 funded eight consumers at 232.
+- In the [competition test](../tests/test_regalloc.py), four warps released
+  24 registers each. Exactly one of each pool's two consumers grew to 88.
+  The test compares the complete per-warp records within each pool in either order.
+- In a separate exit probe, the first four warps exited at 64. The remaining
+  four still failed to grow to 88.
+
 ### Collectives
 
 - Multi-thread forms (cooperative fixtures, all lanes active): SHFL IDX/UP/DOWN/BFLY follow PTX
@@ -1023,8 +1125,19 @@ Other architectures have compiler/specification evidence, not these SM89 observa
 - BRA.U: a full warp takes `BRA.U PT, UPT`. With P0 true only in odd lanes, `BRA.U P0, UPT` and
   `BRA.U !P0, UPT` both fall through in every lane. Negating UPT prevents the branch in all tested
   cases. SM89 lacks the USEL field available on SM90 and later.
-- `BRX` without a depth modifier uses next PC + a 64-bit register pair + the signed immediate byte
-  offset. Three cooperative GPU fixtures distinguish positive/negative targets and Pp inversion.
+- SM89 `BRX` uses next PC + a 64-bit register pair + the signed immediate byte offset.
+  Positive and negative displacements and Pp inversion were tested. `BRXU.INC` used the same
+  calculation with a uniform pair. `JMX.INC` and `JMXU.INC` jumped to LEPC plus an offset
+  using ordinary and uniform pairs respectively. In all three INC fixtures only odd lanes
+  skipped a marker. JMXU needs the R2UR producers to complete before it reads the pair.
+  The JMP model uses the absolute target in the machine description and inherits BRA predicate
+  behavior by inference.
+- SM89 CUDA (#176, RTX 4070 Laptop, driver 595.112.07). All four CALL.REL INC/NOINC
+  and RET.REL DEC/NODEC combinations preserved API_CALL_DEPTH at 0 or 3 inside and after
+  the call. Taken and untaken BRA and BRX preserved 0, 3, 31, 32 and 33 with either INC
+  or DEC or neither. Nested calls with 0, 16 or 32 participating lanes followed the explicit return
+  address. Changing the return offset skipped a marker only in the selected lanes.
+  See [API call depth](#api-call-depth) for the fragment and compute controls.
 - LEPC (SM89 and SM90): plain LEPC writes the **current instruction's absolute address** to its
   64-bit destination pair. SM90's immediate form writes
   `(instruction address + 16 + sign_extend(sImm58)) mod 2^64`, so a zero immediate differs from
@@ -1038,6 +1151,24 @@ Other architectures have compiler/specification evidence, not these SM89 observa
   `CALL.ABS.NOINC`, or immediate LEPC on SM90, and return through `RET.ABS.NODEC`. Five SM89 and
   nine SM90 fixtures pass. These are synthetic LEPC words in generated/compiled wrappers;
   [raw observations, compiler identity and reproduction](../research/lepc/README.md).
+
+### API call depth
+
+On the same SM89 RTX 4070 Laptop GPU (Linux driver 595.112.07), `BMOV.32` reads of
+`API_CALL_DEPTH` (CBU selector 29) showed automatic updates in a legacy OpenGL
+fragment program. With 64 nested calls, changing only bit 86 of the innermost
+CALL and RET gave these readings ([#176](https://github.com/edmcman/nvdisasm-re/issues/176)).
+
+| Innermost CALL / RET | Inside the deepest call | After all returns |
+| --- | ---: | ---: |
+| INC / DEC | 64 | 0 |
+| NOINC / NODEC | 63 | 0 |
+| INC / NODEC | 64 | 1 |
+
+CUDA preserved the seeded depth across the call. OpenGL GLSL compute also preserved
+0, 3, 31, 32 and 33 across `CALL.REL`, `RET.REL.NODEC` and a caller-side `BRA.DEC`.
+The instruction encoding alone therefore cannot predict whether the counter changes.
+The hardware enable condition and behavior in modern GLSL fragment shaders remain open.
 
 ### Reconvergence and barriers
 
@@ -1055,6 +1186,13 @@ Other architectures have compiler/specification evidence, not these SM89 observa
   lanes. With only odd lanes executing BMOV.32.CLEAR RZ, B0, the next read returns zero in every
   lane. A clearing copy from B0 to B1 preserves all 32 set bits. The disjoint BSSY fixture also
   passes.
+- General-register BMOV writes to B10 use the lowest enabled lane on SM89 (RTX 4070 Laptop GPU,
+  Linux driver 595.112.07). With inputs `0x100 + lane`, all or even lanes select `0x100`, odd
+  lanes select `0x101`, and branching around the write in lanes 0–4 selects `0x105`.
+  A disabled write preserves the mask, RZ clears it, and all 32 bits read back in a 16-lane
+  block. The save/clear/install/BSYNC/restore fixtures exercise alternating odd/even masks in
+  both 16- and 32-lane blocks and observe both post-BSYNC readbacks clearing. Run the GPU
+  fixtures in `tests/harness/synchronization.py` to reproduce.
 - Deferred barriers: `research/deferred_barrier.py` compiles the divergent timing kernels in
   `tests/kernels/deferred_barrier.cu`, verifies the compiler's DEFER_BLOCKING encoding, then
   compares patches retaining the original scheduling controls except where named.
@@ -1168,8 +1306,7 @@ verification credit.
   UPT outside the control probes; other architectures' precision and grouping (inferred from the
   paper).
 - Memory: addresses inside a generic window but beyond the allocation, 32-bit generic stores, SM90+
-  cluster shared windows; the behavior of range descriptors and of `R2UR` with a value that
-  differs across lanes; what sets LDG `Pu`; ATOMS.POPC.INC with nonzero/nonuniform Ra, competing
+  cluster shared windows; the behavior of range descriptors; what sets LDG `Pu`; ATOMS.POPC.INC with nonzero/nonuniform Ra, competing
   warps and other architectures; SAFEADD.64; LDSM packed/expanded modes; other packed LDGSTS
   policy values; masked read behavior of LDG.256; memory ordering in general.
 - Control: BRA.DIV/CONV with lanes parked at WARPSYNC or a blocking BAR; BRX INC/DEC depth forms;

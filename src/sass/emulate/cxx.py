@@ -139,7 +139,7 @@ class Lower:
     def primitive(self, name, args):
         family, _, variant = name.partition("_")
         match name:
-            case "lane" | "active" | "waiting" | "read_lane" | "operand_lane" | "bar_result" | "bar_state" | "ballot" | "match" | "address_space":
+            case "warp_present" | "lane" | "active" | "waiting" | "read_lane" | "operand_lane" | "bar_result" | "bar_state" | "ballot" | "match" | "address_space":
                 return f"sass::lane::{name}({', '.join(['c', *args])})"
             case "bmov": return f"sass::lane::synchronize(c, sass::Bmov, {args[0]}, true)"
         if family == "redux" and variant in primitive.REDUCTIONS:
@@ -159,8 +159,8 @@ class Lower:
             self.emit(f"sass::check(sass::prim::memory_descriptor({', '.join(self.value(a) for a in args)}));")
         elif name == "sass_error_barrier":
             self.emit('if (c.env.pending_error) throw sass::Fault{"ERRBAR with pending asynchronous error is unsupported"};')
-        elif name == "sass_grid_wait":
-            self.emit('sass::grid_wait(c);')
+        elif name in ("sass_grid_wait", "sass_grid_trigger"):
+            self.emit(f'sass::{name.removeprefix("sass_")}(c);')
         elif name == "sass_fence":
             sem, scope = (self.value(a) for a in args)
             self.emit(f"if ({sem} > 2 || {scope} > 3) throw sass::Fault{{\"invalid fence controls\"}};")

@@ -784,10 +784,11 @@
 "INT_NOTEQUAL": 1
 },
 "bra__U": {
+"BOOL_NEGATE": 2,
 "BRANCH": 1,
-"CALLOTHER": 3,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 2
+"INT_EQUAL": 1
 },
 "bra_rel__CONV_DIV": {
 "BRANCH": 1,
@@ -802,11 +803,13 @@
 "INT_EQUAL": 2
 },
 "bra_uniform_": {
+"BOOL_NEGATE": 2,
 "BRANCH": 1,
 "CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
-"INT_NOTEQUAL": 1
+"COPY": 5,
+"INT_AND": 3,
+"INT_NOTEQUAL": 2
 },
 "bra_uniform_pred_": {
 "BOOL_NEGATE": 1,
@@ -820,10 +823,11 @@
 "INT_NOTEQUAL": 1
 },
 "bra_uniform_pred_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
-"CALLOTHER": 3,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"INT_AND": 1,
 "INT_NOTEQUAL": 1
 },
 "bra_uniform_rel_": {
@@ -892,9 +896,11 @@
 "INT_EQUAL": 1
 },
 "brx_": {
+"BOOL_NEGATE": 1,
 "BRANCHIND": 1,
-"CALLOTHER": 3,
-"CBRANCH": 1,
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_ADD": 3,
 "INT_EQUAL": 1
 },
 "brx_rel_": {
@@ -907,14 +913,16 @@
 },
 "brxu_": {
 "BRANCHIND": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
 "brxu_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCHIND": 1,
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_ADD": 3,
 "INT_EQUAL": 1
 },
 "bssy_": {
@@ -945,10 +953,13 @@
 "INT_NOTEQUAL": 1
 },
 "call_abs__RCR": {
+"BOOL_NEGATE": 2,
 "CALLIND": 1,
-"CALLOTHER": 3,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_EQUAL": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "call_abs__RIR": {
 "BOOL_NEGATE": 2,
@@ -958,9 +969,11 @@
 "INT_EQUAL": 1
 },
 "call_abs__RRR": {
+"BOOL_NEGATE": 1,
 "CALLIND": 1,
-"CALLOTHER": 3,
-"CBRANCH": 1,
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1
 },
 "call_abs__URIR": {
@@ -1099,7 +1112,7 @@
 "INT_EQUAL": 1
 },
 "cgaerrbar_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -11483,100 +11496,135 @@
 },
 "jmp_const__CONV_DIV": {
 "BRANCHIND": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "jmp_const__U": {
+"BOOL_NEGATE": 2,
 "BRANCHIND": 1,
-"CALLOTHER": 1,
-"CBRANCH": 1,
-"INT_NOTEQUAL": 1
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_NOTEQUAL": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "jmp_const_uniform_": {
+"BOOL_NEGATE": 2,
 "BRANCHIND": 1,
-"CALLOTHER": 1,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CALLOTHER": 3,
+"CBRANCH": 2,
+"COPY": 5,
+"INT_AND": 3,
+"INT_EQUAL": 1,
+"INT_NEGATE": 1,
+"INT_NOTEQUAL": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "jmp_const_uniform_pred_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
 "BRANCHIND": 1,
-"CALLOTHER": 1
+"CALLOTHER": 2,
+"CBRANCH": 1,
+"INT_AND": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "jmp_imm__CONV_DIV": {
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
 "INT_EQUAL": 2
 },
 "jmp_imm__U": {
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
 "INT_EQUAL": 1,
 "INT_NOTEQUAL": 1
 },
 "jmp_imm_rel__CONV_DIV": {
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
 "INT_EQUAL": 2
 },
 "jmp_imm_rel__U": {
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
 "INT_EQUAL": 1,
 "INT_NOTEQUAL": 1
 },
 "jmp_imm_uniform_": {
+"BOOL_NEGATE": 3,
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
-"INT_NOTEQUAL": 1
+"COPY": 5,
+"INT_AND": 3,
+"INT_NEGATE": 1,
+"INT_NOTEQUAL": 2
 },
 "jmp_imm_uniform_pred_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 2,
-"CALLOTHER": 1,
+"CALLOTHER": 8,
 "CBRANCH": 1,
-"INT_EQUAL": 1
+"COPY": 2,
+"INT_AND": 2,
+"INT_NEGATE": 1,
+"INT_NOTEQUAL": 1
 },
 "jmp_imm_uniform_pred_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 8,
 "CBRANCH": 2,
+"COPY": 2,
+"INT_AND": 2,
 "INT_EQUAL": 1,
+"INT_NEGATE": 1,
 "INT_NOTEQUAL": 1
 },
 "jmp_imm_uniform_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCH": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 2,
-"INT_EQUAL": 2
+"COPY": 5,
+"INT_AND": 3,
+"INT_EQUAL": 1,
+"INT_NEGATE": 1,
+"INT_NOTEQUAL": 1
 },
 "jmx_": {
+"BOOL_NEGATE": 1,
 "BRANCHIND": 1,
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_ADD": 1,
 "INT_EQUAL": 1
 },
 "jmx_rel_": {
+"BOOL_NEGATE": 1,
 "BRANCHIND": 1,
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"CALLOTHER": 2,
+"CBRANCH": 2,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1
 },
 "jmxu_": {
 "BRANCHIND": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
 "jmxu_rel_": {
 "BRANCHIND": 1,
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
@@ -13362,7 +13410,7 @@
 "INT_EQUAL": 1
 },
 "preexit_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -13758,10 +13806,19 @@
 "SUBPIECE": 2
 },
 "r2ur__noOR": {
-"CALLOTHER": 2,
-"CBRANCH": 1,
-"INT_EQUAL": 1,
-"SUBPIECE": 2
+"BOOL_NEGATE": 1,
+"BRANCH": 1,
+"CALLOTHER": 7,
+"CBRANCH": 2,
+"COPY": 4,
+"INT_2COMP": 1,
+"INT_AND": 6,
+"INT_EQUAL": 6,
+"INT_LEFT": 8,
+"INT_NOTEQUAL": 1,
+"INT_OR": 4,
+"INT_SUB": 1,
+"INT_ZEXT": 5
 },
 "red_fp__RaNonRZ": {
 "CALLOTHER": 1,
@@ -13920,16 +13977,18 @@
 "INT_NOTEQUAL": 1
 },
 "ret__ABS": {
-"CALLOTHER": 3,
+"BOOL_NEGATE": 1,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
 "ret__ABS_UR": {
-"CALLOTHER": 3,
+"BOOL_NEGATE": 2,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"INT_ADD": 1,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
@@ -13950,16 +14009,19 @@
 "RETURN": 1
 },
 "ret_rel__RIR": {
-"CALLOTHER": 3,
+"BOOL_NEGATE": 2,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 1,
+"INT_ADD": 3,
 "INT_NOTEQUAL": 1,
 "RETURN": 1
 },
 "ret_rel__URIR": {
-"CALLOTHER": 3,
+"BOOL_NEGATE": 2,
+"CALLOTHER": 2,
 "CBRANCH": 2,
-"INT_EQUAL": 2,
+"INT_ADD": 3,
+"INT_EQUAL": 1,
 "RETURN": 1
 },
 "ret_rel_reg__RIR": {
@@ -15250,7 +15312,7 @@
 "INT_NOTEQUAL": 1
 },
 "ucgabar_arrive_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -15265,12 +15327,12 @@
 "INT_NOTEQUAL": 1
 },
 "ucgabar_wait_": {
-"CALLOTHER": 1,
+"CALLOTHER": 2,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
 "ucgabararrive_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
@@ -15284,7 +15346,7 @@
 },
 "ucgabarwait_": {
 "BRANCH": 1,
-"CALLOTHER": 1
+"CALLOTHER": 2
 },
 "uclea__Imm": {
 "CALLOTHER": 1,
@@ -15671,9 +15733,15 @@
 "INT_EQUAL": 1
 },
 "uldc_ur_offset_": {
-"CALLOTHER": 2,
+"CALLOTHER": 1,
 "CBRANCH": 1,
-"INT_NOTEQUAL": 1
+"COPY": 1,
+"INT_ADD": 1,
+"INT_NOTEQUAL": 1,
+"INT_OR": 1,
+"INT_SEXT": 1,
+"INT_ZEXT": 1,
+"LOAD": 1
 },
 "ulea_hi_imm__RRuI_RRI": {
 "CALLOTHER": 1,
@@ -16156,42 +16224,42 @@
 "INT_NOTEQUAL": 1
 },
 "usetmaxregAlloc__Ib_alloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "usetmaxregAlloc__Ib_dealloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
 "usetmaxregAlloc__URb_alloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },
 "usetmaxregAlloc__URb_dealloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "usetmaxreg__Ib_alloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "usetmaxreg__Ib_dealloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "usetmaxreg__URb_alloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "usetmaxreg__URb_dealloc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_EQUAL": 1
 },

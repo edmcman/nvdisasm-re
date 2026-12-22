@@ -31,7 +31,7 @@ def part_selector(g,d,name):
 def discarded(g, d):
     """Every register the class writes is a predicate set to PT: the native body for discarded
     predicate destinations computes nothing (RZ destinations still compute, into a sink)."""
-    if d.klass.mnemonic == 'LDGSTS': return False
+    if d.klass.mnemonic in ('LDGSTS', 'USETMAXREG'): return False
     outs = [o for o in g.roles.get(d.klass.name, {}).get('operands', []) if 'write' in (o['role'] or [])
             and ENUM_FILE.get(o['type'])]
     return (bool(outs) and all(ENUM_FILE[o['type']] in ('P', 'UP') for o in outs)
@@ -42,6 +42,9 @@ def expected(g, d, optimized=False, ignore=()):
     """md register cells (reads, writes) of decoded instruction d; `ignore` names operands whose reads to skip."""
     reads, writes = set(), set()
     unused=set(ignore)
+    if (optimized and d.klass.name == 'r2ur__noOR'
+            and all(d.env[n] == g.register_zero(d.klass, n) for n in ('Pu', 'URd'))):
+        unused.add('Ra')
     if optimized and d.klass.name == 'yield_inst_':
         # The scheduler hint has no modeled effect, so its operand drops out.
         unused.add('Pp')

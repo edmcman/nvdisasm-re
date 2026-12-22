@@ -97,9 +97,12 @@ def primitive(name, w, *args):
     approximation. Never folded; the runtime (src/sass/semantics/runtime.py) computes it."""
     return op("primitive", name, *args, w=w)
 def reg(file, index, count, element=32): return Expr("reg", (file, index, count), count * element)
-def load(space, address, w):
+def load(space, address, w, *, semantics=None, scope=None):
     """`w` bits (a multiple of 8) of memory space `space` at byte `address`, little-endian."""
-    return Expr("load", (space, address), w)
+    args = (space, address)
+    if semantics is not None or scope is not None:
+        args += (semantics, scope)
+    return Expr("load", args, w)
 def is_const(e, v=None): return isinstance(e, Expr) and e.op == "const" and (v is None or e.args[0] == v & mask(e.w))
 def value(e): return e.args[0]
 
@@ -664,7 +667,9 @@ def show(outputs, expand=False, describe=False):
                 case "param": return Text(a[0])
                 case "temp": return Text(f"q{a[0]}")
                 case "reg": return Text(f"{a[0]}{a[1]}" if a[2] == 1 else f"{a[0]}{a[1]}:{a[0]}{a[1] + a[2] - 1}")
-                case "load": return cat(f"{a[0]}[", text(a[1], True), f"]:{e.w}")
+                case "load":
+                    name = ".".join(x for x in (a[0], *a[2:]) if x is not None)
+                    return cat(f"{name}[", text(a[1], True), f"]:{e.w}")
                 case "ite" if (m := minmax(e)): return m
                 case "ite": s = cat(text(a[0]), " ? ", text(a[1]), " : ", text(a[2]))
                 case "add" if is_const(a[1]) and value(a[1]) >> (e.w - 1) and e.w > 1:

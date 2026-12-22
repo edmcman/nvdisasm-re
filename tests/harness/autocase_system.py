@@ -6,7 +6,7 @@ from tests.refs import control, memory
 
 CONSTANT_OPS = {'LDC','LDCU','ULDC'}
 SPECIAL_OPS = {'S2R','CS2R','S2UR'}
-FLOW_OPS = {'BRA','BRX','CALL','RET','EXIT','NOP'}
+FLOW_OPS = autocase_profiles.FLOW_OPS
 OPS = CONSTANT_OPS | SPECIAL_OPS | FLOW_OPS | {'QSPC', 'LEPC'}
 FAMILIES = {op: 'memory' if op in CONSTANT_OPS | {'QSPC'} else 'control' for op in OPS}
 
@@ -36,23 +36,35 @@ def constants(c,k,form):
             word = spec['wide_words'][j]
         s=autocases.Inputs(c,k,form);bank=spec['banks'][j%2];offset=spec['offsets'][j%2]
         base=0;name=source(k,'Ra','URa')
-        if name:
+        indexed = k.name == 'uldc_ur_offset_'
+        if indexed:
+            base, offset = ((0,16),(0x100,0),(0x100,-16),(0x100,64),(0,32),(0xfffffff8,16))[j]
+            s.fields.update(URa='URZ' if j == 0 else 4, Sa_offset=offset)
+            if j: s.registers['UR4']=base
+            if j in (3,4): s.predicate(('UPg',), int(j == 3), 1)
+        elif name:
             typ=k.operand_types[name].type
             if typ=='ZeroRegister' or name=='URa' and j%3==0:
                 s.fields[name]='URZ' if name=='URa' else 'RZ'
             else:
                 base=0x100;s.fields[name]=4;s.registers[('UR' if 'Uniform' in typ else 'R')+'4']=base
-            s.fields['Ra_offset' if 'Ra_offset' in k.operand_types else 'Sa_offset']=offset if base else abs(offset)
-        else:s.fields['Sa_addr']=abs(offset)
-        at=base+(offset if base else abs(offset));s.fields['Sa_bank']=bank
+            if not base: offset=abs(offset)
+            s.fields['Ra_offset' if 'Ra_offset' in k.operand_types else 'Sa_offset']=offset
+        else:
+            offset=abs(offset)
+            s.fields['Sa_addr']=offset
+        s.fields['Sa_bank']=bank
         data=(word & ((1 << (8*size))-1)).to_bytes(size,'little')
-        s.memory.append(dict(space='cbank',address=(bank<<32)|at,hex=data.hex()))
+        s.memory.append(dict(space='cbank',address=memory.constant_address(bank,base,offset),hex=data.hex()))
         result=memory.constant(data,sz.startswith('S'))
         out=s.output(('Rd','URd'),4 if j&1 else 8)
         prefix = out.rstrip('0123456789')
         register = int(out[len(prefix):])
         expected = {prefix + str(register+i): result >> (32*i) & 0xffffffff
                     for i in range(max(1, size//4))}
+        if indexed and j == 4:
+            expected=dict.fromkeys(expected,0xabcdef01)
+            s.registers.update(expected)
         if k.mnemonic in ('LDC','LDCU'):
             expected.update(__max_ops={'count':32,'userops':['sass_memory_order']},__events=1)
             from tests.harness.autocase_remaining import memory_event
@@ -89,23 +101,23 @@ def special(c,k,form):
 def flow(c,k,form):
     from tests.harness import autocases
     op=k.mnemonic
-    if set(form)-{'depth','cond','Pp@not','UPq@not','no_atexit','mode','addr','usel','nottid0'}:
+    if set(form)-{'depth','cond','URb@invert','Pp@not','UPq@not','no_atexit','mode','addr','usel','nottid0'}:
         raise autocases.Unsupported('unhandled control-flow modifiers')
-    if op=='CALL' and form.get('depth')!='NOINC' or op=='RET' and form.get('depth')!='NODEC' or op=='BRX' and form.get('depth') not in ('nodepth','nodepth_bra'):
-        raise autocases.Unsupported('call-stack depth transitions remain unresolved')
     spec=autocase_profiles.PROFILES['control_flow_forms'];pc=spec['pc']
-    for j,offset in enumerate(spec['offsets'] if op in ('BRA','BRX','CALL','RET') else (0,)):
+    for j,offset in enumerate(spec['offsets'] if op not in ('EXIT','NOP') else (0,)):
         for pred in spec['predicates']:
             s=autocases.Inputs(c,k,form);s.registers.update(spec['sentinels'])
             if 'Pp' in k.operand_types:s.predicate(('Pp',),pred,0)
             target=None;relative=False
             if op=='BRA': s.fields['sImm']=offset;target=offset;relative=True
-            elif op=='BRX':
-                s.fields.update(Ra=4,Ra_offset=offset)
+            elif op in ('BRX','BRXU','JMX','JMXU'):
+                prefix='UR' if 'URa' in k.operand_types else 'R'
+                s.fields[prefix+'a']=4
+                s.fields['UR_offset' if prefix=='UR' else 'Ra_offset']=offset
                 value=(-32,0,0x100000020)[j]
-                s.registers.update(pair('R4',value & ((1<<64)-1)))
-                target=value+offset;relative=True
-            elif op in ('CALL','RET'):
+                s.registers.update(pair(prefix+'4',value & ((1<<64)-1)))
+                target=value+offset;relative=op in ('BRX','BRXU')
+            elif op in ('CALL','RET','JMP'):
                 n=source(k,'Sa')
                 if n:
                     typ=k.operand_types[n].type
@@ -122,6 +134,13 @@ def flow(c,k,form):
             elif op=='EXIT':target=0
             taken=bool(pred) ^ (form.get('Pp@not')=='set') if 'Pp' in k.operand_types else True
             context={}
+            if 'URb' in k.operand_types:
+                mask,waiting=2,0 if j==1 else 2
+                s.fields['URb']=6
+                s.registers['UR6']=mask
+                context={'warp':dict(lane=0,active=1,waiting=waiting)}
+                if form.get('URb@invert')=='set': mask ^= 0xffffffff
+                taken=control.divergence_branch(form['cond'],mask,waiting,taken)
             if 'UPq' in k.operand_types:
                 uniform=int(j!=1)
                 s.predicate(('UPq',),uniform,0)

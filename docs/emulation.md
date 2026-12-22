@@ -82,20 +82,24 @@ block's warps once, executing the live lanes at their lowest PC in ascending lan
 `"seeded"` shuffles both orders reproducibly using `schedule_seed` (default `0x5a55`).
 Alternate schedules require launch scope. BAR.SYNC holds remain block-local, and WARPSYNC
 membership and collective operands remain warp-local. Outputs are read after every thread exits.
+When a lane completes plain R2UR or predicate-input ELECT, the scheduler publishes its uniform
+destination to every live lane in the same warp, including lanes that skipped the instruction
+or waited at another PC. Predicate writes follow each lane's execution guard.
 A launch uses one scheduler invocation regardless of host worker count; independent requests
 can execute concurrently. Memory resets for each request.
 
 ### Memory ordering and external accesses
 
 This stronger visibility model does not validate CUDA weak-memory protocols or GPU residency
-requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope. On SM75, launch
-scope also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`. The caller must isolate
-the buffers from host, peer GPU and other launch accesses and keep the bytes read by
-`LDG.CONSTANT` unchanged throughout the launch. The emulator uses ordinary global memory
-without simulating non-coherent caches or checking that read-only assumption. CUDA 13.0.88
-ptxas emitted these three forms for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`
-respectively when targeting SM75. Other atomics, MMIO and other external/system scope
-accesses are rejected. Launch scope also accepts descriptor-based
+requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope.
+Launch scope accepts ordinary aligned 8-, 16-, 32-, 64- and 128-bit `LDG.STRONG.SYS`
+with register, uniform or supported descriptor addresses. These loads use the shared global
+memory image. An acquire sequence also executes its separately encoded `CCTL.IVALL`.
+On SM75, launch scope also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`,
+which ptxas 13.0.88 emitted for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`.
+The caller must isolate these buffers from host, peer GPU and other launch accesses and keep
+the bytes read by `LDG.CONSTANT` unchanged throughout the launch. Strong SYS stores, MMIO
+and unresolved system accesses remain rejected. Launch scope also accepts descriptor-based
 RED and REDG with E, ADD, F32.FTZ.RN, STRONG and GPU. These atomically update
 global memory and discard the old value. Atomic sources, old memory and returned values are
 captured before the instruction commits any register or memory writes; scheduler turns never
@@ -120,8 +124,8 @@ types are rejected. Packing preserves alignment gaps and neighboring constants.
 ### Launch geometry
 
 `kernel_request(image, arguments, memory, threads=None, block=32, output=None, context=None, *,
-grid=None, scope="launch", schedule="round_robin")` accepts integers or one-to-three-element
-tuples/lists for `grid` and `block`; omitted axes are 1. For example,
+grid=None, cluster=None, scope="launch", schedule="round_robin")` accepts integers or one-to-three-element
+tuples/lists for `grid`, `block` and `cluster`; omitted axes are 1. For example,
 `grid=(2, 3), block=(3, 3, 5)` launches 270 threads. Explicit geometry derives the count;
 a supplied `threads` must agree. Dimensions are positive uint32 integers and the total
 count must fit uint64. Explicit requests carry normalized `kernel.grid` and `kernel.block`
@@ -136,7 +140,33 @@ thread rank modulo 32.
 
 Interacting blocks may end in a partial warp. Warp groups restart in every block;
 active/waiting masks and WARPSYNC membership include only existing lanes. BAR.SYNC
-still waits for every live thread in the block. Barrier scope remains the block.
+still waits for every live thread in the block.
+
+### Thread-block clusters
+
+For SM90 and later, `cluster` gives the number of blocks along each axis of a cluster.
+With `grid=(4, 2), cluster=(2, 1)`, each row contains two independent pairs of blocks.
+Divide each block coordinate by the corresponding cluster dimension, rounding down,
+to find its cluster. Cluster launches require launch scope, complete blocks and exact
+divisibility along every axis. A cubin's `EIATTR_CTA_PER_CLUSTER` (0x3d) supplies the
+required dimensions. An explicit shape must agree. To request singleton clusters
+without that metadata, pass `cluster=1`. With neither source, executing a cluster
+barrier reports missing context.
+
+An explicit or required cluster sets the compiler's cluster-path selector to 1 in
+constant bank 0 (0x140 on SM90, 0x36c on the SM100+ layout). These offsets follow
+the comparison and branches emitted by ptxas 13.0.88. The SM101 layout is inferred.
+The emulator does not model cluster residency limits, distributed shared memory
+or a cluster cache. Global memory remains launch-wide and shared storage stays
+private to its block.
+
+All engines use the scheduler's cluster state. Each cluster tracks its live population,
+arrivals still needed and current generation. A lane remembers the generation it
+entered until its wait succeeds. The last contribution advances the generation and
+resets the count to the live population. An exiting lane reduces the current count
+only if it has yet to arrive in that generation. Both instructions use a warp
+rendezvous distinct from WARPSYNC. A pending wait suspends its lane while other
+warps and clusters continue. See [the barrier semantics](semantics.md) for limits.
 
 ## Cooperative execution
 
@@ -146,8 +176,8 @@ are explicit operations on the shared coordinator, in native, Python and Ghidra 
 The scheduler performs no instruction-specific actions: it does not scan register values,
 predicates or matrix operands, and it has no WARPSYNC or convergence classification of its own.
 Memory, cache, special-register, fence, global-atomic, control-flow, query, asynchronous-copy
-issue/commit/waits, MUFU, SHFL, VOTE/VOTEU, MATCH, REDUX, LDSM, HMMA, BAR, WARPSYNC and
-convergence instructions all execute direct ordered bodies, alongside the numerical instructions.
+issue/commit/waits, MUFU, SHFL, VOTE/VOTEU, MATCH, REDUX, LDSM, HMMA, BAR, WARPSYNC,
+cluster barriers and convergence instructions all execute direct ordered bodies, alongside the numerical instructions.
 Isolated instruction evaluation requires explicit context (below).
 
 ### Suspension and resumption
@@ -225,6 +255,26 @@ Ra/Rb/Rc fragment groups. Indexed HMMA operands are unresolved. The large snapsh
 referenced by the context rather than copied at every instruction. The native and Python callback
 ABIs carry the same groups. A standalone instruction must supply its explicit warp context.
 
+### Dynamic register allocation
+
+Use block or launch scope for kernels that change their register limits.
+`cubin.kernel_image` matches the entry symbol against the global `EIATTR_REGCOUNT`
+records. `launch.kernel_request` passes this count as `kernel.register_count`.
+Hand-built requests must supply it when the kernel uses allocation state.
+Standalone evaluation needs an explicit runtime for the allocation operations.
+
+Each block starts with that logical limit for every warp and four empty pools.
+Warp indices start at zero in each block. Warp `w` uses pool `w % 4`.
+A limit of `n` reserves `ceil(n / 8)` units, so decreasing from 64 to 41
+returns two units. A peer at 64 can now grow to 80. A request for 81 fails
+and leaves both the limit and the pool unchanged. Exit releases no units.
+
+The shared coordinator applies the first executing lane's request once per warp
+turn and returns the same result to its peers. A failed allocation completes
+immediately, so a branch can retry while other warps release capacity.
+Register storage and contents survive changes to the limit. The emulator models
+neither physical placement nor access restrictions, occupancy, spills or timing.
+
 ### Barriers
 
 BAR.SYNC generations are block-local and keyed by ID. Immediate/register IDs and
@@ -267,9 +317,11 @@ BSSY snapshots enabled participants in a warp-local convergence ID. BSYNC holds 
 the remaining live participants arrive; exited lanes are removed. IDs can nest and be reused
 after completion. Two groups can use the same ID concurrently when their lane masks share no
 bits; each BSYNC finds its group by lane membership. Overlapping re-entry faults.
-BREAK removes the executing lane. BMOV supports immediate mask writes, reads to a register and
-clearing transfers between barriers. A clearing read returns the same pre-clear mask to every
-executing lane and clears the entire barrier. BSYNC resumes at its next instruction, even when
+BREAK removes the executing lane. Mode-0 BMOV writes to B0–B15 accept immediates and general
+registers. A register write selects the value from the lowest-numbered enabled lane, then
+commits one mask for the warp. BMOV also supports reads to a register and clearing transfers
+between barriers. A clearing read returns the same pre-clear mask to every executing lane
+and clears the entire barrier. BSYNC resumes at its next instruction, even when
 BSSY's target is farther away. Convergence waits retain generations directly rather than
 allocating callable pending wrappers.
 
@@ -306,7 +358,15 @@ its input predication gates both transitions. Descriptor operands, predicate res
 selectors, other whole-cache operations and RML2 discard are unresolved. Standalone evaluation
 records an explicit event; native callers can provide a cache state to inspect requests.
 
-### Prerequisite grids
+### Grid dependencies
+
+PREEXIT signals that the current block permits an early start for designated
+dependent grids. The ordered `grid_trigger` operation falls through in every
+engine. In isolated execution it has no scheduling effect. Python records
+each enabled instruction as a `grid_trigger` event. A trigger neither changes
+`grid_dependencies_complete` nor drains pending copies. The producer keeps
+running until its normal termination. Concurrent scheduling is tracked in
+[#195](https://github.com/edmcman/nvdisasm-re/issues/195).
 
 ACQBULK is the SASS instruction for PTX `griddepcontrol.wait`. It orders a
 kernel's execution after its prerequisite grids and their memory operations.
@@ -850,3 +910,40 @@ nice /path/to/yolo-env/bin/python research/yolo_all.py capture /tmp/yolo-capture
   --recorder /tmp/yolo-record.so --weights /path/to/yolov8n.pt --size 64
 nice uv run python research/yolo_all.py replay /tmp/yolo-capture --max-threads 262144
 ```
+
+### System-scope loads and BMOV discovery replay
+
+With these changes on discovery revision `f37c236`, strict reference and native replay
+matched read ranges, write ranges and final bytes for eight Mixtral launches. Four
+cubins were SM86 and four were SM90. The original geometry was 32 blocks of 16 lanes,
+with eight deterministic sample blocks per launch.
+
+The 21 SM80 diffusion-unet launches reached `ERRBAR` at PC `0x41a0` after executing
+the first formerly rejected `LDG.STRONG.SYS`. With the existing ERRBAR support
+from main and the final width rules, the next unsupported instruction is a
+predicated `STG.E.64.STRONG.SYS` at `0x1820`.
+
+### Indexed ULDC discovery replay (#179)
+
+With indexed ULDC applied to discovery revision `f37c236`, strict replay verified
+all eight affected IREE kernels. Each used a 32-thread block and a one-dimensional
+grid. SM75 covered Conv3d-3x3x3 (2048 blocks), ConvTranspose2d (1024), both
+Conv-GELU-Conv convolutions (128 each) and both ResNet-BasicBlock-Sub convolutions
+(512 each). SM80 and SM89 each covered Conv1d-s2-p1 (32 blocks).
+
+### Discovery launches (#164–#167)
+
+With the semantics applied to discovery revision d9ed37d, all 19 reported
+launches reproduced their read ranges, write ranges and final bytes in
+strict replay using the manifests' grid and block dimensions.
+
+| Form | Architecture | Manifest ordinals |
+| --- | --- | --- |
+| LDG.U.128 | SM75 | ResNet18 11, 18, 25 |
+| UIADD3.64 | SM120 and SM121 | ResNet18 5, 8, 12, 15, 19, 22 on each |
+| STG.256 | SM121 | Conv2d-1x1 0 and Depthwise-Pointwise 2 |
+| LDG.256 | SM121 | ResNet18 11 and 18 |
+
+SM121 uses the SM120 description. Replay tests emulator consistency.
+The additional SM75 Conv1d-s2-p1 launch (ordinal 1) passed LDG.U.128
+at 0x100 and stopped at `ULDC UR4, c[0x3][UR4]` at 0x3c0.

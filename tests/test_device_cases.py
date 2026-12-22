@@ -147,6 +147,18 @@ def test_async_uniform_source_binding():
     device_cases.image([probe])
 
 
+def test_global_uniform_only_base_is_relocatable():
+    from sass.decode import ir
+    from tests.harness import autocases, device_setup
+
+    arch = 'SM89'
+    klass = next(k for k in ir.load(arch).classes if k.name == 'ldg_uniform__RaRZ')
+    form = autocases.encoded_form(arch, klass, dict(e='E', sz='32', sem='STRONG', sco='SYS'))
+    case = autocases.generate(arch, klass.name, form)[0]
+    assert device_setup.memory_binding(case, arch)[2:] == (255, 'Ra_URb')
+    assert device_cases.classify(case, arch=arch) == ('memory', '')
+
+
 @pytest.mark.parametrize("matching", [True, False])
 def test_low_arena_requires_matching_device_address_and_releases_mapping(monkeypatch, matching):
     from tests.harness import gpu

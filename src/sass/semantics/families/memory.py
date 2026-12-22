@@ -67,7 +67,7 @@ def address(i):
     if i.has_operand("ad"): required(i, "ad", "IA")
     # sp2 (.LTC64B/.LTC128B/.LTC256B) is an L2 prefetch-size hint; it doesn't change the value.
     if i.has_operand("sp2"): i.ignore("sp2")
-    base = i.value("Ra", modifiers=False)
+    base = i.value("Ra|URa", modifiers=False)
     base = zext(base, 64) if base.w < 64 else base
     if i.has_operand("stride"):
         base = base * i.select_lookup_const("stride", {"X1": 1, "X4": 4, "X8": 8, "X16": 16}, 64)
@@ -105,10 +105,10 @@ def windows(i, space, addr):
     return [(s, a, a < zext(i.special_register(size), 64)) for s, a, size in offsets], ("ram", addr)
 
 
-def write_windows(body, tried, fallback, value):
+def write_windows(body, tried, fallback, value, qualifiers):
     if not tried:
         space, address = fallback
-        body.emit(ordered.WriteMemory(space, address, value))
+        body.emit(ordered.WriteMemory(space, address, value, **qualifiers))
         return
     (space, address, inside), *rest = tried
     memo = {}
@@ -116,9 +116,9 @@ def write_windows(body, tried, fallback, value):
     memo[address] = captured
     condition = body.capture(inside, memo)
     yes = ordered.Builder(body.count)
-    yes.emit(ordered.WriteMemory(space, captured, value))
+    yes.emit(ordered.WriteMemory(space, captured, value, **qualifiers))
     no = ordered.Builder(yes.count)
-    write_windows(no, rest, fallback, value)
+    write_windows(no, rest, fallback, value, qualifiers)
     body.count = no.count
     body.emit(ordered.If(condition, yes.block(), no.block()))
 
@@ -143,7 +143,8 @@ def memory(i):
         addr = zext(trunc(addr, 32), 64)
     if space == "cbank":
         if not i.has_operand("Sa_bank"): unmodelled("bank")
-        addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(addr, 32), 64)
+        addr = constant_address(i, addr)
+    qualifiers = i.memory_qualifiers()
     if i.cls in ("stg_256_memdesc__Ra64", "ldg_256_memdesc__Ra64"):
         required(i, "sz", "256")
         body = i.body()
@@ -161,7 +162,7 @@ def memory(i):
             enabled = i.pred("Pnz")
             outputs = {}
             for half, name in enumerate(("Rd", "Rd2")):
-                words = [load(space, a, 32) for a in addresses(name, half)]
+                words = [load(space, a, 32, **qualifiers) for a in addresses(name, half)]
                 if words:
                     outputs[name] = ite(enabled, concat(*reversed(words)), const(0, 32 * len(words)))
             return i.assign_from_inputs(body, **outputs, Pnz=i.pred("Pnz", modifiers=False))
@@ -170,14 +171,14 @@ def memory(i):
         addr, *values = body.capture_inputs((addr, *(i.value(n, modifiers=False) if i.span(n) else const(0, 32) for n in names)))
         for half, (name, value) in enumerate(zip(names, values)):
             for j, location in enumerate(addresses(name, half)):
-                body.emit(ordered.WriteMemory(space, location, extract(value, 32*j+31, 32*j)))
+                body.emit(ordered.WriteMemory(space, location, extract(value, 32*j+31, 32*j), **qualifiers))
         return body.block()
     w, signed = size(i)
     if i.opcode.startswith("LD"):
         if w > i.width("Rd"): unmodelled("size")
         tried, (s, a) = windows(i, space, addr)
-        loaded = load(s, a, w)
-        for s, a, inside in reversed(tried): loaded = ite(inside, load(s, a, w), loaded)
+        loaded = load(s, a, w, **qualifiers)
+        for s, a, inside in reversed(tried): loaded = ite(inside, load(s, a, w, **qualifiers), loaded)
         # A false Pnz gives 0 without accessing memory (SM89 GPU: an unmapped address doesn't trap).
         if i.has_operand("Pnz"): loaded = ite(i.pred("Pnz"), loaded, const(0, w))
         # The md also writes Pnz; SM89 hardware leaves its value unchanged.
@@ -195,17 +196,24 @@ def memory(i):
     i.emit_effects(body, effects)
     addr, value = body.capture_inputs((addr, value))
     tried, fallback = windows(i, space, addr)
-    write_windows(body, tried, fallback, value)
+    write_windows(body, tried, fallback, value, qualifiers)
     return body.block()
+
+
+def constant_address(i, offset):
+    return (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(offset, 32), 64)
 
 
 @family("ULDC")
 def uldc(i):
-    """URd = sz bits of constant bank Sa_bank at Sa_addr, sign- or zero-extended."""
-    if not i.has_operand("Sa") or i.kind("Sa") != "constant" or not i.has_operand("Sa_addr"): unmodelled("operand form")
+    """Load from a fixed constant bank at Sa_addr or URa + Sa_offset."""
+    match i.cls:
+        case "uldc_const__RCR": offset = zext(i.imm("Sa_addr"), 64)
+        case "uldc_ur_offset_": offset = address(i)
+        case _: unmodelled("operand form")
     w, signed = size(i)
     if w > i.width("URd"): unmodelled("size")
-    addr = (zext(i.imm("Sa_bank"), 64) << 32) | zext(trunc(zext(i.imm("Sa_addr"), 64), 32), 64)
+    addr = constant_address(i, offset)
     i.ignore("Sa")
     return i.assign_from_inputs(URd=extended(load("cbank", addr, w), i.width("URd"), signed))
 
@@ -215,4 +223,13 @@ def s2r(i):
     """Rd/URd = the special register SRa (CS2R.64: a register pair's view); SRZ reads 0."""
     if i.has_operand("sz"): i.select_fork("sz")   # .32/.64: Rd's span already gives the width
     d = i.resolve("Rd|URd")
+    if "USETMAXREG" in i.arch.mnemonics:
+        if i.opcode == "CS2R":
+            sources = ("SR_GEMASK",) if i.width(d) == 64 else ("SR_GEMASK", "SR_REGALLOC")
+            if i.select_in("SRa", sources):
+                return i.assign_from_inputs(**{d: const(0, i.width(d))})
+        elif i.select_in("SRa", ("SR_REGALLOC",)):
+            body = i.body()
+            limit, = body.special(ordered.REGISTER_LIMIT)
+            return i.assign_from_inputs(body, **{d: limit})
     return i.assign_from_inputs(**{d: i.special("SRa", i.width(d))})

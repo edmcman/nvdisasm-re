@@ -221,8 +221,21 @@ STG.E.SYS [R2+0x24], R9;
     assert kernel.run_kernel(r, 'SM75') == expected
 
 
+def test_sm75_strong_sys_transfer():
+    r = sm75_request('''
+LDG.E.128.STRONG.SYS R4, [R2];
+LDG.E.STRONG.SYS R8, [R2+0x4];
+@!PT LDG.E.STRONG.SYS R8, [RZ+0x1000];
+STG.E.64.SYS [R2+0x10], R4;
+STG.E.64.SYS [R2+0x18], R6;
+STG.E.SYS [R2+0x20], R8;
+''')
+    expected = reference.run_kernel(r, 'SM75')
+    assert expected.get('outputs') == ['0102030405060708090a0b0c0d0e0f100506070800000000'], expected
+    assert kernel.run_kernel(r, 'SM75') == expected
+
+
 @pytest.mark.parametrize('instruction', [
-    'LDG.E.STRONG.SYS R4, [R2]',
     'STG.E.STRONG.SYS [R2], R4',
     'STG.E.MMIO.SYS [R2], R4',
 ])
@@ -231,6 +244,18 @@ def test_sm75_unsupported_ordering(instruction):
     result = reference.run_kernel(r, 'SM75')
     assert 'unsupported ordering in launch scope' in result.get('error', ''), result
     assert kernel.run_kernel(r, 'SM75') == result
+
+
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+def test_strong_sys_publication(order):
+    from tests.cases.memory import strong_sys_fixtures
+    from tests.harness import gpu, hardware
+    for fixture in strong_sys_fixtures('SM89'):
+        request = gpu.request(fixture)
+        request['kernel']['schedule'] = order
+        result = reference.run_kernel(request, 'SM89')
+        assert not hardware.emulated_problems(fixture, result)
+        assert kernel.run_kernel(request, 'SM89') == result
 
 
 @pytest.mark.parametrize('arch', ['SM89', 'SM90'])

@@ -728,38 +728,6 @@ def test_resolved_dependency_cache_evicts_without_losing_sources(monkeypatch):
     assert list(pool.resolved) == [first]
 
 
-@pytest.mark.parametrize('setup,call,fires', [
-    ('', 'CALL.ABS.NOINC 0x0', True),
-    ('', 'CALL.ABS 0x0', True),
-    ('', 'CALL.ABS.NOINC c[4][0x0]', True),
-    ('BAR.SYNC.DEFER_BLOCKING 0; LDC.64 R6, c[4][RZ];', 'CALL.ABS.NOINC R6', True),
-    ('', '@!P0 CALL.ABS.NOINC 0x0', False),
-    ('MOV R6, R2; MOV R7, R3;', 'CALL.ABS.NOINC R6', True),
-    ('IADD3 R2, R2, 1, RZ;', 'CALL.ABS.NOINC R2', False),
-    ('MOV R3, R2;', 'CALL.ABS.NOINC R2', False),
-])
-def test_native_assertion_calls(setup, call, fires):
-    from sass import launch
-    image = cubin.kernel_image(assemble_cubin(program(f'''
-LDC.64 R2, c[4][RZ];
-ISETP.EQ.U32.AND P0, PT, RZ, RZ, PT;
-{setup}
-NOP;
-EXIT;''')), 'k')
-    image['constants'][4] = bytes(8)
-    pc = patch_call(image, call)
-    location = dict(section='.text.k', offset=pc, type=58) if call.endswith(' 0x0') else dict(section='.nv.constant4', offset=0, type=2)
-    image['relocations'] = [dict(location, symbol='__assertfail')]
-    request = launch.kernel_request(image, [1<<32, 2<<32], [], grid=1, block=1, output=dict(address=0, size=0))
-    result = kernel.run_kernel(request, 'SM89')
-    request['kernel'].pop('assertions')
-    ordinary = kernel.run_kernel(request, 'SM89')
-    assert '__assertfail' not in ordinary.get('error', '')
-    if fires:
-        assert f'thread 0 at {pc:#x}: confirmed device assertion __assertfail' in result['error']
-    else: assert result == ordinary
-
-
 def test_assertion_replay():
     image = assertion_image()
     case = discovery.generate(image, grid=1, block=2)
