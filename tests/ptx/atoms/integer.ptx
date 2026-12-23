@@ -1,0 +1,17 @@
+// sass: ATOMS.ADD ATOMS.MAX.S32 ATOMS.CAS
+.version 8.7
+.target sm_89
+.address_size 64
+.shared .align 4 .b8 cells[16];
+.visible .entry shared_atomic(.param .u64 out) {
+.reg .b32 %r<5>; .reg .b64 %rd<1>;
+ld.param.u64 %rd0, [out];
+mov.u32 %r0, %tid.x;
+atom.shared.add.u32 %r1, [cells], %r0;
+atom.shared.max.s32 %r2, [cells+4], %r0;
+atom.shared.cas.b32 %r3, [cells+8], %r1, %r0;
+add.u32 %r4, %r1, %r2;
+add.u32 %r4, %r4, %r3;
+st.global.u32 [%rd0], %r4;
+ret;
+}

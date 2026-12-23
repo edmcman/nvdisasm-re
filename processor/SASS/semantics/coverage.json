@@ -9,6 +9,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -112,6 +115,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -321,7 +327,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -493,7 +499,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -622,7 +629,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -892,8 +900,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -1209,7 +1217,7 @@
     "evidence": {
       "none": 18,
       "ptxas": 15,
-      "reference": 570
+      "reference": 577
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -1217,6 +1225,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -1253,6 +1267,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -1307,7 +1322,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -1328,6 +1343,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -1421,6 +1439,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -1761,7 +1782,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -1886,7 +1908,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -2467,6 +2490,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -2564,6 +2591,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -2972,8 +3003,8 @@
       }
     },
     "status": {
-      "native": 441,
-      "opaque": 375,
+      "native": 448,
+      "opaque": 368,
       "partially native": 135,
       "partially primitive": 7,
       "primitive": 20
@@ -2989,6 +3020,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -3092,6 +3126,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -3301,7 +3338,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -3473,7 +3510,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -3602,7 +3640,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -3872,8 +3911,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -4189,7 +4228,7 @@
     "evidence": {
       "none": 18,
       "ptxas": 15,
-      "reference": 570
+      "reference": 577
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -4197,6 +4236,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -4233,6 +4278,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -4287,7 +4333,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -4308,6 +4354,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -4401,6 +4450,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -4741,7 +4793,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -4866,7 +4919,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -5447,6 +5501,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -5544,6 +5602,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -5952,8 +6014,8 @@
       }
     },
     "status": {
-      "native": 441,
-      "opaque": 375,
+      "native": 448,
+      "opaque": 368,
       "partially native": 135,
       "partially primitive": 7,
       "primitive": 20
@@ -5969,6 +6031,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -6066,6 +6131,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -6264,7 +6332,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -6418,7 +6486,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -6540,7 +6609,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -6783,8 +6853,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -7070,7 +7140,7 @@
     },
     "evidence": {
       "none": 18,
-      "reference": 560
+      "reference": 567
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -7078,6 +7148,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -7104,6 +7180,7 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -7150,7 +7227,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -7171,6 +7248,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -7259,6 +7339,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -7572,7 +7655,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -7690,7 +7774,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -8219,6 +8304,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -8315,6 +8404,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -8722,8 +8815,8 @@
       }
     },
     "status": {
-      "native": 438,
-      "opaque": 326,
+      "native": 445,
+      "opaque": 319,
       "partially native": 113,
       "partially primitive": 7,
       "primitive": 20
@@ -8739,6 +8832,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -8836,6 +8932,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -9034,7 +9133,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -9188,7 +9287,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -9310,7 +9410,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -9553,8 +9654,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -9840,7 +9941,7 @@
     },
     "evidence": {
       "none": 18,
-      "reference": 560
+      "reference": 567
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -9848,6 +9949,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -9874,6 +9981,7 @@
       "cctl_c_ldcu_ivall_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_c_ldcu_va_": "cache descriptor, predicate result or whole-cache operation",
       "cctl_i_ivall_wball_nosrc_": "cache descriptor, predicate result or whole-cache operation",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -9920,7 +10028,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -9941,6 +10049,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -10029,6 +10140,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -10342,7 +10456,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -10460,7 +10575,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -10989,6 +11105,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -11085,6 +11205,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -11492,8 +11616,8 @@
       }
     },
     "status": {
-      "native": 438,
-      "opaque": 326,
+      "native": 445,
+      "opaque": 319,
       "partially native": 113,
       "partially primitive": 7,
       "primitive": 20
@@ -11509,6 +11633,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -11610,6 +11737,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -11816,7 +11946,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -11983,7 +12113,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -12112,7 +12243,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -12382,8 +12514,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -12692,7 +12824,7 @@
     },
     "evidence": {
       "none": 21,
-      "reference": 585
+      "reference": 592
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -12700,6 +12832,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -12736,6 +12874,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -12790,7 +12929,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -12811,6 +12950,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -12902,6 +13044,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -13234,7 +13379,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -13359,7 +13505,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -13934,6 +14081,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -14031,6 +14182,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -14439,8 +14594,8 @@
       }
     },
     "status": {
-      "native": 441,
-      "opaque": 368,
+      "native": 448,
+      "opaque": 361,
       "partially native": 135,
       "partially primitive": 7,
       "primitive": 23
@@ -14456,6 +14611,9 @@
         "none": 7115,
         "reference": 1813
       },
+      "ATOMS": {
+        "reference": 191
+      },
       "B2R": {
         "reference": 3
       },
@@ -14557,6 +14715,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -14763,7 +14924,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -14930,7 +15091,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -15059,7 +15221,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -15329,8 +15492,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -15639,7 +15802,7 @@
     },
     "evidence": {
       "none": 21,
-      "reference": 585
+      "reference": 592
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -15647,6 +15810,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -15683,6 +15852,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -15737,7 +15907,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -15758,6 +15928,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -15849,6 +16022,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -16181,7 +16357,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -16306,7 +16483,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -16881,6 +17059,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -16978,6 +17160,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -17386,8 +17572,8 @@
       }
     },
     "status": {
-      "native": 441,
-      "opaque": 368,
+      "native": 448,
+      "opaque": 361,
       "partially native": 135,
       "partially primitive": 7,
       "primitive": 23
@@ -17402,6 +17588,9 @@
       "ATOMG": {
         "none": 7115,
         "reference": 1813
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -17504,6 +17693,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -17725,7 +17917,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -17876,7 +18068,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 275
+        "native": 191,
+        "opaque": 84
       },
       "B2R": {
         "native": 3
@@ -18002,7 +18195,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -18256,8 +18450,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -18530,7 +18724,7 @@
     },
     "evidence": {
       "none": 22,
-      "reference": 610
+      "reference": 617
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -18538,6 +18732,11 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -18574,6 +18773,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -18648,7 +18848,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -18669,6 +18869,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -18761,6 +18964,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -19090,7 +19296,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 10
+        "native": 5,
+        "opaque": 5
       },
       "B2R": {
         "native": 3
@@ -19212,7 +19419,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -19733,6 +19941,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 5
+      },
       "B2R": {
         "native": 3
       },
@@ -19830,6 +20042,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -20241,8 +20457,8 @@
       }
     },
     "status": {
-      "native": 436,
-      "opaque": 312,
+      "native": 443,
+      "opaque": 305,
       "partially native": 166,
       "partially primitive": 7,
       "primitive": 23
@@ -20257,6 +20473,9 @@
       "ATOMG": {
         "none": 7115,
         "reference": 1813
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -20359,6 +20578,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -20580,7 +20802,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -20731,7 +20953,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 275
+        "native": 191,
+        "opaque": 84
       },
       "B2R": {
         "native": 3
@@ -20857,7 +21080,8 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5376
@@ -21111,8 +21335,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -21385,7 +21609,7 @@
     },
     "evidence": {
       "none": 22,
-      "reference": 610
+      "reference": 617
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -21393,6 +21617,11 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -21429,6 +21658,7 @@
       "f2fp_rs_8b4b__RRR": "outside implemented operation families",
       "f2fp_rs_8b4b__RRU": "outside implemented operation families",
       "f2fp_rs_8b4b__RUR": "outside implemented operation families",
+      "fence_t_": "outside implemented operation families",
       "fhadd__RU": "outside implemented operation families",
       "fhfma__RRU": "outside implemented operation families",
       "fhfma__RUR": "outside implemented operation families",
@@ -21503,7 +21733,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -21524,6 +21754,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -21616,6 +21849,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -21945,7 +22181,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 10
+        "native": 5,
+        "opaque": 5
       },
       "B2R": {
         "native": 3
@@ -22067,7 +22304,8 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 3
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -22588,6 +22826,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 5
+      },
       "B2R": {
         "native": 3
       },
@@ -22685,6 +22927,10 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2,
+        "opaque": 1
       },
       "FFMA": {
         "native": 5
@@ -23096,8 +23342,8 @@
       }
     },
     "status": {
-      "native": 436,
-      "opaque": 312,
+      "native": 443,
+      "opaque": 305,
       "partially native": 166,
       "partially primitive": 7,
       "primitive": 23
@@ -23112,6 +23358,9 @@
       "ATOMG": {
         "none": 7115,
         "reference": 1813
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -23210,6 +23459,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -23408,7 +23660,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -23608,7 +23860,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -23733,7 +23986,7 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 5376
@@ -23984,8 +24237,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -24321,7 +24574,7 @@
     "evidence": {
       "none": 22,
       "ptxas": 2,
-      "reference": 617
+      "reference": 624
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -24329,6 +24582,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -24425,7 +24684,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -24458,6 +24717,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -24546,6 +24808,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -24899,7 +25164,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -25020,7 +25286,7 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 5
@@ -25607,6 +25873,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -25703,6 +25973,9 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2
       },
       "FFMA": {
         "native": 5
@@ -26117,8 +26390,8 @@
       }
     },
     "status": {
-      "native": 492,
-      "opaque": 374,
+      "native": 499,
+      "opaque": 367,
       "partially native": 122,
       "partially primitive": 7,
       "primitive": 20
@@ -26133,6 +26406,9 @@
       "ATOMG": {
         "none": 7115,
         "reference": 1813
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -26231,6 +26507,9 @@
       "FCHK": {
         "none": 16,
         "reference": 20
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "none": 5183,
@@ -26429,7 +26708,7 @@
         "reference": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "reference": 12
@@ -26629,7 +26908,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 279
+        "native": 191,
+        "opaque": 88
       },
       "B2R": {
         "native": 3
@@ -26754,7 +27034,7 @@
         "native": 36
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 5376
@@ -27005,8 +27285,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -27342,7 +27622,7 @@
     "evidence": {
       "none": 22,
       "ptxas": 2,
-      "reference": 617
+      "reference": 624
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -27350,6 +27630,12 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cast_destPu__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destPu__RaRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaNonRZ": "outside implemented operation families",
+      "atoms_cast_destRd__RaRZ": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__sImmOffset_pf2_q": "cache descriptor, predicate result or whole-cache operation",
@@ -27446,7 +27732,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
       "rpcmov_dstPc64__URb": "outside implemented operation families",
       "rpcmov_dstPc_URb_": "outside implemented operation families",
@@ -27479,6 +27765,9 @@
       },
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -27567,6 +27856,9 @@
       },
       "FCHK": {
         "reference": 3
+      },
+      "FENCE": {
+        "reference": 2
       },
       "FFMA": {
         "reference": 5
@@ -27920,7 +28212,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 11
+        "native": 5,
+        "opaque": 6
       },
       "B2R": {
         "native": 3
@@ -28041,7 +28334,7 @@
         "native": 3
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 5
@@ -28628,6 +28921,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 6
+      },
       "B2R": {
         "native": 3
       },
@@ -28724,6 +29021,9 @@
       },
       "FCHK": {
         "native": 3
+      },
+      "FENCE": {
+        "native": 2
       },
       "FFMA": {
         "native": 5
@@ -29138,8 +29438,8 @@
       }
     },
     "status": {
-      "native": 492,
-      "opaque": 374,
+      "native": 499,
+      "opaque": 367,
       "partially native": 122,
       "partially primitive": 7,
       "primitive": 20
@@ -29151,6 +29451,9 @@
       "ATOMG": {
         "none": 23701,
         "reference": 1643
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -29408,6 +29711,10 @@
       "R2UR": {
         "reference": 1
       },
+      "RED": {
+        "none": 633,
+        "reference": 291
+      },
       "RET": {
         "reference": 16
       },
@@ -29536,7 +29843,8 @@
         "opaque": 2592
       },
       "ATOMS": {
-        "opaque": 198
+        "native": 168,
+        "opaque": 30
       },
       "B2R": {
         "native": 3
@@ -29840,7 +30148,8 @@
         "opaque": 1
       },
       "RED": {
-        "opaque": 23328
+        "native": 924,
+        "opaque": 22404
       },
       "RET": {
         "native": 16
@@ -30035,9 +30344,11 @@
     "evidence": {
       "none": 10,
       "ptxas": 9,
-      "reference": 616
+      "reference": 621
     },
     "opaque_operations": {
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -30100,11 +30411,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "RED form unresolved; atomic type INVALID7",
+      "red_uniform__RaRZ": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
@@ -30124,6 +30435,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -30474,7 +30788,8 @@
         "partially native": 5
       },
       "ATOMS": {
-        "opaque": 7
+        "native": 5,
+        "opaque": 2
       },
       "B2R": {
         "native": 3
@@ -30964,6 +31279,10 @@
         "native": 2,
         "partially native": 5
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 2
+      },
       "B2R": {
         "native": 3
       },
@@ -31058,6 +31377,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -31454,8 +31776,8 @@
       }
     },
     "status": {
-      "native": 515,
-      "opaque": 268,
+      "native": 520,
+      "opaque": 263,
       "partially native": 92,
       "partially primitive": 4,
       "primitive": 24
@@ -31467,6 +31789,9 @@
       "ATOMG": {
         "none": 23701,
         "reference": 1643
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -31724,6 +32049,10 @@
       "R2UR": {
         "reference": 1
       },
+      "RED": {
+        "none": 633,
+        "reference": 291
+      },
       "RET": {
         "reference": 16
       },
@@ -31852,7 +32181,8 @@
         "opaque": 2592
       },
       "ATOMS": {
-        "opaque": 198
+        "native": 168,
+        "opaque": 30
       },
       "B2R": {
         "native": 3
@@ -32156,7 +32486,8 @@
         "opaque": 1
       },
       "RED": {
-        "opaque": 23328
+        "native": 924,
+        "opaque": 22404
       },
       "RET": {
         "native": 16
@@ -32351,9 +32682,11 @@
     "evidence": {
       "none": 10,
       "ptxas": 9,
-      "reference": 616
+      "reference": 621
     },
     "opaque_operations": {
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -32416,11 +32749,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "RED form unresolved; atomic type INVALID7",
+      "red_uniform__RaRZ": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
@@ -32440,6 +32773,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 7
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -32790,7 +33126,8 @@
         "partially native": 5
       },
       "ATOMS": {
-        "opaque": 7
+        "native": 5,
+        "opaque": 2
       },
       "B2R": {
         "native": 3
@@ -33280,6 +33617,10 @@
         "native": 2,
         "partially native": 5
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 2
+      },
       "B2R": {
         "native": 3
       },
@@ -33374,6 +33715,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -33770,8 +34114,8 @@
       }
     },
     "status": {
-      "native": 515,
-      "opaque": 268,
+      "native": 520,
+      "opaque": 263,
       "partially native": 92,
       "partially primitive": 4,
       "primitive": 24
@@ -33783,6 +34127,9 @@
       "ATOMG": {
         "none": 9586,
         "reference": 1934
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -34052,8 +34399,8 @@
         "reference": 1
       },
       "RED": {
-        "none": 42,
-        "reference": 54
+        "none": 164,
+        "reference": 316
       },
       "REDUX": {
         "reference": 12
@@ -34189,7 +34536,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -34515,8 +34863,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -34701,9 +35049,13 @@
     "evidence": {
       "none": 8,
       "ptxas": 1,
-      "reference": 682
+      "reference": 687
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -34757,11 +35109,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -34782,6 +35134,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 8
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -35143,7 +35498,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -35648,6 +36004,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -35744,6 +36104,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -36142,8 +36505,8 @@
       }
     },
     "status": {
-      "native": 554,
-      "opaque": 276,
+      "native": 559,
+      "opaque": 271,
       "partially native": 106,
       "partially primitive": 2,
       "primitive": 29
@@ -36155,6 +36518,9 @@
       "ATOMG": {
         "none": 9586,
         "reference": 1934
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -36424,8 +36790,8 @@
         "reference": 1
       },
       "RED": {
-        "none": 42,
-        "reference": 54
+        "none": 164,
+        "reference": 316
       },
       "REDUX": {
         "reference": 12
@@ -36561,7 +36927,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -36886,8 +37253,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -37072,9 +37439,13 @@
     "evidence": {
       "none": 8,
       "ptxas": 1,
-      "reference": 682
+      "reference": 687
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -37128,11 +37499,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -37153,6 +37524,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 8
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -37514,7 +37888,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -38020,6 +38395,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -38116,6 +38495,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -38515,8 +38897,8 @@
       }
     },
     "status": {
-      "native": 571,
-      "opaque": 276,
+      "native": 576,
+      "opaque": 271,
       "partially native": 89,
       "partially primitive": 2,
       "primitive": 29
@@ -38528,6 +38910,9 @@
       "ATOMG": {
         "none": 9586,
         "reference": 1934
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -38802,8 +39187,8 @@
         "reference": 1
       },
       "RED": {
-        "none": 42,
-        "reference": 54
+        "none": 164,
+        "reference": 316
       },
       "REDUX": {
         "reference": 12
@@ -38942,7 +39327,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -39275,8 +39661,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -39488,9 +39874,13 @@
     },
     "evidence": {
       "none": 6,
-      "reference": 714
+      "reference": 719
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -39539,11 +39929,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -39565,6 +39955,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 8
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -39933,7 +40326,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -40473,6 +40867,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -40569,6 +40967,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -40969,8 +41370,8 @@
       }
     },
     "status": {
-      "native": 575,
-      "opaque": 284,
+      "native": 580,
+      "opaque": 279,
       "partially native": 114,
       "partially primitive": 2,
       "primitive": 29
@@ -40982,6 +41383,9 @@
       "ATOMG": {
         "none": 9586,
         "reference": 1934
+      },
+      "ATOMS": {
+        "reference": 168
       },
       "B2R": {
         "reference": 3
@@ -41256,8 +41660,8 @@
         "reference": 1
       },
       "RED": {
-        "none": 42,
-        "reference": 54
+        "none": 164,
+        "reference": 316
       },
       "REDUX": {
         "reference": 12
@@ -41396,7 +41800,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -41729,8 +42134,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -41942,9 +42347,13 @@
     },
     "evidence": {
       "none": 6,
-      "reference": 714
+      "reference": 719
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -41993,11 +42402,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -42019,6 +42428,9 @@
     "opcode_evidence": {
       "ATOMG": {
         "reference": 8
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -42387,7 +42799,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -42927,6 +43340,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -43023,6 +43440,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -43423,8 +43843,8 @@
       }
     },
     "status": {
-      "native": 575,
-      "opaque": 284,
+      "native": 580,
+      "opaque": 279,
       "partially native": 114,
       "partially primitive": 2,
       "primitive": 29
@@ -43438,6 +43858,10 @@
         "none": 9582,
         "ptxas": 2,
         "reference": 844
+      },
+      "ATOMS": {
+        "ptxas": 3,
+        "reference": 165
       },
       "B2R": {
         "gpu": 3
@@ -43736,7 +44160,8 @@
       },
       "RED": {
         "gpu": 54,
-        "none": 42
+        "none": 164,
+        "reference": 262
       },
       "REDUX": {
         "gpu": 12
@@ -43880,7 +44305,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -44217,8 +44643,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -44432,10 +44858,14 @@
     "evidence": {
       "gpu": 658,
       "none": 17,
-      "ptxas": 4,
-      "reference": 72
+      "ptxas": 6,
+      "reference": 75
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -44498,11 +44928,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -44527,6 +44957,10 @@
     "opcode_evidence": {
       "ATOMG": {
         "gpu": 5,
+        "reference": 3
+      },
+      "ATOMS": {
+        "ptxas": 2,
         "reference": 3
       },
       "B2R": {
@@ -44911,7 +45345,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -45456,6 +45891,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -45552,6 +45991,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -45954,8 +46396,8 @@
       }
     },
     "status": {
-      "native": 605,
-      "opaque": 303,
+      "native": 610,
+      "opaque": 298,
       "partially native": 115,
       "partially primitive": 2,
       "primitive": 29
@@ -45969,6 +46411,10 @@
         "none": 9582,
         "ptxas": 2,
         "reference": 844
+      },
+      "ATOMS": {
+        "ptxas": 3,
+        "reference": 165
       },
       "B2R": {
         "gpu": 3
@@ -46268,7 +46714,8 @@
       },
       "RED": {
         "gpu": 54,
-        "none": 42
+        "none": 164,
+        "reference": 262
       },
       "REDUX": {
         "gpu": 12
@@ -46412,7 +46859,8 @@
         "opaque": 5292
       },
       "ATOMS": {
-        "opaque": 206
+        "native": 168,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -46749,8 +47197,8 @@
         "opaque": 1
       },
       "RED": {
-        "native": 96,
-        "opaque": 14160
+        "native": 480,
+        "opaque": 13776
       },
       "REDUX": {
         "primitive": 12
@@ -46964,10 +47412,14 @@
     "evidence": {
       "gpu": 658,
       "none": 17,
-      "ptxas": 4,
-      "reference": 72
+      "ptxas": 6,
+      "reference": 75
     },
     "opaque_operations": {
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -47030,11 +47482,11 @@
       "plop3_lut_2out_3reg__RRR": "outside implemented operation families",
       "plop3_lut_2out_3reg__RUR": "outside implemented operation families",
       "r2ur__OR": "OR or fill/broadcast",
-      "red__RaNonRZ": "outside implemented operation families",
-      "red__RaRZ": "outside implemented operation families",
-      "red_uniform__Ra32": "outside implemented operation families",
-      "red_uniform__Ra64": "outside implemented operation families",
-      "red_uniform__RaRZ": "outside implemented operation families",
+      "red__RaNonRZ": "ordered semantics family",
+      "red__RaRZ": "ordered semantics family",
+      "red_uniform__Ra32": "ordered semantics family",
+      "red_uniform__Ra64": "ordered semantics family",
+      "red_uniform__RaRZ": "ordered semantics family",
       "red_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
@@ -47059,6 +47511,10 @@
     "opcode_evidence": {
       "ATOMG": {
         "gpu": 5,
+        "reference": 3
+      },
+      "ATOMS": {
+        "ptxas": 2,
         "reference": 3
       },
       "B2R": {
@@ -47443,7 +47899,8 @@
         "partially native": 8
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -47988,6 +48445,10 @@
       "ATOMG": {
         "partially native": 8
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -48084,6 +48545,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "absent": 0
       },
       "FFMA": {
         "native": 9
@@ -48486,8 +48950,8 @@
       }
     },
     "status": {
-      "native": 605,
-      "opaque": 303,
+      "native": 610,
+      "opaque": 298,
       "partially native": 115,
       "partially primitive": 2,
       "primitive": 29
@@ -48503,6 +48967,9 @@
         "gpu": 1196,
         "none": 7114,
         "reference": 618
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -48608,6 +49075,9 @@
       "FCHK": {
         "gpu": 38,
         "none": 30
+      },
+      "FENCE": {
+        "ptxas": 2
       },
       "FFMA": {
         "gpu": 333,
@@ -48771,7 +49241,8 @@
         "gpu": 4
       },
       "MEMBAR": {
-        "reference": 12
+        "ptxas": 1,
+        "reference": 11
       },
       "MOV": {
         "gpu": 5
@@ -48811,7 +49282,7 @@
         "gpu": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "gpu": 12
@@ -48984,7 +49455,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 229
+        "native": 191,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -49111,7 +49583,7 @@
         "native": 68
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 11520
@@ -49352,8 +49824,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -49630,8 +50102,8 @@
     "evidence": {
       "gpu": 607,
       "none": 29,
-      "ptxas": 3,
-      "reference": 158
+      "ptxas": 6,
+      "reference": 162
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -49639,6 +50111,10 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -49698,7 +50174,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
@@ -49729,6 +50205,9 @@
       "ATOMG": {
         "gpu": 5,
         "reference": 2
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -49821,6 +50300,9 @@
       },
       "FCHK": {
         "gpu": 5
+      },
+      "FENCE": {
+        "ptxas": 2
       },
       "FFMA": {
         "gpu": 9
@@ -49959,7 +50441,7 @@
         "gpu": 2
       },
       "MEMBAR": {
-        "reference": 1
+        "ptxas": 1
       },
       "MOV": {
         "gpu": 5
@@ -50159,7 +50641,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -50283,7 +50766,7 @@
         "native": 5
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 9
@@ -50797,6 +51280,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -50893,6 +51380,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "native": 2
       },
       "FFMA": {
         "native": 9
@@ -51297,8 +51787,8 @@
       }
     },
     "status": {
-      "native": 633,
-      "opaque": 376,
+      "native": 640,
+      "opaque": 369,
       "partially native": 131,
       "partially primitive": 9,
       "primitive": 24
@@ -51314,6 +51804,9 @@
         "gpu": 1196,
         "none": 7114,
         "reference": 618
+      },
+      "ATOMS": {
+        "reference": 191
       },
       "B2R": {
         "reference": 3
@@ -51419,6 +51912,9 @@
       "FCHK": {
         "gpu": 38,
         "none": 30
+      },
+      "FENCE": {
+        "ptxas": 2
       },
       "FFMA": {
         "gpu": 333,
@@ -51582,7 +52078,8 @@
         "gpu": 4
       },
       "MEMBAR": {
-        "reference": 12
+        "ptxas": 1,
+        "reference": 11
       },
       "MOV": {
         "gpu": 5
@@ -51622,7 +52119,7 @@
         "gpu": 1
       },
       "REDG": {
-        "reference": 12
+        "reference": 48
       },
       "REDUX": {
         "gpu": 12
@@ -51795,7 +52292,8 @@
         "opaque": 11712
       },
       "ATOMS": {
-        "opaque": 229
+        "native": 191,
+        "opaque": 38
       },
       "B2R": {
         "native": 3
@@ -51922,7 +52420,7 @@
         "native": 68
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 11520
@@ -52163,8 +52661,8 @@
         "opaque": 30
       },
       "REDG": {
-        "native": 12,
-        "opaque": 18036
+        "native": 48,
+        "opaque": 18000
       },
       "REDUX": {
         "primitive": 12
@@ -52441,8 +52939,8 @@
     "evidence": {
       "gpu": 607,
       "none": 29,
-      "ptxas": 3,
-      "reference": 158
+      "ptxas": 6,
+      "reference": 162
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -52450,6 +52948,10 @@
       "atomg_fp_uniform__Ra32": "ordered semantics family",
       "atomg_fp_uniform__Ra64": "ordered semantics family",
       "atomg_fp_uniform__memdesc": "ordered semantics family",
+      "atoms_arrive__arrive": "outside implemented operation families",
+      "atoms_arrive__popcinc": "outside implemented operation families",
+      "atoms_cas__RaNonRZ_CAST": "outside implemented operation families",
+      "atoms_cas__RaRZ_CAST": "outside implemented operation families",
       "call_rel__RRR": "relative register target",
       "call_rel__URIR": "relative register target",
       "cctl__IVALL_WBALL_C_noSrc": "cache descriptor, predicate result or whole-cache operation",
@@ -52509,7 +53011,7 @@
       "redg_int__RaRZ": "outside implemented operation families",
       "redg_int_uniform__Ra32": "outside implemented operation families",
       "redg_int_uniform__Ra64": "outside implemented operation families",
-      "redg_int_uniform__memdesc": "outside implemented operation families",
+      "redg_int_uniform__memdesc": "ordered semantics family",
       "rpcmov_dstPc64__CXb": "outside implemented operation families",
       "rpcmov_dstPc64__Const": "outside implemented operation families",
       "rpcmov_dstPc64__Imm": "outside implemented operation families",
@@ -52540,6 +53042,9 @@
       "ATOMG": {
         "gpu": 5,
         "reference": 2
+      },
+      "ATOMS": {
+        "reference": 5
       },
       "B2R": {
         "reference": 3
@@ -52632,6 +53137,9 @@
       },
       "FCHK": {
         "gpu": 5
+      },
+      "FENCE": {
+        "ptxas": 2
       },
       "FFMA": {
         "gpu": 9
@@ -52770,7 +53278,7 @@
         "gpu": 2
       },
       "MEMBAR": {
-        "reference": 1
+        "ptxas": 1
       },
       "MOV": {
         "gpu": 5
@@ -52970,7 +53478,8 @@
         "partially native": 7
       },
       "ATOMS": {
-        "opaque": 9
+        "native": 5,
+        "opaque": 4
       },
       "B2R": {
         "native": 3
@@ -53094,7 +53603,7 @@
         "native": 5
       },
       "FENCE": {
-        "opaque": 2
+        "native": 2
       },
       "FFMA": {
         "native": 9
@@ -53608,6 +54117,10 @@
         "opaque": 5,
         "partially native": 7
       },
+      "ATOMS": {
+        "native": 5,
+        "opaque": 4
+      },
       "B2R": {
         "native": 3
       },
@@ -53704,6 +54217,9 @@
       },
       "FCHK": {
         "native": 5
+      },
+      "FENCE": {
+        "native": 2
       },
       "FFMA": {
         "native": 9
@@ -54108,8 +54624,8 @@
       }
     },
     "status": {
-      "native": 633,
-      "opaque": 376,
+      "native": 640,
+      "opaque": 369,
       "partially native": 131,
       "partially primitive": 9,
       "primitive": 24

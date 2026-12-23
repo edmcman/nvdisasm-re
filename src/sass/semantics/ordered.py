@@ -319,6 +319,8 @@ GRID_WAIT = operation("grid_wait", reads=("grid_dependencies",), writes=("memory
                       description="Wait for all prerequisite grids to complete and make their memory operations visible to this grid.")
 FENCE = operation("memory_fence", (32, 32), writes=("memory_order",), runtime="sass_fence",
                   description="Apply the explicitly selected fence semantics and memory scope.")
+ASYNC_PROXY_FENCE = operation("async_proxy_fence", (32,), writes=("memory_order",), runtime="sass_async_proxy_fence",
+                              description="Order ordinary accesses with asynchronous-proxy accesses in the selected memory space (0 shared, 1 global).")
 MEMORY_ORDER = tuple(operation(f"memory_order_{count}", (32,) * count, writes=("memory_order",),
                                runtime="sass_memory_order", description="Validate the class and its encoded memory controls.")
                      for count in range(1, 7))

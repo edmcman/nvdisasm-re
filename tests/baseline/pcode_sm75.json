@@ -340,20 +340,40 @@
 "SUBPIECE": 2
 },
 "atoms__RaNonRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 5,
 "CBRANCH": 1,
+"COPY": 5,
+"INT_ADD": 2,
 "INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_MULT": 2,
+"INT_SEXT": 2,
+"INT_XOR": 1,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms__RaRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 5,
 "CBRANCH": 1,
+"COPY": 5,
+"INT_ADD": 2,
 "INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_XOR": 1,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_cas__RaNonRZ_CAS": {
-"CALLOTHER": 1,
-"INT_ZEXT": 2
+"CALLOTHER": 5,
+"CBRANCH": 1,
+"COPY": 6,
+"INT_ADD": 2,
+"INT_MULT": 2,
+"INT_NOTEQUAL": 1,
+"INT_SEXT": 2,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_cas__RaNonRZ_CAST": {
 "CALLOTHER": 1,
@@ -362,9 +382,15 @@
 "INT_ZEXT": 2
 },
 "atoms_cas__RaRZ_CAS": {
-"CALLOTHER": 1,
-"CBRANCH": 1,
-"INT_EQUAL": 1
+"CALLOTHER": 5,
+"CBRANCH": 2,
+"COPY": 6,
+"INT_ADD": 2,
+"INT_EQUAL": 1,
+"INT_NOTEQUAL": 1,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_cas__RaRZ_CAST": {
 "CALLOTHER": 1,
@@ -373,10 +399,17 @@
 "INT_ZEXT": 2
 },
 "atoms_uniform_": {
-"CALLOTHER": 1,
+"CALLOTHER": 5,
 "CBRANCH": 1,
+"COPY": 6,
+"INT_ADD": 4,
+"INT_MULT": 2,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_SEXT": 2,
+"INT_XOR": 1,
+"INT_ZEXT": 4,
+"LOAD": 1,
+"STORE": 1
 },
 "b2r__BAR": {
 "CALLOTHER": 3,
@@ -10140,63 +10173,60 @@
 "INT_ZEXT": 5
 },
 "red__RaNonRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_NOTEQUAL": 1,
-"INT_ZEXT": 2
+"INT_NOTEQUAL": 1
 },
 "red__RaRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 2
+"INT_EQUAL": 1
 },
 "red_uniform__Ra32": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_EQUAL": 1
 },
 "red_uniform__Ra64": {
 "BRANCH": 1,
-"CALLOTHER": 1,
-"INT_ZEXT": 1
+"CALLOTHER": 3
 },
 "red_uniform__RaRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 2
+"INT_EQUAL": 1
 },
 "red_uniform_weakonly__Ra32": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_EQUAL": 1
 },
 "red_uniform_weakonly__Ra64": {
-"CALLOTHER": 1,
+"CALLOTHER": 5,
 "CBRANCH": 1,
+"INT_ADD": 5,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_SEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "red_uniform_weakonly__RaRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_EQUAL": 1
 },
 "red_weakonly__RaNonRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_NOTEQUAL": 1
 },
 "red_weakonly__RaRZ": {
-"CALLOTHER": 1,
+"CALLOTHER": 5,
 "CBRANCH": 1,
+"INT_ADD": 3,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"LOAD": 1,
+"STORE": 1
 },
 "ret__ABS": {
 "BOOL_NEGATE": 1,

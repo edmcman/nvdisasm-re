@@ -1,7 +1,7 @@
 from sass.semantics.bitvec import concat, const, extract, fnan, ite, load, op, slt
 from sass.semantics.family import definition, family, unmodelled
 from sass.semantics.families import floating, memory
-from sass.semantics import ordered
+from sass.semantics import ordered, primitive
 
 
 @definition(lambda a: (f"atomic.add.{a['size'].lower()}", ["old", "value"]))
@@ -37,15 +37,8 @@ def update(op, old, value, replacement=None, signed=False):
         case _: unmodelled(f"atomic operation {op}")
 
 
-REDUCTIONS = ("red_uniform__memdesc", "redg_fp_uniform__memdesc")
-
-
-def gpu_add(cls, fields):
-    return cls in REDUCTIONS and all(fields(key) == label for key, label in
-        (("op", "ADD"), ("sz", "F32.FTZ.RN"), ("sem", "STRONG"), ("sco", "GPU"), ("e", "E")))
-
-
-@family("ATOMG", "RED", "REDG", classes=lambda k: k.mnemonic == "ATOMG" or k.name in REDUCTIONS,
+@family("ATOMG", "ATOMS", "RED", "REDG",
+        classes=lambda k: k.mnemonic == "ATOMG" or k.name in primitive.ATOMIC_REDUCTIONS or primitive.shared_update(k),
         modifier_roles={"cop": "hint", "sem": "effect", "sco": "effect", "private": "effect"})
 def atomg(i):
     size = str(i.select_fork("sz"))
@@ -54,17 +47,20 @@ def atomg(i):
     if size not in sizes: unmodelled(f"atomic type {size}")
     width = sizes[size]
     op = str(i.select_fork("cas" if i.has_operand("cas") else "op"))
-    integer_red = i.opcode == "RED" and op == "ADD" and size == "32"
-    if i.opcode != "ATOMG" and not integer_red and not gpu_add(i.cls, i.select_fork):
+    reduction = i.opcode in ("RED", "REDG")
+    integer_red = reduction and op == "ADD" and size == "32"
+    if reduction and not integer_red and not primitive.gpu_add(i.cls, i.select_fork):
         unmodelled("RED form unresolved")
     if op == "SAFEADD": unmodelled("SAFEADD overflow and predicate result")
-    if i.select_fork("sem") == "MMIO": unmodelled("atomic MMIO environment")
+    if i.has_operand("sem") and i.select_fork("sem") == "MMIO": unmodelled("atomic MMIO environment")
+    space = "shared" if i.opcode == "ATOMS" else "ram"
     address = memory.address(i)
     body = i.body()
     i.emit_effects(body, [memory.ordering(i), *memory.descriptor(i)])
     inner = ordered.Builder(body.count)
     address = inner.capture(address)
-    old = inner.read_memory("ram", address, width)
+    qualifiers = i.memory_qualifiers()
+    old = inner.read_memory(space, address, width, **qualifiers)
     value = i.value("Rb", modifiers=False)
     if value.w != width: unmodelled("atomic source span")
     replacement = i.value("Rc", modifiers=False) if i.has_operand("Rc") else None
@@ -74,9 +70,19 @@ def atomg(i):
     replacement = inner.capture(replacement) if replacement is not None else None
     result = float_add(size, old, value) if size.startswith("F") else update(op, old, value, replacement, size.startswith("S"))
     result = inner.move(result)
-    if i.opcode == "ATOMG": i.assign_from_inputs(inner, Rd=old, Pu=const(0, 1))
-    inner.emit(ordered.WriteMemory("ram", address, result))
+    if not reduction: i.assign_from_inputs(inner, Rd=old, **({"Pu": const(0, 1)} if i.has_operand("Pu") else {}))
+    inner.emit(ordered.WriteMemory(space, address, result, **qualifiers))
     body.emit(ordered.Atomic(inner.block()))
+    return body.block()
+
+
+@family("FENCE", classes=lambda k: k.name in primitive.ASYNC_FENCES)
+def async_proxy_fence(i):
+    """PTX fence.proxy.async: order ordinary accesses with async-proxy ones (bulk copies, WGMMA) in shared
+    or global memory. LDGSTS is an ordinary access, so its pending copies are unaffected."""
+    for name in ("type", "syncType", "memType"): i.select_fork(name)
+    body = ordered.Builder()
+    body.special(ordered.ASYNC_PROXY_FENCE, const(primitive.ASYNC_FENCES[i.cls], 32))
     return body.block()
 
 

@@ -48,7 +48,8 @@ Reading notes:
   (`floating.py`, including HFMA2.MMA), conversions FRND/I2F/F2F/F2I (`convert.py`), F2IP (`f2i.py`),
   F2FP except stochastic rounding (`f2fp_rs*`, opaque) (`f2fp.py`), control flow (`control.py`), memory
   and special registers (`memory.py`), runtime-executed operations (`runtime.py`).
-- `atomic.py` supplies integer atomic updates, floating atomic ADD, and ordinary SC fences;
+- `atomic.py` supplies global and shared integer atomic updates, floating atomic ADD, ordinary SC
+  fences and async-proxy fences;
   `asynchronous.py` supplies copy issue, commit, and wait effects and ACQBULK; `matrix.py` supplies
   unexpanded 16-bit M88/MT88 matrix loads and direct HMMA F16/BF16/E6M9/1688/16816 and TF32/1684/1688
   arithmetic with F32 accumulators, plus F16/1688/16816 with packed F16 accumulators and outputs for
@@ -113,7 +114,8 @@ assignments (`Move`), conditional blocks with typed results, atomic blocks, runt
   declared results, and atomic blocks reject nesting, suspension, and external transfers.
 - A lifted `ReadMemory` or `WriteMemory` carries the decoded `semantics` and `scope` selectors when
   its instruction defines them. `LDG.STRONG.SYS` and `STG.STRONG.SYS` carry `STRONG` and `SYS` on
-  their memory accesses alongside the address, space and width. Selectors absent from the encoding
+  their memory accesses alongside the address, space and width. The read and write of an ATOMG, RED
+  or REDG both carry the instruction's selectors. Selectors absent from the encoding
   class are `None`.
   The existing `sass_memory_order` operation handles validation of the encoded memory controls.
 - A `temp` expression refers to an already bound temporary; it does not execute an operation.
@@ -1350,7 +1352,15 @@ Family `families/memory.py`.
   reads after capture; HMMA reads retained words and computes its numerical definitions over them.
   Standalone execution copies the explicit operand-group context into snapshots. The cooperative
   scheduler supplies lane masks and does not scan source registers.
-- RED models only 32-bit ADD in `red_uniform__memdesc`; other RED forms remain opaque.
+- RED and REDG model 32-bit integer ADD and `F32.FTZ.RN` ADD.STRONG.GPU: every scoped RED address form,
+  and the descriptor form of REDG. Other operations, sizes and REDG address forms remain opaque.
+- ATOMS models the integer operations and CAS that `update` defines, on shared memory in every address
+  form. It has no `sem`/`sco` selectors, so its accesses carry none; ptxas emits a separate
+  `MEMBAR.ALL.CTA` for acquire or release. CAST (compare-and-swap with a spin result), ARRIVE and
+  POPC.INC remain opaque.
+- `FENCE.VIEW.ASYNC.S`/`.G` (PTX `fence.proxy.async` on shared/global memory) lift to
+  `async_proxy_fence`, separate from MEMBAR's `memory_fence`. It orders ordinary accesses with
+  async-proxy ones (bulk copies, WGMMA), none of which are modelled. `.T` remains opaque.
 - Opaque: dual registers (including dual-register LDG), other predicate results, non-IA modes, SM75
   `.ZD` (no default, meaning unknown), indexed-register memory, descriptors of ATOM/RED/LDGSTS,
   extended/uniform memory, unsupported address modes and other 256-bit variants.

@@ -73,6 +73,11 @@ class Runtime:
             if sem not in range(3) or scope not in range(4):raise UnsupportedSemantics('invalid fence controls')
             self.events.append(dict(op='MEMBAR',semantics=('SC','ALL','DEFAULT')[sem],scope=('CTA','SM','GPU','SYS')[scope]))
             return 0
+        if name=='sass_async_proxy_fence':
+            space,=args
+            if space not in range(2):raise UnsupportedSemantics('invalid async proxy fence space')
+            self.events.append(dict(op='FENCE',space=('shared','global')[space]))
+            return 0
         if name=='sass_cache_control':
             operation,address=args
             try:

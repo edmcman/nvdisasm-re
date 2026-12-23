@@ -1,10 +1,10 @@
 {
   "counts": {
     "legal": 1188644,
-    "unresolved_semantics": 371376,
-    "requirements": 208532,
-    "generated": 15559,
-    "covered_requirements": 184367,
+    "unresolved_semantics": 371147,
+    "requirements": 208945,
+    "generated": 15788,
+    "covered_requirements": 184780,
     "blocked": 24165,
     "manual": 0
   },
@@ -160,27 +160,7 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "atoms__RaNonRZ",
-      "count": 76,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms__RaRZ",
-      "count": 19,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "atoms_arrive__popcinc",
-      "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_cas__RaNonRZ",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_cas__RaRZ",
       "count": 4,
       "reason": "unresolved semantics"
     },
@@ -202,11 +182,6 @@
     {
       "cls": "atoms_cast_destRd__RaRZ",
       "count": 8,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_uniform_",
-      "count": 76,
       "reason": "unresolved semantics"
     },
     {
@@ -1610,16 +1585,6 @@
       }
     },
     {
-      "cls": "fence_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "fence_g_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "fence_t_",
       "count": 1,
       "reason": "unresolved semantics"
@@ -2885,7 +2850,7 @@
     },
     {
       "cls": "redg_int_uniform__memdesc",
-      "count": 1056,
+      "count": 1020,
       "reason": "unresolved semantics"
     },
     {
