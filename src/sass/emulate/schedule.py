@@ -32,6 +32,7 @@ class Engine(Protocol):
 # The errors of a kernel run, shared with the native engine.
 def fault(name, thread, offset, message): return f'kernel {name} thread {thread} at {offset:#x}: {message}'
 def limit(max_steps, pc, thread): return f'kernel instruction limit ({max_steps}) at {pc:#x}, thread {thread}'
+def total_limit(steps, pc, thread): return f'kernel total instruction limit ({steps}) at {pc:#x}, thread {thread}'
 def outside(name, thread, pc): return f'kernel {name} thread {thread}: PC outside kernel {pc:#x}'
 NO_EXIT = 'kernel terminated without EXIT'
 INVALID = 'invalid kernel launch or instruction text'

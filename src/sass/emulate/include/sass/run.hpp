@@ -55,6 +55,7 @@ struct Launch {
   uint8_t *visited;   // a byte per instruction
   Trace *trace;       // or null
   uint32_t (*step_lane)(uint64_t, Thread *, const WarpContext *, char *, size_t, uint32_t *);
+  uint64_t max_total_steps;   // over [first, last)
 };
 
 enum Outcome : uint32_t { Done, Faulted, Limited, Outside, NoExit, Undecodable, Unmodelled, Omits, Disagree, Stuck };
@@ -98,7 +99,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
   const Launch &l;
   Result &r;
   Memory *global_memory = nullptr;
-  uint64_t group = 0;
+  uint64_t group = 0, total_steps = 0;
   std::conditional_t<NativeRuntime, std::map<uint64_t, ordered::SchedulerRuntime>, std::nullptr_t> runtimes{};
 
   uint32_t lane_id(const Lane &u) const { return uint32_t(u.index % l.block % 32); }
@@ -162,6 +163,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
   uint32_t step(Lane &u, uint64_t pc, uint64_t i, Memory &shared, WarpContext &w, bool &progressed, uint32_t span = 1) {
     w.cache = &(shared.global ? *shared.global : shared).cache;
     if (u.steps >= l.max_steps) return stop(Limited, u.index, pc);
+    if (total_steps >= l.max_total_steps) return stop(Limited, u.index, pc, "", 1);
     const Info &info = p.info[i];
     if (!u.suspended) {
       if (Resumption || (l.trace && u.index < l.traced))
@@ -213,6 +215,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     if (w.coordination && !u.live()) w.coordination->exit(uint32_t(u.index % l.block));
     u.last = pc + 16 * (span - 1);
     u.steps += span;
+    total_steps += span;
     for (uint32_t k = 1; k < span; ++k) l.visited[i+k] = 1;
     if (traced) {
       l.trace->steps.push_back({u.index, uint32_t(i), taken, uint32_t(l.trace->values.size()), taken ? info.ndests : 0});
@@ -298,6 +301,7 @@ template<bool NativeRuntime = true, bool Callbacks = true, bool NativeResumption
     uint32_t span = 1;
     if constexpr (!Callbacks) if (p.block_sizes && p.block_sizes[i] > 1 && !l.trace && l.block <= 32 &&
                                   l.last-l.first <= 32 && l.scope == 2 &&
+                                  total_steps <= l.max_total_steps && p.block_sizes[i]*active.size() <= l.max_total_steps-total_steps &&
                                   std::all_of(active.begin(),active.end(),[&](const Lane *u) {
                                     return !u->suspended && u->steps <= l.max_steps && p.block_sizes[i] <= l.max_steps-u->steps;
                                   })) span = p.block_sizes[i];

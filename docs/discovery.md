@@ -26,6 +26,7 @@ the batch with nonzero status. Earlier successful records remain in the file.
   address provenance identifies index slices. Bytes already read or written are preserved
   across overlapping accesses within an attempt.
 - `--max-attempts` defaults to 256, `--max-steps` to 200,000 instructions per thread,
+  `--max-total-steps` to 2^28 (about 268 million) instructions per attempt over all threads,
   `--max-blocks` to 8, and `--max-memory` to 1 MiB of distinct global bytes touched,
   counting reads and writes together. Python lane state, tracking and compilation consume
   additional host memory, and native dependency graphs are not covered by the limit (see
@@ -57,7 +58,7 @@ discovery.replay(image, case.json())
 ```
 
 The Python keyword arguments `arguments={index: integer}`, `pointers`, `scalars`, `pattern`,
-`max_attempts`, `max_steps`, `max_blocks`, `max_memory`, `provenance=False` and `approximate=False`
+`max_attempts`, `max_steps`, `max_total_steps`, `max_blocks`, `max_memory`, `provenance=False` and `approximate=False`
 correspond to the CLI options. Pass `report=print` for diagnostics. `case.request(image, output)`
 creates a normal launch request for a known output layout. Saved argument strings are little-endian
 hex payloads. The case includes the code SHA-256, architecture, allocation intervals, initial RAM
@@ -74,6 +75,12 @@ for 36 iterations of up to 485 instructions, and other ResNet loops reach 288 it
 500-instruction body, about 144,000 instructions before setup and finalization. Empty
 `steps dependencies []` is expected when the loop bound is an instruction immediate rather than an
 input dependency.
+
+The per-thread budget alone allows 1.6 billion instructions for eight blocks of 1,024 threads, about
+16 minutes of native tracking. `max_total_steps` / `--max-total-steps` therefore bounds each attempt
+over all sampled threads. Its default grows in proportion to the sampled block count above eight.
+The largest verified Vine case, a 512-thread-block launch, uses 210 million. Replay applies only the
+per-thread budget because a saved case is known to finish.
 
 The scheduler counts completed instructions, including predicated-off instructions; suspension and
 polling do not add completed steps. Explicit `max_steps` / `--max-steps` values take precedence.
@@ -126,17 +133,25 @@ priority and duplicate candidates are discarded. Discovery can:
   similar loads in the same allocation with the same address dependencies and access size;
 - try aligned byte offsets, including separate 4 KiB regions for multiple offsets,
   together with bounded control values and small strides;
-- initialize observed count fields from launch geometry and try bounded flag values;
+- set observed count fields to small values (at most 16) before launch-sized ones, because a
+  thread-count loop bound can exhaust the instruction budget, and try bounded flag values.
+  For inactive branches, try changing selected fields independently as well as
+  together. Within a by-value structure, also try the two 32-bit halves of an
+  eight-byte control field;
 - try each eight-byte window in contiguous argument bytes contributing to the
   faulting address, starting with naturally aligned windows. Each candidate gets
   a sparse allocation and leaves existing pointer fields intact. If the same address
   error and dependencies recur, try the remaining windows from the original candidate
   before refining the failed pointer choice further. This handles
   split loads such as the cuBLAS GEMV pointer at bytes 48–55 in the DLRM case;
-- reinterpret ambiguous whole eight-byte arguments as scalars. This also means a valid pointer can
-  be zeroed when several arguments contribute to an address: in the TVM ResNet18
-  `fused_conv2d9_relu4_kernel` a too-small memory budget makes discovery zero arg2, after which
-  the weight offset `0x48000` falls outside the allocations.
+- reinterpret ambiguous whole eight-byte arguments as scalars. For an address
+  or memory-budget failure, also try a smaller value for a control field used as
+  a count when its bytes do not contribute to a memory address. This can
+  reclassify an argument initialized as a pointer if the kernel uses it as a
+  loop bound;
+- on memory-budget exhaustion, try those smaller counts without rewriting
+  observed buffer addresses. When no candidate succeeds, the error reports the
+  memory limit alongside the attempt history.
 
 Argument changes replace individual fields and leave unrelated bytes intact. Explicit argument
 values and pointer hints remain fixed. Statistics include inferred widths, argument roles, memory
@@ -146,26 +161,16 @@ collectives may transfer values without transferring another lane's producing ta
 
 ### Search limitations
 
-The terminal failure can hide the original constraint. A memory-budget failure can lead to
-reclassifying a genuine pointer as a scalar; later attempts then report invalid addresses rather
-than the working set that exceeded the budget. Inspect the full attempt history. Discovery does
-not increase the memory budget automatically.
+The configured memory budget limits the number of distinct global bytes touched.
+Discovery keeps this limit when trying alternate arguments. Kernels with larger
+fixed working sets need a larger configured budget.
 
-Eight-byte argument initialization assumes pointers, including arguments that are actually scalar
-loop bounds. Address repairs consider address dependencies, but a loop bound used only in control
-flow need not enter that candidate set. The search can repeatedly alter valid buffer pointers
-without trying a smaller bound. Control-value changes for address faults also exclude fields
-still classified as pointers.
-
-Inactive execution selects the last input-dependent branch recorded for the lowest-index lane,
-not necessarily the condition that prevented memory activity. Repairs try the same small value
-for all selected scalar fields. This misses constraints requiring different values, such as a
-positive count and a zero mode selector, and can ignore zero lengths inside by-value structures.
-
-Observed load widths are not a reliable structure layout. Field selection prefers a wider field
-at a given offset, so two adjacent 32-bit dimensions loaded together can become one eight-byte
-repair field. Small scalar candidates then leave its upper dimension zero. These search failures
-do not establish an instruction-semantics error or a hardware failure.
+Inactive execution selects the last input-dependent branch recorded for the
+lowest-index lane. If that branch is a loop exit or another downstream
+condition, discovery can miss the fields that kept the kernel inactive.
+Independent field changes and 32-bit subfields cover some common layouts.
+The search still relies on observed branch dependencies and load widths, which
+can conflate packed values or miss relationships between descriptor fields.
 
 ## Native discovery
 

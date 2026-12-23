@@ -14,6 +14,7 @@ class Seed(ctypes.Structure):
     _fields_ = [("file", ctypes.c_uint32), ("index", ctypes.c_uint32), ("value", ctypes.c_uint64)]
 
 
+UNLIMITED = (1 << 64) - 1
 STEP_COMPLETE, STEP_FAULT, STEP_SUSPENDED = range(3)
 Step = ctypes.CFUNCTYPE(ctypes.c_uint32, ctypes.c_uint64, ctypes.POINTER(machine.Thread),
                        ctypes.POINTER(machine.WarpContext), ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint32))
@@ -28,7 +29,8 @@ class Launch(ctypes.Structure):
                 *((n, ctypes.c_uint32) for n in ("laneid", "scope", "reverse", "register_count")),
                 ("env", ctypes.POINTER(machine.Environment)),
                 *((n, ctypes.c_uint64) for n in ("count", "out_address", "out_size", "out_stride")),
-                ("outputs", ctypes.POINTER(ctypes.c_uint8)), ("visited", ctypes.POINTER(ctypes.c_uint8)), ("trace", ctypes.c_void_p), ("step_lane", Step)]
+                ("outputs", ctypes.POINTER(ctypes.c_uint8)), ("visited", ctypes.POINTER(ctypes.c_uint8)), ("trace", ctypes.c_void_p), ("step_lane", Step),
+                ("max_total_steps", ctypes.c_uint64)]
 
 
 class Result(ctypes.Structure):
@@ -64,10 +66,10 @@ class Kernel(machine.Library):
 
     def text(self, pc): return self.instructions[(pc - self.base) // 16].decoded.text
 
-    def message(self, r, name, max_steps):
+    def message(self, r, name, max_steps, max_total=UNLIMITED):
         text = lambda: self.text(r.pc)
         return {FAULTED: lambda: schedule.fault(name, r.thread, r.pc - self.base, r.message.decode()),
-                LIMITED: lambda: schedule.limit(max_steps, r.pc, r.thread), OUTSIDE: lambda: schedule.outside(name, r.thread, r.pc),
+                LIMITED: lambda: schedule.total_limit(max_total, r.pc, r.thread) if r.a else schedule.limit(max_steps, r.pc, r.thread), OUTSIDE: lambda: schedule.outside(name, r.thread, r.pc),
                 NO_EXIT: lambda: schedule.NO_EXIT, UNDECODABLE: lambda: r.message.decode(),
                 UNMODELLED: lambda: schedule.unmodelled(name, text()), OMITS: lambda: schedule.omits(name, r.thread, text(), r.a),
                 DISAGREE: lambda: schedule.disagree(name, r.a, r.b), STUCK: lambda: schedule.stuck(name)}[r.outcome]()
@@ -109,14 +111,14 @@ class Kernel(machine.Library):
         if scope == "launch" or step_lane: chunks = 1
         bounds = [(min(count, unit * (units * i // chunks)), min(count, unit * (units * (i + 1) // chunks))) for i in range(chunks)]
 
-        def part(span):
+        def part(span, max_total=UNLIMITED):
             first, last = span
             outputs, visited, result = (ctypes.c_uint8 * ((last - first) * size or 1))(), (ctypes.c_uint8 * (len(code) // 16))(), Result()
             trace = self.lib.sass_trace_new() if traced else None
             run = Launch(first, last, block, max_steps, traced, image, seeds, len(named),
                             (ctypes.c_uint32 * 3)(*dims), (ctypes.c_uint32 * 3)(*grid),
                             (ctypes.c_uint32 * 3)(*(cluster or ())), indices("TID"), indices("CTAID"), sr["SR_LANEID"], {"thread": 0, "block": 1, "launch": 2}[scope], int(reverse), kernel.get("register_count", 0),
-                            ctypes.pointer(env), count, address, size, stride, outputs, visited, trace, step_lane or Step())
+                            ctypes.pointer(env), count, address, size, stride, outputs, visited, trace, step_lane or Step(), max_total)
             self.lib.sass_run(ctypes.byref(run), ctypes.byref(result), *(self.run_args if run_args is None else run_args))
             return result, bytes(outputs)[:(last - first) * size], bytes(visited), trace
 
@@ -125,10 +127,10 @@ class Kernel(machine.Library):
             if block_ids is not None:
                 if not (step_lane or getattr(self, "block_selection", False)) or size or traced or scope != "launch":
                     raise ValueError("block selection requires a launch-scoped executor with no outputs or trace")
-                steps, visited = 0, set()
+                steps, visited, max_total = 0, set(), int(kernel.get("max_total_steps", UNLIMITED))
                 for j in block_ids:
-                    result, _, flags, _ = part((j * block, (j + 1) * block))
-                    if result.outcome != DONE: raise RuntimeError(self.message(result, name, max_steps))
+                    result, _, flags, _ = part((j * block, (j + 1) * block), max_total - steps)
+                    if result.outcome != DONE: raise RuntimeError(self.message(result, name, max_steps, max_total))
                     steps += result.steps
                     visited.update(16 * i for i, flag in enumerate(flags) if flag)
                 return dict(outputs=[], threads=len(block_ids) * block, steps=steps, visited=sorted(visited), exit="EXIT")

@@ -146,6 +146,63 @@ def test_limits(times3):
         discovery.generate(times3, grid=1, block=1, pointers=[0], scalars=[0])
 
 
+@pytest.mark.parametrize('native', [False, True])
+@pytest.mark.parametrize('packed', [False, True])
+def test_inactive_control_repairs(native, packed):
+    if packed:
+        extra = ".param shape, 16, 8"
+        condition = """LDC.64 R4, c[0][$shape];
+ISETP.LE.AND P0, PT, R4, RZ, PT;
+ISETP.LE.OR P0, PT, R5, RZ, P0;"""
+    else:
+        extra = ".param count, 4, 4\n.param mode, 4, 4"
+        condition = """MOV R4, c[0][$count];
+MOV R5, c[0][$mode];
+ISETP.LE.AND P0, PT, R4, RZ, PT;
+ISETP.NE.OR P0, PT, R5, RZ, P0;"""
+    image = cubin.kernel_image(assemble_cubin(program(condition + """
+@P0 EXIT;
+STG.E [R8.64], R0;""", extra)), 'k')
+    case = discovery.generate(image, grid=1, block=2, native=native, max_attempts=12)
+    assert case.stats["attempts"] > 1
+    assert words(case.writes) == [0, 1]
+    if packed:
+        assert struct.unpack_from("<II", bytes.fromhex(case.arguments[2])) == (1, 1)
+    else:
+        assert int.from_bytes(bytes.fromhex(case.arguments[2]), "little") > 0
+        assert case.arguments[3] == "00000000"
+    discovery.replay(image, case)
+
+
+@pytest.mark.parametrize('native', [False, True])
+@pytest.mark.parametrize('memory, diagnostic', [(8, 'global memory budget exceeded'), (32, 'access outside allocations')])
+def test_loop_bound_reclassified(native, memory, diagnostic, monkeypatch):
+    monkeypatch.setattr(discovery, 'WINDOW', 16)
+    source = program("""MOV R5, c[0][$count+4];
+ISETP.NE.U32.AND P1, PT, R5, RZ, PT;
+again:
+ISETP.LT.U32.OR P0, PT, R0, c[0][$count], P1;
+@!P0 EXIT;
+IMAD.WIDE.U32 R8, R0, R11, c[0][$output];
+STG.E [R8.64], R0;
+IADD3 R0, R0, 2, RZ;
+BRA again;""", ".param count, 8, 8")
+    image = cubin.kernel_image(assemble_cubin(source), 'k')
+    case = discovery.generate(image, grid=1, block=2, max_memory=memory, native=native, max_attempts=2)
+    assert diagnostic in case.stats['failures'][0]
+    assert case.arguments[2] == "0200000000000000"
+    assert words(case.writes) == [0, 1]
+    assert len(case.allocations) == 2
+    discovery.replay(image, case, max_memory=memory)
+
+
+def test_budget_keeps_buffer_pointers():
+    with pytest.raises(RuntimeError, match=r"^discovery failed \(global memory budget exceeded, limit 7 bytes\)") as error:
+        generate("""LDG.E R5, [R2.64];
+STG.E [R8.64], R5;""", max_memory=7)
+    assert len(str(error.value).splitlines()) == 1
+
+
 @pytest.fixture(params=[2, 3333])
 def counted_loop(request):
     iterations = request.param
@@ -177,6 +234,19 @@ def test_bounded_loop_budget(counted_loop):
             discovery.generate(image, grid=1, block=2, max_steps=limit)
 
 
+@pytest.mark.parametrize('native', [False, True])
+@pytest.mark.parametrize('blocks', [1, 2])
+def test_total_instruction_budget(counted_loop, native, blocks):
+    image, steps = counted_loop
+    options = dict(grid=blocks, block=2, native=native)
+    total = 2 * blocks * steps
+    case = discovery.generate(image, max_total_steps=total, **options)
+    assert case.stats["steps"] == total
+    assert discovery.replay(image, case, native=native)["steps"] == total
+    with pytest.raises(RuntimeError, match=f"total instruction limit \\({total - 1}\\)"):
+        discovery.generate(image, max_total_steps=total - 1, max_attempts=1, **options)
+
+
 def test_cli(tmp_path, capsys):
     path = tmp_path / "cases.jsonl"
     discover_cli.main([str(SOURCE), "--kernel", "times3", "--grid", "1,2", "--block", "2,1,1",
@@ -194,7 +264,7 @@ def test_cli(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["kernel"] == "k"
     discover_cli.main(args + ["--max-steps", "7"])
     assert json.loads(capsys.readouterr().out)["stats"]["max_steps"] == 7
-    for options, status in ((["--max-memory", "1"], 1), (["--max-steps", "6"], 1), (["--block", "0"], 2)):
+    for options, status in ((["--max-memory", "1"], 1), (["--max-steps", "6"], 1), (["--max-total-steps", "6"], 1), (["--block", "0"], 2)):
         with pytest.raises(SystemExit) as error: discover_cli.main(args + options)
         assert error.value.code == status
 

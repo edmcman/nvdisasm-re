@@ -11,6 +11,7 @@ from sass.emulate import callbacks, discovery_trace
 MAX_BLOCKS = 8
 MAX_MEMORY = 1 << 20
 MAX_STEPS = 200000
+MAX_TOTAL_STEPS = 1 << 28
 MAX_ATTEMPTS = 256
 WINDOW = 1 << 30
 CODE_BASE = 0x100000
@@ -79,9 +80,10 @@ def ranges(addresses, memory=None):
         else: yield dict(space="ram", address=span[0], hex=bytes(memory[a] for a in span).hex())
 
 
-def execute(image, case, trace, steps):
+def execute(image, case, trace, steps, total_steps=None):
     request = case._request(image, dict(address=0, size=0))
     request["kernel"]["max_steps"] = steps
+    if total_steps: request["kernel"]["max_total_steps"] = total_steps
     if trace.native:
         from sass.emulate import discovery_native
         result, memory = discovery_native.execute(image, request, case, trace)
@@ -153,8 +155,8 @@ def regions(candidate, code_size):
         yield [base, end]
 
 
-def overlaps_pointer(field, pointers):
-    return any(p.index == field.index and p.start < field.stop and field.start < p.stop for p in pointers)
+def overlaps(field, fields):
+    return any(s.kind == field.kind and s.index == field.index and s.start < field.stop and field.start < s.stop for s in fields)
 
 
 def pointer_windows(sources, sizes, fixed, pointers):
@@ -162,7 +164,7 @@ def pointer_windows(sources, sizes, fixed, pointers):
                for s in sorted(discovery_trace.merged(sources))
                if s.kind == 'arg' and s.index not in fixed and sizes[s.index] > 8
                for start in range(s.start, s.stop-7))
-    return sorted((w for w in windows if not overlaps_pointer(w, pointers)), key=lambda w: bool(w.start % 8))
+    return sorted((w for w in windows if not overlaps(w, pointers)), key=lambda w: bool(w.start % 8))
 
 
 def embedded_address(candidate):
@@ -173,7 +175,20 @@ def embedded_address(candidate):
 
 def refinements(candidate, trace, fixed, threads, block):
     kind, sources = trace.failure
-    evidence = sources | (trace.addresses if kind in ('address', 'budget') else set())
+    if kind in ('address', 'budget'):
+        used_addresses = trace.addresses | (sources if kind == 'address' else set())
+        address_fields = trace.fields_in(used_addresses)
+        counts = {s for s, roles in trace.roles.items() if s.kind == 'arg' and 'count' in roles}
+        bounds = {s for s in trace.fields_in(trace.control) if s.kind == 'arg' and
+                  s.index not in fixed and overlaps(s, counts) and not overlaps(s, address_fields)
+                  and (s in candidate.pointers or kind == 'budget' and not overlaps(s, candidate.pointers))}
+        for field in sorted(bounds):
+            current = field_value(candidate, field)
+            for n in (min(threads, 16), 1):
+                if n < current:
+                    yield candidate.change({field: n}, pointers=candidate.pointers-{field})
+    if kind == 'budget': return
+    evidence = sources | (trace.addresses if kind == 'address' else set())
     affected = {s for s in trace.fields_in(evidence) if s.kind == 'arg' and s.index not in fixed}
     repairs = list(candidate.repairs)
     for source in sorted(discovery_trace.merged(sources)):
@@ -187,7 +202,7 @@ def refinements(candidate, trace, fixed, threads, block):
                 repairs.append(Repair(pc, lo-start, hi-lo, group=group, size=size, base=base))
     repaired = candidate.change({}, repairs=repairs)
     ambiguous = affected & candidate.pointers
-    scalar = {s for s in affected if not overlaps_pointer(s, candidate.pointers)}
+    scalar = {s for s in affected if not overlaps(s, candidate.pointers)}
     if kind == 'address':
         for field in pointer_windows(sources, trace.sizes, fixed, candidate.pointers):
             yield repaired.change({field: embedded_address(candidate)}, pointers=candidate.pointers | {field})
@@ -196,8 +211,8 @@ def refinements(candidate, trace, fixed, threads, block):
                s.start <= r.start and r.stop <= s.stop for r, uses in trace.roles.items())}
     offsets = sorted((scalar-strides) & address_fields)
     controls = {s for s in trace.fields_in(trace.control) if s.kind == 'arg' and
-                s.index not in fixed and not overlaps_pointer(s, candidate.pointers) and s not in offsets}
-    if kind in ('address', 'budget') and offsets:
+                s.index not in fixed and not overlaps(s, candidate.pointers) and s not in offsets}
+    if kind == 'address' and offsets:
         for count in (2, 1, threads):
             changes = {s: j*4096 for j, s in enumerate(offsets)}
             changes.update(dict.fromkeys(strides, 1))
@@ -205,13 +220,27 @@ def refinements(candidate, trace, fixed, threads, block):
             yield repaired.change(changes)
     if kind == 'address' and strides: yield repaired.change(dict.fromkeys(strides, 1))
     if repaired != candidate: yield repaired
-    if kind not in ('address', 'budget') or len(ambiguous) > 1:
+    if kind != 'address' or len(ambiguous) > 1:
         for s in sorted(ambiguous, reverse=True):
-            for n in ((0, 4096, 1) if kind in ('address', 'budget') else (1,)):
+            for n in ((0, 4096, 1) if kind == 'address' else (1,)):
                 yield repaired.change({s: n}, pointers=candidate.pointers-{s})
     if not scalar: return
-    for n in (threads if kind == 'inactive' and any('count' in trace.roles[s] for s in scalar) else 1,
-              1, 0, threads, prod(block), 2, 4, 8):
+    small = min(threads, 16)
+    counted = kind == 'inactive' and any('count' in trace.roles[s] for s in scalar)
+    yield repaired.change(dict.fromkeys(scalar, small if counted else 1))
+    if kind == 'inactive':
+        for field in sorted(scalar)[:8]:
+            if len(scalar) > 1:
+                for n in (0, 1, small):
+                    yield repaired.change({field: n})
+            if trace.sizes[field.index] > 8 and field.stop - field.start == 8:
+                lo = Source('arg', field.index, field.start, field.start+4)
+                hi = Source('arg', field.index, field.start+4, field.stop)
+                yield repaired.change({lo: 1, hi: 1})
+                for half in (lo, hi):
+                    for n in (0, 1):
+                        yield repaired.change({half: n})
+    for n in (1, 0, threads, prod(block), 2, 4, 8):
         yield repaired.change(dict.fromkeys(scalar, n))
 
 
@@ -234,11 +263,13 @@ def generator(seed, pattern, repairs):
 
 
 def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars=(), pattern="small",
-             max_blocks=MAX_BLOCKS, max_steps=MAX_STEPS, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False, provenance=False, native=True, fusion=True):
+             max_blocks=MAX_BLOCKS, max_steps=MAX_STEPS, max_total_steps=None, max_memory=MAX_MEMORY, max_attempts=MAX_ATTEMPTS, report=None, approximate=False, provenance=False, native=True, fusion=True):
     grid, block, threads = launch.geometry(grid=grid, block=block)
     ids = select_blocks(prod(grid), max_blocks)
     if pattern not in ("small", "random", "boundary"): raise ValueError(f"unknown pattern {pattern}")
-    if min(max_steps, max_memory, max_attempts) <= 0: raise ValueError("budgets must be positive")
+    if max_total_steps is None:
+        max_total_steps = MAX_TOTAL_STEPS * max(MAX_BLOCKS, len(ids or range(prod(grid)))) // MAX_BLOCKS
+    if min(max_steps, max_total_steps, max_memory, max_attempts) <= 0: raise ValueError("budgets must be positive")
     sizes = [p["size"] for p in image["parameters"]]
     arguments = dict(arguments or {})
     fixed, scalar = set(pointers), set(scalars)
@@ -254,6 +285,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
     tracking = provenance or approximate or report is not None
     queue, seen, failures = deque([(first, None)]), {first}, []
     widths, roles, assertions = set(), defaultdict(set), []
+    budget_exceeded = False
     def remember(trace):
         widths.update(trace.widths)
         for source, uses in trace.roles.items():
@@ -270,7 +302,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
                                       generator(seed, pattern, candidate.repairs), approximate=approximate, provenance=tracking, native=native)
         trace.fusion = fusion
         try:
-            result, case.reads, case.writes = execute(image, case, trace, max_steps)
+            result, case.reads, case.writes = execute(image, case, trace, max_steps, max_total_steps)
             if not trace.accesses:
                 trace.failure = ("inactive", trace.first_decision[1] if trace.first_decision else trace.control)
                 raise ValueError("no global memory activity")
@@ -286,6 +318,7 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
             if "instruction limit" in str(error): trace.failure = ("steps", trace.control)
             if trace.failure is None: raise
             kind, sources = trace.failure
+            budget_exceeded |= kind == 'budget'
             alternatives = [a for a in dict.fromkeys(refinements(candidate, trace, fixed | arguments.keys(), threads, block)) if a not in seen]
             seen.update(alternatives)
             fault = (str(error), frozenset(sources)) if kind == 'address' else None
@@ -328,4 +361,5 @@ def generate(image, *, grid, block, seed=0, arguments=None, pointers=(), scalars
             report(f"memory repairs {case.stats['repairs']}, argument repairs {case.stats['argument_repairs']}")
             for assertion in case.stats['assertions']: report(f"assertion {assertion}")
         return case
-    raise RuntimeError("discovery failed: " + "\n".join(failures))
+    budget = f" (global memory budget exceeded, limit {max_memory} bytes)" if budget_exceeded else ""
+    raise RuntimeError(f"discovery failed{budget}: " + "\n".join(failures))

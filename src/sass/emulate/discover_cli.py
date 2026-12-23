@@ -40,6 +40,7 @@ def main(argv=None):
     parser.add_argument("--max-blocks", type=positive, default=discovery.MAX_BLOCKS,
                         help="maximum complete blocks to execute during generation (default %(default)s)")
     parser.add_argument("--max-steps", type=positive)
+    parser.add_argument("--max-total-steps", type=positive, help="instructions per attempt over all threads")
     parser.add_argument("--max-memory", type=positive, default=discovery.MAX_MEMORY, help="distinct global bytes")
     parser.add_argument("--replay", type=Path, metavar="FILE")
     parser.add_argument("--provenance", action="store_true", help="collect full input dependencies")
@@ -88,7 +89,7 @@ def main(argv=None):
                 case = discovery.generate(image, grid=args.grid, block=args.block, seed=seed,
                                           arguments=args.arg, pointers=args.pointer, scalars=args.scalar,
                                           pattern=args.pattern, max_blocks=args.max_blocks, max_attempts=args.max_attempts,
-                                          max_steps=args.max_steps or discovery.MAX_STEPS,
+                                          max_steps=args.max_steps or discovery.MAX_STEPS, max_total_steps=args.max_total_steps,
                                           max_memory=args.max_memory, report=log if args.verbose else None,
                                           approximate=args.approximate, provenance=args.provenance)
                 print(json.dumps(case.json()), file=dest, flush=True)
