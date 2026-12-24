@@ -11,7 +11,7 @@ Provenance:
 
 | Architecture | Device | Driver / CUDA | Notes |
 |---|---|---|---|
-| SM89 | NVIDIA GeForce RTX 4070 Laptop GPU | driver 580.178.04, CUDA driver API 13.0 | Every SM89 observation. Runs from 2026-10-29 on initialize CUDA with locally extracted, checksum-verified `libnvidia-compute-580` 580.178.04-1ubuntu1 libraries (the "private driver-library environment"; system packages and the running kernel unchanged). |
+| SM89 | NVIDIA GeForce RTX 4070 Laptop GPU | driver 580.178.04, CUDA driver API 13.0; driver 595.112.07, API 13.2 from 2026-12-24 | Every SM89 observation. API 13.0 runs from 2026-10-29 on initialize CUDA with locally extracted, checksum-verified `libnvidia-compute-580` 580.178.04-1ubuntu1 libraries (the "private driver-library environment"; system packages and the running kernel unchanged). |
 | SM90 | NVIDIA H100 NVL (two devices; device ordinal 0 used) | driver 610.57.04 | Runner validation and MUFU cross-check (2026-10-22), LEPC. |
 | SM90 | Bayer's H100 NVL | CUDA driver API 13.3 | Memory/atomic/async rerun (2026-12-11), dependent grids (2026-12-22), shared atomics, integer REDG and strong SYS stores (2026-12-23). |
 
@@ -899,8 +899,11 @@ forms, other shapes and other formats remain opaque.
 - ATOMS and REDG on SM90 (Bayer's H100 NVL, CUDA driver API 13.3, 2026-12-23): the sampled
   single-instruction cases of ATOMS integer operations and CAS, and of 32-bit integer and
   F32.FTZ.RN REDG ADD, match `tests/refs/atomic.py`. They establish values, not ordering or
-  indivisibility under contention. ATOMS and the SM75 RED address forms have not run on SM89 or
-  SM75 through these cases.
+  indivisibility under contention.
+- ATOMS and RED on SM89 (driver 595.112.07, CUDA driver API 13.2, 2026-12-24): the sampled
+  single-instruction cases of ATOMS integer operations and CAS, and of 32-bit integer and
+  F32.FTZ.RN RED ADD, match `tests/refs/atomic.py` for register and uniform base addresses. Forms
+  whose base register is RZ have not run, and neither instruction has run on SM75.
 - Regression: all 1,102 hardware-runnable atomic/matrix shared cases (at the time of the atomic
   investigation) passed their independent references. Four atomic contention fixtures pass: 32/64-bit
   ADD within one warp and across two blocks. Each returned old value selects an output slot, so the
