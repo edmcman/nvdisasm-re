@@ -21,7 +21,7 @@ from tests.harness.gpu import Driver, ENCODING, encode
 from tests.refs.fpformat import same_fp8
 
 BATCH_CASES = 64
-BATCH_KERNELS = 32
+BATCH_WORDS = 65536   # per worker process: spreads its startup cost and assembles well within its timeout
 # Wait 15 cycles and drain scoreboards before every instruction. Variable-latency
 # writers claim scoreboard 0 and stores claim read scoreboard 1.
 CONTROL = (15 << 105) | (63 << 116) | (7 << 110) | (7 << 113)
@@ -351,7 +351,13 @@ def batches(probes):
     groups = defaultdict(list)
     for p in probes:
         groups[tuple((a, h) for a, h in p.constants if a >> 32 not in (0, 2))].append(p)
-    return [group[i:i + BATCH_KERNELS] for group in groups.values() for i in range(0, len(group), BATCH_KERNELS)]
+    out = []
+    for group in groups.values():
+        room = 0
+        for p in group:
+            if (size := len(p.code.words)) > room: out.append([]); room = BATCH_WORDS
+            out[-1].append(p); room -= size
+    return out
 
 
 def image(probes):
@@ -371,7 +377,7 @@ def image(probes):
         k.constants = dict(banks)
         k.code = b''.join(w.to_bytes(16, 'little') for w in p.code.words)
         k.instructions = [(d.klass, d.env, {}, source.Statement(d.text, i + 1, 1))
-                          for i, w in enumerate(p.code.words) for d in [pydecode.decode(arch, w.to_bytes(16, 'little'), i * 16)]]
+                          for i, w in enumerate(p.code.words) for d in [decoded(w.to_bytes(16, 'little').hex(), arch)]]
         source.validate_resources(arch, k)
         k.code += op('nop_', arch=arch).to_bytes(16, 'little') * ((-len(k.code) % 256) // 16)
         module.kernels.append(k)

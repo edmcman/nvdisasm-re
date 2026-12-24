@@ -381,3 +381,10 @@ def test_uniform_pointer_relocation_preserves_carries(arch, bits, original):
     assert state.read("R", 2, 1) == original & 0xffffffff
     assert state.read("R", 3, 1) == (original >> 32 if bits == 64 else 0xdeadbeef)
     assert (original + state.read("UR", 4, 2) - 16) % (1 << 64) == pointer + start + address - base
+
+
+def test_batches_bound_instructions(monkeypatch):
+    monkeypatch.setattr(device_cases, 'BATCH_WORDS', 10)
+    probe = lambda size, constants=(): device_cases.Probe('p', [], SimpleNamespace(words=[0] * size), constants, [], 0)
+    probes = [probe(n) for n in (4, 6, 1, 25, 3)] + [probe(2, ((3 << 32, '00'),))]
+    assert [[len(p.code.words) for p in b] for b in device_cases.batches(probes)] == [[4, 6], [1], [25], [3], [2]]
