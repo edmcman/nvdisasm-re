@@ -48969,14 +48969,15 @@
         "reference": 618
       },
       "ATOMS": {
-        "reference": 191
+        "gpu": 168,
+        "reference": 23
       },
       "B2R": {
-        "reference": 3
+        "gpu": 3
       },
       "BAR": {
-        "gpu": 1,
-        "reference": 69
+        "gpu": 9,
+        "reference": 61
       },
       "BMOV": {
         "none": 6,
@@ -49012,7 +49013,8 @@
         "reference": 20
       },
       "CCTL": {
-        "reference": 9
+        "gpu": 5,
+        "reference": 4
       },
       "CGAERRBAR": {
         "ptxas": 1
@@ -49175,15 +49177,15 @@
         "none": 27
       },
       "IMAD": {
-        "gpu": 304,
-        "none": 13
+        "gpu": 305,
+        "none": 12
       },
       "IMNMX": {
         "gpu": 20
       },
       "ISETP": {
-        "gpu": 8,
-        "none": 916,
+        "gpu": 9,
+        "none": 915,
         "reference": 516
       },
       "JMP": {
@@ -49202,12 +49204,12 @@
         "reference": 227
       },
       "LDC": {
-        "gpu": 7,
-        "reference": 5
+        "gpu": 9,
+        "reference": 3
       },
       "LDG": {
-        "gpu": 808,
-        "none": 20368,
+        "gpu": 809,
+        "none": 20367,
         "reference": 328
       },
       "LDGDEPBAR": {
@@ -49282,7 +49284,7 @@
         "gpu": 1
       },
       "REDG": {
-        "reference": 48
+        "gpu": 48
       },
       "REDUX": {
         "gpu": 12
@@ -49318,8 +49320,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 616,
-        "none": 1810,
+        "gpu": 618,
+        "none": 1808,
         "reference": 262
       },
       "STL": {
@@ -49365,8 +49367,7 @@
         "reference": 206
       },
       "ULDC": {
-        "gpu": 6,
-        "reference": 6
+        "gpu": 12
       },
       "ULEA": {
         "gpu": 51
@@ -49399,8 +49400,8 @@
         "gpu": 8
       },
       "USHF": {
-        "gpu": 49,
-        "none": 47
+        "gpu": 50,
+        "none": 46
       },
       "VABSDIFF4": {
         "gpu": 36
@@ -49425,7 +49426,8 @@
         "gpu": 6
       },
       "WARPSYNC": {
-        "reference": 10
+        "gpu": 1,
+        "reference": 9
       },
       "YIELD": {
         "reference": 2
@@ -50100,10 +50102,10 @@
       }
     },
     "evidence": {
-      "gpu": 607,
-      "none": 29,
+      "gpu": 621,
+      "none": 28,
       "ptxas": 6,
-      "reference": 162
+      "reference": 149
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -50207,14 +50209,15 @@
         "reference": 2
       },
       "ATOMS": {
-        "reference": 5
+        "gpu": 3,
+        "reference": 2
       },
       "B2R": {
-        "reference": 3
+        "gpu": 3
       },
       "BAR": {
-        "gpu": 1,
-        "reference": 25
+        "gpu": 4,
+        "reference": 22
       },
       "BMOV": {
         "reference": 14
@@ -50248,7 +50251,7 @@
         "reference": 5
       },
       "CCTL": {
-        "reference": 2
+        "gpu": 2
       },
       "CGAERRBAR": {
         "ptxas": 1
@@ -50381,8 +50384,8 @@
         "gpu": 8
       },
       "IMAD": {
-        "gpu": 52,
-        "none": 3
+        "gpu": 53,
+        "none": 2
       },
       "IMNMX": {
         "gpu": 5
@@ -50553,8 +50556,7 @@
         "reference": 2
       },
       "ULDC": {
-        "gpu": 1,
-        "reference": 1
+        "gpu": 2
       },
       "ULEA": {
         "gpu": 14
@@ -50611,7 +50613,8 @@
         "gpu": 1
       },
       "WARPSYNC": {
-        "reference": 4
+        "gpu": 1,
+        "reference": 3
       },
       "YIELD": {
         "reference": 1
@@ -51806,14 +51809,15 @@
         "reference": 618
       },
       "ATOMS": {
-        "reference": 191
+        "gpu": 168,
+        "reference": 23
       },
       "B2R": {
-        "reference": 3
+        "gpu": 3
       },
       "BAR": {
-        "gpu": 1,
-        "reference": 69
+        "gpu": 9,
+        "reference": 61
       },
       "BMOV": {
         "none": 6,
@@ -51849,7 +51853,8 @@
         "reference": 20
       },
       "CCTL": {
-        "reference": 9
+        "gpu": 5,
+        "reference": 4
       },
       "CGAERRBAR": {
         "ptxas": 1
@@ -52012,15 +52017,15 @@
         "none": 27
       },
       "IMAD": {
-        "gpu": 304,
-        "none": 13
+        "gpu": 305,
+        "none": 12
       },
       "IMNMX": {
         "gpu": 20
       },
       "ISETP": {
-        "gpu": 8,
-        "none": 916,
+        "gpu": 9,
+        "none": 915,
         "reference": 516
       },
       "JMP": {
@@ -52039,12 +52044,12 @@
         "reference": 227
       },
       "LDC": {
-        "gpu": 7,
-        "reference": 5
+        "gpu": 9,
+        "reference": 3
       },
       "LDG": {
-        "gpu": 808,
-        "none": 20368,
+        "gpu": 809,
+        "none": 20367,
         "reference": 328
       },
       "LDGDEPBAR": {
@@ -52119,7 +52124,7 @@
         "gpu": 1
       },
       "REDG": {
-        "reference": 48
+        "gpu": 48
       },
       "REDUX": {
         "gpu": 12
@@ -52155,8 +52160,8 @@
         "reference": 174
       },
       "STG": {
-        "gpu": 616,
-        "none": 1810,
+        "gpu": 618,
+        "none": 1808,
         "reference": 262
       },
       "STL": {
@@ -52202,8 +52207,7 @@
         "reference": 206
       },
       "ULDC": {
-        "gpu": 6,
-        "reference": 6
+        "gpu": 12
       },
       "ULEA": {
         "gpu": 51
@@ -52236,8 +52240,8 @@
         "gpu": 8
       },
       "USHF": {
-        "gpu": 49,
-        "none": 47
+        "gpu": 50,
+        "none": 46
       },
       "VABSDIFF4": {
         "gpu": 36
@@ -52262,7 +52266,8 @@
         "gpu": 6
       },
       "WARPSYNC": {
-        "reference": 10
+        "gpu": 1,
+        "reference": 9
       },
       "YIELD": {
         "reference": 2
@@ -52937,10 +52942,10 @@
       }
     },
     "evidence": {
-      "gpu": 607,
-      "none": 29,
+      "gpu": 621,
+      "none": 28,
       "ptxas": 6,
-      "reference": 162
+      "reference": 149
     },
     "opaque_operations": {
       "atomg_fp__RaNonRZ": "ordered semantics family",
@@ -53044,14 +53049,15 @@
         "reference": 2
       },
       "ATOMS": {
-        "reference": 5
+        "gpu": 3,
+        "reference": 2
       },
       "B2R": {
-        "reference": 3
+        "gpu": 3
       },
       "BAR": {
-        "gpu": 1,
-        "reference": 25
+        "gpu": 4,
+        "reference": 22
       },
       "BMOV": {
         "reference": 14
@@ -53085,7 +53091,7 @@
         "reference": 5
       },
       "CCTL": {
-        "reference": 2
+        "gpu": 2
       },
       "CGAERRBAR": {
         "ptxas": 1
@@ -53218,8 +53224,8 @@
         "gpu": 8
       },
       "IMAD": {
-        "gpu": 52,
-        "none": 3
+        "gpu": 53,
+        "none": 2
       },
       "IMNMX": {
         "gpu": 5
@@ -53390,8 +53396,7 @@
         "reference": 2
       },
       "ULDC": {
-        "gpu": 1,
-        "reference": 1
+        "gpu": 2
       },
       "ULEA": {
         "gpu": 14
@@ -53448,7 +53453,8 @@
         "gpu": 1
       },
       "WARPSYNC": {
-        "reference": 4
+        "gpu": 1,
+        "reference": 3
       },
       "YIELD": {
         "reference": 1
