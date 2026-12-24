@@ -22,11 +22,15 @@ def test_red_descriptor_add(arch):
         assert status == "native" and not problems, (case.id, problems)
 
 
-@pytest.mark.parametrize("arch", ["SM75", "SM80", "SM86", "SM89"])
-def test_other_red_classes_remain_opaque(arch):
-    word = bytes.fromhex(encoding.encode(arch, "red__RaNonRZ", e="E", Ra=4, Rb=12, op="ADD", sz="32"))
-    sem = lifter.lift(arch, word)
-    assert sem.status == "opaque" and sem.reason == "no family"
+@pytest.mark.parametrize("arch,cls,fields,reason", [
+    *((arch, "red__RaNonRZ", dict(op=op, sz=sz), "RED form unresolved")
+      for arch in ("SM75", "SM80", "SM86", "SM89") for op, sz in (("MAX", "32"), ("ADD", "64"))),
+    ("SM90", "redg_int_uniform__memdesc", dict(op="MAX", sz="32", Ra_URc=4), "RED form unresolved"),
+    ("SM90", "redg_int__RaNonRZ", dict(op="ADD", sz="32"), "no family"),
+])
+def test_unresolved_reductions_remain_opaque(arch, cls, fields, reason):
+    sem = lifter.lift(arch, bytes.fromhex(encoding.encode(arch, cls, e="E", Ra=4, Rb=12, **fields)))
+    assert (sem.status, sem.reason) == ("opaque", reason)
 
 
 @pytest.mark.parametrize("size", ["F32.FTZ.RN", "F64.RN", "F16x2.RN"])

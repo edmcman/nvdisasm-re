@@ -115,12 +115,12 @@ evidence-refresh and definition-discovery phase measurements are in
 | Ghidra tests, all languages | 8 minutes cold, 2.5 minutes cached (mostly building the cases); 2 hours cold for `--arch all --fp all` (2.2 million selected cases, load 55–85 from two other suites) | 25 GiB |
 | Ghidra matrix family, all twenty languages | about 15 minutes cold (180,000 shared cases, 120 whole-kernel fixtures, full dataflow) | |
 | Ghidra control family, all twenty languages | 75 s with populated caches (1,466 tests, 6,580 shared cases); about 17 minutes cold (contended) | |
-| GPU tests | 15 s (October 2026 workload); the selected SM89 suite took 222 s contended, including CPU case preparation | |
+| GPU tests, SM89, without the definition and FP backend checks above | 226 s while those checks ran alongside; 55,282 shared cases, whose 47 GPU batches take 37 s (the rest is mostly CPU case preparation) | |
 | `test_gpu_observations.py` | about 20 s per architecture | |
 | K IR execution/proof tests, SM89/SM90 and both FP modes | about 4 minutes with base definitions cached; LLVM/Haskell compilation adds a cold setup cost | |
 | [Ordered-body checks](#ordered-body-and-synchronization-checks) | Python/export under a second; native about 1 s; isolated Ghidra about 7 s for both FP modes; K about 26 s with the container present | |
 
-The 25 s, 3-minute and 15 s rows precede the current shared-case workload (fp32 alone has about
+The 25 s and 3-minute rows precede the current shared-case workload (fp32 alone has about
 680,000 cases per language). The November full Python run spent most of its time in shared-case
 preparation, all-language definition discovery and cold native matrix/synchronization library
 rebuilds.

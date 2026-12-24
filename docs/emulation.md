@@ -91,18 +91,22 @@ can execute concurrently. Memory resets for each request.
 
 This stronger visibility model does not validate CUDA weak-memory protocols or GPU residency
 requirements. Supported ATOMG transactions and MEMBAR fences run in launch scope.
-Launch scope accepts ordinary aligned 8-, 16-, 32-, 64- and 128-bit `LDG.STRONG.SYS`
-with register, uniform or supported descriptor addresses. These loads use the shared global
-memory image. An acquire sequence also executes its separately encoded `CCTL.IVALL`.
+Launch scope accepts ordinary aligned 8-, 16-, 32-, 64- and 128-bit `LDG.STRONG.SYS` and
+`STG.STRONG.SYS` with register, uniform or supported descriptor addresses. They use the shared
+global memory image. ptxas encodes acquire and release ordering separately (`CCTL.IVALL` after
+the load, `MEMBAR.ALL.SYS` before the store), and those instructions execute on their own.
 On SM75, launch scope also accepts weak `LDG.SYS` and `STG.SYS` and `LDG.CONSTANT.SYS`,
 which ptxas 13.0.88 emitted for `ld.global.u32`, `st.global.u32` and `ld.global.nc.u32`.
 The caller must isolate these buffers from host, peer GPU and other launch accesses and keep
-the bytes read by `LDG.CONSTANT` unchanged throughout the launch. Strong SYS stores, MMIO
-and unresolved system accesses remain rejected. Launch scope also accepts descriptor-based
-RED and REDG with E, ADD, F32.FTZ.RN, STRONG and GPU. These atomically update
-global memory and discard the old value. Atomic sources, old memory and returned values are
-captured before the instruction commits any register or memory writes; scheduler turns never
-interleave inside the transaction.
+the bytes read by `LDG.CONSTANT` unchanged throughout the launch. MMIO and unresolved system
+accesses remain rejected. Launch scope also accepts RED and descriptor-based REDG
+`.E.ADD.STRONG.GPU`, as 32-bit integers or `F32.FTZ.RN`. ATOMS integer updates and CAS run on
+the block's shared memory; its CAST, ARRIVE and POPC.INC forms remain rejected.
+`FENCE.VIEW.ASYNC.S` and `.G` are accepted and leave pending LDGSTS copies pending: PTX performs
+`cp.async` in the generic proxy, and the bulk operations this fence orders are not modelled.
+Reductions atomically update global memory and discard the old value. Atomic sources, old memory
+and returned values are captured before the instruction commits any register or memory writes;
+scheduler turns never interleave inside the transaction.
 
 YIELD advances the PC under the instruction-by-instruction scheduler. It makes no timing or
 fairness guarantee. Other unsupported instructions keep their runtime errors; synchronization
@@ -917,10 +921,10 @@ matched read ranges, write ranges and final bytes for eight Mixtral launches. Fo
 cubins were SM86 and four were SM90. The original geometry was 32 blocks of 16 lanes,
 with eight deterministic sample blocks per launch.
 
-The 21 SM80 diffusion-unet launches reached `ERRBAR` at PC `0x41a0` after executing
-the first formerly rejected `LDG.STRONG.SYS`. With the existing ERRBAR support
-from main and the final width rules, the next unsupported instruction is a
-predicated `STG.E.64.STRONG.SYS` at `0x1820`.
+Among the 21 SM80 diffusion-unet launches, which use `LDG.STRONG.SYS`, `ERRBAR` and
+`STG.E.64.STRONG.SYS`, ordinals 29 and 45 passed strict reference and native replay on the same
+revision with the current system-scope rules. Each sampled two of its eight 512-thread blocks.
+The other 19 have not been replayed to completion.
 
 ### Indexed ULDC discovery replay (#179)
 

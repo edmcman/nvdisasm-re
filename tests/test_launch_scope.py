@@ -111,6 +111,7 @@ def test_ghidra_launch_storage(pytestconfig):
     selection.require_languages([('SM89', mode) for mode in modes])
     requests = [request('SM89', order=order) for order in ('round_robin', 'reverse', 'seeded')]
     requests += [storage_request(space, block) for space, block in (('S', 1), ('S', 2), ('L', 2))]
+    requests += [strong_store_request('SM89', 0, order) for order in ('round_robin', 'reverse', 'seeded')]
     expected = [reference.run_kernel(r, 'SM89') for r in requests]
     results = ghidra_bridge.emulate_sharded({mode: ('SM89', mode, requests) for mode in modes}, workers=len(modes))
     assert all(found == expected for found in results.values())
@@ -236,8 +237,9 @@ STG.E.SYS [R2+0x20], R8;
 
 
 @pytest.mark.parametrize('instruction', [
-    'STG.E.STRONG.SYS [R2], R4',
     'STG.E.MMIO.SYS [R2], R4',
+    'LDG.E.MMIO.SYS R4, [R2]',
+    'RED.E.ADD.STRONG.SYS [R2], R4',
 ])
 def test_sm75_unsupported_ordering(instruction):
     r = sm75_request(instruction + ';')
@@ -258,12 +260,91 @@ def test_strong_sys_publication(order):
         assert kernel.run_kernel(request, 'SM89') == result
 
 
-@pytest.mark.parametrize('arch', ['SM89', 'SM90'])
-@pytest.mark.parametrize('order', ['round_robin', 'reverse'])
+def global_address(arch, offset=''):
+    match arch:
+        case 'SM75': return f'[R2{offset}]'
+        case 'SM80' | 'SM86' | 'SM89': return f'[R2.64{offset}]'
+        case _: return f'desc[UR4][R2.64{offset}]'
+
+
+STRONG_STORE_ARCHES = ['SM75', 'SM80', 'SM89', 'SM90']
+
+
+@pytest.mark.parametrize('arch', STRONG_STORE_ARCHES)
+@pytest.mark.parametrize('size,width', [('.U8', 1), ('.U16', 2), ('', 4), ('.64', 8), ('.128', 16)])
+def test_strong_sys_store_widths(arch, size, width):
+    image = cubin.kernel_image(assemble_cubin(f'''.target {arch}
+.kernel store
+.registers 12, 8
+MOV R2, 0x200000;
+MOV R3, RZ;
+MOV R4, 0x04030201;
+MOV R5, 0x08070605;
+MOV R6, 0x0c0b0a09;
+MOV R7, 0x100f0e0d;
+STG.E{size}.STRONG.SYS {global_address(arch)}, R4;
+@!PT STG.E{size}.STRONG.SYS {global_address(arch, '+0x10')}, R4;
+EXIT;
+.endkernel
+'''), 'store')
+    memory = [dict(space='ram', address=0x200000, hex='ff' * 32)]
+    r = launch.kernel_request(image, (), memory, 1, 1, dict(address=0x200000, size=32))
+    expected = reference.run_kernel(r, arch)
+    assert expected.get('outputs') == [(bytes(range(1, width + 1)) + b'\xff' * (32 - width)).hex()], expected
+    assert kernel.run_kernel(r, arch) == expected
+
+
+def strong_store_request(arch, producer, order):
+    image = cubin.kernel_image(assemble_cubin(f'''.target {arch}
+.kernel publish
+.registers 16, 8
+S2R R0, SR_CTAID.X;
+ISETP.EQ.U32.AND P0, PT, R0, {producer}, PT;
+MOV R2, 0x200000;
+MOV R3, RZ;
+MOV R4, 0x12345678;
+MOV R6, 0x1;
+MOV R7, 0x9;
+@P0 BRA producer;
+poll:
+LDG.E.64.STRONG.SYS R8, {global_address(arch)};
+ISETP.EQ.U32.AND P1, PT, R8, RZ, PT;
+@P1 BRA poll;
+CCTL.IVALL;
+LDG.E R10, {global_address(arch, '+0x8')};
+STG.E {global_address(arch, '+0x10')}, R10;
+STG.E {global_address(arch, '+0x14')}, R9;
+EXIT;
+producer:
+STG.E {global_address(arch, '+0x8')}, R4;
+MEMBAR.ALL.SYS;
+STG.E.64.STRONG.SYS {global_address(arch)}, R6;
+EXIT;
+.endkernel
+'''), 'publish')
+    return launch.kernel_request(image, (), [], 2, 1, dict(address=0x200010, stride=0, size=8), schedule=order)
+
+
+@pytest.mark.parametrize('arch', STRONG_STORE_ARCHES)
+@pytest.mark.parametrize('producer', [0, 1])
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+def test_strong_sys_store_publication(arch, producer, order):
+    r = strong_store_request(arch, producer, order)
+    expected = reference.run_kernel(r, arch)
+    assert expected.get('outputs') == ['7856341209000000'] * 2, expected
+    assert kernel.run_kernel(r, arch) == expected
+
+
+REDUCTIONS = [(arch, 'F32.FTZ.RN', '0x3f800000', '0x40000000', '0000803f', '00004040') for arch in ('SM89', 'SM90')]
+REDUCTIONS += [(arch, '', '0x1', '0xffffffff', '01000000', '00000000') for arch in ('SM75', 'SM80', 'SM86', 'SM89', 'SM90', 'SM100', 'SM120')]
+
+
+@pytest.mark.parametrize('arch,kind,first,second,published,total', REDUCTIONS)
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
 @pytest.mark.parametrize('publish', [False, True], ids=['sum', 'publication'])
-def test_gpu_reduction(arch, order, publish):
-    op, address = ('RED', '[R2.64]') if arch == 'SM89' else ('REDG', 'desc[UR4][R2.64]')
-    add = f'{op}.E.ADD.F32.FTZ.RN.STRONG.GPU {address}, R4;'
+def test_gpu_reduction(arch, kind, first, second, published, total, order, publish):
+    op, address = 'REDG' if int(arch[2:]) >= 90 else 'RED', global_address(arch)
+    add = '.'.join(filter(None, (op, 'E.ADD', kind, 'STRONG.GPU'))) + f' {address}, R4;'
     body = f"""
 @P0 BRA consumer;
 STG [R2+0x4], R4;
@@ -283,8 +364,8 @@ S2R R0, SR_CTAID.X;
 ISETP.EQ.U32.AND P0, PT, R0, RZ, PT;
 MOV R2, 0x200000;
 MOV R3, 0;
-MOV R4, 0x3f800000;
-@P0 MOV R4, 0x40000000;
+MOV R4, {first};
+@P0 MOV R4, {second};
 {body}
 EXIT;
 .endkernel
@@ -292,5 +373,85 @@ EXIT;
     output = dict(address=0x200008 if publish else 0x200000, stride=0)
     r = launch.kernel_request(image, (), [], 2, 1, output, scope='launch', schedule=order)
     expected = reference.run_kernel(r, arch)
-    assert expected.get('outputs') == ['0000803f' if publish else '00004040'] * 2, expected
+    assert expected.get('outputs') == [published if publish else total] * 2, expected
     assert kernel.run_kernel(r, arch) == expected
+
+
+def assert_engines_agree(r, arch, outputs):
+    expected = reference.run_kernel(r, arch)
+    assert expected.get('outputs') == outputs, expected
+    assert kernel.run_kernel(r, arch) == expected
+
+
+@pytest.mark.parametrize('arch', ['SM75', 'SM80', 'SM89', 'SM90', 'SM100', 'SM120'])
+@pytest.mark.parametrize('order', ['round_robin', 'reverse', 'seeded'])
+def test_shared_atomic_contention(arch, order):
+    """Each old value selects an output slot, so every block must see 0..63 once, in any order."""
+    image = cubin.kernel_image(assemble_cubin(f'''.target {arch}
+.kernel contend
+.registers 16, 8
+S2R R0, SR_CTAID.X;
+MOV R2, 0x200000;
+MOV R3, RZ;
+MOV R4, 0x1;
+ATOMS.ADD R6, [RZ+0x10], R4;
+IMAD R5, R0, 0x40, R6;
+IMAD R6, R6, 0x1, R4;
+IMAD.WIDE.U32 R2, R5, 0x4, R2;
+STG.E {global_address(arch)}, R6;
+EXIT;
+.endkernel
+'''), 'contend')
+    r = launch.kernel_request(image, (), [], 128, 64, dict(address=0x200000), schedule=order)
+    assert_engines_agree(r, arch, [(i % 64 + 1).to_bytes(4, 'little').hex() for i in range(128)])
+
+
+ASYNC_FENCE_ARCHES = ['SM90', 'SM100', 'SM120']
+
+
+@pytest.mark.parametrize('arch', ASYNC_FENCE_ARCHES)
+@pytest.mark.parametrize('space', ['S', 'G'])
+def test_async_proxy_fence_leaves_copies_pending(arch, space):
+    image = cubin.kernel_image(assemble_cubin(f'''.target {arch}
+.kernel fence
+.registers 16, 8
+MOV R2, 0x200000;
+MOV R3, RZ;
+MOV R6, 0x10;
+UMOV UR4, 0x0;
+UMOV UR5, 0x10000000;
+LDGSTS.E [R6], {global_address(arch)};
+LDGDEPBAR @sched(dst_wr_sb=0);
+MEMBAR.ALL.GPU;
+FENCE.VIEW.ASYNC.{space};
+LDS R8, [R6];
+DEPBAR.LE SB0, 0x0;
+LDS R9, [R6];
+STG.E.64 {global_address(arch, '+0x10')}, R8;
+EXIT;
+.endkernel
+'''), 'fence')
+    memory = [dict(space='ram', address=0x200000, hex='01020304')]
+    r = launch.kernel_request(image, (), memory, 1, 1, dict(address=0x200010, size=8))
+    assert_engines_agree(r, arch, ['0000000001020304'])
+
+
+@pytest.mark.parametrize('arch,instruction', [
+    ('SM89', 'ATOMS.POPC.INC.32 R6, [UR4]'),
+    ('SM89', 'ATOMS.CAST.SPIN.64 R6, [RZ], R4, R6'),
+    ('SM89', 'RED.E.ADD.64.STRONG.GPU [R2.64], R4'),
+    ('SM90', 'REDG.E.MAX.S32.STRONG.GPU desc[UR4][R2.64], R4'),
+    ('SM100', 'FENCE.VIEW.ASYNC.T'),
+])
+def test_unsupported_ordering(arch, instruction):
+    image = cubin.kernel_image(assemble_cubin(f'''.target {arch}
+.kernel rejected
+.registers 16, 8
+{instruction};
+EXIT;
+.endkernel
+'''), 'rejected')
+    r = launch.kernel_request(image, (), [], 1, 1, dict(address=0x200000))
+    result = reference.run_kernel(r, arch)
+    assert 'unsupported ordering in launch scope' in result.get('error', ''), result
+    assert kernel.run_kernel(r, arch) == result

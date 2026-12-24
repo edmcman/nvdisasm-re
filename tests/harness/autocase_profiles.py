@@ -127,9 +127,9 @@ FLOW_OPS = {'BRA','BRX','BRXU','JMP','JMX','JMXU','CALL','RET','EXIT','NOP'}
 
 
 def names(op, cls, form):
-    if op in ('B2R', 'MEMBAR', 'ACQBULK', 'PREEXIT', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
+    if op in ('B2R', 'MEMBAR', 'FENCE', 'ACQBULK', 'PREEXIT', 'LDGSTS', 'LDGDEPBAR', 'DEPBAR', 'CCTL', 'ERRBAR', 'YIELD'): return ['effect_forms']
     from tests.harness import autocase_remaining
-    if op in ('ATOMG', 'RED', 'REDG'): return ['atomic_forms']
+    if op in ('ATOMG', 'ATOMS', 'RED', 'REDG'): return ['atomic_forms']
     if op in ('HMMA', 'LDSM', 'STSM'): return ['matrix_forms']
     if op == 'MUFU' and not autocase_remaining.blocked_reason(op, cls, form):
         if form.get('mufuop', form.get('op')) == 'TANH': return ['mufu_tanh']

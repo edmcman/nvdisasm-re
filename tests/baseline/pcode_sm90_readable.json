@@ -378,16 +378,30 @@
 "STORE": 1
 },
 "atoms__RaNonRZ": {
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"BRANCH": 1,
+"CALLOTHER": 5,
+"CBRANCH": 2,
+"COPY": 8,
+"INT_ADD": 2,
+"INT_LESS": 1,
+"INT_MULT": 2,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_SEXT": 2,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms__RaRZ": {
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"BRANCH": 1,
+"CALLOTHER": 5,
+"CBRANCH": 2,
+"COPY": 8,
+"INT_ADD": 2,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_SLESS": 1,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_arrive__arrive": {
 "CALLOTHER": 1,
@@ -400,8 +414,16 @@
 "INT_NOTEQUAL": 1
 },
 "atoms_cas__RaNonRZ_CAS": {
-"CALLOTHER": 1,
-"INT_ZEXT": 2
+"CALLOTHER": 5,
+"CBRANCH": 1,
+"COPY": 6,
+"INT_ADD": 2,
+"INT_MULT": 2,
+"INT_NOTEQUAL": 1,
+"INT_SEXT": 2,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_cas__RaNonRZ_CAST": {
 "CALLOTHER": 1,
@@ -410,10 +432,15 @@
 "INT_ZEXT": 2
 },
 "atoms_cas__RaRZ_CAS": {
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"CALLOTHER": 5,
+"CBRANCH": 2,
+"COPY": 6,
+"INT_ADD": 2,
 "INT_EQUAL": 1,
-"INT_ZEXT": 2
+"INT_NOTEQUAL": 1,
+"INT_ZEXT": 2,
+"LOAD": 1,
+"STORE": 1
 },
 "atoms_cas__RaRZ_CAST": {
 "BRANCH": 1,
@@ -421,10 +448,17 @@
 "INT_ZEXT": 2
 },
 "atoms_uniform_": {
-"CALLOTHER": 1,
-"CBRANCH": 1,
+"CALLOTHER": 5,
+"CBRANCH": 2,
+"COPY": 7,
+"INT_ADD": 5,
+"INT_LESSEQUAL": 1,
+"INT_MULT": 2,
 "INT_NOTEQUAL": 1,
-"INT_ZEXT": 1
+"INT_SEXT": 2,
+"INT_ZEXT": 4,
+"LOAD": 1,
+"STORE": 1
 },
 "b2r__BAR": {
 "CALLOTHER": 3,
@@ -4775,12 +4809,12 @@
 "INT_ZEXT": 2
 },
 "fence_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
 "fence_g_": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -13246,7 +13280,7 @@
 "INT_ZEXT": 1
 },
 "red_int_uniform__memdesc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
 "INT_NOTEQUAL": 1
 },
@@ -13331,10 +13365,9 @@
 "INT_ZEXT": 1
 },
 "redg_int_uniform__memdesc": {
-"CALLOTHER": 1,
+"CALLOTHER": 3,
 "CBRANCH": 1,
-"INT_EQUAL": 1,
-"INT_ZEXT": 1
+"INT_EQUAL": 1
 },
 "redux_": {
 "CALLOTHER": 8,

@@ -1,5 +1,6 @@
 """Recovered MUFU models and raw GPU fixtures."""
 import struct
+from tests.harness.case import source
 from tests.harness.manual import retained
 from tests.refs import mufu
 
@@ -37,7 +38,7 @@ def gpu_fixtures(arch="SM89"):
     from tests.harness.autocase_profiles import PROFILES
     from sass.decode import ir
     k = next(k for k in ir.load(arch).classes if k.name == 'mufu_fp16__RR')
-    fields = {'width' if 'width' in k.operand_types else 'fmt': 'F16'}
+    fields = {source(k, 'width', 'fmt'): 'F16'}
 
     def half_fixture(op, extract):
         values = (list(PROFILES['mufu_root_exp']['halves']) if op in ('SQRT', 'EX2') else

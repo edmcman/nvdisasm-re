@@ -1,0 +1,9 @@
+// sass: FENCE.VIEW.ASYNC.S FENCE.VIEW.ASYNC.G MEMBAR.ALL.CTA
+.version 8.7
+.target sm_90
+.address_size 64
+.visible .entry proxy_async() {
+fence.proxy.async.shared::cta;
+fence.proxy.async.global;
+ret;
+}

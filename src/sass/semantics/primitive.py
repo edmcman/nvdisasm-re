@@ -103,3 +103,18 @@ def bar_result(): return primitive("bar_result", 32)
 
 def bar_state(index): return primitive("bar_state", 32, index)
 
+
+# Atomic and fence forms with semantics; here because the scheduler must not import the families.
+ASYNC_FENCES = {"fence_": 0, "fence_g_": 1}   # to async_proxy_fence's memory space
+ATOMIC_REDUCTIONS = ("red__RaNonRZ", "red__RaRZ", "red_uniform__Ra32", "red_uniform__Ra64", "red_uniform__RaRZ",
+                     "red_uniform__memdesc", "redg_int_uniform__memdesc", "redg_fp_uniform__memdesc")
+
+
+def shared_update(k):
+    """ATOMS read-modify-writes; CAST, ARRIVE and POPC.INC have other results."""
+    return k.mnemonic == "ATOMS" and "Rb" in k.operand_types and "spin" not in k.operand_types
+
+
+def gpu_add(cls, fields):
+    return cls in ATOMIC_REDUCTIONS and all(fields(key) in labels for key, labels in
+        (("op", ("ADD",)), ("sz", ("32", "F32.FTZ.RN")), ("sem", ("STRONG",)), ("sco", ("GPU",)), ("e", ("E",))))

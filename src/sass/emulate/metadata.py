@@ -5,6 +5,7 @@ from sass.emulate import schedule
 from sass.semantics import primitive
 
 FILE_IDS = {"R": 0, "UR": 1, "SR": 2, "P": 3, "UP": 4}
+STRONG_ADDRESSES = ('__sImmOffset', '__uImmOffset', '_memdesc__Ra64', '_uniform__Ra32', '_uniform__Ra64', '_uniform__RaRZ')
 
 
 def operand(location):
@@ -31,14 +32,12 @@ class Instruction:
         match arch, labels.get('sco'), k.mnemonic, labels.get('sem'):
             case 'SM75', 'SYS', 'LDG' | 'STG', 'WEAK': return 1
             case 'SM75', 'SYS', 'LDG', 'CONSTANT': return 1
-            case _, 'SYS', 'LDG', 'STRONG' if self.isolated_strong_load(arch): return 1
+            case _, 'SYS', 'LDG' | 'STG', 'STRONG' if self.isolated_strong_access(arch): return 1
         return 2 if k.mnemonic in ('ATOM', 'ATOMG', 'ATOMS', 'RED', 'REDG', 'MEMBAR', 'FENCE') or labels.get('sem') == 'MMIO' or labels.get('sco') in ('SYS', 'VC') else 1
 
-    def isolated_strong_load(self, arch):
+    def isolated_strong_access(self, arch):
         d = self.decoded
-        if d.klass.name not in ('ldg__sImmOffset', 'ldg__uImmOffset', 'ldg_memdesc__Ra64',
-                                'ldg_uniform__Ra32', 'ldg_uniform__Ra64', 'ldg_uniform__RaRZ'):
-            return False
+        if d.klass.name.removeprefix(d.klass.mnemonic.lower()) not in STRONG_ADDRESSES: return False
         enums = ir.load(arch).rev_enums
         size = d.klass.operand_types['sz']
         return enums[size.type].get(d.env.get('sz'), size.default) in ('U8', 'S8', 'U16', 'S16', '32', '64', '128')
@@ -59,11 +58,11 @@ class Instruction:
             return 'unsupported synchronization in cooperative scope: ' + d.text
         if k.mnemonic == 'WARPSYNC' and not primitive.supported_warp_sync(k):
             return 'unsupported warp synchronization in cooperative scope: ' + d.text
+        if primitive.shared_update(k) or k.name in primitive.ASYNC_FENCES: return None
         if k.mnemonic in ('RED', 'REDG'):
-            from sass.semantics.families import atomic
             def label(name):
                 return ir.load(arch).rev_enums[k.operand_types[name].type].get(d.env.get(name))
-            if atomic.gpu_add(k.name, label): return None
+            if primitive.gpu_add(k.name, label): return None
         if self.unsupported_scope(arch) == 2 and k.mnemonic not in ('ATOMG', 'MEMBAR'):
             return 'unsupported ordering in launch scope: ' + d.text
         return None

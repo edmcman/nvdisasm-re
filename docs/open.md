@@ -45,8 +45,8 @@
   (`tests/emulate_benchmark.py`, not yet written) should measure each.
 - Model 3, scoped weak memory: per-location store histories and per-thread, per-scope views
   (acquire/release joins, a seeded choice per load), only the load/store/fence hooks changing.
-  Prerequisites: atomic families with an atomic read-modify-write for every form (ATOM and ATOMS
-  have none; RED models only 32-bit ADD and REDG only F32 GPU ADD), MEMBAR/FENCE effects, and
+  Prerequisites: atomic families with an atomic read-modify-write for every form (ATOM
+  has none; RED and REDG model only 32-bit and F32 GPU ADD), MEMBAR/FENCE effects, and
   `sass_memory_order`'s sem/sco decoded into (semantics, scope) per access; validate with
   MP/SB/LB/IRIW litmus kernels against the PTX model's allowed outcomes. Equivalence under it
   compares sets of outcomes (refinement), not one output per input. Unsupported atomic types and

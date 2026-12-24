@@ -3,7 +3,7 @@ from itertools import product
 from tests.harness import autocase_profiles
 from tests.refs import asynchronous, barrier, cache, grid
 
-OPS = {"PREEXIT", "ACQBULK", "B2R", "MEMBAR", "LDGSTS", "LDGDEPBAR", "DEPBAR", "CCTL", "ERRBAR", "YIELD"}
+OPS = {"PREEXIT", "ACQBULK", "B2R", "MEMBAR", "FENCE", "LDGSTS", "LDGDEPBAR", "DEPBAR", "CCTL", "ERRBAR", "YIELD"}
 FAMILIES = ({op: "control" for op in OPS} | dict.fromkeys(("LDGSTS", "LDGDEPBAR", "DEPBAR"), "asynchronous") |
             dict.fromkeys(("PREEXIT", "ACQBULK"), "grid_dependencies"))
 
@@ -49,6 +49,17 @@ def generate(c, k, form, profiles):
             event = dict(op="MEMBAR", semantics="DEFAULT" if form["sem"] == "nomembar_sem" else form["sem"], scope=form["sco"])
             s.add(dict(__events=1, __event_values=[event], __max_ops=dict(count=4, userops=["sass_fence"])), form,
                   hardware={"skip": "SC fence events are internal model state; hardware ordering requires a cooperative fixture"})
+        case "FENCE":
+            space = {"fence_": "shared", "fence_g_": "global"}.get(k.name)
+            if space is None: raise Unsupported("tensor-memory fence unresolved")
+            for predicate, invert in product((0, 1), (0, 1)):
+                s = Inputs(c, k, form)
+                s.fields.update(Pg=0, **{"Pg@not": invert})
+                s.registers["P0"] = predicate
+                events = [dict(op="FENCE", space=space)] if predicate ^ invert else []
+                s.add(dict(__events=len(events), __event_values=events,
+                           __max_ops=dict(count=4, userops=["sass_async_proxy_fence"], branches=True)), form,
+                      hardware={"skip": "async-proxy ordering is observable only against bulk asynchronous operations"})
         case "CCTL":
             if k.name == "cctl__IVALL_WBALL_D_U_noSrc" and form == dict(cache="D", cop="IVALL"):
                 for predicate, invert in product((0, 1), (0, 1)):

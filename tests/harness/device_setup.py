@@ -55,7 +55,7 @@ def cx(code, case, temp, arena):
     code.emit('ulop3_lut__URuIUR_URIR', URd=ur + 1, URa=ur + 1, Sb=units << (bits - 32), URc='URZ', imm8=0xfc, UPp='UPT')
 
 
-ADDRESSED = ('LD', 'ST', 'LDG', 'STG', 'LDL', 'STL', 'LDS', 'STS', 'ATOMG', 'RED', 'REDG', 'LDGSTS', 'CCTL')
+ADDRESSED = ('LD', 'ST', 'LDG', 'STG', 'LDL', 'STL', 'LDS', 'STS', 'ATOMG', 'ATOMS', 'RED', 'REDG', 'LDGSTS', 'CCTL')
 
 
 def address_span(d, name, arch):
@@ -92,7 +92,7 @@ def memory_binding(case, arch="SM89"):
             address += regs.get(f'UR{u + 1}', 0) << 32 if u != 63 else 0
     if d.klass.mnemonic in ('LDG', 'STG', 'ATOMG', 'RED', 'REDG', 'LDGSTS', 'CCTL'): space, logical = 'ram', address
     elif d.klass.mnemonic in ('LDL', 'STL'): space, logical = 'localmem', address
-    elif d.klass.mnemonic in ('LDS', 'STS'): space, logical = 'shared', address
+    elif d.klass.mnemonic in ('LDS', 'STS', 'ATOMS'): space, logical = 'shared', address
     elif d.klass.mnemonic in ('LD', 'ST'):
         offset = memory_offset(d)
         effective = address + offset
@@ -182,7 +182,7 @@ def memory(code, case, temp, arena):
             else: code.emit('s2r_', Rd=temp + 2, SRa=f'SR_{prefix}WINLO')
             code.emit('s2r_', Rd=temp + 3, SRa=f'SR_{prefix}WINHI')
             code.emit('imad_wide__RsIR_RIR', Rd=temp, Ra=temp, Sb=1, Rc=temp + 2, fmt='U32')
-        if space == 'shared' and d.klass.mnemonic in ('LDS', 'STS'):
+        if space == 'shared' and d.klass.mnemonic in ('LDS', 'STS', 'ATOMS'):
             # Preserve scaled addressing exactly; its original offset is already valid.
             pass
         elif uniform:

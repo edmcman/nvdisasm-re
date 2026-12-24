@@ -1,10 +1,10 @@
 {
   "counts": {
     "legal": 9425799,
-    "unresolved_semantics": 8765919,
-    "requirements": 182184,
-    "generated": 15004,
-    "covered_requirements": 162155,
+    "unresolved_semantics": 8765690,
+    "requirements": 182597,
+    "generated": 15233,
+    "covered_requirements": 162568,
     "blocked": 20029,
     "manual": 0
   },
@@ -240,32 +240,12 @@
       "reason": "unresolved semantics"
     },
     {
-      "cls": "atoms__RaNonRZ",
-      "count": 76,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms__RaRZ",
-      "count": 19,
-      "reason": "unresolved semantics"
-    },
-    {
       "cls": "atoms_arrive__arrive",
       "count": 4,
       "reason": "unresolved semantics"
     },
     {
       "cls": "atoms_arrive__popcinc",
-      "count": 4,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_cas__RaNonRZ",
-      "count": 16,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_cas__RaRZ",
       "count": 4,
       "reason": "unresolved semantics"
     },
@@ -287,11 +267,6 @@
     {
       "cls": "atoms_cast_destRd__RaRZ",
       "count": 8,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "atoms_uniform_",
-      "count": 76,
       "reason": "unresolved semantics"
     },
     {
@@ -1465,16 +1440,6 @@
       "attempts": {
         "packed F32 source-sign corpus remains manual": 3000
       }
-    },
-    {
-      "cls": "fence_",
-      "count": 1,
-      "reason": "unresolved semantics"
-    },
-    {
-      "cls": "fence_g_",
-      "count": 1,
-      "reason": "unresolved semantics"
     },
     {
       "cls": "fence_t_",
@@ -2655,7 +2620,7 @@
     },
     {
       "cls": "redg_int_uniform__memdesc",
-      "count": 1056,
+      "count": 1020,
       "reason": "unresolved semantics"
     },
     {
