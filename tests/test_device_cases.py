@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from sass.decode import cubin, pydecode
 from tests.harness import device_cases, device_evidence, sharded
-from tests.harness.case import Cases, cbank, ram
+from tests.harness.case import Cases, cbank, ram, source
 
 
 def scenario(value=19, expected=None, **kwargs):
@@ -24,15 +24,16 @@ def reciprocal_scenarios(arch, precision, op, destination=8):
     cls = 'mufu_fp16__RR' if precision == 'F16' else 'mufu__RRR_RR'
     k = next(k for k in ir.load(arch).classes if k.name == cls)
     fields = dict(mufuop=op)
-    if precision == 'F16': fields.update(width='F16', extract='H1')
+    if precision == 'F16': fields.update({source(k, 'width', 'fmt'): 'F16'}, extract='H1')
     form = autocases.encoded_form(arch, k, fields)
     cases = autocases.generate(arch, cls, form, discovery=True,
                               input_profile=Inputs(values=tuple(range(0, 65536, 509)), destination=destination))
     return [device_cases.Scenario('probe', c, 'scalar', arch=arch) for c in cases]
 
 
-def test_parallel_discovery_preserves_target_and_padding():
-    scenarios = reciprocal_scenarios('SM89', 'F16', 'RSQ', 2)
+@pytest.mark.parametrize('arch', ['SM89', 'SM90'])
+def test_parallel_discovery_preserves_target_and_padding(arch):
+    scenarios = reciprocal_scenarios(arch, 'F16', 'RSQ', 2)
     probe, = device_cases.kernels(scenarios, raw=True)
     assert probe.grid == 2 and probe.threads == 128
     assert len(probe.observations) == len(scenarios) == 129
